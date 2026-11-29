@@ -24,6 +24,28 @@ function loadModule(filename,cache=new Map()){
 }
 const editing=loadModule(path.join(root,'contentEditing.ts')),draft=loadModule(path.join(root,'draft.ts'));
 const catalog=require(path.join(root,'customerLabelCatalog.json')),pages=require(path.join(root,'customerPageCatalog.json'));
+test('the isolated preview completes local hydration without calling a customer account or backend',async()=>{
+ const filename=path.join(root,'store.ts'),ast=ts.createSourceFile(filename,fs.readFileSync(filename,'utf8'),99,true);
+ const declaration=ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='load');assert.ok(declaration);
+ const module={exports:{}},code=ts.transpileModule(declaration.getText(ast)+'\nmodule.exports=load;',{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ // No account, storage or backend bindings are provided: preview must return before using any.
+ vm.runInNewContext(code,{module,exports:module.exports,previewOnly:true});
+ let hydrated=0;await module.exports(()=>hydrated++);assert.equal(hydrated,1);await module.exports();
+});
+test('the first-order campaign is selectable only in the isolated Edit preview without changing customer eligibility',()=>{
+ const filename=path.join(root,'store.ts'),ast=ts.createSourceFile(filename,fs.readFileSync(filename,'utf8'),99,true);
+ const declaration=ast.statements.filter(ts.isVariableStatement).flatMap(s=>s.declarationList.declarations).find(d=>d.name.getText(ast)==='first');assert.ok(declaration);
+ const run=(previewOnly,editLocked,S)=>{
+  const module={exports:{}},code=ts.transpileModule('module.exports='+declaration.initializer.getText(ast),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  vm.runInNewContext(code,{module,previewOnly,editLocked,S});return module.exports();
+ };
+ const returning={firstOrderEligible:false,orders:[{pk:false}]};
+ assert.equal(run(true,true,returning),true,'The campaign must be selectable in Edit mode');
+ assert.equal(run(true,false,returning),false,'View mode must retain customer eligibility');
+ assert.equal(run(false,true,returning),false,'Edit flags must never waive customer eligibility');
+ assert.equal(run(false,false,{firstOrderEligible:true,orders:[]}),true);
+ assert.equal(run(false,false,{firstOrderEligible:null,orders:[]}),false);
+});
 test('every registered source field is manually editable in all five locales and survives save serialization',()=>{
  let value=draft.buildStarterDraft();const byId=new Map(value.labels.map(row=>[row.id,row]));
  for(const field of catalog){assert.ok(byId.has(field.id),'Missing '+field.id);const row=byId.get(field.id);
@@ -93,18 +115,21 @@ test('asset listing reaches beyond the legacy 500-row cap and never reports part
  await assert.rejects(()=>listAllCmsAssets(failing),/permission/);
 });
 
-test('critical publication requires explicit review and never promotes translation status',()=>{
+test('publishing is independent of editorial review and preserves production fallback and review status',()=>{
  const {goodiesPublicationErrors}=loadModule(path.join(root,'publicationReview.ts'));
+ const {resolveGoodiesText}=loadModule(path.join(root,'i18n/resolveText.ts'));
  const value=draft.buildStarterDraft(),row=value.labels.find(r=>r.id==='lbl.checkoutReview');
  for(const text of [...value.labels.map(r=>r.t),...(value.rg?.texts || []).map(r=>r.t)])for(const tr of Object.values(text || {}))if(tr?.v)tr.s='reviewed';
  row.t=editing.setLocalizedText(row.t,'ht','Synthetic Creole draft');
- assert.deepEqual(goodiesPublicationErrors(value),[]);assert.equal(row.t.ht.s,'draft');
- row.t.en={v:'Unreviewed fallback',s:'draft'};assert.ok(goodiesPublicationErrors(value).some(e=>e.includes('Haitian Creole fallback')));
+ let before=JSON.stringify(value);assert.deepEqual(goodiesPublicationErrors(value),[]);assert.equal(JSON.stringify(value),before);assert.equal(row.t.ht.s,'draft');
+ assert.equal(resolveGoodiesText(row.t,'ht'),row.t.en.v);
+ row.t.en={v:'Unreviewed fallback',s:'draft'};before=JSON.stringify(value);assert.deepEqual(goodiesPublicationErrors(value),[]);assert.equal(JSON.stringify(value),before);assert.equal(resolveGoodiesText(row.t,'ht'),'');
  row.t.en={v:'Review order',s:'reviewed'};
  row.t.ht.s='reviewed';assert.deepEqual(goodiesPublicationErrors(value),[]);
- row.t.en={v:'Unreviewed English',s:'draft'};assert.ok(goodiesPublicationErrors(value).some(e=>e.includes('en')));
+ row.t.en={v:'Unreviewed English',s:'draft'};before=JSON.stringify(value);assert.deepEqual(goodiesPublicationErrors(value),[]);assert.equal(JSON.stringify(value),before);
+ assert.equal(resolveGoodiesText(row.t,'en'),'');
  value.faq=[{q:{en:{v:'Question',s:'reviewed'}},a:{en:{v:'Answer coming soon.',s:'reviewed'}}}];
- assert.ok(goodiesPublicationErrors(value).some(e=>e.includes('placeholder')));
+ before=JSON.stringify(value);assert.deepEqual(goodiesPublicationErrors(value),[]);assert.equal(JSON.stringify(value),before);
 });
 
 test('all registered fields complete a local edit-save-review-serialization-consumer lookup round trip',()=>{
@@ -130,6 +155,7 @@ test('store preview preserves the actual consumer hero geometry and asset behavi
 
 test('every customer route is available in the preview selector, including secure card and group pages',()=>{
  const preview=fs.readFileSync(path.resolve(root,'../screens/content/GoodiesConsumerPreview.tsx'),'utf8');
+ assert.match(preview,/<GoodiesApp previewMode embedded=\{false\}/,'Returning from the shared Wallet preview must preserve the selected route');
  assert.match(preview,/pageCatalog\.flatMap/);assert.match(preview,/key !== 'byo'/);assert.match(preview,/navigate\('byo'/);
  const app=fs.readFileSync(path.join(root,'GoodiesApp.tsx'),'utf8');
  for(const [route,component] of [['grouporder','GroupOrderPage'],['addcard','WalletAddNewCardScreen'],['cardauth','CardAuthentication']])assert.match(app,new RegExp("case '"+route+"': body = [^;]*<"+component));
@@ -140,6 +166,7 @@ test('every customer route is available in the preview selector, including secur
 test('preview backend blocks writes, checkout, publication and provider calls without any network client',async()=>{
  const runtime=loadModule(path.join(root,'previewRuntime.ts'));runtime.setPreviewScenario('default');
  assert.ok((await runtime.previewBackend.from('goodies_orders').insert({amount:1})).error);
+ const order=await runtime.previewBackend.from('goodies_orders').select('status').eq('id','__admin_goodies_sample_order__').maybeSingle();assert.equal(order.data.status,'accepted');assert.equal(order.data.id,'__admin_goodies_sample_order__');
  for(const rpc of ['goodies_checkout','goodies_group_order_checkout','issue_refund','publish_content'])assert.ok((await runtime.previewBackend.rpc(rpc,{})).error,rpc);
  assert.ok((await runtime.previewBackend.functions.invoke('charge-card')).error);
  assert.ok((await runtime.previewBackend.storage.from('proofs').upload('file','data')).error);
@@ -182,16 +209,19 @@ test('explicit field identities resolve duplicate and dynamic wording while expl
  assert.deepEqual(useEditableText('Private customer name'),{});
 });
 
-test('four approved languages can publish while unfinished Creole keeps its value/status and uses reviewed English',()=>{
+test('unfinished Creole remains unavailable after publication while reviewed English and legacy fallback remain intact',()=>{
  const {goodiesPublicationErrors}=loadModule(path.join(root,'publicationReview.ts'));
+ const {resolveGoodiesText}=loadModule(path.join(root,'i18n/resolveText.ts'));
  for(const status of ['draft','missing',undefined,'unknown']){
   const ht={v:'Synthetic pending Creole',...(status?{s:status}:{})};
   const value={labels:[{id:'lbl.checkoutReview',t:{en:{v:'Review order',s:'reviewed'},fr:{v:'Vérifier',s:'reviewed'},es:{v:'Revisar',s:'reviewed'},'zh-Hans':{v:'确认',s:'reviewed'},ht}}]};
   const before=JSON.stringify(value);assert.deepEqual(goodiesPublicationErrors(value),[]);assert.equal(JSON.stringify(value),before);
-  for(const english of [undefined,{v:'',s:'reviewed'},{v:'Unreviewed',s:'draft'},{v:'Unreviewed',s:'missing'},{v:'Legacy text'},{v:12,s:'reviewed'}]){
-   const changed=JSON.parse(before);changed.labels[0].t.en=english;assert.ok(goodiesPublicationErrors(changed).some(e=>e.includes('Haitian Creole fallback')));
+  assert.equal(resolveGoodiesText(value.labels[0].t,'ht'),'Review order');
+  for(const english of [undefined,{v:'',s:'reviewed'},{v:'Unreviewed',s:'draft'},{v:'Unreviewed',s:'missing'},{v:'Legacy text'}]){
+   const changed=JSON.parse(before);changed.labels[0].t.en=english;const snapshot=JSON.stringify(changed);assert.deepEqual(goodiesPublicationErrors(changed),[]);assert.equal(JSON.stringify(changed),snapshot);
+   assert.equal(resolveGoodiesText(changed.labels[0].t,'ht'),english?.s===undefined?english?.v||'':'');
   }
-  for(const locale of ['fr','es','zh-Hans']){const changed=JSON.parse(before);changed.labels[0].t[locale].s='draft';assert.ok(goodiesPublicationErrors(changed).some(e=>e.includes('('+locale+')')));}
+  for(const locale of ['fr','es','zh-Hans']){const changed=JSON.parse(before);changed.labels[0].t[locale].s='draft';const snapshot=JSON.stringify(changed);assert.deepEqual(goodiesPublicationErrors(changed),[]);assert.equal(JSON.stringify(changed),snapshot);assert.equal(resolveGoodiesText(changed.labels[0].t,locale),'Review order');assert.equal(resolveGoodiesText(changed.labels[0].t,'ht'),'Review order');}
  }
 });
 
@@ -199,4 +229,26 @@ test('every mirrored preview dependency is declared for a clean admin install',(
  const pkg=require('../package.json'),declared=new Set([...Object.keys(pkg.dependencies||{}),...Object.keys(pkg.devDependencies||{})]);
  function visitDirectory(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);if(entry.isDirectory())visitDirectory(file);else if(/\.tsx?$/.test(file)){const ast=ts.createSourceFile(file,fs.readFileSync(file,'utf8'),99,true);for(const node of ast.statements)if(ts.isImportDeclaration(node)){const id=node.moduleSpecifier.text;if(!id.startsWith('.')){const name=id.startsWith('@')?id.split('/').slice(0,2).join('/'):id.split('/')[0];assert.ok(declared.has(name),'Declare '+name+' imported by '+path.relative(root,file));}}}}}
  visitDirectory(root);
+});
+test('Shared Bill preview fixtures can read their own sample status but every funding/refund RPC remains blocked',async()=>{
+ const {previewBackend,previewRequests,setPreviewScenario,previewSharedBillId}=loadModule(path.join(root,'previewRuntime.ts'));setPreviewScenario('default');
+ const status=await previewBackend.rpc('help_pay_status',{p_request_id:previewSharedBillId});assert.equal(status.data.id,previewSharedBillId);assert.equal(status.data.service,'goodies');
+ for(const name of ['help_pay_create_request','help_pay_create_for_account','help_pay_contribute_wallet','help_pay_contribute_for_account','help_pay_cancel_request','help_pay_admin_retry_refund','help_pay_set_wallet_enabled','help_pay_share_to_friend','place_goodies_order_with_payment_once']){const result=await previewBackend.rpc(name,{});assert.equal(result.data,null);assert.equal(result.error.code,'PREVIEW_ONLY');assert.equal(previewRequests.at(-1).blocked,true);}
+});
+
+test('quick-menu preview uses an isolated unread hook and retry without live inbox access',()=>{
+ const source=fs.readFileSync(path.join(root,'GoodiesQuickMenu.tsx'),'utf8');
+ assert.match(source,/from '\.\/previewUnread'/);assert.doesNotMatch(source,/shared\/inbox|useUnreadSummary.*from.*supabase/);
+ const code=ts.transpileModule(fs.readFileSync(path.join(root,'previewUnread.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+ for(const scenario of ['loading','error','ready']){
+  let retried=false;const module={exports:{}};
+  vm.runInNewContext(code,{module,exports:module.exports,require:id=>{
+   if(id==='react')return{useState:()=>[retried,value=>{retried=value;}],useEffect(){}};
+   if(id==='./previewNative')return{usePreviewScenario:()=>scenario};
+   throw Error('Preview must not import live dependency '+id);
+  }});
+  let value=module.exports.useUnreadSummary();assert.equal(value.notifications,0);assert.equal(value.messages,0);
+  assert.equal(value.status,scenario==='error'?'unavailable':scenario==='loading'?'loading':'ready');
+  if(scenario==='error'){value.retry();assert.equal(module.exports.useUnreadSummary().status,'ready');}
+ }
 });

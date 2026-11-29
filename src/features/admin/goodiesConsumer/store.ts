@@ -1,12 +1,15 @@
+import {recoverShoppingSnapshots} from './cacheRecovery';
 /* Goodies state, persistence, pricing and cart logic. */
 import {useSyncExternalStore} from 'react';
 import {previewStorage as AsyncStorage} from './previewRuntime';
 import {previewBackend as supabase} from './previewRuntime';
-import {providerInfo} from './providers';
 import {label} from './content';
 import type {Store, Item, Address, CartLine, Order} from './data/types';
-import {STAGES_DELIVERY, STAGES_PICKUP} from './data/seed';
+import {STAGES_DELIVERY, STAGES_PICKUP} from './data/orderStages';
 import {friendlyError} from './friendlyError';
+import {roadDistanceKm} from './deliveryDistance';
+import {ownedCache, cacheEnvelope} from './accountCache';
+import {wantissLocale, WANTISS_LANGUAGES} from './previewLocales';
 export let previewOnly = false;
 export const setPreviewOnly=(value:boolean)=>{previewOnly=value;};
 export let editLocked=false;
@@ -32,7 +35,7 @@ export const money = (n: number) => {
   try {return new Intl.NumberFormat(LOC[S.lang] || 'en-US', {style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol'}).format(n);} catch (e) {return '$' + n.toFixed(2);}
 };
 export const fmtTime = (d: Date) => {
-  try {return new Intl.DateTimeFormat(LOC[S.lang] || 'en-US', {hour: 'numeric', minute: '2-digit'}).format(d);} catch (e) {let h = d.getHours(); const m = String(d.getMinutes()).padStart(2, '0'); return (h % 12 || 12) + ':' + m + ' ' + (h >= 12 ? 'PM' : 'AM');}
+  try {return new Intl.DateTimeFormat(LOC[S.lang] || 'en-US', {hour: 'numeric', minute: '2-digit'}).format(d);} catch (e) {let h = d.getHours(); const m = String(d.getMinutes()).padStart(2, '0'); return (h % 12 || 12) + ':' + m + ' ' + (h >= 12 ? label("lbl.page.store.6b987654a4", "PM") : label("lbl.page.store.c8f48a6864", "AM"));}
 };
 export const fmtDay = (d: Date) => {
   try {return new Intl.DateTimeFormat(LOC[S.lang] || 'en-US', {month: 'short', day: 'numeric'}).format(d);} catch (e) {return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + ' ' + d.getDate();}
@@ -40,7 +43,7 @@ export const fmtDay = (d: Date) => {
 export const fmtStoreDay = (_sid: string, timestamp: number) => new Intl.DateTimeFormat(LOC[S.lang] || 'en-US', {timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, month: 'short', day: 'numeric'}).format(new Date(timestamp));
 export const fmtStoreTime = (_sid: string, timestamp: number) => new Intl.DateTimeFormat(LOC[S.lang] || 'en-US', {timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, hour: 'numeric', minute: '2-digit', timeZoneName: 'short'}).format(new Date(timestamp));
 export const dp = (i: Item, off: number) => Math.round(i.p * (100 - off)) / 100;
-export const cname = (id: string, cats: {id: string; name: any}[]) => (cats.find(c => c.id === id) as any)?.name || 'All stores';
+export const cname = (id: string, cats: {id: string; name: any}[]) => (cats.find(c => c.id === id) as any)?.name || label("lbl.page.store.21bd4a6572", "All stores");
 const zoneOf = (t: string) => {let x = 0; for (let i = 0; i < t.length; i++) x = (x * 31 + t.charCodeAt(i)) % 97; return Math.round((x % 5) * 9) / 10;};
 export const phoneOK = (s: string) => {s = String(s || '').trim(); const d = s.replace(/\D/g, ''); return /^[+\d][\d\s().-]*$/.test(s) && d.length >= 8 && d.length <= 15;};
 
@@ -51,16 +54,28 @@ const WDEF = () => ({
 });
 const GDEF = () => ({
   firstOrderEligible: null as boolean | null,
-  serverUnread: 0, checkoutAttempt: null as any,
+  ordersError: '', ordersLoading: true, ordersPaging: false, ordersHasMore: false, ordersPageBoundary: '', ordersCursor: null as {createdAt:string;id:string}|null,
+  serverUnread: 0, checkoutAttempt: null as any, helpPayRequestId: null as string|null, helpPayRequestUserId: null as string|null,
   goodiesAccess: {status: 'active', reason: '', endsAt: null as string | null},
   notifs: [] as any[],
   orders: [] as Order[], cart: {sid: null as string | null, lines: [] as CartLine[]}, fav: [] as string[], favp: [] as string[], cards: [] as any[],
-  wallet: 0, hasWallet: false, pay: 'wallet', selectedCardId: '', mode: 'delivery', tip: 0, promo: '', as: 0, gc: [] as any[], cc: 'w', np: {orders: 0, promos: 0}, rev: {} as any, driverRev: {} as any, rec: [] as any[], rv: [] as any[], groupOrder: null as any,
+  paymentOptionsStatus: 'idle', wallet: 0, hasWallet: false, pay: 'wallet', selectedCardId: '', mode: 'delivery', tip: 0, promo: '', as: 0, gc: [] as any[], cc: 'w', np: {orders: 0, promos: 0}, rev: {} as any, driverRev: {} as any, rec: [] as any[], rv: [] as any[], groupOrder: null as any,
 });
-export const WP = ['pf', 'addr'], GP = ['notifs', 'orders', 'cart', 'fav', 'favp', 'pay', 'mode', 'tip', 'promo', 'as', 'gc', 'cc', 'np', 'rev', 'driverRev', 'rec', 'rv', 'groupOrder'];
+export const WP = ['pf', 'addr'], GP = ['notifs', 'orders', 'cart', 'fav', 'favp', 'pay', 'mode', 'tip', 'promo', 'as', 'gc', 'cc', 'np', 'rev', 'driverRev', 'rec', 'rv', 'groupOrder', 'helpPayRequestId', 'helpPayRequestUserId'];
 
 export interface Route {r: string; p?: any; u: number; sy?: number}
 export const S: any = Object.assign(WDEF(), GDEF());
+S.accountId = null;
+export function switchGoodiesAccount(userId: string | null) {
+  if (S.accountId === userId) return;
+  Object.assign(S, WDEF(), GDEF(), {accountId: userId, cardPending: null, pendingGroupInviteCode: '',
+    cs: 0, sch: 0, note: '', sh: null, pend: null, ro: null, busy: 0, currentLocation: null,
+    pin: '', alcConsent: false, alcAck: 0});
+  S.firstOrderEligibilityUserId=null;S.firstOrderEligibilityError='';S.deliveryFeeQuote=null;S.deliveryQuoteLoading=false;S.deliveryQuoteError='';
+  S.stack = [{r: 'home', u: Date.now()}];
+  ui.close?.();
+  emit();
+}
 let uid = 0;
 S.stack = [{r: 'home', u: ++uid}] as Route[];
 Object.assign(S, {f: '', sub: '', ot: 'active', ft: 'stores', sh: null, pend: null, bump: 0, cs: 0, time: 'ASAP', sch: 0, note: '', pin: '', busy: 0, ss: {}, srt: 'rel', sr: {q: '', sort: 'rel', f: {}}, theme: 'light', lang: 'en', ready: false});
@@ -129,6 +144,22 @@ export function openState(hours: Record<string, DayHours> | null | undefined, no
   return {open: 0, h, nx: label('lbl.storeCurrentlyClosed', 'Currently closed')};
 }
 
+/** Mirror the checkout server's opening-hours and earliest-local-clock admission for every cart stop. */
+export function canScheduleGoodiesStore(storeId:string, timestamp:number):boolean {
+  const store=STB[storeId];
+  if(!store?.live||!store.acceptScheduledOrders||!Number.isFinite(timestamp)||timestamp<=0)return false;
+  const timezone=store.scheduledOrderTimezone||'UTC';
+  if(!openState(store.scheduleHours,new Date(timestamp),timezone).open)return false;
+  const minimum=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(store.scheduledOrderStartTime||'10:00').slice(0,5));
+  if(!minimum)return false;
+  try {
+    const parts=new Intl.DateTimeFormat('en-US',{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(timestamp));
+    const hour=Number(parts.find(part=>part.type==='hour')?.value);
+    const minute=Number(parts.find(part=>part.type==='minute')?.value);
+    return Number.isInteger(hour)&&Number.isInteger(minute)&&hour*60+minute>=Number(minimum[1])*60+Number(minimum[2]);
+  }catch{return false;}
+}
+
 function liveStore(r: any, items: Item[]): Store {
   const id = String(r.store_id || r.business_id), names = r.names && typeof r.names === 'object' ? r.names : {};
   const eMin = Number(r.eta_min) || 20, eMax = Number(r.eta_max) || 35, st = openState(r.hours, new Date(), String(r.scheduled_order_timezone || 'UTC'));
@@ -147,14 +178,17 @@ function liveStore(r: any, items: Item[]): Store {
 
 function placeholderStore(sid: string, _name: string): Store {
   return {
-    id: sid, n: 'Store', c: '', e: '🛍️', bg: bgOf(sid), r: 0, rv: 0, km: 0, km0: 0, eta: '0–0', eta0: '0–0', fee: 0, min: 0, pr: '', k: '', it: [],
-    open: 0, h: '', nx: 'No longer taking orders', far: false, acceptScheduledOrders: false,
+    id: sid, n: _name || 'Store', c: '', e: '🛍️', bg: bgOf(sid), r: 0, rv: 0, km: 0, km0: 0, eta: '0–0', eta0: '0–0', fee: 0, min: 0, pr: '', k: '', it: [],
+    open: 0, h: '', nx: label("lbl.page.store.4f45fc13d6", "No longer taking orders"), far: false, acceptScheduledOrders: false,
   };
 }
+export function ensureGoodiesOrderStore(sid:string,name='Store'){if(sid&&!STB[sid])STB[sid]=placeholderStore(sid,name);}
+
 
 let liveTimer: any = null;
 export async function refreshLiveSchedules() {
   if(previewOnly)return;
+  S.catalogLoading = true;emit();
   try {
     const {data: rows, error} = await supabase.from('goodies_store_schedules')
       .select('business_id,store_id,description,phone,email,website,address,city,country,store_latitude,store_longitude,delivery_modes,logo_url,thumbnail_url,store_name,hours,accept_scheduled_orders,scheduled_order_start_time,scheduled_order_timezone,category,kind,min_order,delivery_fee,delivery_pricing_mode,delivery_max_distance_km,accept_cash_on_delivery,eta_min,eta_max,promo,names,cover_url')
@@ -174,24 +208,12 @@ export async function refreshLiveSchedules() {
         if ((pr.data || []).length < 1000) break;
       }
     }
+    let ratingsAvailable = true;
     const ratingByBiz: Record<string, {sum: number; count: number}> = {};
-    if (prods.length) {
-      const productBusiness = new Map(prods.map(p => [String(p.id), String(p.business_id)]));
-      try {
-        for (let from = 0; ; from += 1000) {
-          const rr = await supabase.from('reviews').select('product_id,rating')
-            .in('product_id', prods.map(p => p.id)).gte('rating', 1).lte('rating', 5)
-            .range(from, from + 999);
-          if (rr.error) break;
-          for (const review of rr.data || []) {
-            const businessId = productBusiness.get(String(review.product_id));
-            if (!businessId) continue;
-            const acc = ratingByBiz[businessId] || (ratingByBiz[businessId] = {sum: 0, count: 0});
-            acc.sum += Number(review.rating); acc.count += 1;
-          }
-          if ((rr.data || []).length < 1000) break;
-        }
-      } catch (e) {}
+    if (stores.length) {
+      const {data: ratings, error: ratingError} = await supabase.rpc('goodies_store_review_summaries', {p_business_ids: stores.map(r => r.business_id)});
+      ratingsAvailable = !ratingError;
+      if (!ratingError) for (const row of ratings || []) ratingByBiz[row.business_id] = {sum: Number(row.rating) * Number(row.review_count), count: Number(row.review_count)};
     }
     Object.keys(IT).forEach(k => delete IT[k]); Object.keys(STB).forEach(k => delete STB[k]); ST.length = 0;
     const byBiz: Record<string, Item[]> = {};
@@ -206,7 +228,7 @@ export async function refreshLiveSchedules() {
       const current = IT[line.id];
       if (current?.photo) line.photo = current.photo;
     });
-    stores.forEach(r => {const s = liveStore(r, byBiz[r.business_id] || []); const rating = ratingByBiz[String(r.business_id)]; if (rating?.count) { s.r = Math.round((rating.sum / rating.count) * 10) / 10; s.rv = rating.count; } STB[s.id] = s; ST.push(s);});
+    stores.forEach(r => {const s = liveStore(r, byBiz[r.business_id] || []);s.ratingsAvailable=ratingsAvailable; const rating = ratingByBiz[String(r.business_id)]; if (rating?.count) { s.r = Math.round((rating.sum / rating.count) * 10) / 10; s.rv = rating.count; } STB[s.id] = s; ST.push(s);});
     (S.orders || []).forEach((o: any) => {if (o && o.sid && !STB[o.sid]) STB[o.sid] = placeholderStore(o.sid, o.sn); if (o && Array.isArray(o.lines)) o.lines = o.lines.map((line: any) => ({...line, photo: line.photo || IT[String(line.id || '')]?.photo || null}));});
     if (S.cart && S.cart.sid && !STB[S.cart.sid]) STB[S.cart.sid] = placeholderStore(S.cart.sid, '');
     S.catalogError = '';
@@ -214,6 +236,7 @@ export async function refreshLiveSchedules() {
   } catch (e: any) {
     S.catalogError = friendlyError(e, label("lbl.cms.ce62eda09faa", "Could not load stores"));
   }
+  S.catalogLoading = false;emit();
   if (!liveTimer) {
     liveTimer = setInterval(() => {
       let ch = false;
@@ -230,12 +253,10 @@ export async function refreshLiveSchedules() {
 
 /* ---------- persistence ---------- */
 export async function refreshGoodiesAccess() {
-  if (providerInfo.demo) {
-    S.goodiesAccess = {status: 'active', reason: '', endsAt: null};
-    emit();
-    return S.goodiesAccess;
-  }
+  const accountId = S.accountId;
+
   const {data, error} = await supabase.rpc('get_my_goodies_access_status');
+  if (S.accountId !== accountId) return S.goodiesAccess;
   if (error) {
     S.goodiesAccess = {status: 'unknown', reason: '', endsAt: null};
     emit();
@@ -251,28 +272,73 @@ export async function refreshGoodiesAccess() {
   return S.goodiesAccess;
 }
 
+export async function refreshGoodiesContactNumbers() {
+  const accountId=S.accountId;
+
+  const {data:{user}} = await supabase.auth.getUser();
+  if (!user||S.accountId!==accountId) return S.gc;
+  const {data,error} = await supabase.from('goodies_contact_numbers').select('id,phone_number,label').eq('user_id',user.id).order('created_at',{ascending:true});
+  if(S.accountId!==accountId)return S.gc;
+  if (error) throw error;
+  const previousPhone = S.gc.find((entry:any)=>entry.id===S.cc)?.ph;
+  S.gc = (data||[]).map((entry:any)=>({id:entry.id,ph:entry.phone_number,l:entry.label}));
+  S.cc = S.gc.find((entry:any)=>entry.ph===previousPhone)?.id || (S.cc==='w'?'w':S.gc[0]?.id||'w');
+  emit();
+  return S.gc;
+}
+export async function persistGoodiesContactNumber(phone:string,name:string,id?:string) {
+  const accountId=S.accountId;
+  const {data:{user}} = await supabase.auth.getUser();
+  if(S.accountId!==accountId)return;
+  if (!user) throw new Error('Sign in to save this number.');
+  const payload = {user_id:user.id,phone_number:phone,label:name};
+  const {data,error} = id
+    ? await supabase.from('goodies_contact_numbers').update(payload).eq('id',id).eq('user_id',user.id).select('id').single()
+    : await supabase.from('goodies_contact_numbers').insert(payload).select('id').single();
+  if(S.accountId!==accountId)return;
+  if(error) throw error;
+  await refreshGoodiesContactNumbers();
+  if(S.accountId!==accountId)return;
+  S.cc = data.id; await save();emit();
+}
+export async function removeGoodiesContactNumber(id:string) {
+  const accountId=S.accountId;
+  const {data:{user}}=await supabase.auth.getUser();
+  if(S.accountId!==accountId)return;
+  if(!user) throw new Error('Sign in to remove this number.');
+  const {error}=await supabase.from('goodies_contact_numbers').delete().eq('id',id).eq('user_id',user.id);
+  if(S.accountId!==accountId)return;
+  if(error) throw error;
+  if(S.cc===id) S.cc='w';
+  await refreshGoodiesContactNumbers();await save();
+}
 export async function refreshUserAddresses() {
-  if (providerInfo.demo) return S.addr;
+  const accountId=S.accountId;
   const {data: auth, error: authError} = await supabase.auth.getUser();
-  if (authError || !auth.user) return S.addr;
-  const baseColumns = 'id,recipient_name,phone_number,country,department,city,street_address,apartment,delivery_notes,is_default,created_at';
+  if(S.accountId!==accountId)return S.addr;
+  if (authError) throw authError;
+  if (!auth.user) {S.addr = []; S.as = 0; emit(); return S.addr;}
+  const addressUserId = auth.user.id;
+  const baseColumns = 'id,recipient_name,phone_number,country,department,city,street_address,apartment,postal_code,delivery_notes,is_default,created_at';
   const read = (columns: string) => supabase.from('user_addresses').select(columns)
     .eq('user_id', auth.user.id).order('is_default', {ascending: false}).order('created_at', {ascending: true});
   /* Coordinates need the latitude/longitude columns; fall back cleanly until the migration is applied. */
   let {data, error} = await read(baseColumns + ',latitude,longitude');
-  if (error && /latitude|longitude/i.test(String(error.message))) ({data, error} = await read(baseColumns));
+  if (error && ['42703','PGRST204'].includes(String(error.code)) && /latitude|longitude/i.test(String(error.message))) ({data, error} = await read(baseColumns));
   if (error) throw error;
   const metadataAddressId = String(auth.user.user_metadata?.goodies_default_address_id || '');
   const rows = (data || []).map((row: any) => ({
     id: String(row.id), l: String(row.recipient_name || 'Home'),
+    street: String(row.street_address || ''), postal_code: String(row.postal_code || ''),
     t: [row.street_address, row.city, row.department, row.country].filter(Boolean).join(', '),
     apt: String(row.apartment || ''), inst: String(row.delivery_notes || ''),
     def: row.is_default ? 1 : 0, goodiesDefault: String(row.id) === metadataAddressId ? 1 : 0,
-    z: 0, cc: row.country === 'Dominican Republic' ? 'DO' : row.country === 'United States' ? 'US' : row.country === 'Haiti' ? 'HT' : 'XX',
+    z: 0, cc: row.country === 'Dominican Republic' ? "DO" : row.country === 'United States' ? "US" : row.country === 'Haiti' ? "HT" : "XX",
     city: String(row.city || ''), department: String(row.department || ''), country: String(row.country || ''),
     phone: String(row.phone_number || ''), createdAt: row.created_at,
     latitude: row.latitude == null ? null : Number(row.latitude), longitude: row.longitude == null ? null : Number(row.longitude),
   }));
+  if (S.accountId !== addressUserId) return S.addr;
   S.addr = rows;
   const selected = rows.find((row: any) => row.id === metadataAddressId) || rows.find((row: any) => row.def) || rows[0];
   S.as = selected?.id ?? 0;
@@ -283,29 +349,47 @@ export async function refreshUserAddresses() {
   return S.addr;
 }
 
-export async function load() {
-  if(previewOnly)return;
+type HydratedCallback = () => void;
+export async function load(onHydrated?: HydratedCallback) {
+  if(previewOnly){onHydrated?.();return;}
+  const {data: cachedSession} = await supabase.auth.getSession();
+  switchGoodiesAccount(cachedSession.session?.user.id || null);
+  const ownerId = S.accountId;
+  let accountLanguageLoaded = false;
   const merge = async (key: string, D: any) => {
     try {
-      const raw = JSON.parse((await AsyncStorage.getItem(key)) || 'null');
+      const raw = ownedCache(JSON.parse((await AsyncStorage.getItem(key)) || 'null'), ownerId);
+      if (S.accountId !== ownerId) return;
       if (raw && typeof raw === 'object') for (const k in D) if (raw[k] !== undefined && typeof raw[k] === typeof D[k] && Array.isArray(raw[k]) === Array.isArray(D[k])) S[k] = raw[k];
     } catch (e) {}
   };
   await merge(WKEY, WDEF()); await merge(KEY, GDEF());
   try {
-    const attempt = JSON.parse((await AsyncStorage.getItem('goodies-checkout-attempt-v1')) || 'null');
-    if (attempt && typeof attempt.key === 'string' && typeof attempt.fingerprint === 'string') S.checkoutAttempt = attempt;
+    const rawAttempt=await AsyncStorage.getItem('goodies-checkout-attempt-v1:'+String(ownerId))||await AsyncStorage.getItem('goodies-checkout-attempt-v1');
+    const attempt = JSON.parse(rawAttempt || 'null');
+    if (S.accountId === ownerId && attempt?.ownerId === ownerId && typeof attempt.key === 'string' && typeof attempt.fingerprint === 'string') S.checkoutAttempt = attempt;
   } catch (e) {}
+  if (S.accountId !== ownerId) return;
+  try {const theme = await AsyncStorage.getItem('goodies-theme'); if (theme === 'light' || theme === 'dark') S.theme = theme;} catch {}
+  try {const language = await AsyncStorage.getItem('goodies-lang'); if (language) S.lang = wantissLocale(language);} catch {}
+  if (S.accountId !== ownerId) return;
+  recoverShoppingSnapshots(S, IT, STB, placeholderStore);
+  S.catalogLoading = true;
+  onHydrated?.();
   S.wallet = 0; S.hasWallet = false; S.cards = []; S.selectedCardId = '';
   try {
     const {data: auth} = await supabase.auth.getUser();
     if (auth.user) {
+      if (S.helpPayRequestUserId !== auth.user.id) S.helpPayRequestId = null;
       const {data: profile} = await supabase.from('profiles').select('full_name,email,phone_number,avatar_url').eq('id', auth.user.id).maybeSingle();
-      if (profile) S.pf = {n: profile.full_name || '', e: profile.email || auth.user.email || '', ph: profile.phone_number || '', av: profile.avatar_url || ''};
+      if (profile && S.accountId === auth.user.id) S.pf = {n: profile.full_name || '', e: profile.email || auth.user.email || '', ph: profile.phone_number || '', av: profile.avatar_url || ''};
+      const {data: settings,error: settingsError} = await supabase.from('user_settings').select('language').eq('user_id',auth.user.id).maybeSingle();
+      if (!settingsError && S.accountId === auth.user.id) {S.lang=wantissLocale(settings?.language);accountLanguageLoaded=true;}
       await refreshUserAddresses();
+      await refreshGoodiesContactNumbers().catch(()=>undefined);
     }
   } catch (e) {}
-  if (!providerInfo.demo) {
+  {
     try {
       const {data: sessionData} = await supabase.auth.getUser();
       const userId = sessionData.user?.id;
@@ -315,11 +399,11 @@ export async function load() {
           supabase.from('wallets').select('balance').eq('user_id', userId).maybeSingle(),
           supabase.rpc('get_my_payment_methods'),
         ]);
-        if (!walletResult.error) {
+        if (!walletResult.error && S.accountId === userId) {
           S.hasWallet = !!walletResult.data;
           S.wallet = Number(walletResult.data?.balance ?? 0);
         }
-        if (!methodsResult.error && Array.isArray(methodsResult.data)) {
+        if (!methodsResult.error && S.accountId === userId && Array.isArray(methodsResult.data)) {
           S.cards = methodsResult.data.map((pm: any) => ({
             id: String(pm.id), b: String(pm.brand || 'Card'), l4: String(pm.last4 || ''),
             expiryMonth: pm.expiry_month, expiryYear: pm.expiry_year, isDefault: !!pm.is_default,
@@ -331,24 +415,14 @@ export async function load() {
     }
   }
   try {const t = await AsyncStorage.getItem('goodies-theme'); if (t === 'light' || t === 'dark') S.theme = t;} catch (e) {}
-  try {const l = await AsyncStorage.getItem('goodies-lang'); if (l) S.lang = l;} catch (e) {}
-  /* The catalog must be loaded before the cart, favorites and orders are checked against it. */
+  try {const l = await AsyncStorage.getItem('goodies-lang'); if (l && !accountLanguageLoaded) S.lang = wantissLocale(l);} catch (e) {}
+  /* Refresh availability without using a transient catalog outage to delete owned snapshots. */
   await refreshLiveSchedules();
-  /* sanitise exactly like v24 */
-  const c = S.cart;
-  if (!c || !Array.isArray(c.lines)) S.cart = {sid: null, lines: []};
-  S.cart.lines = S.cart.lines.filter((l: any) => l && ((l.byo && l.byo.bid && l.byo.sel && l.byo.lines) || IT[l.id]) && l.q > 0);
-  if (!S.cart.lines.length) S.cart.sid = null;
-  else if (!cartStoreIds().includes(String(S.cart.sid))) S.cart.sid = cartStoreIds()[0] || null;
-  if (S.checkoutAttempt && !S.cart.lines.length && !S.checkoutAttempt.completed) {
-    S.checkoutAttempt = {...S.checkoutAttempt, completed: true};
-    try {await AsyncStorage.setItem('goodies-checkout-attempt-v1', JSON.stringify(S.checkoutAttempt));} catch (e) {}
-  }
-  S.orders = S.orders.filter((o: any) => o && STB[o.sid] && Array.isArray(o.lines));
-  S.fav = S.fav.filter((x: string) => STB[x]); S.favp = S.favp.filter((x: string) => IT[x]);
-  S.addr = S.addr.filter((a: any) => a && a.t); if (!S.addr.length && providerInfo.demo) S.addr = WDEF().addr;
+  if (S.accountId !== ownerId) return;
+  recoverShoppingSnapshots(S, IT, STB, placeholderStore);
+  S.addr = S.addr.filter((a: any) => a && a.t);
   S.addr.forEach((a: any) => {if (typeof a.z !== 'number') a.z = zoneOf(a.t); if (!a.cc) a.cc = 'HT';});
-  if (S.addr.length && !S.addr.some((a: Address) => a.def) && providerInfo.demo) S.addr[0].def = 1;
+
   if (!S.pf || !S.pf.n) S.pf = WDEF().pf; if (!S.pf.ph) S.pf.ph = WDEF().pf.ph;
   S.gc = S.gc.filter((c: any) => c && c.id && c.ph);
   if (S.cc !== 'w' && !S.gc.some((c: any) => c.id === S.cc)) S.cc = 'w';
@@ -360,8 +434,8 @@ export function save(): Promise<void> {
     const w: any = {}, g: any = {};
     WP.forEach(k => (w[k] = S[k])); GP.forEach(k => (g[k] = S[k]));
     return Promise.all([
-      AsyncStorage.setItem(WKEY, JSON.stringify(w)),
-      AsyncStorage.setItem(KEY, JSON.stringify(g)),
+      AsyncStorage.setItem(WKEY, JSON.stringify(cacheEnvelope(S.accountId, w))),
+      AsyncStorage.setItem(KEY, JSON.stringify(cacheEnvelope(S.accountId, g))),
     ]).then(() => undefined).catch(() => undefined);
   } catch (e) {
     return Promise.resolve();
@@ -369,27 +443,42 @@ export function save(): Promise<void> {
 }
 
 export async function getGoodiesCheckoutAttempt(fingerprint: string): Promise<{key: string; fingerprint: string}> {
-  const current = S.checkoutAttempt;
-  if (current && !current.completed && current.fingerprint === fingerprint && typeof current.key === 'string') {
+  const ownerId=S.accountId,current = S.checkoutAttempt;
+  if (current && current.ownerId===ownerId && !current.completed && current.fingerprint === fingerprint && typeof current.key === 'string') {
+    // Retry persistence before dispatching any payment. A previous disk write
+    // may have failed, even if the attempt still exists in memory.
+    await AsyncStorage.setItem('goodies-checkout-attempt-v1:'+String(ownerId), JSON.stringify(current));
+    if(S.accountId!==ownerId)throw new Error('Checkout account changed');
     return {key: current.key, fingerprint: current.fingerprint};
   }
   const attempt = {
+    ownerId,
     key: 'goodies-checkout-' + Date.now() + '-' + Math.random().toString(36).slice(2),
     fingerprint,
     completed: false,
   };
+  // Never expose an unpersisted idempotency key to a checkout RPC.
+  await AsyncStorage.setItem('goodies-checkout-attempt-v1:'+String(ownerId), JSON.stringify(attempt));
+  if(S.accountId!==ownerId)throw new Error('Checkout account changed');
   S.checkoutAttempt = attempt;
-  await AsyncStorage.setItem('goodies-checkout-attempt-v1', JSON.stringify(attempt));
   return {key: attempt.key, fingerprint: attempt.fingerprint};
 }
 
 export async function completeGoodiesCheckoutAttempt(orderId: string): Promise<void> {
-  if (!S.checkoutAttempt || !orderId) return;
-  S.checkoutAttempt = {...S.checkoutAttempt, completed: true, orderId};
-  try {await AsyncStorage.setItem('goodies-checkout-attempt-v1', JSON.stringify(S.checkoutAttempt));} catch (e) {}
+  const ownerId=S.accountId,attempt=S.checkoutAttempt;
+  if (!attempt || attempt.ownerId!==ownerId || !orderId) return;
+  S.checkoutAttempt = {...attempt, completed: true, orderId};
+  try {await AsyncStorage.setItem('goodies-checkout-attempt-v1:'+String(ownerId), JSON.stringify(S.checkoutAttempt));} catch (e) {}
 }
 export const setTheme = (t: 'light' | 'dark') => {S.theme = t; AsyncStorage.setItem('goodies-theme', t); emit();};
-export const setLang = (l: string) => {S.lang = l; AsyncStorage.setItem('goodies-lang', l); emit();};
+export const setLang = async (l: string) => {
+  const locale=wantissLocale(l), owner=S.accountId;
+  S.lang=locale;emit();await AsyncStorage.setItem('goodies-lang',locale);
+  if (!owner) return;
+  const language=WANTISS_LANGUAGES.find(entry=>entry.code===locale)!.label;
+  const {error}=await supabase.from('user_settings').upsert({user_id:owner,language,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(error && S.accountId===owner)toast(label('lbl.languageSyncFailed','Language changed on this device, but your account preference could not be saved. Please retry in Wantiss Settings.'));
+};
 
 /* ---------- derived ---------- */
 export const defAddr = (): Address => S.addr.filter((a: Address) => a.def)[0] || S.addr[0];
@@ -397,7 +486,7 @@ export const addr = (): Address => S.addr.filter((a: Address) => a.id === S.as)[
 export const cur = (): Route => S.stack[S.stack.length - 1];
 export const cnt = () => S.cart.lines.reduce((a: number, l: CartLine) => a + l.q, 0);
 export const unread = () => Number(S.serverUnread || 0) > 0 || S.notifs.some((n: any) => n.u);
-export const first = () => S.firstOrderEligible === true && S.orders.length === 0;
+export const first = () => (previewOnly && editLocked) || S.firstOrderEligible === true && !S.orders.some((order:any)=>!order.pk);
 export const isPk = () => S.mode === 'pickup' || !!(S.cart.sid && STB[S.cart.sid]?.far);
 /** Exact coordinates saved with the address (captured with "Use my current location"); more precise than geocoding the text. */
 export const savedPoint = (address: any): [number, number] | null => {const la = Number(address?.latitude), lo = Number(address?.longitude); return address?.latitude != null && address?.longitude != null && Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? [la, lo] : null;};
@@ -413,7 +502,7 @@ const currentDistanceAddressKey = () => {
 export async function refreshStoreDistances(storeIds: string[], address: Address | null = addr()) {
   if(previewOnly)return {};
   if (!address?.t?.trim()) return {};
-  const addressKey = distanceAddressKey(address);
+  const addressKey = distanceAddressKey(address), owner = S.accountId;
   const pending = [...new Set(storeIds)].map(id => STB[id]).filter(store =>
     store?.live && (!store.distanceReady || store.distanceAddressKey !== addressKey));
   if (!pending.length) return Object.fromEntries(storeIds.map(id => [id, STB[id]?.km ?? null]));
@@ -431,7 +520,7 @@ export async function refreshStoreDistances(storeIds: string[], address: Address
     const {data, error} = await supabase.functions.invoke('goodies-delivery-quote', {
       body: {store_ids: batch.map(store => store.id), address: payloadAddress, distance_only: true},
     });
-    if (currentDistanceAddressKey() !== addressKey) return distances;
+    if (S.accountId !== owner || currentDistanceAddressKey() !== addressKey) return distances;
     if (error) {
       batch.forEach(store => { store.distanceError = friendlyError(error, label("lbl.cms.5abb6f216652", "Distance is unavailable for this address.")); });
       emit();
@@ -441,20 +530,14 @@ export async function refreshStoreDistances(storeIds: string[], address: Address
     const byId = new Map(rows.map((row: any) => [String(row.store_id), row]));
     batch.forEach(store => {
       const row: any = byId.get(store.id);
-      const meters = row?.distance_m == null ? NaN : Number(row.distance_m);
-      if (!Number.isFinite(meters) || meters < 0) {
-        store.distanceError = row?.error || 'Distance is unavailable for this address.';
+      const roadKm = roadDistanceKm(row?.distance_m);
+      if (roadKm === null) {
+        store.distanceError = row?.error || label("lbl.cms.5abb6f216652", "Distance is unavailable for this address.");
         distances[store.id] = null;
         return;
       }
-      const gps = location && store.storeLatitude != null && store.storeLongitude != null && Number.isFinite(Number(store.storeLatitude)) && Number.isFinite(Number(store.storeLongitude)) ? location : null;
-      if (gps) {
-        const rad = (degrees: number) => degrees * Math.PI / 180;
-        const dLat = rad(Number(store.storeLatitude) - Number(gps.latitude));
-        const dLon = rad(Number(store.storeLongitude) - Number(gps.longitude));
-        const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(Number(gps.latitude))) * Math.cos(rad(Number(store.storeLatitude))) * Math.sin(dLon / 2) ** 2;
-        store.km = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      } else store.km = meters / 1000;
+      // The displayed distance must match Geoapify's road route, even when a GPS pin exists.
+      store.km = roadKm;
       store.far = row.outside_delivery_area === true ||
         (store.maxDeliveryDistanceKm != null && store.km > store.maxDeliveryDistanceKm);
       store.distanceReady = true;
@@ -475,7 +558,7 @@ export function applyZone() {
   const z = addr()?.z || 0, d = Math.round(z * 3);
   ST.forEach(s => {
     /* Live stores have no geo data yet, so no invented distance or ETA padding. */
-    if (s.live) {const a = addr(); const key = a ? JSON.stringify({t:a.t,apt:a.apt,inst:a.inst,city:a.city,department:a.department,country:a.country}) : ''; if (s.distanceAddressKey !== key) {s.km = 0; s.distanceReady = false; s.distanceError = ''; s.distanceAddressKey = key;} s.eta = s.eta0; s.far = false; return;}
+    if (s.live) {const a = addr(); const key = a ? distanceAddressKey(a) : ''; if (s.distanceAddressKey !== key) {s.km = 0; s.distanceReady = false; s.distanceError = ''; s.distanceAddressKey = key;} s.eta = s.eta0; s.far = false; return;}
     s.km = Math.round((s.km0 + z) * 10) / 10;
     const q = s.eta0.split('–');
     s.eta = (+q[0] + d) + '–' + (+q[1] + d);
@@ -503,12 +586,12 @@ export function notify(t: string, d: string, r: string, p: string, k?: string) {
 export function pChk(code: string, sub: number, sid: string | null) {
   const p = coupons().filter((x: any) => x.c === code)[0];
   if (!p) return {e: label('lbl.cartPromoInvalid', 'That code is not valid')} as any;
-  if (p.st && sid && p.st !== sid) return {e: label('lbl.cartPromoStoreOnly', 'Only valid at {store}').replace('{store}', STB[p.st].n)} as any;
+  if (p.st && sid && p.st !== sid) return {e: label('lbl.cartPromoStoreOnly', 'Only valid at {store}').replace('{store}', (STB[p.st]?.n || label('lbl.storeNotFound', 'Store unavailable')))} as any;
   if (sub < p.min) return {e: label('lbl.cartPromoMinimum', 'Spend {amount} more to use {code}').replace('{amount}', money(p.min - sub)).replace('{code}', code)} as any;
   return {p} as any;
 }
 /** The store a cart line belongs to. Older saved lines fall back to the product's store. */
-export const lineStore = (l: CartLine): string => l.s || IT[l.id]?.s || S.cart.sid || '';
+export const lineStore = (l: CartLine): string => l.s || l.byo?.sid || IT[l.id]?.s || S.cart.sid || '';
 /** Stores in the cart, in the order they were added. */
 export const cartStoreIds = (): string[] => {
   const ids = S.cart.lines.map(lineStore).filter((id: string): id is string => typeof id === 'string' && id.length > 0);
@@ -518,6 +601,123 @@ export const cartStoreIds = (): string[] => {
 export const maxStops = (): number => Math.max(1, Math.min(8, Number((feesNow() as any).maxStops) || 3));
 /** Cart subtotal for one store. */
 export const storeSub = (storeId: string): number => S.cart.lines.filter((l: CartLine) => lineStore(l) === storeId).reduce((a: number, l: CartLine) => a + l.p * l.q, 0);
+/* All Goodies fee calculations and checkout use the same address fingerprint.
+   Previously the cart used an address key without coordinates while checkout used
+   a key with coordinates, so a valid road quote was ignored until order submission. */
+export const deliveryAddressPayload = (address: Address) => {
+  const pin = savedPoint(address);
+  return {
+    l: address.l, t: address.t, apt: address.apt, inst: address.inst,
+    city: address.city, department: address.department, country: address.country,
+    ...(pin ? {latitude: pin[0], longitude: pin[1]} : {}),
+  };
+};
+export const deliveryAddressKey = (address: Address | null | undefined): string =>
+  address?.t?.trim() ? JSON.stringify(deliveryAddressPayload(address)) : '';
+
+let firstDeliveryRequest: Promise<boolean | null> | null = null;
+let firstDeliveryRequestUser: string | null = null;
+/** Check the authenticated customer's real order history, never local demo/history state. */
+export async function refreshFirstDeliveryEligibility(force = false): Promise<boolean | null> {
+  if (!feesNow().firstFree) return false;
+  const {data, error} = await supabase.auth.getUser();
+  const userId = data?.user?.id;
+  if (S.accountId!==userId)return null;
+  if (error || !userId) {
+    S.firstOrderEligible = null;
+    S.firstOrderEligibilityUserId = null;
+    S.firstOrderEligibilityError = label('lbl.deliverySignIn','Sign in to verify your first-delivery offer.');
+    emit();
+    return null;
+  }
+  if (firstDeliveryRequest && firstDeliveryRequestUser === userId) return firstDeliveryRequest;
+  if (!force && S.firstOrderEligibilityUserId === userId && typeof S.firstOrderEligible === 'boolean') return S.firstOrderEligible;
+  firstDeliveryRequestUser = userId;
+  firstDeliveryRequest = (async () => {
+    const {count, error: historyError} = await supabase.from('goodies_orders')
+      .select('id', {count: 'exact', head: true}).eq('customer_id', userId).eq('order_type', 'delivery');
+    if (historyError || count == null) throw historyError || new Error('First-delivery eligibility could not be verified.');
+    if(S.accountId!==userId)return null;
+    const eligible = count === 0;
+    S.firstOrderEligible = eligible;
+    S.firstOrderEligibilityUserId = userId;
+    S.firstOrderEligibilityError = '';
+    emit();
+    return eligible;
+  })().catch((err: any) => {
+    if(S.accountId!==userId)return null;
+    S.firstOrderEligible = null;
+    S.firstOrderEligibilityUserId = userId;
+    S.firstOrderEligibilityError = friendlyError(err,label('lbl.deliveryEligibilityFailed','Could not verify first-delivery eligibility.'));
+    emit();
+    return null;
+  }).finally(() => {if(firstDeliveryRequestUser===userId){firstDeliveryRequest = null; firstDeliveryRequestUser = null;}});
+  return firstDeliveryRequest;
+}
+
+function quoteFee(value:unknown):number|null{
+  if((typeof value!=='number'&&typeof value!=='string')||String(value).trim()==='')return null;
+  const amount=Number(value);return Number.isFinite(amount)&&amount>=0&&amount<=1000000&&Math.abs(amount*100-Math.round(amount*100))<0.000001?amount:null;
+}
+let activeQuoteRequest: {key: string; promise: Promise<any>} | null = null;
+/** Only a server quote for the exact cart and address is usable for payment. */
+export function deliveryQuoteReady(): boolean {
+  if (isPk()) return true;
+  const addressKey = deliveryAddressKey(addr());
+  const ids = cartStoreIds(), q = S.deliveryFeeQuote;
+  if (!ids.length || !addressKey || !q || Number(q.expiresAt) <= Date.now()) return false;
+  return ids.length === 1
+    ? !q.multi && q.storeId === ids[0] && q.addressKey === addressKey && !!q.quoteId
+    : !!q.multi && q.storeKey === ids.join(',') && q.addressKey === addressKey &&
+      ids.every((id: string) => !!q.perStore?.[id]?.id);
+}
+/** Start road pricing when the cart is viewed, not after the customer taps Pay. */
+export async function refreshGoodiesDeliveryQuote(): Promise<any | null> {
+  const address = addr(), ids = cartStoreIds(),owner=S.accountId;
+  if (!address?.t?.trim() || !ids.length || isPk() || ids.some((id: string) => !STB[id]?.live)) return null;
+  const addressKey = deliveryAddressKey(address), storeKey = ids.join(',');
+  if (deliveryQuoteReady() && Number(S.deliveryFeeQuote?.expiresAt) > Date.now() + 30_000) return S.deliveryFeeQuote;
+  const key = owner+'|'+storeKey + '|' + addressKey;
+  if (activeQuoteRequest?.key === key) return activeQuoteRequest.promise;
+  S.deliveryQuoteLoading = true; S.deliveryQuoteError = ''; emit();
+  const request = (async () => {
+    const payload = ids.length === 1
+      ? {store_id: ids[0], address: deliveryAddressPayload(address)}
+      : {store_ids: ids, address: deliveryAddressPayload(address)};
+    const {data, error} = await supabase.functions.invoke('goodies-delivery-quote', {body: payload});
+    if (error || !data) throw error || new Error('Could not calculate your delivery fee.');
+    const expiresAt = Date.now() + Math.max(30, Number(data.expires_in_seconds) || 300) * 1000;
+    let quote: any;
+    if (ids.length === 1) {
+      if (!data.quote_id || quoteFee(data.fee)===null) throw new Error(data.error || 'No valid delivery quotation was returned.');
+      quote = {quoteId: String(data.quote_id), fee: quoteFee(data.fee)!, storeId: ids[0], addressKey, expiresAt};
+    } else {
+      const quotes = Array.isArray(data.quotes) ? data.quotes : [];
+      if (quotes.length !== ids.length || quoteFee(data.delivery_fee)===null) throw new Error(data.error || 'No valid multi-store delivery quotation was returned.');
+      const perStore: Record<string, {id: string; fee: number}> = {};
+      quotes.forEach((q: any) => {perStore[String(q.store_id)] = {id: String(q.id), fee: quoteFee(q.fee) as number};});
+      if (ids.some((id: string) => !perStore[id]?.id || perStore[id].fee===null)) throw new Error('Incomplete delivery quotation.');
+      quote = {multi: true, storeKey, addressId: S.as, addressKey, fee: quoteFee(data.delivery_fee)!, perStore, expiresAt};
+    }
+    if (S.accountId===owner&&cartStoreIds().join(',') === storeKey && deliveryAddressKey(addr()) === addressKey && !isPk()) {
+      S.deliveryFeeQuote = quote;
+      S.deliveryQuoteError = '';
+      emit();
+    }
+    return quote;
+  })().catch((err: any) => {
+    if (S.accountId===owner&&cartStoreIds().join(',') === storeKey && deliveryAddressKey(addr()) === addressKey) {
+      S.deliveryQuoteError = friendlyError(err,label('lbl.deliveryFeeFailed','Could not calculate the delivery fee. Please try again.'));
+      emit();
+    }
+    return null;
+  }).finally(() => {
+    if (activeQuoteRequest?.key === key){activeQuoteRequest = null;if(S.accountId===owner){S.deliveryQuoteLoading = false; emit();}}
+  });
+  activeQuoteRequest = {key, promise: request};
+  return request;
+}
+
 export const canAddStop = (storeId: string): boolean => {
   const ids = cartStoreIds();
   if (!ids.length || ids.includes(storeId)) return true;
@@ -531,13 +731,13 @@ export function totals() {
   const F = feesNow();
   const selectedAddress = addr();
   const quote = (S as any).deliveryFeeQuote;
-  const quoteAddressKey = selectedAddress ? JSON.stringify({l: selectedAddress.l, t: selectedAddress.t, apt: selectedAddress.apt, inst: selectedAddress.inst, city: selectedAddress.city, department: selectedAddress.department, country: selectedAddress.country}) : '';
+  const quoteAddressKey = deliveryAddressKey(selectedAddress);
   const quoteValid = !!st && st.deliveryPricingMode === 'distance' && quote?.storeId === st.id && quote?.addressKey === quoteAddressKey && Number(quote?.expiresAt) > Date.now();
   const stops = cartStoreIds();
   if (stops.length > 1) {
     /* Several stores: one combined delivery fee (the extra-store surcharge is added on the server and not itemised), one service fee, no promo code. */
     const mq = (S as any).deliveryFeeQuote;
-    const mqValid = !!mq?.multi && mq.storeKey === stops.join(',') && String(mq.addressId) === String(S.as) && Number(mq.expiresAt) > Date.now();
+    const mqValid = !!mq?.multi && mq.storeKey === stops.join(',') && mq.addressKey === quoteAddressKey && Number(mq.expiresAt) > Date.now();
     const mFee = pk ? 0 : first() && F.firstFree ? 0 : mqValid ? Number(mq.fee) : stops.reduce((a: number, id: string) => a + (Number(STB[id]?.fee) || 0), 0);
     const mSvc = sub ? F.svc : 0, mTip = pk ? 0 : S.tip;
     return {st, sub, fee: mFee, svc: mSvc, disc: 0, tip: mTip, total: sub + mFee + mSvc + mTip, free: false, perr: '', pok: false, stops};
@@ -548,7 +748,8 @@ export function totals() {
 }
 export const qtyIn = (id: string) => S.cart.lines.filter((l: CartLine) => l.id === id).reduce((a: number, l: CartLine) => a + l.q, 0);
 export function canBuy(i: Item) {
-  const s = STB[i.s];
+  const s = i && STB[i.s];
+  if (!i || !s || !s.live || !IT[i.id]) {toast(label('lbl.actionRetryProduct', 'Please select the product again and retry.')); return false;}
   if (!s.open && !s.acceptScheduledOrders) {toast(label('lbl.actionStoreClosedNext', '{store} is closed. {next}').replace('{store}', s.n).replace('{next}', s.nx)); return false;}
   if (i.oos) {toast(label('lbl.actionOutOfStock', 'Sorry, {item} is out of stock').replace('{item}', i.n)); return false;}
   return true;
@@ -573,7 +774,7 @@ export function navBack(): 'exit' | void {
 /* ---------- cart ops ---------- */
 export async function syncGroupOrderCartLine(groupId: string, line: CartLine) {
   const productId = IT[line.id] ? line.id : '';
-  if (!productId) return {error: new Error('This cart item is not linked to a live catalogue product.')};
+  if (!productId) return {error: new Error(label("lbl.page.store.d8aea5db73", "This cart item is not linked to a live catalogue product."))};
   return supabase.rpc('goodies_group_order_upsert_item', {
     p_group_id: groupId,
     p_product_id: productId,
@@ -589,34 +790,44 @@ export function clearActiveGroup() {
   save(); emit();
 }
 export async function validateActiveGroup(): Promise<boolean> {
-  const g = S.groupOrder;
+  const g = S.groupOrder,owner=S.accountId;
   if (!g?.serverBacked || !g.groupId) return false;
-  if (g.expiresAt && new Date(g.expiresAt).getTime() <= Date.now()) {clearActiveGroup(); return false;}
+  const groupId=g.groupId,current=()=>S.accountId===owner&&S.groupOrder===g&&S.groupOrder.groupId===groupId;
+  if (g.expiresAt && new Date(g.expiresAt).getTime() <= Date.now()) {if(current())clearActiveGroup(); return false;}
   try {
-    const {data, error} = await supabase.rpc('goodies_group_order_get_status', {p_group_id: g.groupId});
+    const {data:auth,error:authError}=await supabase.auth.getUser();
+    if(!current())return false;
+    if(authError||!owner||auth.user?.id!==owner)return false;
+    const {data, error} = await supabase.rpc('goodies_group_order_get_status', {p_group_id: groupId});
+    if(!current())return false;
     if (error) {
       /* Only a definite "gone / not a member / closed" answer drops the group; a network error keeps it. */
-      if (['P0002', '42501', 'P0001'].includes(String((error as any).code))) {clearActiveGroup(); return false;}
-      console.warn('[Goodies] group status check failed', error);
+      if (['P0002', '42501'].includes(String((error as any).code))) {clearActiveGroup(); return false;}
       return true;
     }
     const row: any = Array.isArray(data) ? data[0] : data;
+    if(row&&(row.group_id!==groupId||!['open','locked','checked_out','closed','expired','cancelled'].includes(row.status)||!Number.isFinite(Date.parse(row.expires_at))))return true;
     if (!row || row.status !== 'open' || (row.expires_at && new Date(row.expires_at).getTime() <= Date.now())) {clearActiveGroup(); return false;}
     return true;
-  } catch (e) {
-    console.warn('[Goodies] group status check failed', e);
+  } catch {
+    if(!current())return false;
     return true;
   }
 }
 /** Mirror a personal-cart change into the active group. A failure is a plain, non-blocking notice and never stops the personal order. */
 export async function syncActiveGroup(op: {line?: CartLine; removeKey?: string}) {
-  const g = S.groupOrder;
+  const g = S.groupOrder,owner=S.accountId;
   if (!g?.serverBacked || !g.groupId) return;
-  if (!(await validateActiveGroup())) return;
-  const r: any = op.removeKey ? await removeGroupOrderCartLine(g.groupId, op.removeKey) : op.line ? await syncGroupOrderCartLine(g.groupId, op.line) : null;
-  if (r?.error) {
-    console.warn('[Goodies] group sync failed', r.error);
-    toast(label("lbl.cms.b0b30ad199f5", "Saved to your cart. It could not be shared with the group just now."));
+  const groupId=g.groupId,current=()=>S.accountId===owner&&S.groupOrder===g&&S.groupOrder.groupId===groupId;
+  try{
+    if (!(await validateActiveGroup())||!current()) return;
+    const {data:auth,error:authError}=await supabase.auth.getUser();
+    if(!current())return;
+    if(authError||!owner||auth.user?.id!==owner)throw new Error('Group account unavailable');
+    const r: any = op.removeKey ? await removeGroupOrderCartLine(groupId, op.removeKey) : op.line ? await syncGroupOrderCartLine(groupId, op.line) : null;
+    if(r?.error)throw r.error;
+  }catch{
+    if(current())toast(label("lbl.cms.b0b30ad199f5", "Saved to your cart. It could not be shared with the group just now."));
   }
 }
 export async function removeGroupOrderCartLine(groupId: string, lineKey: string) {
@@ -624,9 +835,12 @@ export async function removeGroupOrderCartLine(groupId: string, lineKey: string)
 }
 
 export function cartAdd(i: Item, o: {q: number; size?: number; drink?: number; off?: number; note?: string}, addStop = false) {
-  if (!canBuy(i)) return;
+  const current = i && IT[i.id];
+  if (!current || current.s !== i.s) {toast(label('lbl.actionRetryProduct', 'Please select the product again and retry.')); return;}
+  if (!canBuy(current)) return;
+  i = current;
   const c = S.cart;
-  if (!addStop && c.sid && c.lines.length && !cartStoreIds().includes(i.s)) {S.pend = [i, o]; ui.sheet({kind: 'newcart', from: STB[c.sid].n, to: STB[i.s].n, canMerge: canAddStop(i.s), stops: cartStoreIds().length, max: maxStops()}); return;}
+  if (!addStop && c.sid && c.lines.length && !cartStoreIds().includes(i.s)) {S.pend = [i, o]; ui.sheet({kind: 'newcart', from: STB[c.sid]?.n || label('lbl.storeNotFound', 'Store not found'), to: STB[i.s].n, canMerge: canAddStop(i.s), stops: cartStoreIds().length, max: maxStops()}); return;}
   if (qtyIn(i.id) + o.q > i.stock) {toast(label('lbl.actionOnlyAvailable', 'Only {count} available').replace('{count}', String(i.stock))); return;}
   if ((i as any).restriction === 'alcohol' && !S.alcAck) {S.pend = [i, o]; ui.sheet({kind: 'alcrules'}); return;}
   if (!c.sid || !c.lines.length) c.sid = i.s;
@@ -646,14 +860,20 @@ export function cartAdd(i: Item, o: {q: number; size?: number; drink?: number; o
 export function reorderLines(o: Order) {
   const s = STB[o.sid], miss: string[] = [], ok: CartLine[] = [];
   o.lines.forEach(l => {
+    if (!s?.live || !s.open) {miss.push(l.n); return;}
     if (l.byo) {
       const b = hooks.bGet(l.byo.sid, l.byo.bid), d = {sid: l.byo.sid, size: l.byo.size, sel: l.byo.sel, note: l.nt || ''};
       if (!b || !s.open || !hooks.bCheck(b, d).ok) {miss.push(l.n); return;}
       ok.push(hooks.bLine(b, d, l.q)); return;
     }
     const i = IT[l.id];
-    if (!i || i.oos || !s.open || i.stock < 1) miss.push(l.n);
-    else ok.push({k: l.k, id: l.id, n: l.n, e: l.e, photo: i.photo || l.photo || null, p: l.p, q: Math.min(l.q, i.stock), d: l.d});
+    if (!i || i.s !== o.sid || i.oos || !s.open || i.stock < 1) miss.push(l.n);
+    else {
+      const sized = ['restaurants', 'bakery', 'beverages'].includes(STB[i.s]?.c);
+      const options = {size: sized ? l.options?.size || (/\bLarge\b/.test(l.d) ? 'large' : 'regular') : null, drink: sized && (l.options?.drink ?? /\+ drink\b/.test(l.d)), discount_pct: 0} as NonNullable<CartLine['options']>;
+      const p = i.p + (options.size === 'large' ? 1.5 : 0) + (options.drink ? 1 : 0);
+      ok.push({...l, s: i.s, n: i.n, e: i.e, photo: i.photo || l.photo || null, p, q: Math.min(l.q, i.stock), options});
+    }
   });
   return {ok, miss};
 }
@@ -681,16 +901,6 @@ export const FCH:[string,string][] = [
   filterChoice('open',()=>label('lbl.filterOpen','Open now')),
   filterChoice('near',()=>label('lbl.filterNearest','Nearest')),
 ];
-
-/* demo only: wipes local data */
-export async function resetDemo() {
-  const {assertDemoOnly} = require('./providers');
-  assertDemoOnly('Reset demo data');
-  await AsyncStorage.multiRemove([KEY, WKEY, 'goodies-checkout-attempt-v1']);
-  Object.assign(S, WDEF(), GDEF());
-  S.stack = [{r: 'home', u: ++uid}];
-  applyZone(); emit();
-}
 
 /* ---------- restricted goods (alcohol) ---------- */
 export const hasAlcohol = (lines?: CartLine[]) => (lines || S.cart.lines).some((l: any) => !l.byo && IT[l.id] && (IT[l.id] as any).restriction === 'alcohol');

@@ -1,5 +1,6 @@
+import {recordRestrictionAppeal} from '../lib/adminBackend';
 import { aud, authDb, db, TODAY } from './db';
-import { can, effOf, lastSuperAdmin, LN, logStaff, needs, nm, RIGHTS, session, staffByName } from './access';
+import { can, needs, lastSuperAdmin, logStaff, session, staffByName } from './access';
 import { closeGrantsFor } from './grants';
 import type { Account, Restriction, StaffMember } from '../data/types';
 
@@ -34,7 +35,7 @@ export function liftRestriction(a: Account, id: string, note: string) {
   const r = a.r.find((x) => x.id === id);
   if (!r) return 'Restriction not found.';
   r.end = TODAY;
-  accHist(a, session.who || session.email || 'Staff', r.kind === 'Ban' ? 'Reinstated' : 'Suspension lifted', 'Restriction lifted: ' + scopeTxt(r), note);
+  accHist(a, session.who || 'Super Admin', r.kind === 'Ban' ? 'Reinstated' : 'Suspension lifted', 'Restriction lifted: ' + scopeTxt(r), note);
   applyConsequences(a);
   return '';
 }
@@ -43,22 +44,27 @@ export function updateRestriction(a: Account, id: string, end: string, note: str
   const r = a.r.find((x) => x.id === id);
   if (!r) return 'Restriction not found.';
   r.end = end;
-  accHist(a, session.who || session.email || 'Staff', 'Restriction updated', scopeTxt(r) + (end ? ' until ' + end : ' until lifted'), note);
+  accHist(a, session.who || 'Super Admin', 'Restriction updated', scopeTxt(r) + (end ? ' until ' + end : ' until lifted'), note);
   applyConsequences(a);
   return '';
 }
 
 export function addRestriction(a: Account, kind: Restriction['kind'], scope: string, reason: string, notes: string, start: string, end: string, notified: number) {
-  a.r.push({ id: RID(), kind, scope, reason, notes, start, end, by: session.who || session.email || 'Staff', notified });
-  accHist(a, session.who || session.email || 'Staff', kind === 'Ban' ? 'Banned' : 'Suspended', kind + ' · ' + scopeTxt({ id: '', kind, scope, reason, notes, start, end, by: session.who || session.email || 'Staff', notified }), notes);
+  a.r.push({ id: RID(), kind, scope, reason, notes, start, end, by: session.who || 'Super Admin', notified });
+  accHist(a, session.who || 'Super Admin', kind === 'Ban' ? 'Banned' : 'Suspended', kind + ' · ' + scopeTxt({ id: '', kind, scope, reason, notes, start, end, by: session.who || 'Super Admin', notified }), notes);
   applyConsequences(a);
 }
 
-export function upholdBan(a: Account, note: string) {
-  const r = a.r.find((x) => x.kind === 'Ban' && x.scope === 'all');
-  if (!r) return 'No full-account ban to uphold.';
-  accHist(a, session.who || session.email || 'Staff', 'Ban upheld', 'Full-account ban remains in force.', note);
-  return '';
+/** Appeal state is written only by the authorized backend; callers refresh its snapshot. */
+export async function markAppeal(a: Account, note: string) {
+  const ban = a.r.find(r => r.kind === 'Ban' && r.scope === 'all');
+  if (!ban) throw new Error('No active full-account ban found.');
+  await recordRestrictionAppeal(ban.id, 'receive', note);
+}
+export async function upholdBan(a: Account, note: string) {
+  const ban = a.r.find(r => r.kind === 'Ban' && r.scope === 'all');
+  if (!ban) throw new Error('No active full-account ban found.');
+  await recordRestrictionAppeal(ban.id, 'uphold', note);
 }
 
 export const suspendStaff = (s: StaffMember, note: string) => { s.st = 'Suspended'; s.susEnd = ''; s.until = ''; logStaff(s, 'Suspended', note); };
@@ -74,11 +80,11 @@ export const expireStaff = () => {};
 export const expireAccounts = () => {};
 export const svcNamesForAccount = (a: Account) => a.svc.length ? a.svc : svcNames();
 export const staffByNameSafe = (name: string) => staffByName(name);
-export const lastAdmin = () => lastSuperAdmin(session.who ?? '');
+export const lastAdmin = () => lastSuperAdmin(session.who || session.view);
 export const accountRestrictions = (a: Account) => a.r;
-export const canManageAccounts = () => true;
+export const canManageAccounts = () => !!session.userId && session.status === 'active' && (can(needs('Pause accounts')) || can(needs('Ban accounts')));
 export const authAccount = (id: string) => authDb[id];
-export const auditAccount = (a: Account, action: string, txt: string, internal = '') => accHist(a, session.who || session.email || 'Staff', action, txt, internal);
+export const auditAccount = (a: Account, action: string, txt: string, internal = '') => accHist(a, session.who || 'Super Admin', action, txt, internal);
 export const restrictionSummary = (a: Account) => a.r.map(scopeTxt).join(', ');
 export const accountName = (a: Account) => a.n;
 export const permissionsForAccount = (a: Account) => a.svc;
@@ -349,8 +355,9 @@ export const accountRestrictionGoodiesRestrictionTargetScopeTextForDisplayFeatur
 export const accountRestrictionGoodiesRestrictionTargetScopeTextForDisplayFeatureCustomerType = 'Customer';
 export const accountRestrictionGoodiesRestrictionTargetScopeTextForDisplayFeatureDone = true;
 
-// Presentation helpers used by the staff screens; identity stays server-owned.
-export const STAFF_TONE: Record<StaffMember['st'], string> = {Active:'gr',Suspended:'ye',Revoked:'or',Invited:'blue',Cancelled:'grey'};
-export const levelFill = (level:number,palette:{inset:string;gr:string}) => level===2?palette.gr:level===1?'#d6e6d9':palette.inset;
-export const inviteEmail = (name:string) => authDb[name]?.email;
-export const openItems = (name:string) => db.APPS.filter(item=>item.o===name&&item.st<3).length+db.CASES.filter(item=>item.o===name&&!['resolved','closed'].includes(item.st.toLowerCase())).length;
+/** Read-only projections of server-hydrated staff records. */
+export const inviteEmail = (name: string) => authDb[name]?.email;
+export const inviteCode = (name: string) => authDb[name]?.code;
+export const openItems = (name: string) => db.APPS.filter(a => a.o === name && a.st < 3).length + (staffByName(name)?.x || 0);
+export const STAFF_TONE: Record<StaffMember['st'], string> = {Active: 'gr', Suspended: 'ye', Revoked: 'or', Invited: 'blue', Cancelled: 'grey'};
+export const levelFill = (level: number, colors: {inset: string; gr: string}) => level === 0 ? colors.inset : level === 1 ? '#d6e6d9' : colors.gr;

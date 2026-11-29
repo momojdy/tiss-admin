@@ -8,6 +8,8 @@ Stayz consumer, vendor Business Space and admin only. Payouts, settlement releas
 
 Repositories: `momojdy/tiss_tiss_beta` (baseline `5f78d9c8473b64d0a9558fc0f5aa3a5b4247fefe`) and `momojdy/tiss-admin` (baseline `3cd2df9f75ee9af670982d08b5765280b56bdb61`).
 
+The changes were integrated with consumer main `de0998f4` and admin main `f6ca0f6`, preserving their newer shared navigation, permission, Firebase and build configuration.
+
 ## Count and cleanup
 
 - **24 customer screens**: five tabs and 19 stack destinations; navigation containers and sheets are excluded.
@@ -111,7 +113,7 @@ See **STAYZ-PRODUCTION-READINESS.md** for the concrete rollout and acceptance st
 
 ## Verification scope
 
-The latest local verification passed 35 consumer Node regressions, five admin public-configuration tests, TypeScript in both repositories, the isolated database suites, and Android/iOS Metro/Hermes release exports for both applications. Dedicated Stayz/vendor lint has zero errors and 40 advisory warnings; configured repository lint also passes. SDK dependency compatibility checks pass within the existing consumer exclusions. These are local checks, not a deployment certificate.
+The latest local verification passed 35 consumer Node regressions, five admin public-configuration tests, TypeScript in both repositories, the isolated database suites, and Android/iOS Metro/Hermes release exports for both applications. Dedicated Stayz/vendor lint has zero errors and 36 advisory warnings; configured repository lint also passes. SDK dependency compatibility checks pass within the existing consumer exclusions. These are local checks, not a deployment certificate.
 
 The reproducible checks include TypeScript in both repos; consumer configured and dedicated Stayz lint; Node regressions; isolated PostgreSQL 17 workflow/RLS tests; native Metro/Hermes exports; and earlier browser button/photo smoke tests using explicit test data. CI workflows are provided in both repos.
 

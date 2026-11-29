@@ -1,6 +1,6 @@
 import { StayzEditor } from './StayzEditor';
 import { canServerPermission } from '../../state/access';
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { supabase } from '../../lib/supabase';
 import { publishCmsVersion, saveCmsVersion } from '../../lib/adminBackend';
@@ -18,8 +18,11 @@ import { OutlineBtn, Pill, SelectMenu, StatusPill } from '../../ui/Controls';
 import { Txt } from '../../ui/Txt';
 import { CustomerPagePreview, type CustomerPreviewMode, type CustomerPreviewView } from './CustomerPagePreview';
 import { GoodiesEditor } from './GoodiesEditor';
+// Keep the WebView-based Konsoliss preview out of the admin startup module graph.
+const KonsolissEditor = lazy(() => import('./KonsolissEditor').then(m => ({default:m.KonsolissEditor})));
 import { AuthPageEditor } from './AuthPageEditor';
 import { HomePageEditor } from './HomePageEditor';
+import { HabitaHomeEditor } from './HabitaHomeEditor';
 
 type ContentRow = {
   id: string;
@@ -59,6 +62,7 @@ export function CustomerPageEditorScreen() {
   const [pageGroup, setPageGroup] = useState<'Main' | 'Services'>('Main');
   const [pageChoice, setPageChoice] = useState('Home page');
   const [actualGoodiesPreview, setActualGoodiesPreview] = useState(false);
+  const [actualKonsolissPreview, setActualKonsolissPreview] = useState(false);
   const [actualAuthEditor, setActualAuthEditor] = useState(false);
   const [pageStack, setPageStack] = useState<string[]>([]);
   const [elementKey, setElementKey] = useState('');
@@ -99,20 +103,21 @@ export function CustomerPageEditorScreen() {
     const requested = String(requestedFeature || '').toLowerCase();
     if (requestedFeature) {
       setActualGoodiesPreview(requested === 'goodies');
+      setActualKonsolissPreview(requested === 'konsoliss');
       setActualAuthEditor(requested === 'auth' || requested === 'authentication');
       if (requested === 'auth' || requested === 'authentication') {
         setPageGroup('Main');
         setPageChoice('Authentication pages');
-      } else if (requested === 'goodies') {
+      } else if (requested === 'goodies' || requested === 'konsoliss' || requested === 'habita') {
         setPageGroup('Services');
-        setPageChoice('Goodies');
+        setPageChoice(requested === 'goodies' ? 'Goodies' : requested === 'habita' ? 'Habita' : 'Konsoliss');
       } else if (requested === 'wantiss home') {
         setPageGroup('Main');
         setPageChoice('Home page');
       }
     }
     if (!requestedFeature) return;
-    if (requested === 'auth' || requested === 'authentication') {
+    if (requested === 'auth' || requested === 'authentication' || requested === 'konsoliss' || requested === 'habita') {
       delete ui.editorFeature;
       return;
     }
@@ -327,6 +332,7 @@ export function CustomerPageEditorScreen() {
 
   const stayzEditor = pageGroup === 'Services' && pageChoice === 'Stayz';
   const homeEditor = pageGroup === 'Main' && pageChoice === 'Home page';
+  const habitaEditor = pageGroup === 'Services' && pageChoice === 'Habita';
   const fieldStyle = { borderWidth: 1, borderColor: c.bd, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 8, marginTop: 5, marginBottom: 8, color: c.ink, backgroundColor: c.card, fontSize: 11 } as const;
 
   return (
@@ -351,10 +357,12 @@ export function CustomerPageEditorScreen() {
               setPageKey('__auth__');
               setActualAuthEditor(true);
               setActualGoodiesPreview(false);
+              setActualKonsolissPreview(false);
             } else {
               setPageKey('__actual_goodies__');
               setActualGoodiesPreview(true);
               setActualAuthEditor(false);
+              setActualKonsolissPreview(false);
             }
             setPageStack([]);
             setElementKey('');
@@ -364,7 +372,7 @@ export function CustomerPageEditorScreen() {
           label="Page"
           options={pageGroup === 'Main'
             ? ['Authentication pages', 'Home page', 'Settings', 'Me', 'Wallet', 'Orders', 'Addresses', 'Notifications']
-            : ['Goodies', 'Stayz', 'Flyz', 'Konsoliss', 'Woulib', 'Frenzies']}
+            : ['Goodies', 'Stayz', 'Flyz', 'Konsoliss', 'Woulib', 'Frenzies', 'Habita']}
           value={pageChoice}
           onChange={(label) => {
             setPageChoice(label);
@@ -372,6 +380,7 @@ export function CustomerPageEditorScreen() {
             setElementKey('');
             setActualAuthEditor(label === 'Authentication pages');
             setActualGoodiesPreview(label === 'Goodies');
+            setActualKonsolissPreview(label === 'Konsoliss');
             const keyByLabel: Record<string, string> = {
               'Authentication pages': '__auth__', 'Home page': 'home',
               Settings: 'settings', Me: 'me', Wallet: 'wallet', Orders: 'orders',
@@ -381,7 +390,7 @@ export function CustomerPageEditorScreen() {
             };
             const key = keyByLabel[label] || label.toLowerCase();
             setPageKey(key);
-            if (label !== 'Authentication pages' && label !== 'Goodies' && label !== 'Stayz') {
+            if (!['Authentication pages','Goodies','Stayz','Konsoliss','Habita'].includes(label)) {
               const exists = Boolean((previewPayload?.pages || {})[key]);
               if (!exists) {
                 ui.editorFeature = key;
@@ -399,10 +408,12 @@ export function CustomerPageEditorScreen() {
 
       {stayzEditor ? <StayzEditor canEdit={canServerPermission('content','edit')} canPublish={canServerPermission('content.publish','manage')} /> : null}
       {actualGoodiesPreview ? <GoodiesEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /> : null}
+      {actualKonsolissPreview ? <Suspense fallback={<Card><Txt size={11}>Loading Konsoliss editor…</Txt></Card>}><KonsolissEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /></Suspense> : null}
       {actualAuthEditor ? <AuthPageEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /> : null}
       {homeEditor ? <HomePageEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /> : null}
+      {habitaEditor ? <HabitaHomeEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /> : null}
 
-      {!stayzEditor && !actualGoodiesPreview && !actualAuthEditor && !homeEditor ? (
+      {!stayzEditor && !actualGoodiesPreview && !actualKonsolissPreview && !actualAuthEditor && !homeEditor && !habitaEditor ? (
       <Section title="Live customer phone preview" right={<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
         <View style={{ width: 172 }}>
           <SelectMenu
@@ -444,7 +455,7 @@ export function CustomerPageEditorScreen() {
       </Section>
       ) : null}
 
-      {!stayzEditor && !actualGoodiesPreview && !actualAuthEditor && !homeEditor && selected && viewMode === 'Draft' && editorMode === 'Edit' ? (
+      {!stayzEditor && !actualGoodiesPreview && !actualKonsolissPreview && !actualAuthEditor && !homeEditor && !habitaEditor && selected && viewMode === 'Draft' && editorMode === 'Edit' ? (
         <>
           <Section title="Page and element structure">
             {pageKeys.length ? (

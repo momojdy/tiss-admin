@@ -6,20 +6,52 @@ on:
   push:
     branches: [main, audit/shared-backend-foundation]
 
+defaults:
+  run:
+    working-directory: tiss-admin
+
 jobs:
   typecheck:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: tiss-admin
+      - name: Checkout paired Goodies consumer source
+        uses: actions/checkout@v4
+        with:
+          repository: momojdy/tiss_tiss_beta
+          ref: f3c85874f54e6fed8ccbf3d9fdafa188fbbc34be
+          path: tiss_tiss_beta
+          persist-credentials: false
+      - name: Checkout current Konsoliss consumer source
+        uses: actions/checkout@v4
+        with:
+          repository: momojdy/tiss_tiss_beta
+          ref: main
+          path: konsoliss-consumer
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: tiss-admin/package-lock.json
       - run: npm ci
-      - name: Goodies CMS regression tests
-        run: npm run test:goodies-cms
-      - run: npm run typecheck
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Goodies permissions, CMS and settlement tests
+        run: npm run test:goodies
       - name: Bundle Android application
         run: npx expo export --platform android --output-dir dist/android
       - name: Bundle iOS application
         run: npx expo export --platform ios --output-dir dist/ios
+      - name: Verify Konsoliss preview source synchronization
+        env:
+          KONSOLISS_ADMIN_ROOT: ${{ github.workspace }}/tiss-admin
+        run: node ../konsoliss-consumer/scripts/sync-konsoliss-preview.cjs --check
+      - name: Konsoliss CMS and operations boundary tests
+        env:
+          KONSOLISS_CONSUMER_ROOT: ${{ github.workspace }}/konsoliss-consumer
+        run: npm run test:konsoliss
+      - name: Konsoliss isolated CMS and measurement integration
+        run: npm run test:konsoliss:backend

@@ -4,7 +4,7 @@ import {previewOnly} from '../store';
    - ingredients reference Admin library asset IDs (`assetId`) instead of v24's name-matching (`phKey`);
    - builders are configured in the Vendor Dashboard, so the seller screens are gone from this file;
    - an ingredient can also carry a per-item limit (`max`), chosen by the vendor.
-   Builder config is stored under 'goodies-byo-v4', the same key the Vendor Dashboard writes in demo mode. */
+   Local storage keeps drafts; purchasable configurations are loaded from Supabase. */
 import React from 'react';
 import {View, Pressable} from 'react-native';
 import {previewStorage as AsyncStorage} from '../previewRuntime';
@@ -12,13 +12,11 @@ import {previewBackend as supabase} from '../previewRuntime';
 import {previewPublishedContent as fetchPublishedWantissContent} from '../previewRuntime';
 import {label} from '../content';
 import {S, STB, ui, toast, emit, save, push, navBack, cur, hooks, money} from '../store';
-import {TEMPLATES} from './templates';
 import {T, useTheme, Tile} from '../components/ui';
 
 export const BKEY = 'goodies-byo-v4';
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const cl = <X,>(o: X): X => JSON.parse(JSON.stringify(o));
-const rid = () => Math.random().toString(36).slice(2, 10);
 
 export type BItem = {id: string; name: string; price: number; free: boolean; avail: boolean; assetId: string | null; col: string; max?: number; img?: {assetKey?: string; data?: string}};
 export type BGroup = {id: string; name: string; kind: 'one' | 'many'; req: boolean; min: number; max: number; inc: number; me: number; items: BItem[]};
@@ -42,25 +40,19 @@ export function bClean(b: any): Builder | null {
     };
   } catch (e) {return null;}
 }
-/* template -> builder with fresh ids */
-export function fromTemplate(type: 'pizza' | 'burger' | 'custom'): Builder {
-  const t = TEMPLATES[type];
-  return bClean({
-    id: rid(), type, name: t.name, desc: t.desc, emoji: t.emoji, base: t.base, notes: true,
-    sizes: t.sizes.map(s => ({id: rid(), name: s.name, add: s.add, avail: true})),
-    groups: t.groups.map(g => ({...g, id: rid(), items: g.items.map(i => ({...i, id: rid(), avail: true}))})),
-  }) as Builder;
-}
-
-export const BYO: {cfg: Record<string, Builder[]>; store: Record<string, boolean>; drafts: Record<string, any>} = {cfg: {}, store: {}, drafts: {}};
+let builderLoadGeneration = 0;
+export const BYO: {loading: boolean; error: string; cfg: Record<string, Builder[]>; store: Record<string, boolean>; drafts: Record<string, any>} = {loading: false, error: '', cfg: {}, store: {}, drafts: {}};
 export async function loadBuilders() {
   if(previewOnly)return;
+  const generation = ++builderLoadGeneration, owner = S.accountId;
+  const current = () => generation === builderLoadGeneration && S.accountId === owner;
+  BYO.loading = true;BYO.error = '';emit();
   try {
     const r = JSON.parse((await AsyncStorage.getItem(BKEY)) || 'null');
     if (r && typeof r === 'object') {if (r.cfg && !Array.isArray(r.cfg)) BYO.cfg = r.cfg; if (r.drafts) BYO.drafts = r.drafts; if (r.store) BYO.store = r.store;}
   } catch (e) {}
-  if (!Object.keys(BYO.cfg).length) {const seed: any = {}; ['s12', 's1', 's10'].forEach(k => (seed[k] = [fromTemplate('pizza'), fromTemplate('burger')])); BYO.cfg = seed;}
-  Object.keys(BYO.cfg).forEach(k => {if (!STB[k] || !Array.isArray(BYO.cfg[k])) {delete BYO.cfg[k]; return;} BYO.cfg[k] = BYO.cfg[k].map(bClean).filter(Boolean) as Builder[];});
+  if (!current()) return;
+  BYO.cfg = {}; // Only server-backed builders may be offered to customers.
   // Production builders come from the server, never from another user's local cache.
   try {
     const stores = Object.values(STB);
@@ -69,6 +61,7 @@ export async function loadBuilders() {
       const {data, error} = await supabase.from('goodies_builder_configs')
         .select('business_id,builder_id,config,enabled').in('business_id', businessIds).eq('enabled', true);
       if (error) throw error;
+      if (!current()) return;
       for (const store of stores as any[]) {
         const rows = (data || []).filter((row: any) => row.business_id === store.businessId);
         BYO.cfg[store.id] = rows.map((row: any) => bClean(row.config)).filter((b: Builder | null): b is Builder => !!b && b.enabled && b.available);
@@ -76,6 +69,7 @@ export async function loadBuilders() {
       // Ingredient pictures uploaded by Wantiss are published assets; attach their links.
       try {
         const remote = await fetchPublishedWantissContent('en');
+        if (!current()) return;
         const urlByKey = new Map(remote.assets.map((a: any) => [a.asset_key, a.url]));
         Object.values(BYO.cfg).forEach((list) => list.forEach((b) => b.groups.forEach((g) => g.items.forEach((it) => {
           const url = it.img?.assetKey ? urlByKey.get(it.img.assetKey) : undefined;
@@ -84,10 +78,12 @@ export async function loadBuilders() {
       } catch (e) {}
     }
   } catch (e) {
+    if (!current()) return;
+    BYO.error = label('lbl.buildersLoadFailed', 'Could not load custom products. Please try again.');
     // If the live builder read fails, fail closed: don't offer locally cached custom items.
     Object.values(STB).forEach((store: any) => { BYO.cfg[store.id] = []; });
   }
-  bsave(); emit();
+  if (current()) {BYO.loading = false;bsave(); emit();}
 }
 export const bsave = () => {try {AsyncStorage.setItem(BKEY, JSON.stringify(BYO));} catch (e) {}};
 export const bFor = (sid: string) => BYO.cfg[sid] || [];
@@ -171,7 +167,7 @@ const upd = () => {bDraftSave(); emit();};
 /* ---------- actions ---------- */
 export function byoOpen(sid: string, bid: string) {
   const b = bGet(sid, bid);
-  if (!b || !b.enabled || !b.available || BYO.store[sid] === false) {toast(label('lbl.byoNotAvailableNow', 'This builder is not available right now')); return;}
+  if (!b || !STB[sid] || !b.enabled || !b.available || BYO.store[sid] === false) {toast(label('lbl.byoNotAvailableNow', 'This builder is not available right now')); return;}
   if (!STB[sid].open) {toast(label('lbl.byoStoreClosedNow', '{store} is closed right now').replace('{store}', STB[sid].n)); return;}
   BD = bDraft(b, sid); push('byo', sid + '|' + b.id);
 }
@@ -244,8 +240,14 @@ export function bzAddOrder() {
   const ck = bCheck(b, BD); if (!ck.ok) {toast(ck.errs[0] || ck.conf[0]); return;}
   BD.busy = 1; const ln = bLine(b, BD, BD.q), c = S.cart;
   if (!BD.edit && c.sid && c.sid !== BD.sid && c.lines.length) {
-    BD.busy = 0; S.pend = [null, null, () => {S.cart = {sid: null, lines: []}; S.promo = ''; ui.close(); animateCommit(b, ln);}];
-    ui.sheet({kind: 'newcart', from: STB[c.sid].n, to: STB[BD.sid].n}); return;
+    BD.busy = 0; const draft = BD, accountId = S.accountId;
+    S.pend = [null, null, () => {
+      if (BD !== draft || S.accountId !== accountId) {ui.close(); return;}
+      const current = bGet(BD.sid, BD.bid), check = current && bCheck(current, BD);
+      if (!current || !check?.ok) {ui.close(); toast(label('lbl.byoNotAvailableNow', 'This builder is not available right now')); return;}
+      S.cart = {sid: null, lines: []}; S.promo = ''; ui.close(); animateCommit(current, bLine(current, BD, BD.q));
+    }];
+    ui.sheet({kind: 'newcart', from: STB[c.sid]?.n || label('lbl.storeNotFound', 'Store not found'), to: STB[BD.sid]?.n || label('lbl.storeNotFound', 'Store not found')}); return;
   }
   animateCommit(b, ln);
 }

@@ -11,7 +11,7 @@ Scope: Stayz consumer, merchant Business Space, admin operations and CMS. The re
 
 ## Coverage and evidence
 
-The static inventory in `docs/stayz/control-inventory.json` records **293 event bindings across 100 source files**, including control labels/expressions, locations and 69 navigation/RPC call sites. Repeated cards share handlers. This inventory supports source review; it is not proof of 293 physical device clicks.
+The static inventory in `docs/stayz/control-inventory.json` records **305 event bindings across 100 source files**, including control labels/expressions, locations and 69 navigation/RPC call sites. Repeated cards share handlers. This inventory supports source review; it is not proof of 305 physical device clicks.
 
 All **24 consumer pages** remain registered in the content editor. The synchronized consumer/admin catalogs now contain **213 static labels across 36 groups**, including the quick menu. Published CMS copy is read by the consumer provider. CMS edits static copy; it does not edit every computed sentence, layout, personal message or property record. Merchant/admin property editing handles listing content. Admin operations are purpose-specific sections, not replicas of checkout and customer screens.
 

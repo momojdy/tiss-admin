@@ -2,13 +2,14 @@ import {goodiesPublicationErrors} from '../../goodiesConsumer/publicationReview'
 import customerPageCatalog from '../../goodiesConsumer/customerPageCatalog.json';
 import {mergeMissingLabels, setLocalizedText, contentTextValues} from '../../goodiesConsumer/contentEditing';
 import {GoodiesPageContentFields} from './GoodiesPageContentFields';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Image, Pressable, TextInput, View } from 'react-native';
+import { type ElementRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollView, Image, Pressable, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import { supabase } from '../../lib/supabase';
 import { createAssetUploadId, listCmsAssets, publishCmsAsset, publishCmsVersion, saveCmsVersion, uploadCmsAsset } from '../../lib/adminBackend';
 import { fetchPublishedWantissContent } from '../../lib/wantissCms';
+import { goodiesBuilderPreviewId } from '../../lib/goodiesBuilderSelection';
 import { useTheme } from '../../theme/ThemeContext';
 import { clone } from '../../lib/clone';
 import { Card, Section } from '../../ui/Card';
@@ -96,6 +97,9 @@ export function GoodiesEditor({ canEdit, canPublish }: { canEdit: boolean; canPu
   const [byoDraft, setByoDraft] = useState<any | null>(null);
   const [byoFocus, setByoFocus] = useState<BuilderTarget | null>(null);
   const [byoUrls, setByoUrls] = useState<Record<string, string>>({});
+  const operationLock = useRef(false), assetLock = useRef(false);
+  const [reviewTarget, setReviewTarget] = useState<string | null>(null);
+  const reviewInput = useRef<ElementRef<typeof TextInput>>(null);
 
   const clean = useMemo(() => (draft ? sanitizeForSave(draft) : null), [draft]);
   const dirty = !!clean && stable(clean) !== baseline;
@@ -128,6 +132,23 @@ export function GoodiesEditor({ canEdit, canPublish }: { canEdit: boolean; canPu
       setLoadState('error');
     }
   }, []);
+
+  const jumpToReview = (message: string) => {
+    const match = message.match(/(lbl\.[A-Za-z0-9_.-]+) \((en|fr|ht|es|zh-Hans)\) needs review/);
+    if (!match || !draft?.labels?.some((entry: any) => entry.id === match[1])) return;
+    setMode('Edit');
+    setEditLanguage(match[2] as 'en'|'fr'|'ht'|'es'|'zh-Hans');
+    setPageChoice(labelPage(match[1]));
+    setSelection(null);
+    setReviewTarget(match[1]);
+  };
+
+  useEffect(() => {
+    if (reviewTarget && activeEntries.some((entry: any) => entry.id === reviewTarget)) {
+      const frame = requestAnimationFrame(() => reviewInput.current?.focus());
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [reviewTarget, pageChoice, editLanguage]);
 
   const loadAssets = useCallback(async () => {
     try {
@@ -173,9 +194,13 @@ export function GoodiesEditor({ canEdit, canPublish }: { canEdit: boolean; canPu
 
   const edit = (change: (next: any) => void) => {
     if (!draft || !editMode) return;
-    const next = clone(draft);
-    change(next);
-    setDraft(next); setNotice(null); setConfirmPublish(false);
+    setDraft((current: any) => {
+      if (!current) return current;
+      const next = clone(current);
+      change(next);
+      return next;
+    });
+    setNotice(null); setConfirmPublish(false);
   };
   const setLabelText = (id: string, value: string) => edit((next) => {
     const target = (next.labels || []).find((entry: any) => entry.id === id);
@@ -201,7 +226,7 @@ export function GoodiesEditor({ canEdit, canPublish }: { canEdit: boolean; canPu
   const previewBuilderConfigs = useMemo(() => byoRows.map((row: any) => {
     const live = byoDraft && byoDraft.builder_id === row.builder_id && byoDraft.business_id === row.business_id ? byoDraft : row;
     const groups = (live.config?.groups || []).map((g: any) => ({ ...g, items: (g.items || []).map((it: any) => (it?.img?.assetKey && byoUrls[it.img.assetKey] ? { ...it, img: { ...it.img, data: byoUrls[it.img.assetKey] } } : it)) }));
-    return { ...(live.config || {}), groups, id: row.builder_id, enabled: true, available: true };
+    return { ...(live.config || {}), groups, id: goodiesBuilderPreviewId(row), enabled: true, available: true };
   }), [byoRows, byoDraft, byoUrls]);
   // Pictures uploaded for ingredients: fetch preview links for any not loaded yet.
   useEffect(() => {
@@ -248,7 +273,10 @@ export function GoodiesEditor({ canEdit, canPublish }: { canEdit: boolean; canPu
     return {total:entries.length,filled:entries.filter((x:any)=>readText(x,editLanguage).trim()).length,reviewed:entries.filter((x:any)=>x?.[editLanguage]?.s==='reviewed').length};
   },[draft,editLanguage]);
   const setEmoji = (value: string) => edit((next) => { const target = selection && findItem(next, selection); if (target) target.emoji = value; });
-  const setImage = (image: any) => edit((next) => { const target = selection && findItem(next, selection); if (target) target[imageKey] = image; });
+  const setImage = (image: any, target = selection) => edit((next) => {
+    const item = target && findItem(next, target);
+    if (item && target) item[imageKeyFor(listKeyFor(target.kind))] = image;
+  });
   const setMeta = (kind: GoodiesSelection['kind'], id: string, key: string, value: string) => edit((next) => {
     const target = findItem(next, { kind, id, field: 'title' });
     if (target) target[key] = key === 'ord' ? (Number(value) || 0) : value;
@@ -271,10 +299,12 @@ export function GoodiesEditor({ canEdit, canPublish }: { canEdit: boolean; canPu
   const pickAsset = (asset: any) => setImage({ assetKey: asset.asset_key, w: asset.width || undefined, h: asset.height || undefined });
 
   const uploadHomeImage = async (source: 'photos' | 'files') => {
-    if (!selection || !canEdit || assetBusy) return;
+    if (!selection || !editMode || busy || assetLock.current) return;
+    const target = { ...selection };
+    assetLock.current = true; setAssetBusy(source);
     setAssetNote('');
     try {
-      let uri = '', fileName = selection.id + '-goodies-home-image', contentType = 'image/jpeg', byteSize = 0;
+      let uri = '', fileName = target.id + '-goodies-home-image', contentType = 'image/jpeg', byteSize = 0;
       if (source === 'photos') {
         const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, quality: 0.9 });
         if (result.canceled || !result.assets?.[0]) return;
@@ -290,21 +320,21 @@ export function GoodiesEditor({ canEdit, canPublish }: { canEdit: boolean; canPu
         byteSize = (await response.blob()).size;
       }
       if (!byteSize) throw new Error('The selected image size could not be read.');
-      setAssetBusy(source);
-      const key = (selection.kind === 'library' ? 'wantiss.goodies.lib.' : 'wantiss.goodies.home.') + selection.kind + '.' + selection.id + '.' + createAssetUploadId();
-      const id = await uploadCmsAsset({ key, uri, fileName, contentType, byteSize, altText: { en: 'Goodies ' + selection.kind + ' image' }, status: 'draft' });
+      const key = (target.kind === 'library' ? 'wantiss.goodies.lib.' : 'wantiss.goodies.home.') + target.kind + '.' + target.id + '.' + createAssetUploadId();
+      const id = await uploadCmsAsset({ key, uri, fileName, contentType, byteSize, altText: { en: 'Goodies ' + target.kind + ' image' }, status: 'draft' });
       setPendingAssets((current) => ({ ...current, [key]: id }));
-      setImage({ assetKey: key });
+      setImage({ assetKey: key }, target);
       await loadAssets();
       setAssetNote('Image uploaded as a private draft. Publish the image before publishing the Goodies content.');
     } catch (e) {
       setAssetNote('The image could not be uploaded.');
-    } finally { setAssetBusy(''); }
+    } finally { assetLock.current = false; setAssetBusy(''); }
   };
 
   const publishHomeImage = async (key: string) => {
     const id = pendingAssets[key];
-    if (!id || !canPublish || assetBusy) return;
+    if (!ready || !id || !canPublish || assetLock.current || operationLock.current) return;
+    assetLock.current = true;
     setAssetBusy('publish'); setAssetNote('');
     try {
       await publishCmsAsset(id);
@@ -312,7 +342,7 @@ export function GoodiesEditor({ canEdit, canPublish }: { canEdit: boolean; canPu
       await loadAssets();
       setAssetNote('Image published. Save the Goodies draft, then publish the Goodies content.');
     } catch (e) { setAssetNote('The image could not be published.'); }
-    finally { setAssetBusy(''); }
+    finally { assetLock.current = false; setAssetBusy(''); }
   };
 
   const applyLink = () => {
@@ -332,10 +362,10 @@ export function GoodiesEditor({ canEdit, canPublish }: { canEdit: boolean; canPu
   const discardStarter = () => { setDraft(null); setSource('none'); setBaseline(''); setSelection(null); setNotice(null); };
 
   const save = async () => {
-    if (!draft || !clean || !canEdit || busy) return;
+    if (!ready || !draft || !clean || !canEdit || busy || assetLock.current || operationLock.current) return;
     const errors = validateGoodiesDraft(clean, true);
     if (errors.length) { setNotice({ tone: 'error', text: 'Not saved. ' + errors[0] }); return; }
-    setBusy('save'); setNotice(null); setConfirmPublish(false);
+    operationLock.current = true; setBusy('save'); setNotice(null); setConfirmPublish(false);
     try {
       const id = await saveCmsVersion({ key: GOODIES_CONTENT_KEY, locale: 'en', payload: clean, status: 'draft' });
       const { data, error } = await supabase.from('wantiss_cms_content').select(COLUMNS).eq('id', id).maybeSingle();
@@ -351,35 +381,52 @@ export function GoodiesEditor({ canEdit, canPublish }: { canEdit: boolean; canPu
         setNotice({ tone: 'warn', text: 'Saved as version ' + saved.version + ' but the stored content differs from what was sent. Press Reload and review.' });
       }
     } catch (e) {
-      setNotice({ tone: 'error', text: 'Not saved. ' + ('The draft could not be saved.') });
-    } finally { setBusy(''); }
+      setNotice({ tone: 'error', text: 'The draft save could not be confirmed. Reload its status before saving again.' });
+    } finally { operationLock.current = false; setBusy(''); }
   };
 
   const publish = async () => {
-    if (!canPublish || !row || row.status !== 'draft' || dirty || busy || !draft) return;
+    if (!ready || !canPublish || !row || row.status !== 'draft' || dirty || busy || !draft || assetLock.current || operationLock.current) return;
     const reviewErrors = goodiesPublicationErrors(draft);
     if(reviewErrors.length){setNotice({tone:'error',text:reviewErrors[0]});return;}
-    setBusy('publish'); setNotice(null);
+    operationLock.current = true; setBusy('publish'); setNotice(null);
     try {
       const keys = referencedAssetKeys(draft);
       if (keys.length) {
         const list: any[] = await listCmsAssets();
         const unpublished = keys.filter((key) => !list.some((a) => a.asset_key === key && a.status === 'published'));
         if (unpublished.length) {
-          setNotice({ tone: 'error', text: 'Not published. Publish these assets first (Content Studio, Assets): ' + unpublished.join(', ') });
-          return;
+          const missing = unpublished.filter((key) => !list.some((a) => a.asset_key === key));
+          if (missing.length) {
+            setNotice({ tone: 'error', text: 'Cannot publish: these images have no uploaded asset record. Re-upload them in the editor: ' + missing.join(', ') });
+            return;
+          }
+          // The user has explicitly confirmed publishing this content. Publish only
+          // assets referenced by this draft, through the existing permission-checked RPC.
+          for (const key of unpublished) {
+            const asset = list.find((a) => a.asset_key === key);
+            if (!asset?.id) throw new Error('Missing asset ID for ' + key);
+            await publishCmsAsset(asset.id);
+          }
+          const verified: any[] = await listCmsAssets();
+          const remaining = unpublished.filter((key) => !verified.some((a) => a.asset_key === key && a.status === 'published'));
+          if (remaining.length) throw new Error('Referenced assets not yet published: ' + remaining.join(', '));
         }
       }
       await publishCmsVersion(row.id);
       setRow({ ...row, status: 'published' }); setSource('published');
-      const remote = await fetchPublishedWantissContent('en');
-      const live = remote.content.find((entry) => entry.content_key === GOODIES_CONTENT_KEY);
-      setNotice(live && live.version === row.version
-        ? { tone: 'ok', text: 'Published version ' + row.version + ' and confirmed on the public endpoint.' }
-        : { tone: 'warn', text: 'Version ' + row.version + ' was published. The public endpoint caches for up to a minute, so press Reload shortly to confirm.' });
+      try {
+        const remote = await fetchPublishedWantissContent('en');
+        const live = remote.content.find((entry) => entry.content_key === GOODIES_CONTENT_KEY);
+        setNotice(live && live.version === row.version
+          ? { tone: 'ok', text: 'Published version ' + row.version + ' and confirmed on the public endpoint.' }
+          : { tone: 'warn', text: 'Version ' + row.version + ' was published. The public endpoint caches for up to a minute, so press Reload shortly to confirm.' });
+      } catch {
+        setNotice({ tone: 'warn', text: 'Version ' + row.version + ' was published, but the public endpoint could not be checked. Reload shortly to verify customer delivery.' });
+      }
     } catch (e) {
-      setNotice({ tone: 'error', text: 'Not published. ' + ('Publishing failed.') });
-    } finally { setBusy(''); setConfirmPublish(false); }
+      setNotice({ tone: 'error', text: 'Publication could not be confirmed. ' + (e instanceof Error ? e.message : 'Reload its status before trying again.') });
+    } finally { operationLock.current = false; setBusy(''); setConfirmPublish(false); }
   };
 
   const toggleMode = (next: 'Edit' | 'Preview') => { setMode(next); setSelection(null); };
@@ -422,17 +469,17 @@ export function GoodiesEditor({ canEdit, canPublish }: { canEdit: boolean; canPu
         {source !== 'none' || row ? <Txt size={10.5} mut>{statusLine}{dirty ? ' · unsaved changes' : ''}</Txt> : null}
         
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-          <OutlineBtn primary onPress={() => { void save(); }} disabled={!ready || !canEdit || !dirty || !!busy}>{busy === 'save' ? 'Saving…' : 'Save draft'}</OutlineBtn>
-          <OutlineBtn onPress={() => { void load(); void loadAssets(); }} disabled={!!busy}>{dirty ? 'Discard changes & reload' : 'Reload'}</OutlineBtn>
+          <OutlineBtn primary onPress={() => { void save(); }} disabled={!ready || !canEdit || !dirty || !!busy || !!assetBusy}>{busy === 'save' ? 'Saving…' : 'Save draft'}</OutlineBtn>
+          <OutlineBtn onPress={() => { void load(); void loadAssets(); }} disabled={!!busy || !!assetBusy}>{dirty ? 'Discard changes & reload' : 'Reload'}</OutlineBtn>
           {source === 'starter' ? <OutlineBtn onPress={discardStarter}>Discard starter</OutlineBtn> : null}
-          {!confirmPublish ? <OutlineBtn onPress={() => setConfirmPublish(true)} disabled={!canPublish || !row || row.status !== 'draft' || dirty || !!busy}>Publish…</OutlineBtn> : null}
+          {!confirmPublish ? <OutlineBtn onPress={() => setConfirmPublish(true)} disabled={!ready || !canPublish || !row || row.status !== 'draft' || dirty || !!busy || !!assetBusy}>Publish…</OutlineBtn> : null}
         </View>
         {confirmPublish ? (
           <View style={{ marginTop: 6, padding: 10, borderWidth: 1, borderColor: c.or, borderRadius: 12 }}>
             <Txt size={11} weight={500}>Publish version {row?.version} to all customers?</Txt>
             <Txt size={10} mut style={{ marginTop: 2 }}>Publishing replaces the built-in defaults. The current version is archived.</Txt>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-              <OutlineBtn primary onPress={() => { void publish(); }} disabled={!!busy}>{busy === 'publish' ? 'Publishing…' : 'Yes, publish'}</OutlineBtn>
+              <OutlineBtn primary onPress={() => { void publish(); }} disabled={!ready || !canPublish || !!busy || !!assetBusy}>{busy === 'publish' ? 'Publishing…' : 'Yes, publish'}</OutlineBtn>
               <OutlineBtn onPress={() => setConfirmPublish(false)} disabled={!!busy}>Cancel</OutlineBtn>
             </View>
           </View>
@@ -448,7 +495,7 @@ export function GoodiesEditor({ canEdit, canPublish }: { canEdit: boolean; canPu
         {!canEdit ? <Txt size={9.5} color={c.or} style={{ marginTop: 6 }}>View access only: editing and saving are disabled.</Txt> : null}
       </Section>
 
-      {notice ? <Card><Txt size={11} color={toneColor(notice.tone)}>{notice.text}</Txt></Card> : null}
+      {notice ? <Card>{notice.tone === 'error' && /lbl\.[A-Za-z0-9_.-]+ \((en|fr|ht|es|zh-Hans)\) needs review/.test(notice.text) ? <Pressable accessibilityRole="button" accessibilityLabel={'Go to translation requiring review: ' + notice.text} onPress={() => jumpToReview(notice.text)}><Txt size={11} color={toneColor(notice.tone)}>{notice.text} · Tap to fix</Txt></Pressable> : <Txt size={11} color={toneColor(notice.tone)}>{notice.text}</Txt>}</Card> : null}
       {loadState === 'error' ? (
         <Card>
           <Txt size={11} color={c.or}>{loadError}</Txt>
@@ -511,20 +558,16 @@ export function GoodiesEditor({ canEdit, canPublish }: { canEdit: boolean; canPu
                 <Txt size={10.5} weight={500}>Choose an existing CMS image</Txt>
                 <Txt size={9.5} mut style={{ marginTop: 2, marginBottom: 5 }}>Select an image to use it for this item. The preview updates immediately.</Txt>
                 <TextInput value={assetSearch} onChangeText={setAssetSearch} placeholder="Search all CMS images by asset key" style={fieldStyle} />
-                {assets.filter(asset => !assetSearch.trim() || asset.asset_key.toLowerCase().includes(assetSearch.trim().toLowerCase())).slice(0, 100).map((asset) => {
-                  const active = currentImage?.assetKey === asset.asset_key || currentImage?.asset_key === asset.asset_key;
-                  return (
-                    <Pressable key={asset.id} onPress={() => pickAsset(asset)} accessibilityRole="button" accessibilityLabel={'Select image ' + asset.asset_key} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap', paddingVertical: 8, paddingHorizontal: 7, marginBottom: 5, borderWidth: active ? 2 : 1, borderColor: active ? c.ink : c.bd, borderRadius: 10, backgroundColor: active ? c.inset : c.card }}>
-                      {assetUrls[asset.asset_key] ? <Image source={{ uri: assetUrls[asset.asset_key] }} resizeMode="contain" style={{ width: 100, height: 64, borderRadius: 8, backgroundColor: '#FFFFFF' }} /> : <View style={{ width: 100, height: 64, borderRadius: 8, backgroundColor: c.inset, alignItems: 'center', justifyContent: 'center' }}><Txt size={10} mut>No preview</Txt></View>}
-                      <View style={{ flex: 1, minWidth: 150 }}>
-                        <Txt size={10.5} weight={500}>{asset.asset_key}</Txt>
-                        <Txt size={9.5} mut>{asset.status === 'published' ? 'Published image' : 'Draft image · publish before publishing Goodies content'}</Txt>
-                        {active ? <Txt size={9.5} weight={500}>Currently selected ✓</Txt> : <Txt size={9.5} mut>Tap to select</Txt>}
-                      </View>
-                    </Pressable>
-                  );
-                })}
-                {assets.length > 100 ? <Txt size={9.5} mut>Showing up to 100 matches. Search by asset key to find any image.</Txt> : null}
+                <ScrollView nestedScrollEnabled style={{ maxHeight: 168, marginTop: 6 }} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  {assets.filter(asset => !assetSearch.trim() || asset.asset_key.toLowerCase().includes(assetSearch.trim().toLowerCase())).map((asset) => {
+                    const active = currentImage?.assetKey === asset.asset_key || currentImage?.asset_key === asset.asset_key;
+                    return (
+                      <Pressable key={asset.id} onPress={() => pickAsset(asset)} accessibilityRole="button" accessibilityLabel={'Select image ' + asset.asset_key} accessibilityState={{ selected: active }} style={{ width: '31.5%', aspectRatio: 1, borderWidth: active ? 2 : 1, borderColor: active ? c.ink : c.bd, borderRadius: 8, backgroundColor: c.card, overflow: 'hidden' }}>
+                        {assetUrls[asset.asset_key] ? <Image source={{ uri: assetUrls[asset.asset_key] }} resizeMode="contain" style={{ width: '100%', height: '100%' }} /> : <View style={{ flex: 1, backgroundColor: c.inset, alignItems: 'center', justifyContent: 'center' }}><Txt size={9} mut>No preview</Txt></View>}
+                      </Pressable>
+                    );
+                  })}
+                </ScrollView>
                 {!assets.length ? <Txt size={10} mut>No image assets found yet. Choose an image above or upload it in Content Studio.</Txt> : null}
               </View>
               <Txt size={9.5} mut style={{ marginTop: 8 }}>Or use an external https link (not managed by the CMS)</Txt>
@@ -634,10 +677,10 @@ export function GoodiesEditor({ canEdit, canPublish }: { canEdit: boolean; canPu
               ))}
             </View>
             {activeEntries.map((entry: any) => (
-              <View key={entry.id} style={{ marginTop: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: c.bd }}>
+              <View key={entry.id} style={{ marginTop: 8, paddingTop: 6, borderTopWidth: reviewTarget === entry.id ? 2 : 1, borderTopColor: reviewTarget === entry.id ? c.or : c.bd }}>
                 <Txt size={10.5} mut>{entry.label || entry.id}</Txt>
                 <Txt size={9} mut>{entry.id}</Txt>
-                <TextInput value={readText(entry.t, editLanguage)} onChangeText={(value) => setLabelText(entry.id, value)} editable={editMode && !busy} multiline={readText(entry.t,editLanguage).length > 60} style={[fieldStyle, readText(entry.t,editLanguage).length > 60 ? { minHeight: 64, textAlignVertical: 'top' } : null]} placeholder={'Text customers see in ' + editLanguage.toUpperCase()} />
+                <TextInput ref={reviewTarget === entry.id ? reviewInput : undefined} value={readText(entry.t, editLanguage)} onChangeText={(value) => setLabelText(entry.id, value)} editable={editMode && !busy} multiline={readText(entry.t,editLanguage).length > 60} style={[fieldStyle, readText(entry.t,editLanguage).length > 60 ? { minHeight: 64, textAlignVertical: 'top' } : null]} placeholder={'Text customers see in ' + editLanguage.toUpperCase()} />
                 <View style={{marginTop:6,alignSelf:'flex-start'}}><OutlineBtn onPress={()=>setLabelTranslationReviewed(entry.id,entry.t?.[editLanguage]?.s!=='reviewed')} disabled={!editMode || !String(entry.t?.[editLanguage]?.v||'').trim()}>{entry.t?.[editLanguage]?.s==='reviewed'?'Reviewed':'Mark reviewed'}</OutlineBtn></View>
               </View>
             ))}

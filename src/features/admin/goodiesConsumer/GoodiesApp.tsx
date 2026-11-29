@@ -8,25 +8,26 @@ import {View, Text as UnusedNativeText, Image, Pressable, ScrollView, RefreshCon
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Icon} from './components/Icon';
 import {T, Grad, Cta, Badge, Row, Input, Card, SheetBox, Ttl, Radio, useTheme, Bar} from './components/ui';
-import {S, ST, STB, load, save, emit, useGoodies, cur, cnt, totals, ui, toast, done, stage, notify, navBack, reset, applyZone, money, TL, TP, addr, push, setPreviewOnly, refreshGoodiesAccess, validateActiveGroup} from './store';
+import {S, ST, STB, load, save, emit, useGoodies, cur, cnt, totals, ui, toast, done, stage, notify, navBack, reset, applyZone, money, TL, TP, addr, push, setPreviewOnly, refreshLiveSchedules, refreshGoodiesAccess, validateActiveGroup} from './store';
 import * as A from './actions';
-import {startGoodiesSync} from './serverSync';
+import {refreshGoodiesOrders, startGoodiesSync} from './serverSync';
 import {Home, Cats, CatList, Search, Promos, FlashDeals, Notifs, Explore} from './screens/Browse';
 import {Store, StoreReviews, Product, ProductFoot, Cart, Checkout, CheckoutFoot, Confirm, Track, Orders, Favs, Help} from './screens/Shop';
 import {Account} from './screens/Account';
 import {Sheets, GroupOrderPage} from './components/Sheets';
 import WalletAddNewCardScreen from './screens/AddCard';
 import {CardAuthentication} from './screens/CardAuthentication';
-import {HelpPayPreview} from './screens/HelpPayPreview';
+import {HelpPay} from './screens/HelpPay';
 import {ByoScreen, ByoFoot} from './builders/Builder';
 import {loadBuilders, BD} from './builders/engine';
-import {loadContent, onContent, label, stageLabels} from './content';
+import {loadContent, label, stageLabels, onContent, catName} from './content';
+import {groupInviteCodeFromLink} from './groupInviteLinks';
 import {PROMO} from './theme';
 import {t as tr} from './i18n';
 import GoodiesQuickMenu, {type GoodiesMenuAction} from './GoodiesQuickMenu';
 
 const TABS = ['home', 'cats', 'orders', 'cart'];
-const NOCB = ['cart', 'checkout', 'help-pay-preview', 'confirm', 'track', 'notifs', 'storechat', 'grouporder', 'settings', 'payments', 'help', 'contact', 'supdone', 'profile', 'addresses', 'product', 'wantiss', 'ndetail', 'policies', 'policy', 'byo', 'seller', 'sellerEdit'];
+const NOCB = ['cart', 'checkout', 'help-pay', 'confirm', 'track', 'notifs', 'storechat', 'grouporder', 'settings', 'payments', 'help', 'contact', 'supdone', 'profile', 'addresses', 'product', 'wantiss', 'ndetail', 'policies', 'policy', 'byo'];
 const FOOTED = ['product', 'checkout'];
 
 export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNotifications = 0, unreadMessages = 0, initialRoute, previewMode=false}: {onExit?: () => void; embedded?: boolean; onUniversalAction?: (action:GoodiesMenuAction)=>void; unreadNotifications?:number; unreadMessages?:number; initialRoute?:string;previewMode?:boolean}) {
@@ -35,7 +36,7 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
   if (!initialDestination.current) {
     initialDestination.current = true;
     if (initialRoute) {
-      if (initialRoute.startsWith('product:')) { reset('home'); const productId=initialRoute.slice(8); if(productId in require('./store').IT) A.openProduct(productId); } else if (initialRoute.startsWith('store:')) { reset('home'); push('store', initialRoute.slice(6)); } else if (initialRoute === 'favs:stores' || initialRoute === 'favs:items') {
+      if (initialRoute.startsWith('groupinvite:')) { (S as any).pendingGroupInviteCode=initialRoute.slice(12);reset('grouporder'); } else if (initialRoute.startsWith('product:')) { reset('home'); const productId=initialRoute.slice(8); if(productId in require('./store').IT) A.openProduct(productId); } else if (initialRoute.startsWith('store:')) { reset('home'); push('store', initialRoute.slice(6)); } else if (initialRoute === 'favs:stores' || initialRoute === 'favs:items') {
         S.ft = initialRoute.split(':')[1];
         reset('favs');
       } else reset(initialRoute);
@@ -45,10 +46,17 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
   useEffect(() => onContent(() => emit()), []);
   const th = useTheme(), ins = useSafeAreaInsets();
   const scroll = useRef<React.ElementRef<typeof ScrollView>>(null);
-  const [sheet, setSheet] = useState<any>(null), [toastTxt, setToastTxt] = useState(''), [goodiesLoaded, setGoodiesLoaded] = useState(false), [refreshing, setRefreshing] = useState(false);
+  const [sheetRecord, setSheetRecord] = useState<any>(null), [toastTxt, setToastTxt] = useState(''), [goodiesLoaded, setGoodiesLoaded] = useState(false), [refreshing, setRefreshing] = useState(false);
+  const sheet=sheetRecord?.accountId===S.accountId?sheetRecord?.value:null;
+  const setSheet=(value:any)=>setSheetRecord(value?{accountId:S.accountId,value}:null);
   const toastT = useRef<any>(null);
   const [quickMenuOpen, setQuickMenuOpen] = useState(false);
+  useEffect(()=>{setSheetRecord(null);setToastTxt('');setQuickMenuOpen(false);},[S.accountId]);
   const goodiesUnreadCount = Math.max(Number(S.serverUnread || 0), S.notifs.filter((n: any) => n.u).length);
+  const [startupError, setStartupError] = useState(false), [startupAttempt, setStartupAttempt] = useState(0);
+  const [accountHydrated, setAccountHydrated] = useState(false);
+  const sharedStoreEntry = embedded && !!initialRoute?.startsWith('store:');
+  const catalogueEntry = !!initialRoute?.startsWith('store:') || !!initialRoute?.startsWith('product:');
 
   useEffect(() => {
     if (!goodiesLoaded) return;
@@ -61,16 +69,17 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
       if(productMatch){try{const productId=decodeURIComponent(productMatch[1]);if(productId in require('./store').IT)A.openProduct(productId);}catch{}return;}
       const storeMatch=url.match(/^wantiss:\/\/goodies\/store\/([^?#]+)/i);
       if(storeMatch){try{const storeId=decodeURIComponent(storeMatch[1]);if(STB[storeId])push('store',storeId);}catch{}return;}
-      const match = url.match(/wantiss:\/\/goodies\/group\?code=([^&]+)/i);
-      if (!match) return;
-      try {(S as any).pendingGroupInviteCode = decodeURIComponent(match[1]).trim().toUpperCase();}
-      catch {return;}
+      const inviteCode=groupInviteCodeFromLink(url);
+      if(!inviteCode)return;
+      (S as any).pendingGroupInviteCode=inviteCode;
       ui.sheet({kind: 'group-order'});
     };
-    void Linking.getInitialURL().then(url => {if (active) openInvite(url);});
+    // The app shell already handed off this cold-start invite. Do not reopen a duplicate sheet.
+    if(!initialRoute?.startsWith('groupinvite:'))void Linking.getInitialURL().then(url => {if (active) openInvite(url);});
     const subscription = Linking.addEventListener('url', ({url}) => openInvite(url));
     return () => {active = false; subscription.remove();};
   }, [goodiesLoaded]);
+
 
   /* bridge for store/actions */
   ui.toast = (t: string) => {setToastTxt(t); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToastTxt(''), 2300);};
@@ -81,22 +90,37 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
     setPreviewOnly(previewMode);
     let active = true;
     let stopSync: (() => void) | null = null;
+    let destinationApplied = false;
+    const applyDestination = () => {
+      if (initialRoute?.startsWith('groupinvite:')) {
+        (S as any).pendingGroupInviteCode=initialRoute.slice(12);
+        reset('grouporder');
+      } else if (initialRoute?.startsWith('product:')) {
+        reset('home');
+        const productId=initialRoute.slice(8);
+        if(productId in require('./store').IT) A.openProduct(productId);
+        else toast(label('lbl.productUnavailable','This product is unavailable.'));
+      } else if (initialRoute?.startsWith('store:')) { reset('home'); push('store', initialRoute.slice(6)); }
+      else if (initialRoute === 'favs:stores' || initialRoute === 'favs:items') { S.ft = initialRoute.split(':')[1]; reset('favs'); }
+      else if (initialRoute) reset(initialRoute);
+      else if (embedded) reset('home');
+    };
     void (async () => {
+      setGoodiesLoaded(false);setStartupError(false);setAccountHydrated(false);
       const contentReady = loadContent();
-      await load();
-      // Initial destination is applied synchronously before first render; never replay it after loading.
+      await load(() => {
+        if (!active) return;
+        if (!catalogueEntry) { applyDestination(); destinationApplied = true; }
+        setAccountHydrated(true);
+      });
       await contentReady;
       if (active) {
-        // Restore the requested destination after persistence/catalog hydration, before exposing the screen.
-        if (initialRoute?.startsWith('store:')) { reset('home'); push('store', initialRoute.slice(6)); }
-        else if (initialRoute === 'favs:stores' || initialRoute === 'favs:items') { S.ft = initialRoute.split(':')[1]; reset('favs'); }
-        else if (initialRoute) reset(initialRoute);
-        else if (embedded) reset('home');
+        if (!destinationApplied) applyDestination();
         setGoodiesLoaded(true);
       }
       await loadBuilders();
       if (active && !previewMode) stopSync = startGoodiesSync();
-    })();
+    })().catch(() => {if(active)setStartupError(true);});
     if (embedded && !initialRoute) S.stack = [{r: 'home', u: Date.now()}];
     /* order progress ticker (v24: every second) */
     const appStateSub = AppState.addEventListener('change', next => { if (next === 'active') void loadContent(); });
@@ -115,7 +139,7 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
       if (ch) {save(); emit();}
     }, 1000);
     return () => {active = false; appStateSub.remove(); clearInterval(id); stopSync?.();};
-  }, []);
+  }, [startupAttempt]);
 
   const handleBack = () => {
     const r = navBack();
@@ -141,14 +165,14 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
   }), [sheet]);
 
   const c = cur(), r = c.r;
-  useEffect(() => { if (goodiesLoaded && ['home','cats','cart','explore','search','catlist','store','product','checkout','byo','promos','favs'].includes(r)) void refreshGoodiesAccess(); }, [goodiesLoaded, r]);
+  useEffect(() => { if (goodiesLoaded && ['home', 'cats', 'cart', 'explore', 'search', 'catlist', 'store', 'product', 'checkout', 'byo', 'promos', 'flashdeals', 'favs', 'reviews', 'grouporder'].includes(r)) void refreshGoodiesAccess(); }, [goodiesLoaded, r]);
   const key = c.u + '|' + (r === 'checkout' ? S.cs : '');
   const lastKey = useRef('');
   useEffect(() => {if (key !== lastKey.current) {scroll.current?.scrollTo({y: c.sy || 0, animated: false}); lastKey.current = key;}}, [key]);
 
   let body: any;
   switch (r) {
-    case 'wantiss': body = <WantissEntry />; break;
+    case 'wantiss': body = <Home onExit={handleBack} />; break;
     case 'home': body = <Home onExit={handleBack} />; break;
     case 'cats': body = <><Bar cmsKey={"lbl.interface.categories"} title={tr('categories')} onBack={A.back} right={<Pressable accessibilityRole="button" accessibilityLabel={label("lbl.cms.3ad6a1d313d9", "Favorites")} onPress={() => A.go('favs')} hitSlop={8} style={{width: 40, height: 40, alignItems: 'center', justifyContent: 'center'}}><Icon name="heart" size={24} color={th.br} /></Pressable>} /><Cats /></>; break;
     case 'orders': body = <Orders />; break;
@@ -156,14 +180,14 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
     case 'grouporder': body = <GroupOrderPage onBack={handleBack} storeId={c.p} />; break;
     case 'explore': body = <Explore />; break;
     case 'search': body = <Search />; break;
-    case 'catlist': body = <><TopBar title={c.p === 'all' ? label('lbl.catAllStores', 'All stores') : String(require('./data/seed').CATS.find((x: any) => x.id === c.p)?.name || '')} /><CatList p={c.p} /></>; break;
+    case 'catlist': body = <><TopBar title={c.p === 'all' ? label('lbl.catAllStores', 'All stores') : catName(String(c.p || 'all'))} /><CatList p={c.p} /></>; break;
     case 'store': body = <Store id={c.p} />; break;
     case 'reviews': body = <StoreReviews id={c.p} />; break;
     case 'product': body = <Product />; break;
     case 'checkout': body = <Checkout />; break;
-    case 'help-pay-preview': body = <HelpPayPreview />; break;
+    case 'help-pay': body = <HelpPay key={S.accountId||'signed-out'} />; break;
     case 'addcard': body = <WalletAddNewCardScreen contentLabel={label} onBack={A.back} onSaved={() => {void A.refreshPaymentOptions();}} />; break;
-    case 'cardauth': body = S.cardPending ? <CardAuthentication clientSecret={S.cardPending.clientSecret} publishableKey={S.cardPending.publishableKey} onComplete={() => {void A.completeCardOrder();}} onCancel={() => {void A.cancelPendingCardOrder();}} /> : <Account r="payments" p={undefined} />; break;
+    case 'cardauth': body = S.cardPending ? <CardAuthentication clientSecret={S.cardPending.clientSecret} publishableKey={S.cardPending.publishableKey} onComplete={() => {void A.completeCardOrder();}} onCancel={() => {void A.cancelPendingCardOrder();}} /> : <Account r="payments" p={undefined} onOpenWallet={onUniversalAction?()=>onUniversalAction('wallet'):undefined} />; break;
     case 'confirm': body = <Confirm id={c.p} />; break;
     case 'track': body = <Track id={c.p} />; break;
     case 'notifs': body = <Notifs />; break;
@@ -172,11 +196,12 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
     case 'favs': body = <Favs />; break;
     case 'byo': body = <ByoScreen p={c.p} />; break;
     case 'help': body = <Help />; break;
-    default: body = <Account r={r} p={c.p} />;
+    default: body = <Account r={r} p={c.p} onOpenWallet={onUniversalAction?()=>onUniversalAction('wallet'):undefined} />;
   }
+  const startupFailure = startupError ? <View style={{padding:20}}><Ttl>{label('lbl.startupFailed', 'Goodies could not load')}</Ttl><T cmsKey={'lbl.catalogRetryHint'}>{label('lbl.catalogRetryHint', 'Check your connection and try again.')}</T><Cta cmsKey={'lbl.retry'} label={label('lbl.retry', 'Try again')} onPress={()=>setStartupAttempt(n=>n+1)} /></View> : null;
+  if (startupError) body = startupFailure;
   const accessBlocked = S.goodiesAccess?.status === 'suspended' || S.goodiesAccess?.status === 'banned';
-  const accessRoutes = ['home', 'cats', 'cart', 'explore', 'search', 'catlist', 'store', 'product', 'checkout', 'byo', 'promos', 'favs'];
-  if (accessBlocked && accessRoutes.includes(r)) {
+  if (accessBlocked && ['home', 'cats', 'cart', 'explore', 'search', 'catlist', 'store', 'product', 'checkout', 'byo', 'promos', 'flashdeals', 'favs', 'reviews', 'grouporder'].includes(r)) {
     const banned = S.goodiesAccess.status === 'banned';
     body = <View style={{padding: 20, paddingTop: 36}}>
       <Card>
@@ -207,13 +232,15 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
     onPanResponderTerminate: () => Animated.spring(cartDragX, {toValue: 0, useNativeDriver: true}).start(),
   }), [cartDragX]);
 
-  if (!goodiesLoaded && initialRoute?.startsWith('store:')) return <View style={{flex:1,backgroundColor:th.bg,alignItems:'center',justifyContent:'center',paddingHorizontal:28}} accessibilityRole="progressbar" accessibilityLabel={initialRoute?.startsWith('store:')?label("lbl.cms.6bc6c58f3cfb", "Opening store"):label("lbl.cms.a256d1f083f5", "Loading Goodies")}>
+  if (!goodiesLoaded && startupError) return <View accessibilityRole="alert" style={{flex:1,backgroundColor:th.bg}}><StatusBar barStyle={th.dark?'light-content':'dark-content'} />{startupFailure}</View>;
+  if (!goodiesLoaded && !sharedStoreEntry && (!accountHydrated || catalogueEntry)) return <View style={{flex:1,backgroundColor:th.bg}}><StatusBar barStyle={th.dark?'light-content':'dark-content'} /></View>;
+  if (!goodiesLoaded && sharedStoreEntry) return <View style={{flex:1,backgroundColor:th.bg,alignItems:'center',justifyContent:'center',paddingHorizontal:28}} accessibilityRole="progressbar" accessibilityLabel={label("lbl.cms.6bc6c58f3cfb", "Opening store")}>
     <StatusBar barStyle={th.dark?'light-content':'dark-content'} />
     <View style={{alignItems:'center',gap:16}}>
       <Image source={{uri:"https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/Goodies.PNG"}} style={{width:112,height:112}} resizeMode="contain" accessibilityLabel={label("lbl.cms.9c6764b3fb4b", "Goodies")} />
-      <Text cmsKey={"lbl.cms.9c6764b3fb4b"} style={{fontSize:20,fontWeight:'500',color:'#000000'}}>{label("lbl.cms.9c6764b3fb4b", "Goodies")}</Text>
+      <Text cmsKey={"lbl.cms.9c6764b3fb4b"} style={{fontSize:20,fontWeight:'500',color:th.dark?th.ink:'#000000'}}>{label("lbl.cms.9c6764b3fb4b", "Goodies")}</Text>
       <ActivityIndicator size="small" color="#BF008E" />
-      <Text cmsKeys={["lbl.cms.e161497dcb67","lbl.cms.2da7d46cf638"]} style={{fontSize:13,color:th.mut,textAlign:'center'}}>{initialRoute?.startsWith('store:')?label("lbl.cms.e161497dcb67", "Opening store…"):label("lbl.cms.2da7d46cf638", "Getting everything ready…")}</Text>
+      <Text cmsKey={"lbl.cms.e161497dcb67"} style={{fontSize:13,color:th.mut,textAlign:'center'}}>{label("lbl.cms.e161497dcb67", "Opening store…")}</Text>
     </View>
   </View>;
 
@@ -223,7 +250,8 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
     <KeyboardAvoidingView style={{flex: 1, backgroundColor: th.bg}} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0} {...pan.panHandlers}>
       <StatusBar barStyle={th.dark ? 'light-content' : 'dark-content'} />
       <SafeAreaView style={{flex: 1}} edges={[]}>
-        {r === 'byo' || r === 'storechat' ? <View style={{flex: 1}}>{body}</View> : <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" onScroll={e => {c.sy = e.nativeEvent.contentOffset.y;}} scrollEventThrottle={64} showsVerticalScrollIndicator={false} refreshControl={r === 'flashdeals' ? <RefreshControl refreshing={refreshing} onRefresh={() => {if (refreshing) return; setRefreshing(true); void loadContent().finally(() => setRefreshing(false));}} /> : undefined} contentContainerStyle={{paddingBottom: showTabs ? 170 : footed ? 120 : 110}}>
+        {r === 'byo' || r === 'storechat' ? <View style={{flex: 1}}>{body}</View> : <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" onScroll={e => {c.sy = e.nativeEvent.contentOffset.y;}} scrollEventThrottle={64} showsVerticalScrollIndicator={false} refreshControl={['home','cats','orders','explore','search','catlist','store','flashdeals'].includes(r) ? <RefreshControl refreshing={refreshing} onRefresh={() => {if (refreshing) return; setRefreshing(true); void Promise.all([loadContent(), refreshLiveSchedules(), refreshGoodiesOrders()]).finally(() => setRefreshing(false));}} /> : undefined} contentContainerStyle={{paddingBottom: showTabs ? 170 : footed ? 120 : 110}}>
+          {S.catalogError && ['cats','explore','search','catlist','store','product'].includes(r) ? <Card><T cmsKey={'lbl.catalogFailed'}>{label('lbl.catalogFailed', 'Could not load stores')}</T><Cta cmsKey={'lbl.retry'} ghost label={label('lbl.retry', 'Try again')} onPress={()=>void refreshLiveSchedules()} /></Card> : null}
           {body}
         </ScrollView>}
       </SafeAreaView>
@@ -276,24 +304,6 @@ function BottomNav({r, bottom}: {r: string; bottom: number}) {
       {item('home', tr('home'), 'home')}{item('cats', tr('categories'), 'grid')}
       <Pressable accessibilityLabel={tr('search')} onPress={() => A.go('search')} style={{width: 58, height: 58, borderRadius: 29, backgroundColor: th.br, alignItems: 'center', justifyContent: 'center', marginTop: -26, shadowColor: th.br, shadowOpacity: 0.4, shadowRadius: 9, shadowOffset: {width: 0, height: 8}}}><Icon name="search" size={26} color={th.navink} /></Pressable>
       {item('orders', tr('orders'), 'bag')}{item('cart', tr('cart'), 'cart')}
-    </View>
-  );
-}
-
-/* standalone demo entry only (embedded mode starts at home) */
-function WantissEntry() {
-  const th = useTheme();
-  return (
-    <View style={{padding: 16, paddingTop: 60}}>
-      <T cmsKey={"lbl.browseAuto1MQHTQ6"} size={32} weight="600" style={{fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif'}}>{label("lbl.browseAuto1MQHTQ6", "Wantiss")}</T>
-      <T cmsKey={"lbl.browseAutoXNYVOQ"} color={th.mut} style={{marginTop: 6, marginBottom: 24}}>{label("lbl.browseAutoXNYVOQ", "Your everyday super-app (demo entry screen)")}</T>
-      <Pressable onPress={() => {S.stack = [{r: 'wantiss', u: 1}, {r: 'home', u: 2}]; emit();}} style={{height: 130, borderRadius: 18, overflow: 'hidden'}}>
-        <Grad colors={['#FD802E', '#FF9F4D']} style={{flex: 1, padding: 14}}>
-          <T cmsKey={"lbl.browseAuto11P24TT"} size={22} weight="600" color="#fff">{label("lbl.browseAuto11P24TT", "Goodies")}</T><T cmsKey={"lbl.browseAuto1R48A8"} size={12} color="#fff" style={{marginTop: 3}}>{label("lbl.browseAuto1R48A8", "Food, groceries, drinks and everyday essentials")}</T>
-          <Text style={{position: 'absolute', right: 6, bottom: -4, fontSize: 62}}>🛍️</Text>
-        </Grad>
-      </Pressable>
-      <T cmsKey={"lbl.browseAuto2NONO1"} size={12.5} color={th.mut} align="center" style={{marginTop: 16}}>{label("lbl.browseAuto2NONO1", "This is a stand-in for the Wantiss home. Other services will appear here.")}</T>
     </View>
   );
 }

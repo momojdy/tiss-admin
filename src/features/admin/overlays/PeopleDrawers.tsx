@@ -1,13 +1,13 @@
+import {permissionKey} from '../state/permissionKeys';
 import { useEffect, useState } from 'react';
 import { Pressable, Switch, View } from 'react-native';
-import { bump, db, mny, TODAY, useDb } from '../state/db';
+import { adminSnapshotStatus, bump, db, mny, TODAY, useDb } from '../state/db';
 import { acs, can, effOf, expireStaff, LN, needs, nm, RIGHTS, session, staffByName } from '../state/access';
 import { liveGrantsFor } from '../state/grants';
 import { REQ, useGuard } from '../state/requirements';
 import {
-  ACC_TONE, accById, accStatus, accStatusLabel, createRole, expireAccounts, inviteEmail, liftRestriction,
-  openItems, reinstateStaff, restoreStaff, RESTRICT_REASONS, revokeStaff, saveRoleTemplate, scopeTxt, STAFF_TONE, suspendStaff,
-  svcNames, upholdBan,
+  ACC_TONE, accById, accStatus, accStatusLabel, createRole, expireAccounts, inviteCode, inviteEmail, markAppeal,
+  openItems, RESTRICT_REASONS, saveRoleTemplate, scopeTxt, STAFF_TONE, svcNames, upholdBan,
 } from '../state/people';
 import { Section } from '../ui/Card';
 import { OutlineBtn, Pill, StatusPill } from '../ui/Controls';
@@ -22,6 +22,7 @@ import { useNav } from '../shell/Nav';
 import { inviteStaff as inviteStaffBackend, setStaffStatus as setStaffStatusBackend, grantStaffPermission as grantStaffPermissionBackend, revokeStaffPermission as revokeStaffPermissionBackend, listPermissionGrants, applyAccountRestriction as applyAccountRestrictionBackend, liftAccountRestriction as liftAccountRestrictionBackend, updateAccountRestriction as updateAccountRestrictionBackend } from '../lib/adminBackend';
 import { hydrateAdminState } from '../lib/hydrateAdminState';
 import { StaffGrants } from './GrantDrawers';
+import { AdminSnapshotBoundary } from '../ui/AdminSnapshotBoundary';
 import { drawers, useReopen } from './registry';
 import type { Restriction } from '../data/types';
 
@@ -50,22 +51,22 @@ export function StaffDrawer({ id, close }: { id: string; close: () => void }) {
   const suspend = () => form({ title: 'Suspend access · ' + id, sub: 'Their role and permissions are kept; active sessions end now.',
     fields: [{ id: 'r', label: 'Reason', type: 'select', options: ['Security concern', 'Under investigation', 'Leave of absence', 'Other'], required: true }, { id: 'nt', label: 'Internal note', type: 'textarea' }, { id: 'en', label: 'Restore automatically on (optional, YYYY-MM-DD)', type: 'date' }],
     buttons: [{ label: 'Suspend access', key: 's', primary: true }],
-    onSubmit: async (_k, v) => { if (!s.userId) return 'This staff record is not linked to Supabase Auth.'; await setStaffStatusBackend(s.userId, 'suspended', [String(v.r), String(v.nt)].filter(Boolean).join(': ')); await hydrateAdminState(); reopen('staff', id); toast('Access suspended. Active sessions ended.'); } });
+    onSubmit: async (_k, v) => { if (!s.userId) return 'This staff record is not linked to a Wantiss account.'; await setStaffStatusBackend(s.userId, 'suspended', [String(v.r), String(v.nt)].filter(Boolean).join(': ')); await hydrateAdminState(); reopen('staff', id); toast('Access suspended. Active sessions ended.'); } });
   const restore = () => form({ title: 'Restore access · ' + id, sub: 'Their previous role and permissions return.',
     fields: [{ id: 'nt', label: 'Reason', type: 'textarea', required: true }], buttons: [{ label: 'Restore access', key: 's', primary: true }],
-    onSubmit: async (_k, v) => { if (!s.userId) return 'This staff record is not linked to Supabase Auth.'; await setStaffStatusBackend(s.userId, 'active', String(v.nt)); await hydrateAdminState(); reopen('staff', id); toast('Access restored'); } });
+    onSubmit: async (_k, v) => { if (!s.userId) return 'This staff record is not linked to a Wantiss account.'; await setStaffStatusBackend(s.userId, 'active', String(v.nt)); await hydrateAdminState(); reopen('staff', id); toast('Access restored'); } });
   const revoke = () => form({ title: 'Revoke all access · ' + id,
     sub: 'Removes the role and all grants, ends active sessions, and unassigns open applications. Customer records and audit history remain.',
     fields: [{ id: 'r', label: 'Reason', type: 'select', options: ['Left the company', 'Security breach', 'Role ended', 'Other'], required: true }, { id: 'nt', label: 'Internal note', type: 'textarea', required: true }, { id: 'cf', label: 'Type REVOKE to confirm', type: 'text', required: true }],
     buttons: [{ label: 'Revoke all access', key: 's', primary: true }],
-    onSubmit: async (_k, v) => { if (String(v.cf) !== 'REVOKE') return 'Type REVOKE to confirm.'; if (!s.userId) return 'This staff record is not linked to Supabase Auth.'; await setStaffStatusBackend(s.userId, 'revoked', [String(v.r), String(v.nt)].join(': ')); await hydrateAdminState(); reopen('staff', id); toast('All staff access revoked. Records kept.'); } });
+    onSubmit: async (_k, v) => { if (String(v.cf) !== 'REVOKE') return 'Type REVOKE to confirm.'; if (!s.userId) return 'This staff record is not linked to a Wantiss account.'; await setStaffStatusBackend(s.userId, 'revoked', [String(v.r), String(v.nt)].join(': ')); await hydrateAdminState(); reopen('staff', id); toast('All staff access revoked. Records kept.'); } });
   const reinstate = () => form({ title: 'Reinstate · ' + id, sub: 'Starts with the role template only; old individual grants do not return.',
     fields: [{ id: 'ro', label: 'Role template', type: 'select', options: Object.keys(db.ROLES), required: true }, { id: 'nt', label: 'Reason', type: 'textarea', required: true }],
     buttons: [{ label: 'Reinstate staff', key: 's', primary: true }],
-    onSubmit: async (_k, v) => { if (!s.userId) return 'This staff record is not linked to Supabase Auth.'; await setStaffStatusBackend(s.userId, 'active', String(v.nt) + ' · role remains server-assigned'); await hydrateAdminState(); reopen('staff', id); toast('Staff access restored.'); } });
+    onSubmit: async (_k, v) => { if (!s.userId) return 'This staff record is not linked to a Wantiss account.'; await setStaffStatusBackend(s.userId, 'active', String(v.nt) + ' · role remains server-assigned'); await hydrateAdminState(); reopen('staff', id); toast('Staff access restored.'); } });
   const resend = () => toast('Ask a Super Admin to resend the invitation after verifying the email address.');
   const cancel = () => form({ title: 'Cancel invitation', sub: id + ' will no longer be able to join.', fields: [], buttons: [{ label: 'Cancel invitation', key: 's', primary: true }],
-    onSubmit: async () => { if (!s.userId) return 'This invitation is not linked to Supabase Auth.'; await setStaffStatusBackend(s.userId, 'revoked', 'Invitation cancelled by Super Admin'); await hydrateAdminState(); reopen('staff', id); toast('Invitation cancelled'); } });
+    onSubmit: async () => { if (!s.userId) return 'This invitation is not linked to a Wantiss account.'; await setStaffStatusBackend(s.userId, 'revoked', 'Invitation cancelled by Super Admin'); await hydrateAdminState(); reopen('staff', id); toast('Invitation cancelled'); } });
 
   const P = REQ.permissions;
   let actions: React.ReactNode = null;
@@ -80,7 +81,7 @@ export function StaffDrawer({ id, close }: { id: string; close: () => void }) {
   const rows: [string, React.ReactNode][] = [
     ['Role template', s.role], ['Service scope', s.scope.length ? s.scope.join(', ') : 'All services'], ['Temporary grants', s.until ? 'Until ' + s.until : 'None'], ['Approved grants', liveG.length ? liveG.length + ' running' : 'None running'],
     ['Sign-in', 'Same Wantiss login · MFA required'],
-    ...((s.st === 'Invited' && mp ? [['Invited email', inviteEmail(id) ?? '—']] : []) as [string, string][]),
+    ...((s.st === 'Invited' && mp ? [['Invited email', inviteEmail(id) ?? '—'], ['Invitation code', inviteCode(id) ?? '—']] : []) as [string, string][]),
     ['Last active', s.last], ['Open items', String(s.st === 'Active' ? openItems(id) : 0)],
   ];
 
@@ -110,7 +111,6 @@ export function StaffDrawer({ id, close }: { id: string; close: () => void }) {
   );
 }
 
-const RIGHT_OPTS = (on: boolean) => ['From role (' + (on ? 'on' : 'off') + ')', 'Grant', 'Remove'];
 
 function EditAccessSheet({ name, onClose, onSaved }: { name: string; onClose: () => void; onSaved: () => void }) {
   const { c } = useTheme();
@@ -124,40 +124,35 @@ function EditAccessSheet({ name, onClose, onSaved }: { name: string; onClose: ()
   const [busy, setBusy] = useState(false);
 
   const permissionOptions = [...new Set([...db.SEC, ...RIGHTS])];
-  const permissionKey = (label: string) => {
-    const known: Record<string, string> = {
-      'Manage permissions': 'staff.manage',
-      'Manage content': 'content.manage',
-      'Publish content': 'content.publish',
-      'Archive content': 'content.archive',
-      'Manage assets': 'content.assets',
-      'Read audit log': 'audit.read',
-    };
-    return known[label] || label.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\\.|\\.$/g, '');
-  };
 
   const refresh = async () => {
     if (!staff?.userId) return;
     try { setGrants(await listPermissionGrants(staff.userId)); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Could not load grants.'); }
+    catch (e) { setError('Could not load grants.'); }
   };
   useEffect(() => { void refresh(); }, [staff?.userId]);
 
   const save = async () => {
-    if (!staff?.userId) return setError('This staff record is not linked to Supabase Auth.');
+    if (!staff?.userId) return setError('This staff record is not linked to a Wantiss account.');
     if (why.trim().length < 3) return setError('Enter a reason for this grant.');
+    let expiresAt:string|null=null;
+    if(until.trim()){
+      const dateText=until.trim(),date=new Date(dateText+'T23:59:59');
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(until.trim())||!Number.isFinite(date.getTime())||date.getFullYear()!==Number(dateText.slice(0,4))||date.getMonth()+1!==Number(dateText.slice(5,7))||date.getDate()!==Number(dateText.slice(8,10)))return setError('Enter a valid expiration date (YYYY-MM-DD).');
+      expiresAt=date.toISOString();
+    }
     setBusy(true); setError('');
     try {
       await grantStaffPermissionBackend({
         userId: staff.userId, permissionKey: permissionKey(permission),
         level: level as 'view' | 'edit' | 'manage', reason: why.trim(),
-        expiresAt: until.trim() ? new Date(until + 'T23:59:59').toISOString() : null,
+        expiresAt,
       });
       setWhy(''); setUntil('');
       await refresh();
       onSaved();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not grant access.');
+      setError('Could not grant access.');
     } finally { setBusy(false); }
   };
 
@@ -167,13 +162,13 @@ function EditAccessSheet({ name, onClose, onSaved }: { name: string; onClose: ()
       await revokeStaffPermissionBackend(grantId, 'Revoked by Super Admin from staff access editor');
       await refresh();
       onSaved();
-    } catch (e) { setError(e instanceof Error ? e.message : 'Could not revoke access.'); }
+    } catch (e) { setError('Could not revoke access.'); }
     finally { setBusy(false); }
   };
 
   return (
     <DialogCard title={'Individual access · ' + name} onClose={onClose} maxHeight="94%">
-      <Txt size={12} mut lh={1.4}>Server checks enforce grants; expired or revoked grants no longer authorize access.</Txt>
+      <Txt size={12} mut lh={1.4}>Expired or revoked grants no longer allow access.</Txt>
       <Field spec={{ id: 'permission', label: 'Feature or permission', type: 'select', options: permissionOptions }} value={permission} onChange={(v) => setPermission(String(v))} />
       <Field spec={{ id: 'level', label: 'Access level', type: 'select', options: ['view', 'edit', 'manage'] }} value={level} onChange={(v) => setLevel(String(v))} />
       <Field spec={{ id: 'until', label: 'Expires on (optional, YYYY-MM-DD)', type: 'date' }} value={until} onChange={(v) => setUntil(String(v))} />
@@ -200,7 +195,7 @@ export function useInvite() {
   const { closeAll } = useOverlay();
   return () => form({
     title: 'Invite staff',
-    sub: 'Invitation email is sent through the protected server workflow; permissions still govern access.',
+    sub: 'Invited staff receive only the access granted to their account.',
     fields: [
       { id: 'n', label: 'Name', type: 'text', required: true },
       { id: 'e', label: 'Work email', type: 'email', required: true },
@@ -226,10 +221,9 @@ export function useRoleEditor() {
     form({ title: 'Role template · ' + role, sub: role === 'Super Admin' ? 'Super Admin always keeps full access.' : 'Applies immediately to everyone with this role who has no personal override.',
       fields: [...db.SEC.map((s, i) => ({ id: 'p' + i, label: s, type: 'select' as const, options: db.LV, value: db.LV[p[i]] })), ...RIGHTS.map((x, i) => ({ id: 'x' + i, label: x, type: 'check' as const, value: rg.includes(x) }))],
       buttons: [{ label: 'Save template', key: 's', primary: true }],
-      onSubmit: (_k, v) => {
+      onSubmit: (_k, _v) => {
         if (!can(needs('Manage permissions'))) return 'This needs the “Manage permissions” right.';
-        saveRoleTemplate(role, db.SEC.map((_s, i) => db.LV.indexOf(String(v['p' + i]))), RIGHTS.filter((_x, i) => !!v['x' + i]));
-        closeAll(); bump(); toast('Template saved');
+        return 'Role-template publishing is not connected to server-authorized permissions. No changes were made.';
       } });
   };
 }
@@ -241,7 +235,10 @@ export function useNewRole() {
   return () => form({ title: 'New role template',
     fields: [{ id: 'n', label: 'Role name', type: 'text', required: true }, { id: 'b', label: 'Start from', type: 'select', options: Object.keys(db.ROLES), required: true }],
     buttons: [{ label: 'Create', key: 's', primary: true }],
-    onSubmit: (_k, v) => { if (!can(needs('Manage permissions'))) return 'This needs the “Manage permissions” right.'; const er = createRole(String(v.n), String(v.b)); if (er) return er; closeAll(); bump(); toast('Role created. Edit its access next.'); } });
+    onSubmit: (_k, _v) => {
+      if (!can(needs('Manage permissions'))) return 'This needs the “Manage permissions” right.';
+      return 'Role creation is unavailable until it can be persisted with server-enforced permissions. No role was created.';
+    } });
 }
 
 export function AccountDrawer({ id, close }: { id: string; close: () => void }) {
@@ -254,6 +251,7 @@ export function AccountDrawer({ id, close }: { id: string; close: () => void }) 
   const reopen = useReopen();
   const { closeAll } = useOverlay();
   const { c } = useTheme();
+  if (adminSnapshotStatus.restrictions === 'loading' || adminSnapshotStatus.restrictions === 'error') return <DrawerBody title="Account restrictions" onClose={close}><AdminSnapshotBoundary domain="restrictions" /></DrawerBody>;
   if (!a) return null;
   const s = accStatus(a);
   const canSusp = can(...REQ.pause), canBan = can(...REQ.ban);
@@ -281,7 +279,7 @@ export function AccountDrawer({ id, close }: { id: string; close: () => void }) 
       onSubmit: async (_k, v) => {
         if (!(ban ? canBan : canSusp)) return 'You do not have permission for this action.';
         if (ban && String(v.cf ?? '') !== 'BAN') return 'Type BAN in capitals to confirm.';
-        if (!a.id) return 'This account is not linked to a Supabase user.';
+        if (!a.id) return 'This record is not linked to a Wantiss account.';
         const start = String(v.st || '');
         const end = String(v.en ?? '');
         if (!start || (!ban && end && end < start)) return 'The restriction dates are invalid.';
@@ -302,7 +300,7 @@ export function AccountDrawer({ id, close }: { id: string; close: () => void }) 
   const restrictGoodies = (kind: 'Suspension' | 'Ban') => {
     const ban = kind === 'Ban';
     if (!(ban ? canBan : canSusp)) { toast('You do not have permission for this action.'); return; }
-    if (!a.id) { toast('This customer is not linked to a Supabase user.'); return; }
+    if (!a.id) { toast('This customer record is not linked to a Wantiss account.'); return; }
     form({
       title: ban ? 'Permanently ban from Goodies · ' + a.n : 'Suspend Goodies access · ' + a.n,
       sub: ban ? 'This permanently blocks this customer from Goodies only. Their Wantiss account, wallet, other features and existing order history remain.' : 'This pauses Goodies only. Their Wantiss account, wallet, other features and existing order history remain.',
@@ -360,7 +358,13 @@ export function AccountDrawer({ id, close }: { id: string; close: () => void }) 
       } catch (e) { return e instanceof Error ? e.message : 'The suspension could not be updated.'; }
     } });
   const uphold = () => form({ title: 'Uphold ban · ' + a.n, sub: 'The ban stays in force and the appeal is closed.', fields: [{ id: 'nt', label: 'Decision note', type: 'textarea', required: true }],
-    buttons: [{ label: 'Uphold ban', key: 's', primary: true }], onSubmit: (_k, x) => { upholdBan(a, String(x.nt)); done('Ban upheld'); } });
+    buttons: [{ label: 'Uphold ban', key: 's', primary: true }], onSubmit: async (_k, x) => { try { await upholdBan(a, String(x.nt)); await hydrateAdminState(); done('Ban upheld'); } catch(error) { return error instanceof Error ? error.message : 'Could not save the appeal decision.'; } } });
+
+  const receiveAppeal = () => form({title: 'Record appeal · ' + a.n, fields: [{id:'note',label:'Appeal details',type:'textarea',required:true}],
+    buttons: [{label:'Record appeal',key:'save',primary:true}], onSubmit: async (_key, values) => {
+      try {await markAppeal(a, String(values.note)); await hydrateAdminState(); done('Appeal recorded for review.');}
+      catch(error) {return error instanceof Error ? error.message : 'Could not record the appeal.';}
+    }});
 
   const what = a.type === 'Customer'
     ? (s === 'Active' ? 'No restrictions.' : 'New purchases and bookings are blocked for the scope shown. Sessions are revoked for a full-account restriction. Wallet funds and order history are kept.')
@@ -373,6 +377,7 @@ export function AccountDrawer({ id, close }: { id: string; close: () => void }) 
       {a.type === 'Customer' && canSusp ? <OutlineBtn onPress={() => restrictGoodies('Suspension')}>Suspend Goodies access</OutlineBtn> : null}
       {a.type === 'Customer' && canBan ? <OutlineBtn onPress={() => restrictGoodies('Ban')}>Permanently ban from Goodies</OutlineBtn> : null}
       {canBan ? <OutlineBtn onPress={ban}>Ban account</OutlineBtn> : <Txt size={9.5} mut style={{ marginBottom: 6 }}>Ban: Super Admin only</Txt>}
+      {s === 'Banned' && canBan ? <OutlineBtn onPress={receiveAppeal}>Mark appeal received</OutlineBtn> : null}
       {s === 'In review' && canBan ? <OutlineBtn onPress={uphold}>Uphold ban</OutlineBtn> : null}
     </>
   );

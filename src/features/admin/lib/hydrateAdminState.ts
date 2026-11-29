@@ -1,6 +1,7 @@
 import { loadAdminDomain, listStaff, listAccountRestrictions } from './adminBackend';
 import { supabase } from './supabase';
-import { db, bump, setDataMode } from '../state/db';
+import { adminSnapshotStatus, db, bump, setDataMode, type AdminSnapshotDomain } from '../state/db';
+import { session } from '../state/access';
 import { GRANTS, REQUESTS } from '../state/grants';
 import type { Account, Application, ServiceRow, StaffMember, SupportCase, Transaction } from '../data/types';
 
@@ -35,18 +36,44 @@ function clearDemoRecords() {
   db.PSUB = []; db.CSUBS = []; db.GM = []; db.GD = []; db.GN = [];
 }
 
+// A slow or unavailable optional snapshot must not trap a staff member on sign-in.
+const SNAPSHOT_TIMEOUT_MS = 12000;
+async function snapshotWithDeadline<T>(task: PromiseLike<T> | Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      Promise.resolve(task),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Admin snapshot timed out')), SNAPSHOT_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+let hydrationGeneration = 0;
 export async function hydrateAdminState() {
+  const request = ++hydrationGeneration, owner = session.userId;
+  const failed = new Set<AdminSnapshotDomain>();
+  const scoped = async <T,>(domain: AdminSnapshotDomain, load: () => Promise<T[]>): Promise<T[]> => {
+    try { const rows = await snapshotWithDeadline(load()); if (!Array.isArray(rows)) throw new Error('Snapshot unavailable'); return rows; }
+    catch { failed.add(domain); return []; }
+  };
   clearDemoRecords();
+  for (const domain of Object.keys(adminSnapshotStatus) as AdminSnapshotDomain[]) adminSnapshotStatus[domain] = 'loading';
+  bump();
   const [applications, businesses, transactions, profiles, support, staff, audit, restrictions] = await Promise.all([
-    loadAdminDomain('operations').catch(() => []),
-    loadAdminDomain('ecosystem').catch(() => []),
-    loadAdminDomain('finance').catch(() => []),
-    loadAdminDomain('people').catch(() => []),
-    loadAdminDomain('support').catch(() => []),
-    listStaff().catch(() => []),
-    supabase.rpc('wantiss_admin_audit_read').then(({ data, error }) => error ? [] : (data || [])),
-    listAccountRestrictions().catch(() => []),
+    scoped('operations', () => loadAdminDomain('operations')),
+    scoped('ecosystem', () => loadAdminDomain('ecosystem')),
+    snapshotWithDeadline(loadAdminDomain('finance')).catch(() => []),
+    snapshotWithDeadline(loadAdminDomain('people')).catch(() => []),
+    snapshotWithDeadline(loadAdminDomain('support')).catch(() => []),
+    snapshotWithDeadline(listStaff()).catch(() => []),
+    snapshotWithDeadline(supabase.rpc('wantiss_admin_audit_read')).then(({ data, error }) => error ? [] : (data || [])).catch(() => []),
+    scoped('restrictions', listAccountRestrictions),
   ]);
+  if (request !== hydrationGeneration || owner !== session.userId) return;
+  for (const domain of Object.keys(adminSnapshotStatus) as AdminSnapshotDomain[]) adminSnapshotStatus[domain] = failed.has(domain) ? 'error' : 'ready';
 
   db.APPS = applications.map((x): Application => ({
     id: str(x.id), userId: str(x.user_id), businessId: str(x.business_id), n: str(x.business_name), s: normalizedStatus(x.status), st: applicationStage(x.status),
@@ -84,6 +111,7 @@ export async function hydrateAdminState() {
       start: r.starts_at.slice(0, 10), end: r.ends_at ? r.ends_at.slice(0, 10) : '',
       by: r.created_by, notified: r.notify_user ? 1 : 0,
     }));
+    account.appeal = restrictions.some(r => r.target_user_id === account.id && r.kind === 'Ban' && r.scope === 'all' && r.appeal_status === 'open') ? 1 : 0;
     account.paused = account.r.some(r => r.kind === 'Suspension' && (r.scope === 'all' || r.scope === 'Entire Wantiss account')) ? 1 : 0;
   });
 

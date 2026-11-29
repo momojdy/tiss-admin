@@ -1,14 +1,15 @@
 import {Sel,BSel,AddChip,useAssetSelectionContext} from '../editContext';
 import {EditableNativeText as Text} from '../EditableNativeText';
+import {CUSTOMER_NOTIFICATION_FILTER} from '../notifications';
 import React, {useEffect, useRef, useState} from 'react';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {View, Text as UnusedNativeText, Pressable, ScrollView, TextInput, useWindowDimensions, RefreshControl, Image} from 'react-native';
 import {Icon} from '../components/Icon';
 import {T, Mut, Grad, Circ, Bar, Sh, Rail, Chip, Chips, Cta, Card, Row, Badge, Ttl, Empty, Tile, bgIdx, useTheme, heartBtn} from '../components/ui';
 import {Dish, VCard, StoreCard, ItemRow} from '../components/cards';
-import {S, ST, STB, IT, DEALS, PR, money, addr, cnt, unread, first, filt, FCH, emit, save, toast, ui, refreshStoreDistances} from '../store';
-import {categories, catName, label, promoCards, deals, dealEnd, coupons, modes, stripeColor, loadContent, onContent, hasContent} from '../content';
-import {go, tab, back, browse, setFilter, setSub, clearFilters, usePromo as applyPromo, openNotif, readAll, heart} from '../actions';
+import {S, ST, STB, IT, DEALS, PR, money, addr, cnt, unread, first, filt, FCH, emit, save, toast, ui, refreshLiveSchedules, refreshStoreDistances} from '../store';
+import {categories, catName, label, promoCards, deals, dealEnd, coupons, modes, stripeColor, loadContent, onContent, hasContent, contentStatus} from '../content';
+import {go, tab, back, browse, setFilter, setSub, clearFilters, usePromo as applyPromo, openNotif, readAll, heart, openProduct} from '../actions';
 import {byoNames} from '../builders/engine';
 import {fetchGoodiesOrderForNotification} from '../serverSync';
 import {t as tr, tx} from '../i18n';
@@ -24,12 +25,18 @@ function CachedContentImage({uri, style, contentFit = 'contain', onFail,onTouchE
   const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => { setFailed(false); setRetried(false); setReloadKey(0); }, [uri]);
   if (failed) return null;
-  return <Image onTouchEnd={onTouchEnd} {...{onClick}} key={uri + ':' + reloadKey} source={{uri}} style={style} resizeMode={contentFit}
-    onError={() => {
+  // Retry the actual image request with a fresh URL. Reloading CMS metadata
+  // does not invalidate React Native's cached failed image response.
+  const imageUri = reloadKey ? uri + (uri.includes('?') ? '&' : '?') + 'retry=' + reloadKey : uri;
+  return <Image key={imageUri} source={{uri: imageUri}} style={style} resizeMode={contentFit}
+    onError={(event) => {
       if (!retried) {
         setRetried(true);
-        void loadContent().finally(() => setReloadKey(value => value + 1));
-      } else { setFailed(true); onFail?.(); }
+        setReloadKey(value => value + 1);
+      } else {
+        console.warn('Goodies published image failed to render', event.nativeEvent?.error);
+        setFailed(true); onFail?.();
+      }
     }} />;
 }
 function Mode({contentId,title, sub, emoji, image, onPress, grad, bg, fg, small}: any) {
@@ -60,8 +67,8 @@ function CategoryTile({category, onPress}: {category: {id:string; name:any; emoj
   return (
     <Pressable onPress={onPress} style={{width:68,alignItems:'center'}}>
       {category.art && !failed
-        ? <CachedContentImage onTouchEnd={assetSelection({kind:'category',id:category.id,field:'art'})} {...{onClick:assetSelection({kind:'category',id:category.id,field:'art'})}} uri={category.art} style={{width:42,height:42}} onFail={() => setFailed(true)} />
-        : <View style={{width:42,height:42,alignItems:'center',justifyContent:'center'}}><Text onPress={assetSelection({kind:'category',id:category.id,field:'art'})} {...{onClick:assetSelection({kind:'category',id:category.id,field:'art'})}} style={{fontSize:30}}>{category.emoji}</Text></View>}
+        ? <CachedContentImage onTouchEnd={assetSelection({kind:'category',id:category.id,field:'art'})} {...{onClick:assetSelection({kind:'category',id:category.id,field:'art'})}} uri={category.art} style={{width:46,height:46}} onFail={() => setFailed(true)} />
+        : <View style={{width:46,height:46,alignItems:'center',justifyContent:'center'}}><Text onPress={assetSelection({kind:'category',id:category.id,field:'art'})} {...{onClick:assetSelection({kind:'category',id:category.id,field:'art'})}} style={{fontSize:30}}>{category.emoji}</Text></View>}
       <T contentTarget={{kind:'category',id:category.id,field:'title'}} size={11.5} weight="600" align="center" style={{marginTop:6,lineHeight:14}}>{tx(category.name)}</T>
     </Pressable>
   );
@@ -77,13 +84,18 @@ function promoGradient(kind: string): [string, string] {
   return [kind, '#' + lighter.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase()];
 }
 
-function PromoCard({contentId,kind, title, sub, btn, emoji, image, target}: {contentId?:string;kind: string; title: string; sub: string; btn: string; emoji: string; image?: string | null; target?: string}) {
+function PromoCard({contentId,id, kind, title, sub, btn, emoji, image, target}: {contentId?:string;id: string; kind: string; title: string; sub: string; btn: string; emoji: string; image?: string | null; target?: string}) {
   const assetSelection=useAssetSelectionContext();
   const [imageFailed, setImageFailed] = useState(false);
   const gradient = promoGradient(kind);
   useEffect(() => setImageFailed(false), [image]);
   return (
-    <Pressable onPress={() => ui.sheet({kind: 'promo', p: kind === 'plum' ? 'free' : kind === 'orange' ? 'points' : 'produce', custom: {title, sub, btn, emoji, target}})}>
+    <Pressable onPress={() => {
+      // A CMS color is visual styling, never a promotion identifier or destination.
+      const preset = id === 'promo.free-delivery' ? 'free' : id === 'promo.double-points' ? 'points' : id === 'promo.fresh-produce' ? 'produce' : 'produce';
+      const fallback = id === 'promo.free-delivery' ? 'category:restaurants' : id === 'promo.double-points' ? 'category:all' : id === 'promo.fresh-produce' ? 'category:produce' : 'screen:promos';
+      ui.sheet({kind: 'promo', p: preset, custom: {title, sub, btn, emoji, target: target?.trim() || fallback}});
+    }}>
       <Grad colors={gradient} angle={110} style={{width: 300, height: 124, borderRadius: 18, padding: 12, overflow: 'hidden'}}>
         <T contentTarget={contentId?{kind:'promo',id:contentId,field:'title'}:undefined} size={18} weight="600" color="#fff" lines={2} style={{width: 170, lineHeight: 21}}>{title}</T>
         <T contentTarget={contentId?{kind:'promo',id:contentId,field:'sub'}:undefined} size={11.5} color="#fff" lines={2} style={{marginTop: 3, width: 170, lineHeight: 14, opacity: 0.92}}>{sub}</T>
@@ -123,7 +135,7 @@ export function Home({onExit}: {onExit?: () => void}) {
     if (urls.length) void Promise.all(urls.map(url => Image.prefetch(url).catch(() => false)));
   }, [contentReady]);
   useEffect(() => {
-    if (S.f !== 'near' || !address?.t) return;
+    if (!address?.t) return;
     void refreshStoreDistances(ST.filter(store => store.live).map(store => store.id), address).catch(() => null);
   }, [S.f, address?.id, address?.t, address?.apt, address?.inst, address?.city, address?.department, address?.country]);
   const seen: any = {}, os = S.orders.filter((o: any) => {if (seen[o.sid]) return false; seen[o.sid] = 1; return true;}).slice(0, 6);
@@ -140,6 +152,8 @@ export function Home({onExit}: {onExit?: () => void}) {
         </Pressable>
       </View>
       </View>
+      {contentStatus==='error' && !hasContent() ? <Empty title={label('lbl.contentLoadFailed','Goodies content is temporarily unavailable')} text={label('lbl.contentRetryHint','Check your connection and try again.')} button={label('lbl.retry','Try again')} onPress={()=>void loadContent()} /> : null}
+      {S.catalogError ? <Empty title={label('lbl.catalogFailed', 'Could not load stores')} text={label('lbl.catalogRetryHint', 'Check your connection and try again.')} button={label('lbl.retry', 'Try again')} onPress={() => void refreshLiveSchedules()} /> : null}
       <Pressable onPress={() => go('search')} style={{marginTop: 14, marginHorizontal: 16, height: 48, borderRadius: 24, backgroundColor: th.soft, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16}}>
         <Icon name="search" size={18} color={th.mut} /><T cmsKey={'lbl.search'} size={14.5} color={th.mut}>{label('lbl.search', tr('searchPh'))}</T>
       </Pressable>
@@ -154,7 +168,7 @@ export function Home({onExit}: {onExit?: () => void}) {
         {contentReady ? <Rail gap={14}>{cats.map(c => <CategoryTile key={c.id} category={c} onPress={() => go('catlist', c.id)} />)}</Rail> : <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:10,paddingHorizontal:16}}>{Array.from({length:6},(_,i)=><View key={i} style={{width:68,alignItems:'center'}}><View style={{width:42,height:42,borderRadius:24,backgroundColor:th.soft}}/><View style={{width:42,height:7,borderRadius:4,backgroundColor:th.soft,marginTop:7}}/></View>)}</ScrollView>}
       </View>
       <View style={{marginTop: 20}}>
-        {contentReady ? <Rail>{pc ? pc.filter(x => !x.newOnly || first()).map(x => <PromoCard contentId={x.id} key={x.id} kind={x.color} title={x.title} sub={x.sub} btn={x.btn} emoji={x.emoji} image={x.image} target={x.target} />) : null}</Rail> : <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:12,paddingHorizontal:16}}>{[0,1].map(i=><View key={i} style={{width:300,height:124,borderRadius:18,backgroundColor:th.soft}}/>)}</ScrollView>}
+        {contentReady ? <Rail>{pc ? pc.filter(x => !x.newOnly || first()).map(x => <PromoCard contentId={x.id} key={x.id} id={x.id} kind={x.color} title={x.title} sub={x.sub} btn={x.btn} emoji={x.emoji} image={x.image} target={x.target} />) : null}</Rail> : <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:12,paddingHorizontal:16}}>{[0,1].map(i=><View key={i} style={{width:300,height:124,borderRadius:18,backgroundColor:th.soft}}/>)}</ScrollView>}
       </View>
       <View style={{paddingHorizontal: 16, marginTop: 10}}>
         <Pressable onPress={() => go('promos')} style={{flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderWidth: 0.5, borderColor: th.line, borderRadius: 16}}>
@@ -260,7 +274,7 @@ export function Cats() {
     <View style={{paddingHorizontal: 16}}><View style={{flexDirection: 'row', flexWrap: 'wrap', rowGap: 18, columnGap: 8}}>
       {all.map(c => (
         <Pressable key={c.id} onPress={() => go('catlist', c.id)} style={{width: w, alignItems: 'center'}}>
-          {c.art ? <CachedContentImage uri={c.art} style={{width: 42, height: 42}} /> : <Text style={{fontSize: 30}}>{c.e}</Text>}
+          {c.art ? <CachedContentImage uri={c.art} style={{width: 46, height: 46}} /> : <Text style={{fontSize: 30}}>{c.e}</Text>}
           <T size={11.5} weight="600" align="center" style={{marginTop: 6, lineHeight: 14}}>{c.n}</T>
         </Pressable>
       ))}
@@ -281,9 +295,9 @@ export function CatList({p}: {p: string}) {
   return (
     <View>
       <View style={{paddingHorizontal: 16}}>
-        <View style={{marginBottom: 12}}><Mode grad small={false} title={p === 'all' ? label('lbl.catEverythingNear', 'Everything near you') : cname(p)} sub={(l.length === 1 ? label('lbl.catStoreOne', '{n} store') : label('lbl.catStoreMany', '{n} stores')).replace('{n}', String(l.length)) + ' · ' + label('lbl.catProducts', '{n} products').replace('{n}', String(its.length))} emoji={c ? c.emoji : '🏪'} onPress={() => {}} /></View>
+        <View style={{marginBottom: 12}}><Mode grad small={false} title={p === 'all' ? label('lbl.catEverythingNear', 'Everything near you') : cname(p)} sub={(l.length === 1 ? label('lbl.catStoreOne', '{n} store') : label('lbl.catStoreMany', '{n} stores')).replace('{n}', String(l.length)) + ' · ' + label('lbl.catProducts', '{n} products').replace('{n}', String(its.length))} emoji={c ? c.emoji : '🏪'} onPress={() => go('search')} /></View>
       </View>
-      {p !== 'all' && kinds.length > 1 ? (<><T cmsKey={'lbl.browseSubcategories'} size={12.5} weight="600" color={th.mut} style={{paddingHorizontal: 16, paddingBottom: 6}}>{label('lbl.browseSubcategories', 'SUBCATEGORIES')}</T><Chips list={[['', 'All'], ...kinds.map(k => [k, k] as [string, string])]} on={S.sub} onPick={setSub} /></>) : null}
+      {p !== 'all' && kinds.length > 1 ? (<><T cmsKey={'lbl.browseSubcategories'} size={12.5} weight="600" color={th.mut} style={{paddingHorizontal: 16, paddingBottom: 6}}>{label('lbl.browseSubcategories', 'SUBCATEGORIES')}</T><Chips list={[['', label('lbl.filterAll', 'All')], ...kinds.map(k => [k, k] as [string, string])]} on={S.sub} onPick={setSub} /></>) : null}
       <Chips list={FCH} on={S.f} onPick={setFilter} />
       {l.length ? (<>
         {l.length > 1 ? (<><Sh cmsKey={'lbl.browseFeaturedVendors'} title={label('lbl.browseFeaturedVendors', 'Featured vendors')} /><Rail>{l.slice().sort((a, b) => b.r - a.r).slice(0, 4).map(s => <VCard key={s.id} s={s} />)}</Rail></>) : null}
@@ -343,8 +357,8 @@ export function Search() {
                 <Tile e={s.e} bg={s.bg} />
                 <View style={{flex: 1, minWidth: 0}}><View style={{flexDirection: 'row', gap: 6, alignItems: 'center', flexWrap: 'wrap'}}><T weight="600">{s.n}</T>{!s.open ? <Badge cmsKey={"lbl.interface.closed"} red label={tr('closed')} /> : null}</View><T cmsKeys={["lbl.cms.29ce74d8129d",'lbl.cardNewStore']} size={13} color={th.mut}>{s.k} · {s.eta} {label("lbl.cms.29ce74d8129d", "min · ")}{s.rv > 0 ? '★ ' + s.r.toFixed(1) : label('lbl.cardNewStore', 'New store')}</T></View>
               </Pressable>
-              {heartBtn(s.id, S.fav.indexOf(s.id) > -1, () => heart(s.id), S.fav.indexOf(s.id) > -1 ? 'Remove ' + s.n + ' from favorites' : 'Save ' + s.n + ' to favorites')}
-              <Pressable accessibilityRole="link" accessibilityLabel={label("lbl.cms.22d1e84f1755", "Open ") + s.n} onPress={() => {if (q) rec(r.q.trim()); go('store', s.id);}}><Icon name="chevR" size={16} color={th.ink} /></Pressable>
+              {heartBtn(s.id, S.fav.indexOf(s.id) > -1, () => heart(s.id), S.fav.indexOf(s.id) > -1 ? label('lbl.a11yRemoveStoreFavorite', 'Remove {store}').replace('{store}', s.n) + label("lbl.page.screens.Browse.a9d3b30ba1", " from favorites") : label('lbl.a11ySaveStoreFavorite', 'Save {store}').replace('{store}', s.n) + label("lbl.page.screens.Browse.1280456fb9", " to favorites"))}
+              <Pressable accessibilityRole="link" accessibilityLabel={label('lbl.a11yOpenStore', 'Open {store}').replace('{store}', s.n)} onPress={() => {if (q) rec(r.q.trim()); go('store', s.id);}}><Icon name="chevR" size={16} color={th.ink} /></Pressable>
             </View>))}</>) : null}
           {is.length ? (<><Ttl>{label("lbl.browseAuto100SEII", "Products")}</Ttl>{is.map(i => <ItemRow key={i.id} i={i} />)}</>) : null}
         </View>
@@ -414,21 +428,37 @@ export function Notifs() {
   const serverLoadId = useRef(0);
   const serverMounted = useRef(false);
   const serverUserId = useRef<string | null>(null);
-  const loadServer = async () => {
-    const requestId = ++serverLoadId.current;
-    const {data: auth} = await supabase.auth.getUser();
-    if (!serverMounted.current || requestId !== serverLoadId.current) return;
-    if (!auth.user) { serverUserId.current = null; setServerItems([]); return; }
-    if (serverUserId.current && serverUserId.current !== auth.user.id) return;
-    serverUserId.current = auth.user.id;
-    const {data, error} = await supabase.from('notifications')
-      .select('id,title,body,read,metadata,created_at,notification_type,feature_name,destination')
-      .eq('user_id', auth.user.id).ilike('feature_name', 'goodies').or('notification_type.is.null,notification_type.not.like.goodies_ingredient_%')
-      .order('created_at', {ascending: false}).limit(50);
-    if (!serverMounted.current || requestId !== serverLoadId.current || serverUserId.current !== auth.user.id) return;
-    if (error) { setServerError(friendlyError(error, label("lbl.cms.ce2855382c78", "Something went wrong. Please try again."))); return; }
-    setServerItems((data || []).map((n: any) => ({...n, server: true, t: n.title || label('lbl.notifDefaultTitle', 'Goodies update'), d: n.body || '', u: !n.read, r: n.notification_type === 'store_message' ? 'chat' : String(n.destination || '').toLowerCase().includes('order') ? 'track' : 'other', p: n.metadata?.order_id || n.metadata?.order_code || ''})));
-    setServerError('');
+  const [serverLoading,setServerLoading]=useState(true),[serverPaging,setServerPaging]=useState(false),[serverHasMore,setServerHasMore]=useState(false);
+  const serverRows=useRef<any[]>([]),serverBusy=useRef(false),serverRefreshQueued=useRef(false);
+  const loadServer = async (append=false) => {
+    if(serverBusy.current){if(!append)serverRefreshQueued.current=true;return;}
+    serverBusy.current=true;
+    const requestId = ++serverLoadId.current,owner=S.accountId;
+    if(append)setServerPaging(true);else setServerLoading(true);
+    try{
+      const {data: auth,error:authError} = await supabase.auth.getUser();
+      if(authError&&authError.name!=='AuthSessionMissingError')throw authError;
+      if (!serverMounted.current || requestId !== serverLoadId.current || S.accountId!==owner) return;
+      if (!auth.user) {serverRows.current=[];serverUserId.current=null;setServerItems([]);setServerHasMore(false);return;}
+      if(auth.user.id!==owner||serverUserId.current&&serverUserId.current!==auth.user.id)return;
+      serverUserId.current = auth.user.id;
+      const offset=append?serverRows.current.length:0;
+      const {data, error} = await supabase.from('notifications')
+        .select('id,title,body,read,metadata,created_at,notification_type,feature_name,destination')
+        .eq('user_id', auth.user.id).ilike('feature_name', 'goodies').or(CUSTOMER_NOTIFICATION_FILTER)
+        .order('created_at', {ascending: false}).order('id',{ascending:false}).range(offset,offset+49);
+      if (!serverMounted.current || requestId !== serverLoadId.current || serverUserId.current !== auth.user.id || S.accountId!==owner) return;
+      if(error)throw error;
+      if(!Array.isArray(data))throw new Error('Notifications unavailable');
+      const rows=data.map((n: any) => ({...n, server: true, t: n.title || label('lbl.notifDefaultTitle', 'Goodies update'), d: n.body || '', u: !n.read, r: n.notification_type === 'store_message' ? 'chat' : String(n.destination || '').toLowerCase().includes('order') ? 'track' : 'other', p: n.metadata?.order_id || n.metadata?.order_code || ''}));
+      serverRows.current=append?[...serverRows.current,...rows.filter((n:any)=>!serverRows.current.some((old:any)=>old.id===n.id))]:rows;
+      setServerItems(serverRows.current);setServerHasMore(data.length===50);setServerError('');
+    }catch(error){if(serverMounted.current&&requestId===serverLoadId.current&&S.accountId===owner)setServerError(friendlyError(error,label("lbl.cms.ce2855382c78", "Something went wrong. Please try again.")));}
+    finally{
+      serverBusy.current=false;
+      if(serverMounted.current&&S.accountId===owner){setServerLoading(false);setServerPaging(false);}
+      if(serverRefreshQueued.current&&serverMounted.current){serverRefreshQueued.current=false;void loadServer();}
+    }
   };
   useEffect(() => {
     let active = true;
@@ -441,8 +471,9 @@ export function Notifs() {
       if (channel && serverUserId.current === userId) { void loadServer(); return; }
       if (channel) { void supabase.removeChannel(channel); channel = undefined; }
       serverLoadId.current++;
+      if(serverUserId.current!==userId){serverRows.current=[];setServerItems([]);setServerHasMore(false);setServerError('');}
       serverUserId.current = userId;
-      if (!userId) { setServerItems([]); setServerError(''); return; }
+      if (!userId) { setServerItems([]); setServerError('');setServerLoading(false);setServerPaging(false);return; }
       void loadServer();
       channel = supabase.channel('goodies-notifications-' + userId)
         .on('postgres_changes', {event: '*', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + userId}, () => { void loadServer(); })
@@ -457,7 +488,7 @@ export function Notifs() {
     const initialAuthEpoch = authEpoch;
     void supabase.auth.getSession().then(({data}) => {
       if (active && initialAuthEpoch === authEpoch) connect(data.session?.user?.id || null);
-    }).catch(() => {});
+    }).catch(() => {if(active){setServerLoading(false);setServerError(label("lbl.cms.ce2855382c78", "Something went wrong. Please try again."));}});
     return () => {
       active = false;
       serverMounted.current = false;
@@ -467,46 +498,55 @@ export function Notifs() {
       if (channel) void supabase.removeChannel(channel);
     };
   }, []);
-  const localItems = S.notifs.filter((n: any) => !serverItems.some((s: any) => String(s.t) === String(n.t) && String(s.d) === String(n.d)));
-  const items = [...serverItems, ...localItems];
+  const visibleServerItems=serverUserId.current===S.accountId?serverItems:[];
+  const localItems = S.notifs.filter((n: any) => !visibleServerItems.some((s: any) => String(s.t) === String(n.t) && String(s.d) === String(n.d)));
+  const items = [...visibleServerItems, ...localItems];
   const markAll = async () => {
-    readAll();
-    const {data: auth} = await supabase.auth.getUser();
-    if (auth.user) {
+    const owner=S.accountId;readAll();
+    try{
+      const {data: auth,error:authError} = await supabase.auth.getUser();if(authError)throw authError;
+      if(!auth.user||auth.user.id!==owner||S.accountId!==owner)return;
       const {error} = await supabase.from('notifications').update({read: true})
-        .eq('user_id', auth.user.id).ilike('feature_name', 'goodies').or('notification_type.is.null,notification_type.not.like.goodies_ingredient_%').eq('read', false);
-      if (error) setServerError(friendlyError(error, label("lbl.cms.ce2855382c78", "Something went wrong. Please try again.")));
-      else await loadServer();
-    }
+        .eq('user_id', auth.user.id).ilike('feature_name', 'goodies').or(CUSTOMER_NOTIFICATION_FILTER).eq('read', false);
+      if(S.accountId!==owner)return;if(error)throw error;await loadServer();
+    }catch(error){if(S.accountId===owner)setServerError(friendlyError(error,label("lbl.cms.ce2855382c78", "Something went wrong. Please try again.")));}
   };
   const open = async (n: any) => {
+    const owner=S.accountId;
+    try{
     if (!n.server) { openNotif(n.id); return; }
     if (!n.read) {
-      const {data: auth} = await supabase.auth.getUser();
+      const {data: auth,error:authError} = await supabase.auth.getUser();
+      if(authError)throw authError;
+      if(S.accountId!==owner||auth.user?.id!==owner)return;
       if (auth.user) {
         const {error} = await supabase.from('notifications').update({read: true})
           .eq('id', n.id).eq('user_id', auth.user.id);
+        if(S.accountId!==owner)return;
         if (error) setServerError(friendlyError(error, label("lbl.cms.ce2855382c78", "Something went wrong. Please try again.")));
-        else setServerItems((prev: any[]) => prev.map((x: any) => x.id === n.id ? {...x, read: true, u: false} : x));
+        else {serverRows.current=serverRows.current.map((x:any)=>x.id===n.id?{...x,read:true,u:false}:x);setServerItems(serverRows.current);}
       }
     }
+    if(S.accountId!==owner)return;
     const destination = String(n.destination || '').toLowerCase();
     const metadata = n.metadata || {};
     if (n.notification_type === 'store_message' || destination.includes('message') || destination === 'storechat') {
       let storeId = metadata.store_id || metadata.storeId;
       if (!storeId && metadata.conversation_id) {
         const {data, error} = await supabase.from('conversations').select('ref_id').eq('id', metadata.conversation_id).maybeSingle();
+        if(S.accountId!==owner)return;
         if (error) { setServerError(friendlyError(error, label("lbl.cms.5152d56536a7", "Could not open this store conversation."))); return; }
         storeId = data?.ref_id;
       }
       if (storeId) { go('storechat', String(storeId)); return; }
     }
-    if (destination.includes('ingredientrequest')) return;
+    if (destination.includes('ingredientrequest')) {go('ndetail',{server:true,t:n.t,d:n.d,r:'notifs'});return;}
     if (destination.includes('order') || metadata.order_id || metadata.order_code || n.notification_type === 'goodies_order_status' || n.notification_type === 'goodies_order_update') {
       let order = S.orders.find((o: any) => o.backendId && (o.backendId === metadata.order_id || o.id === metadata.order_code));
       if (!order) {
         try {
           const id = await fetchGoodiesOrderForNotification(metadata.order_id, metadata.order_code);
+          if(S.accountId!==owner)return;
           if (id) order = S.orders.find((o: any) => o.id === id);
         } catch (e: any) {
           toast(friendlyError(e, label("lbl.cms.6905493e11ff", "Could not load this order.")));
@@ -521,22 +561,31 @@ export function Notifs() {
     if (destination.includes('address')) { go('addresses'); return; }
     if (destination.includes('wallet') || destination.includes('payment')) { go('payments'); return; }
     if (destination.includes('store') && (metadata.store_id || metadata.storeId)) { go('store', metadata.store_id || metadata.storeId); return; }
-    if (destination.includes('product') && (metadata.product_id || metadata.productId)) { go('product', metadata.product_id || metadata.productId); return; }
+    if (destination.includes('product') && (metadata.product_id || metadata.productId)) {
+      const productId=String(metadata.product_id||metadata.productId);
+      if(!IT[productId])await refreshLiveSchedules();
+      if(S.accountId!==owner)return;
+      if(IT[productId])openProduct(productId);else toast(label('lbl.productUnavailable','This product is unavailable.'));
+      return;
+    }
     if (destination === 'goodies' || destination === 'goodieshome') { go('home'); return; }
-    go('notifs');
+    go('ndetail',{server:true,t:n.t,d:n.d,r:'notifs'});
+    }catch(error){if(S.accountId===owner)setServerError(friendlyError(error,label("lbl.cms.ce2855382c78", "Something went wrong. Please try again.")));}
   };
   return (
     <View>
       <Bar cmsKey={'lbl.notifsTitle'} title={label('lbl.notifsTitle', 'Notifications')} onBack={back} right={items.some((n: any) => n.u) ? <Pressable onPress={() => { void markAll(); }}><T cmsKey={'lbl.notifsMarkAll'} size={13.5} weight="600" color={th.br}>{label('lbl.notifsMarkAll', 'Mark all as read')}</T></Pressable> : null} />
       <View style={{paddingHorizontal: 16}}>
-        {serverError ? <T size={12} color={th.red}>{serverError}</T> : null}
+        {serverLoading?<T cmsKey={'lbl.notificationsLoading'} color={th.mut}>{label('lbl.notificationsLoading','Loading notifications…')}</T>:null}
+        {serverError ? <Card><T size={12} color={th.red}>{serverError}</T><Cta cmsKey={'lbl.retry'} ghost label={label('lbl.retry','Try again')} onPress={()=>void loadServer()}/></Card> : null}
         {items.length ? items.map((n: any) => (
           <Pressable key={(n.server ? 'server-' : 'local-') + n.id} onPress={() => { void open(n); }} style={{flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: th.line}}>
             <View style={{width: 44, height: 44, borderRadius: 16, backgroundColor: n.u ? th.brt : th.soft, alignItems: 'center', justifyContent: 'center'}}><Text style={{fontSize: 22}}>{n.r === 'chat' ? '💬' : n.r === 'track' ? '🛵' : '🎁'}</Text></View>
             <View style={{flex: 1}}><T weight={n.u ? '800' : undefined}>{n.t}</T><T size={13} color={th.mut}>{n.d}</T></View>
             {n.u ? <View style={{width: 8, height: 8, borderRadius: 4, backgroundColor: th.br}} /> : null}
           </Pressable>
-        )) : <Empty emoji="🔔" title={label('lbl.notifsEmpty', 'You’re all caught up')} text={label('lbl.notifsEmptyText', 'Order updates and offers will appear here.')} />}
+        )) : !serverLoading&&!serverError?<Empty emoji="🔔" title={label('lbl.notifsEmpty', 'You’re all caught up')} text={label('lbl.notifsEmptyText', 'Order updates and offers will appear here.')} />:null}
+        {serverHasMore?<Cta cmsKeys={['lbl.notificationsLoading','lbl.loadMore']} ghost disabled={serverLoading||serverPaging} label={serverPaging?label('lbl.notificationsLoading','Loading notifications…'):label('lbl.loadMore','Load more')} onPress={()=>void loadServer(true)}/>:null}
       </View>
     </View>
   );

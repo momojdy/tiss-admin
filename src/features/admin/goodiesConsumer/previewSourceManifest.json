@@ -6,7 +6,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/GoodiesApp.tsx",
-          "sha256": "b1d93e1f7a3f5e6cfe55ec6af2bdb0a22c5d6582699af23a619ebf428adf80ab"
+          "sha256": "28c05c5dc235ae85847a5bb8a00052297fb1d364637bea146848e618c9a776ec"
         }
       ]
     },
@@ -15,7 +15,16 @@
       "origins": [
         {
           "file": "src/features/Goodies/GoodiesQuickMenu.tsx",
-          "sha256": "5f776bd3bffa59c72b5d1d472d66b11f7024f8150d26cd3c437cce571752c18c"
+          "sha256": "14999042acf32bd9357d1f8877a0c139f1f6e9fd9c5df5f05aad9da828248f66"
+        }
+      ]
+    },
+    {
+      "target": "accountCache.ts",
+      "origins": [
+        {
+          "file": "src/features/Goodies/accountCache.ts",
+          "sha256": "00a207e1a2617e7945fd5dea31d8b0fc81da609d6b5f37ce1f8aec8df2b63e4e"
         }
       ]
     },
@@ -24,7 +33,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/actions.ts",
-          "sha256": "777119620ae477e1c31547cf85b504e0d47b427b5c9aed24569d9f74d16c76bd"
+          "sha256": "ef33d2b01048ec2e521e7b13d4f8202f210bebfe99234b6d38626d12a10c3ddb"
         }
       ]
     },
@@ -33,7 +42,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/builders/Builder.tsx",
-          "sha256": "160ab437910a739dca999d51c91726886e5deca8929ebd1243b2cbf8d7556779"
+          "sha256": "a139b5af5c06ec04374510afe1fd2a08b1a6832d82a2e876fd273595675529c7"
         }
       ]
     },
@@ -42,7 +51,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/builders/engine.tsx",
-          "sha256": "721b65232102cb1c9291e9e0664833fe3ee806799e1c4d52ec3f4270930bfaac"
+          "sha256": "076301c429765dbd44fa8bdf4bb9a7b7c2a0ad37dcf25a3acb276085afb2e94b"
         }
       ]
     },
@@ -56,11 +65,11 @@
       ]
     },
     {
-      "target": "builders/templates.ts",
+      "target": "cacheRecovery.ts",
       "origins": [
         {
-          "file": "src/features/Goodies/builders/templates.ts",
-          "sha256": "10d1d7d2574098233660e300714d4d0e7bbb7c1688bf2368359accea350cd265"
+          "file": "src/features/Goodies/cacheRecovery.ts",
+          "sha256": "3b05b17b36d39e9d911a6bd801315075b38646d99936249c4a4db92c7d80a850"
         }
       ]
     },
@@ -78,7 +87,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/components/Overlays.tsx",
-          "sha256": "a0bc32f4fa335ccb1b5924bac24ce195375b7aa31d349f74fe7c3c9d330ef8d2"
+          "sha256": "8034ca850578fc8a4c2da09c6264d09eb4c4ec51455b9ac63781cdccd3c11060"
         }
       ]
     },
@@ -87,7 +96,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/components/Sheets.tsx",
-          "sha256": "82dfa0cecdcfd15ea321cd9fdae88bc703c66f916cac1bf0b656a1f51f1da5cf"
+          "sha256": "b7bf65d15b6aeb55a9a1397037045b92401defb199a6c1a72973359bbb3e2faa"
         }
       ]
     },
@@ -96,7 +105,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/components/cards.tsx",
-          "sha256": "5cf5e7705d228b649d09a7e07099f25a8724e6f6db85d31797c6dbd5a289c92f"
+          "sha256": "6327a7ec2703c01dc37d03caa64cafc128886086254c7f778b6d0ef7541c28e0"
         }
       ]
     },
@@ -114,7 +123,25 @@
       "origins": [
         {
           "file": "src/features/Goodies/content.ts",
-          "sha256": "21384bcba22bf3befea65639327bc0b21734e64d51c7c15b307d7009dd29bd41"
+          "sha256": "508bc610c9c031dc0a8881a772a8015325e20e2ed53abeef119936bced9ed934"
+        }
+      ]
+    },
+    {
+      "target": "courierNavigation.ts",
+      "origins": [
+        {
+          "file": "src/features/Goodies/courierNavigation.ts",
+          "sha256": "e1a18517c182f3871ca6aa617babdf22c2780b397e641fb3d036ee32a979a99c"
+        }
+      ]
+    },
+    {
+      "target": "data/orderStages.ts",
+      "origins": [
+        {
+          "file": "src/features/Goodies/data/orderStages.ts",
+          "sha256": "fb645eb0aa3926394461d35dcf1d8206a62dedd1a2232ac53f7358fb3dc06c24"
         }
       ]
     },
@@ -123,16 +150,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/data/promoText.ts",
-          "sha256": "8cdc7ac81fdf7a84f6e2ad8bf7dec5f9f05288903cefdcf5fdf34f55ff23d6a2"
-        }
-      ]
-    },
-    {
-      "target": "data/seed.ts",
-      "origins": [
-        {
-          "file": "src/features/Goodies/data/seed.ts",
-          "sha256": "40c24644b832701384110e0460c07504870e3a499a7dcbb9b476984824ae05ae"
+          "sha256": "8bb794bf3908447d580fcc947108bf0648663fbc38c6f715ceaf8f5fff6c919a"
         }
       ]
     },
@@ -141,7 +159,25 @@
       "origins": [
         {
           "file": "src/features/Goodies/data/types.ts",
-          "sha256": "2552406b76eded2a6c835fc09f3fe0fbc13e2980e310d45fc608823dd853fbab"
+          "sha256": "ee1fd37ba078447a0fad9ebf073ea5869a2020303111736200c8765596ad96d7"
+        }
+      ]
+    },
+    {
+      "target": "deliveryDistance.ts",
+      "origins": [
+        {
+          "file": "src/features/Goodies/deliveryDistance.ts",
+          "sha256": "8375c24ab7049898c38c5aa1beaef3bec6df3d61f027a8b32ceff70b720fd340"
+        }
+      ]
+    },
+    {
+      "target": "deliveryTracking.ts",
+      "origins": [
+        {
+          "file": "src/features/Goodies/deliveryTracking.ts",
+          "sha256": "388d77d1289e97104d5abfbe4cfee1441d8fbab16b095b8f3dab59bbb6cdaf44"
         }
       ]
     },
@@ -150,7 +186,25 @@
       "origins": [
         {
           "file": "src/features/Goodies/friendlyError.ts",
-          "sha256": "277cba08cdf5276c81edd3587d61d96fdd5e92c61ea8ec89901d9181b1c911a8"
+          "sha256": "eb928d87bc616bf65bf95f625f7fa4c28485e22df2fd6cca8f7faabab609225f"
+        }
+      ]
+    },
+    {
+      "target": "groupInviteLinks.ts",
+      "origins": [
+        {
+          "file": "src/features/Goodies/groupInviteLinks.ts",
+          "sha256": "b75da0f763d8d9ae099434b56dee308e9b26b5c75e0f48fec1674722937dab00"
+        }
+      ]
+    },
+    {
+      "target": "groupRecovery.ts",
+      "origins": [
+        {
+          "file": "src/features/Goodies/groupRecovery.ts",
+          "sha256": "7fc76d268907be1d27d52db091c025280ef28f0cafbe06c15d4007f7c2302375"
         }
       ]
     },
@@ -159,7 +213,16 @@
       "origins": [
         {
           "file": "src/features/Goodies/helpPayApi.ts",
-          "sha256": "9bffe3713832f67c8bbcc95269a478dde339664937b198c48c2ff7651fb4b1c3"
+          "sha256": "4ba119edc21e74b9bb02a518ec7b3edb9c274bc0d597e5bcedf079d92fc3fd9d"
+        }
+      ]
+    },
+    {
+      "target": "helpPayRecovery.ts",
+      "origins": [
+        {
+          "file": "src/features/Goodies/helpPayRecovery.ts",
+          "sha256": "2f72e60b019a890ed441ade5e60593053acb73a4007f1f9b69d7d0552f5ac29a"
         }
       ]
     },
@@ -168,7 +231,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/i18n/dict.ts",
-          "sha256": "3030b8cc5980c6f10b8b50110e563cb05bb34d6cffabc26091445d99ca6fb97a"
+          "sha256": "2a1fce71d248dc8bb4d88a8608ff0432cc7d65ec382af471923068ba50e64d22"
         }
       ]
     },
@@ -177,7 +240,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/i18n/index.ts",
-          "sha256": "ecce3e6cdf4973e5342f1d8c32dd507a58face7d7df2a37134154ad358b35525"
+          "sha256": "6584d0be783a12c742759090606a069f316fdd2d1a222ac5afed61e36f4e4590"
         }
       ]
     },
@@ -200,11 +263,47 @@
       ]
     },
     {
-      "target": "providers/index.ts",
+      "target": "notifications.ts",
       "origins": [
         {
-          "file": "src/features/Goodies/providers/index.ts",
-          "sha256": "32733e0ef40accb80808399810f795cc96caf5bd72375acec36d3263f07bc66d"
+          "file": "src/features/Goodies/notifications.ts",
+          "sha256": "cdd3652069aef29983f930252cb28a7ebb6ce7bd81e2cbb32cefecdc19812f3e"
+        }
+      ]
+    },
+    {
+      "target": "orderReviews.ts",
+      "origins": [
+        {
+          "file": "src/features/Goodies/orderReviews.ts",
+          "sha256": "2adb3af728e05316c4d1a5254412142c8a03ac57b6a322e62e6129c2b870b0d5"
+        }
+      ]
+    },
+    {
+      "target": "refreshScope.ts",
+      "origins": [
+        {
+          "file": "src/features/Goodies/refreshScope.ts",
+          "sha256": "228c4163a2c81d9ed811d7a7e3cfe6e54f5aeb5d82ee7b7ddd78ac4029ceba36"
+        }
+      ]
+    },
+    {
+      "target": "reviews.ts",
+      "origins": [
+        {
+          "file": "src/features/Goodies/reviews.ts",
+          "sha256": "d0d7abf3b27396dd37a976fd76f5118e6e55ff08a3a1189a4c3b53560e97cb0a"
+        }
+      ]
+    },
+    {
+      "target": "scheduling.ts",
+      "origins": [
+        {
+          "file": "src/features/Goodies/scheduling.ts",
+          "sha256": "4b67ede0d26aa512908e3d5b5b59ffeee618353917de8dc768eb0119fa202071"
         }
       ]
     },
@@ -213,7 +312,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/screens/Account.tsx",
-          "sha256": "f8028240877176223bbac7851566308a0f889de9f346348e22e27d375f9eaa45"
+          "sha256": "ff385a4ccdce8002b00e59960bf643db8de9b1535825c6708b7fa883222ce385"
         }
       ]
     },
@@ -222,7 +321,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/screens/Browse.tsx",
-          "sha256": "4c9cb1f9b22f0a584cb7dcb0bef6349a2697c0823010e83289f458b3aea6c37b"
+          "sha256": "ec9d4674e3080afc0242538b2dd9e7c51f64748a2a8b4dc2485e03e1d90b359f"
         }
       ]
     },
@@ -231,16 +330,16 @@
       "origins": [
         {
           "file": "src/features/Goodies/screens/CardAuthentication.tsx",
-          "sha256": "19f224a305ab371c23152277ccffedaa78bde084a8435945c912b40b9959ec8d"
+          "sha256": "dd1e09e0acfc87ade16644ee4191a51840e7fe035c95375bdc6935bae76b5e90"
         }
       ]
     },
     {
-      "target": "screens/HelpPayPreview.tsx",
+      "target": "screens/HelpPay.tsx",
       "origins": [
         {
-          "file": "src/features/Goodies/screens/HelpPayPreview.tsx",
-          "sha256": "79008020ca8009f66919c8a5eba075723f4c03d7c791d739129b56a8e11b5dab"
+          "file": "src/features/Goodies/screens/HelpPay.tsx",
+          "sha256": "52d628c8f629f296089e339b7ccf7ffca3ad4629915d85e503f925e293bb4b95"
         }
       ]
     },
@@ -249,7 +348,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/screens/Payments.tsx",
-          "sha256": "e4e9d4ede3bcd69764169c6e40b96622af9b3abf0c9c42fc7fef1f195a7ff683"
+          "sha256": "bc9df4c4419721b7287d8a58ab42d401f7e30193fa7096bb56e28c875bec52a6"
         }
       ]
     },
@@ -258,7 +357,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/screens/Shop.tsx",
-          "sha256": "67c39c4837a5407526daf4abcb2d7b2b61ade39fb491b1993eaa1e732754b80d"
+          "sha256": "546c5aeedcd9a2425dd24df7f53b72beb2d10bc6fcd0b70eebdf892049206a3d"
         }
       ]
     },
@@ -267,7 +366,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/serverSync.ts",
-          "sha256": "a871dc8995a1cd12fb49ef5ad42f0ac2c3da0ee7441457013330f084c577ff94"
+          "sha256": "06398d0aa7318affab7934fe6a8055ecbe21acbde2e46019121fde43ab5179e8"
         }
       ]
     },
@@ -276,7 +375,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/store.ts",
-          "sha256": "ef84a570aad0a4495e3a78ef6c7a173dadbb3e7b84a50a3ddd200bde2be29036"
+          "sha256": "f52ca0dfe29144dc901a56408bb18140c180baf97e2c055e45f3f4ae14823ffb"
         }
       ]
     },
@@ -290,11 +389,29 @@
       ]
     },
     {
+      "target": "previewBuilderTemplates.ts",
+      "origins": [
+        {
+          "file": "src/screens/businessSpace/goodiesTemplates.ts",
+          "sha256": "10d1d7d2574098233660e300714d4d0e7bbb7c1688bf2368359accea350cd265"
+        }
+      ]
+    },
+    {
+      "target": "previewLocales.ts",
+      "origins": [
+        {
+          "file": "src/lib/locales.ts",
+          "sha256": "acddb11edb64c1febf46297ac322ea2385b1974ce62bd929d2ec7bb825a26e32"
+        }
+      ]
+    },
+    {
       "target": "previewMenu.tsx",
       "origins": [
         {
-          "file": "src/features/gatherz/GatherzQuickMenu.tsx",
-          "sha256": "a8355e2ed2b826a9e3711d7539991d9326acdc70e2badd626c7b57409bb70eda"
+          "file": "src/shared/quickMenu/ThinMenuIcon.tsx",
+          "sha256": "36f88ba0c174e9794b2ee4704b83026af0ed31f4c4a504b23b286cc82f2f603b"
         }
       ]
     },
@@ -312,7 +429,16 @@
       "origins": [
         {
           "file": "src/features/Goodies/screens/CardAuthentication.tsx",
-          "sha256": "19f224a305ab371c23152277ccffedaa78bde084a8435945c912b40b9959ec8d"
+          "sha256": "dd1e09e0acfc87ade16644ee4191a51840e7fe035c95375bdc6935bae76b5e90"
+        }
+      ]
+    },
+    {
+      "target": "screens/WalletHelpPay.tsx",
+      "origins": [
+        {
+          "file": "src/screens/Wallet/WalletHelpPayScreen.tsx",
+          "sha256": "0b378402ed68cd61db77fdfe1ab959b8cd04a6da8253907dd023216d9ea68ca6"
         }
       ]
     },
@@ -339,7 +465,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/components/Overlays.tsx",
-          "sha256": "a0bc32f4fa335ccb1b5924bac24ce195375b7aa31d349f74fe7c3c9d330ef8d2"
+          "sha256": "8034ca850578fc8a4c2da09c6264d09eb4c4ec51455b9ac63781cdccd3c11060"
         }
       ]
     }

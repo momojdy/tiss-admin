@@ -21,6 +21,13 @@
     ]
   },
   {
+    "id": "lbl.a11yOpenStore",
+    "text": "Open {store}",
+    "pages": [
+      "Search"
+    ]
+  },
+  {
     "id": "lbl.a11yRateDriver",
     "text": "Rate driver {n} stars",
     "pages": [
@@ -49,6 +56,13 @@
     ]
   },
   {
+    "id": "lbl.a11yRemoveStoreFavorite",
+    "text": "Remove {store}",
+    "pages": [
+      "Search"
+    ]
+  },
+  {
     "id": "lbl.a11ySaveFavorite",
     "text": "Save {name} to favorites",
     "pages": [
@@ -60,6 +74,13 @@
     "text": "Save to favorites",
     "pages": [
       "Shared components"
+    ]
+  },
+  {
+    "id": "lbl.a11ySaveStoreFavorite",
+    "text": "Save {store}",
+    "pages": [
+      "Search"
     ]
   },
   {
@@ -140,6 +161,14 @@
     ]
   },
   {
+    "id": "lbl.accountCustomerFallback",
+    "text": "Customer",
+    "pages": [
+      "Store conversation",
+      "Contact support"
+    ]
+  },
+  {
     "id": "lbl.accountDarkModeHint",
     "text": "Goodies only. Other Wantiss features keep their theme.",
     "pages": [
@@ -158,27 +187,6 @@
     "text": "Delivery instructions",
     "pages": [
       "Addresses"
-    ]
-  },
-  {
-    "id": "lbl.accountDemoHeading",
-    "text": "Demo",
-    "pages": [
-      "Settings"
-    ]
-  },
-  {
-    "id": "lbl.accountDemoResetDone",
-    "text": "Demo data reset",
-    "pages": [
-      "Settings"
-    ]
-  },
-  {
-    "id": "lbl.accountDemoTicketSent",
-    "text": "Ticket {ticket} (demo). Your support request is not connected to a live support inbox yet.",
-    "pages": [
-      "Account subpages"
     ]
   },
   {
@@ -207,13 +215,6 @@
     "text": "Help and support",
     "pages": [
       "Profile"
-    ]
-  },
-  {
-    "id": "lbl.accountImportContent",
-    "text": "Import Admin content",
-    "pages": [
-      "Settings"
     ]
   },
   {
@@ -280,6 +281,20 @@
     ]
   },
   {
+    "id": "lbl.accountOrderCountMany",
+    "text": "{count} orders",
+    "pages": [
+      "Profile"
+    ]
+  },
+  {
+    "id": "lbl.accountOrderCountOne",
+    "text": "{count} order",
+    "pages": [
+      "Profile"
+    ]
+  },
+  {
     "id": "lbl.accountPageNotFound",
     "text": "Page not found",
     "pages": [
@@ -287,31 +302,17 @@
     ]
   },
   {
-    "id": "lbl.accountPasteAdminExport",
-    "text": "Paste the export from Wantiss Admin",
-    "pages": [
-      "Settings"
-    ]
-  },
-  {
-    "id": "lbl.accountResetDemo",
-    "text": "Reset Goodies demo data",
-    "pages": [
-      "Settings"
-    ]
-  },
-  {
-    "id": "lbl.accountResetDemoHint",
-    "text": "Clears orders, cart and checkout numbers",
-    "pages": [
-      "Settings"
-    ]
-  },
-  {
     "id": "lbl.accountSaveAddress",
     "text": "Save address",
     "pages": [
       "Addresses"
+    ]
+  },
+  {
+    "id": "lbl.accountSavedCount",
+    "text": "{count} saved",
+    "pages": [
+      "Settings"
     ]
   },
   {
@@ -352,6 +353,13 @@
   {
     "id": "lbl.accountSupportSentTitle",
     "text": "Message sent",
+    "pages": [
+      "Account subpages"
+    ]
+  },
+  {
+    "id": "lbl.accountSupportTicketSent",
+    "text": "Your support request {ticket} has been sent. Keep this reference if you contact us again.",
     "pages": [
       "Account subpages"
     ]
@@ -420,13 +428,6 @@
     ]
   },
   {
-    "id": "lbl.actionCardDeclinedDemo",
-    "text": "Card declined (demo). Your cart is safe. Try another method.",
-    "pages": [
-      "Shared actions and validation"
-    ]
-  },
-  {
     "id": "lbl.actionCartCleared",
     "text": "Cart cleared",
     "pages": [
@@ -483,13 +484,6 @@
     ]
   },
   {
-    "id": "lbl.actionDemoOrderPlaced",
-    "text": "Demo order placed!",
-    "pages": [
-      "Shared actions and validation"
-    ]
-  },
-  {
     "id": "lbl.actionFavoriteRemoved",
     "text": "Removed from favorites",
     "pages": [
@@ -499,20 +493,6 @@
   {
     "id": "lbl.actionFavoriteSaved",
     "text": "Saved to favorites",
-    "pages": [
-      "Shared actions and validation"
-    ]
-  },
-  {
-    "id": "lbl.actionIdFailed",
-    "text": "ID check failed. Order cancelled",
-    "pages": [
-      "Shared actions and validation"
-    ]
-  },
-  {
-    "id": "lbl.actionIdPassed",
-    "text": "ID checked. Order can be completed",
     "pages": [
       "Shared actions and validation"
     ]
@@ -641,7 +621,8 @@
     "id": "lbl.actionRetryProduct",
     "text": "Please select the product again and retry.",
     "pages": [
-      "Shared actions and validation"
+      "Shared actions and validation",
+      "Shared state messages"
     ]
   },
   {
@@ -661,7 +642,14 @@
   },
   {
     "id": "lbl.actionStoreClosedSchedule",
-    "text": "This store is closed. Pick a time under \"Schedule\" and tap Apply to continue.",
+    "text": "This store is closed. Choose a future opening-time slot to continue.",
+    "pages": [
+      "Shared actions and validation"
+    ]
+  },
+  {
+    "id": "lbl.actionStoreUnavailable",
+    "text": "This store is no longer available. Your cart is saved.",
     "pages": [
       "Shared actions and validation"
     ]
@@ -693,13 +681,6 @@
     "pages": [
       "Shared actions and validation",
       "Shared components"
-    ]
-  },
-  {
-    "id": "lbl.actionWalletLow",
-    "text": "Wallet balance is too low. Top up or pick another method.",
-    "pages": [
-      "Shared actions and validation"
     ]
   },
   {
@@ -899,6 +880,20 @@
     ]
   },
   {
+    "id": "lbl.addressesLoading",
+    "text": "Loading addresses…",
+    "pages": [
+      "Addresses"
+    ]
+  },
+  {
+    "id": "lbl.addressSelectedFallback",
+    "text": "your selected address",
+    "pages": [
+      "Shared actions and validation"
+    ]
+  },
+  {
     "id": "lbl.again",
     "text": "Order again",
     "pages": [
@@ -927,38 +922,10 @@
     ]
   },
   {
-    "id": "lbl.browseAuto11P24TT",
-    "text": "Goodies",
-    "pages": [
-      "Wantiss entry"
-    ]
-  },
-  {
     "id": "lbl.browseAuto1APR0T",
     "text": "Dismiss cart banner",
     "pages": [
       "Shared navigation and access states"
-    ]
-  },
-  {
-    "id": "lbl.browseAuto1MQHTQ6",
-    "text": "Wantiss",
-    "pages": [
-      "Wantiss entry"
-    ]
-  },
-  {
-    "id": "lbl.browseAuto1R48A8",
-    "text": "Food, groceries, drinks and everyday essentials",
-    "pages": [
-      "Wantiss entry"
-    ]
-  },
-  {
-    "id": "lbl.browseAuto2NONO1",
-    "text": "This is a stand-in for the Wantiss home. Other services will appear here.",
-    "pages": [
-      "Wantiss entry"
     ]
   },
   {
@@ -980,13 +947,6 @@
     "text": "Open cart",
     "pages": [
       "Shared navigation and access states"
-    ]
-  },
-  {
-    "id": "lbl.browseAutoXNYVOQ",
-    "text": "Your everyday super-app (demo entry screen)",
-    "pages": [
-      "Wantiss entry"
     ]
   },
   {
@@ -1209,6 +1169,20 @@
     ]
   },
   {
+    "id": "lbl.buildersLoadFailed",
+    "text": "Could not load custom products. Please try again.",
+    "pages": [
+      "Build Your Own"
+    ]
+  },
+  {
+    "id": "lbl.buildersLoading",
+    "text": "Loading custom products…",
+    "pages": [
+      "Store"
+    ]
+  },
+  {
     "id": "lbl.byoAddedExplanation",
     "text": "Nothing has been ordered yet. Add more, or review your cart when you are ready.",
     "pages": [
@@ -1238,7 +1212,7 @@
   },
   {
     "id": "lbl.byoAuto3ROGT8",
-    "text": "Preview drawing. Photo layers appear once uploaded in Admin.",
+    "text": "Product illustration. Appearance may vary.",
     "pages": [
       "Build Your Own"
     ]
@@ -1699,6 +1673,13 @@
     ]
   },
   {
+    "id": "lbl.cardNetworkFailed",
+    "text": "Card verification could not load. Check your connection and try again.",
+    "pages": [
+      "Card verification"
+    ]
+  },
+  {
     "id": "lbl.cardNewStore",
     "text": "New store",
     "pages": [
@@ -1760,8 +1741,7 @@
     "id": "lbl.cartBrowse",
     "text": "Browse stores",
     "pages": [
-      "Cart",
-      "Checkout"
+      "Cart"
     ]
   },
   {
@@ -1828,6 +1808,13 @@
     ]
   },
   {
+    "id": "lbl.cartFirstDeliveryFree",
+    "text": "Free (first delivery)",
+    "pages": [
+      "Cart"
+    ]
+  },
+  {
     "id": "lbl.cartFixItems",
     "text": "Fix the items marked above to continue.",
     "pages": [
@@ -1878,7 +1865,7 @@
   },
   {
     "id": "lbl.cartPromoPlaceholder",
-    "text": "Try GOODIES10",
+    "text": "Enter promo code",
     "pages": [
       "Cart"
     ]
@@ -1912,6 +1899,13 @@
     ]
   },
   {
+    "id": "lbl.cartReviewUnavailableStore",
+    "text": "Your saved cart includes an unavailable store. Please review it.",
+    "pages": [
+      "Checkout"
+    ]
+  },
+  {
     "id": "lbl.cartServiceFee",
     "text": "Service fee",
     "pages": [
@@ -1926,8 +1920,23 @@
     ]
   },
   {
+    "id": "lbl.cartStoreMissingKeepCart",
+    "text": "One of the stores in your saved cart is no longer available. Your cart has not been cleared.",
+    "pages": [
+      "Cart"
+    ]
+  },
+  {
     "id": "lbl.cartStoreOrder",
     "text": "Your order from this store",
+    "pages": [
+      "Cart",
+      "Checkout"
+    ]
+  },
+  {
+    "id": "lbl.cartStoreTemporarilyUnavailable",
+    "text": "Store temporarily unavailable",
     "pages": [
       "Cart"
     ]
@@ -1940,10 +1949,18 @@
     ]
   },
   {
+    "id": "lbl.cartTapRetryDelivery",
+    "text": " · Tap to retry",
+    "pages": [
+      "Cart"
+    ]
+  },
+  {
     "id": "lbl.cartTitle",
     "text": "Your cart",
     "pages": [
-      "Cart"
+      "Cart",
+      "Checkout"
     ]
   },
   {
@@ -1958,7 +1975,96 @@
     "text": "All stores",
     "pages": [
       "Shared navigation and access states",
+      "Shared components",
       "Categories"
+    ]
+  },
+  {
+    "id": "lbl.catalogFailed",
+    "text": "Could not load stores",
+    "pages": [
+      "Shared navigation and access states",
+      "Shared actions and validation",
+      "Home",
+      "Cart"
+    ]
+  },
+  {
+    "id": "lbl.catalogRetryHint",
+    "text": "Check your connection and try again.",
+    "pages": [
+      "Shared navigation and access states",
+      "Home"
+    ]
+  },
+  {
+    "id": "lbl.category.bakery",
+    "text": "Bakery & desserts",
+    "pages": [
+      "Shared components"
+    ]
+  },
+  {
+    "id": "lbl.category.beverages",
+    "text": "Beverages",
+    "pages": [
+      "Shared components"
+    ]
+  },
+  {
+    "id": "lbl.category.care",
+    "text": "Personal care",
+    "pages": [
+      "Shared components"
+    ]
+  },
+  {
+    "id": "lbl.category.drugstore",
+    "text": "Drugstore",
+    "pages": [
+      "Shared components"
+    ]
+  },
+  {
+    "id": "lbl.category.fallback",
+    "text": "Category",
+    "pages": [
+      "Shared components"
+    ]
+  },
+  {
+    "id": "lbl.category.groceries",
+    "text": "Groceries",
+    "pages": [
+      "Shared components"
+    ]
+  },
+  {
+    "id": "lbl.category.haitian",
+    "text": "Haitian products",
+    "pages": [
+      "Shared components"
+    ]
+  },
+  {
+    "id": "lbl.category.meat",
+    "text": "Meat & seafood",
+    "pages": [
+      "Shared components"
+    ]
+  },
+  {
+    "id": "lbl.category.produce",
+    "text": "Fresh produce",
+    "pages": [
+      "Shared components"
+    ]
+  },
+  {
+    "id": "lbl.category.restaurants",
+    "text": "Restaurant",
+    "pages": [
+      "Shared components"
     ]
   },
   {
@@ -2089,8 +2195,9 @@
   },
   {
     "id": "lbl.checkoutAddAddress",
-    "text": "Add address",
+    "text": "Choose delivery address",
     "pages": [
+      "Cart",
       "Checkout"
     ]
   },
@@ -2133,7 +2240,8 @@
     "id": "lbl.checkoutCard",
     "text": "Credit / debit card",
     "pages": [
-      "Checkout"
+      "Checkout",
+      "Shared components"
     ]
   },
   {
@@ -2151,8 +2259,22 @@
     ]
   },
   {
-    "id": "lbl.checkoutCashCondition",
-    "text": "Only when this store and an available courier accept cash on delivery",
+    "id": "lbl.checkoutCashEligibility",
+    "text": "Available when the store accepts cash for this order",
+    "pages": [
+      "Checkout"
+    ]
+  },
+  {
+    "id": "lbl.checkoutCashNotice",
+    "text": "Pay in cash when you receive your order.",
+    "pages": [
+      "Checkout"
+    ]
+  },
+  {
+    "id": "lbl.checkoutCashUnavailable",
+    "text": "Could not check cash-on-delivery availability. Please retry or choose another payment method.",
     "pages": [
       "Checkout"
     ]
@@ -2162,6 +2284,13 @@
     "text": "Change",
     "pages": [
       "Checkout"
+    ]
+  },
+  {
+    "id": "lbl.checkoutChanged",
+    "text": "Your checkout changed. Review the current items and total before trying again.",
+    "pages": [
+      "Shared actions and validation"
     ]
   },
   {
@@ -2239,7 +2368,8 @@
     "id": "lbl.checkoutMoncash",
     "text": "MonCash",
     "pages": [
-      "Checkout"
+      "Checkout",
+      "Shared components"
     ]
   },
   {
@@ -2285,9 +2415,25 @@
     ]
   },
   {
+    "id": "lbl.checkoutPaymentLoading",
+    "text": "Loading payment methods…",
+    "pages": [
+      "Checkout"
+    ]
+  },
+  {
     "id": "lbl.checkoutPaymentMethod",
     "text": "Payment method",
     "pages": [
+      "Checkout",
+      "Shared components"
+    ]
+  },
+  {
+    "id": "lbl.checkoutPaymentUnavailable",
+    "text": "Payment details unavailable. Please try again.",
+    "pages": [
+      "Shared actions and validation",
       "Checkout"
     ]
   },
@@ -2321,6 +2467,13 @@
     ]
   },
   {
+    "id": "lbl.checkoutRequestFailed",
+    "text": "Could not confirm the order. Check your order history before trying again.",
+    "pages": [
+      "Shared actions and validation"
+    ]
+  },
+  {
     "id": "lbl.checkoutReview",
     "text": "Review",
     "pages": [
@@ -2335,15 +2488,15 @@
     ]
   },
   {
-    "id": "lbl.checkoutSavedCardCount",
-    "text": "{count} saved card",
+    "id": "lbl.checkoutSavedCardCountMany",
+    "text": "{count} saved cards",
     "pages": [
       "Checkout"
     ]
   },
   {
-    "id": "lbl.checkoutSavedCardsCount",
-    "text": "{count} saved cards",
+    "id": "lbl.checkoutSavedCardCountOne",
+    "text": "{count} saved card",
     "pages": [
       "Checkout"
     ]
@@ -2360,6 +2513,13 @@
     "text": "Note for the store",
     "pages": [
       "Checkout"
+    ]
+  },
+  {
+    "id": "lbl.checkoutSubmitting",
+    "text": "Placing order…",
+    "pages": [
+      "Shop · shared"
     ]
   },
   {
@@ -2387,7 +2547,8 @@
     "id": "lbl.checkoutWallet",
     "text": "Wantiss Wallet",
     "pages": [
-      "Checkout"
+      "Checkout",
+      "Shared components"
     ]
   },
   {
@@ -2426,20 +2587,6 @@
     ]
   },
   {
-    "id": "lbl.cms.014bc9ccf696",
-    "text": "stores · one delivery",
-    "pages": [
-      "Checkout"
-    ]
-  },
-  {
-    "id": "lbl.cms.015a04ab6e9c",
-    "text": "The courier GPS signal is temporarily stale. Waiting for a fresh location update.",
-    "pages": [
-      "Shop · shared"
-    ]
-  },
-  {
     "id": "lbl.cms.0175f1d4a19a",
     "text": "Your Wantiss Wallet is not set up yet. Create your wallet to add and use saved cards.",
     "pages": [
@@ -2454,20 +2601,6 @@
     ]
   },
   {
-    "id": "lbl.cms.046f168e2991",
-    "text": "left",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
-    "id": "lbl.cms.05521fd984d2",
-    "text": "% funded",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
     "id": "lbl.cms.06e2931ac98c",
     "text": "• Minimum age here: ",
     "pages": [
@@ -2479,20 +2612,6 @@
     "text": "ID check failed. ",
     "pages": [
       "Order tracking"
-    ]
-  },
-  {
-    "id": "lbl.cms.091a111ce415",
-    "text": "Preview another friend's contribution",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
-    "id": "lbl.cms.099a7872e3cb",
-    "text": "Customer funding overview",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -2528,13 +2647,6 @@
     "text": "No friends to invite yet.",
     "pages": [
       "Group orders"
-    ]
-  },
-  {
-    "id": "lbl.cms.0c815902b6b8",
-    "text": "The real version uses your Wantiss friend list. These are placeholders.",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -2591,13 +2703,6 @@
     "text": "View cart · ",
     "pages": [
       "Shared navigation and access states"
-    ]
-  },
-  {
-    "id": "lbl.cms.123b3ed119bc",
-    "text": "Create a server-backed group order first.",
-    "pages": [
-      "Group orders"
     ]
   },
   {
@@ -2658,13 +2763,6 @@
     ]
   },
   {
-    "id": "lbl.cms.19192368f257",
-    "text": "% of the original bill. Wallet only.",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
     "id": "lbl.cms.19a9e614842b",
     "text": "Decline",
     "pages": [
@@ -2683,13 +2781,6 @@
     "text": " stores, so adding from ",
     "pages": [
       "Sheets · newcart"
-    ]
-  },
-  {
-    "id": "lbl.cms.1b446a360546",
-    "text": "Friends see the aggregate progress and their own payments, never the other contributors' identities or amounts.",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -2749,13 +2840,6 @@
     ]
   },
   {
-    "id": "lbl.cms.1ffcbca434d7",
-    "text": "remaining · expires in ",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
     "id": "lbl.cms.203961ea028d",
     "text": "Address deleted.",
     "pages": [
@@ -2791,13 +2875,6 @@
     ]
   },
   {
-    "id": "lbl.cms.22d1e84f1755",
-    "text": "Open ",
-    "pages": [
-      "Search"
-    ]
-  },
-  {
     "id": "lbl.cms.234ba50b0bb2",
     "text": "Instructions",
     "pages": [
@@ -2806,23 +2883,9 @@
   },
   {
     "id": "lbl.cms.23eaba046138",
-    "text": "Could not calculate the road distance. Please check the delivery address.",
+    "text": "Could not calculate the delivery fee. Please check your address.",
     "pages": [
       "Shared actions and validation"
-    ]
-  },
-  {
-    "id": "lbl.cms.248fefd7effd",
-    "text": "You request 100% of the bill from someone else. One person pays the full amount using an eligible payment method.",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
-    "id": "lbl.cms.24a1b0418c6e",
-    "text": "You pay 60% first. Friends can contribute any percentage of the remaining 40%, until it is fully covered. One friend can pay the whole 40%.",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -2830,13 +2893,6 @@
     "text": "WANTISS",
     "pages": [
       "Checkout"
-    ]
-  },
-  {
-    "id": "lbl.cms.24f236576f00",
-    "text": "Help Pay · Walkthrough",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -2851,13 +2907,6 @@
     "text": "SAVED CARD",
     "pages": [
       "Checkout"
-    ]
-  },
-  {
-    "id": "lbl.cms.27e784aa0425",
-    "text": " orders",
-    "pages": [
-      "Profile"
     ]
   },
   {
@@ -2886,13 +2935,6 @@
     "text": "Total · ",
     "pages": [
       "Order tracking"
-    ]
-  },
-  {
-    "id": "lbl.cms.2aeeb41bb682",
-    "text": "Step ",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -2946,13 +2988,6 @@
     ]
   },
   {
-    "id": "lbl.cms.2da7d46cf638",
-    "text": "Getting everything ready…",
-    "pages": [
-      "Shared navigation and access states"
-    ]
-  },
-  {
     "id": "lbl.cms.2e6f98d92bd3",
     "text": "Could not go offline",
     "pages": [
@@ -2971,20 +3006,6 @@
     "text": "Order time",
     "pages": [
       "Cart"
-    ]
-  },
-  {
-    "id": "lbl.cms.3037855e4da5",
-    "text": "In the real checkout, the request is only shared after the required upfront payment is verified.",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
-    "id": "lbl.cms.315075ecf41e",
-    "text": "Create or join a server-backed group order first.",
-    "pages": [
-      "Group orders"
     ]
   },
   {
@@ -3044,13 +3065,6 @@
     ]
   },
   {
-    "id": "lbl.cms.38a73aeee517",
-    "text": "Choose a percentage of the remaining Help Pay amount.",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
     "id": "lbl.cms.392c62d5ae01",
     "text": "Your Wantiss account, wallet and existing Goodies order history remain available. Contact Wantiss Support if you believe this decision is incorrect.",
     "pages": [
@@ -3095,13 +3109,6 @@
   {
     "id": "lbl.cms.3cb5b5afda95",
     "text": "Sending…",
-    "pages": [
-      "Group orders"
-    ]
-  },
-  {
-    "id": "lbl.cms.3d7a9de0260e",
-    "text": "This group invitation is not server-backed.",
     "pages": [
       "Group orders"
     ]
@@ -3156,13 +3163,6 @@
     ]
   },
   {
-    "id": "lbl.cms.40b928d70f8f",
-    "text": "The built-in sample content is currently used.",
-    "pages": [
-      "Preview import"
-    ]
-  },
-  {
     "id": "lbl.cms.40babc6bdeb6",
     "text": "min",
     "pages": [
@@ -3175,20 +3175,6 @@
     "text": ". Scheduled orders are available. The earliest time is set by this shop.",
     "pages": [
       "Cart"
-    ]
-  },
-  {
-    "id": "lbl.cms.41f4298910ce",
-    "text": "of ",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
-    "id": "lbl.cms.421be83107c0",
-    "text": "Message preview · ",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -3207,7 +3193,7 @@
   },
   {
     "id": "lbl.cms.42b822c31c92",
-    "text": "Help Pay / Share Bill · Preview",
+    "text": "Help Pay / Share Bill",
     "pages": [
       "Checkout"
     ]
@@ -3224,13 +3210,6 @@
     "text": "minimum.",
     "pages": [
       "Cart"
-    ]
-  },
-  {
-    "id": "lbl.cms.439ba7bca2f9",
-    "text": "Selected",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -3346,13 +3325,6 @@
     ]
   },
   {
-    "id": "lbl.cms.4d841f662ff0",
-    "text": "Continue to friend selection",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
     "id": "lbl.cms.4e0609617fa9",
     "text": "Tip",
     "pages": [
@@ -3396,13 +3368,6 @@
     ]
   },
   {
-    "id": "lbl.cms.51de0d274565",
-    "text": "Paste the content exported from Wantiss Admin. It replaces promo cards, categories, labels, fees, age rules, texts and artwork in this demo. ",
-    "pages": [
-      "Preview import"
-    ]
-  },
-  {
     "id": "lbl.cms.51f14b4a403f",
     "text": "is ",
     "pages": [
@@ -3410,31 +3375,10 @@
     ]
   },
   {
-    "id": "lbl.cms.51f5915af4ef",
-    "text": "How the 60/40 split works",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
-    "id": "lbl.cms.51fd3576107d",
-    "text": "Choose friends · preview contacts",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
     "id": "lbl.cms.52ae5797df29",
     "text": "Country name (e.g. Philippines)",
     "pages": [
       "Addresses"
-    ]
-  },
-  {
-    "id": "lbl.cms.52bdf65af3cd",
-    "text": "Card payment could not be completed. Your order has not been confirmed.",
-    "pages": [
-      "Shared actions and validation"
     ]
   },
   {
@@ -3449,13 +3393,6 @@
     "text": "Only the group host can check out.",
     "pages": [
       "Group orders"
-    ]
-  },
-  {
-    "id": "lbl.cms.54627b4c469e",
-    "text": "What happens next?",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -3491,20 +3428,6 @@
     "text": "left",
     "pages": [
       "Shared components"
-    ]
-  },
-  {
-    "id": "lbl.cms.5736a9bb3c88",
-    "text": "Previous step",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
-    "id": "lbl.cms.5742239db66e",
-    "text": "Selected ",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -3565,13 +3488,6 @@
     ]
   },
   {
-    "id": "lbl.cms.5bc7d6f08522",
-    "text": " saved",
-    "pages": [
-      "Settings"
-    ]
-  },
-  {
     "id": "lbl.cms.5bebcc4de709",
     "text": "Loading friends…",
     "pages": [
@@ -3600,13 +3516,6 @@
     ]
   },
   {
-    "id": "lbl.cms.5f964c1d13e4",
-    "text": "Still needed",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
     "id": "lbl.cms.60f2f9167a32",
     "text": "Min. ",
     "pages": [
@@ -3618,13 +3527,6 @@
     "text": "Could not update the Goodies delivery address.",
     "pages": [
       "Shared actions and validation"
-    ]
-  },
-  {
-    "id": "lbl.cms.6472bf2c1c5e",
-    "text": ". In the live flow, eligible Wallet and card payment options are offered.",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -3653,20 +3555,6 @@
     "text": "Selected: ",
     "pages": [
       "Scheduling"
-    ]
-  },
-  {
-    "id": "lbl.cms.666ec91f4a22",
-    "text": "This request requires one person to pay the entire ",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
-    "id": "lbl.cms.66d0ec6d4d70",
-    "text": "Select",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -3754,13 +3642,6 @@
     ]
   },
   {
-    "id": "lbl.cms.6e746ee8b4fe",
-    "text": "Goodies · ",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
     "id": "lbl.cms.6e9eb3a9a0bb",
     "text": "Review and validate the combined cart first.",
     "pages": [
@@ -3772,13 +3653,6 @@
     "text": " km",
     "pages": [
       "Store"
-    ]
-  },
-  {
-    "id": "lbl.cms.70ab53df00d6",
-    "text": "Once the server confirms all funds, checkout details and store availability must be revalidated. Only then can the real Goodies order be placed. If the request expires or fails, payments must be reversed.",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -3859,24 +3733,10 @@
     ]
   },
   {
-    "id": "lbl.cms.77261425ec6c",
-    "text": "Friends can cover",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
     "id": "lbl.cms.77f13132a763",
     "text": "Goodies access permanently restricted",
     "pages": [
       "Shared navigation and access states"
-    ]
-  },
-  {
-    "id": "lbl.cms.78242f2aebe6",
-    "text": "Interactive preview · Nothing is charged, shared or ordered.",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -3908,13 +3768,6 @@
     ]
   },
   {
-    "id": "lbl.cms.7b6022533f4d",
-    "text": "Forwarding shares the same request and remaining balance. It never resets the 30-minute timer.",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
     "id": "lbl.cms.7bb9755afe95",
     "text": "No saved addresses found. Add a delivery address to your profile first.",
     "pages": [
@@ -3926,13 +3779,6 @@
     "text": " m from your address",
     "pages": [
       "Checkout"
-    ]
-  },
-  {
-    "id": "lbl.cms.7c6ce6c610f1",
-    "text": "Could not update delivery",
-    "pages": [
-      "Courier"
     ]
   },
   {
@@ -3999,24 +3845,10 @@
     ]
   },
   {
-    "id": "lbl.cms.832feb1f5f0c",
-    "text": "Expires ",
-    "pages": [
-      "Payment methods"
-    ]
-  },
-  {
     "id": "lbl.cms.843cf2cc36fc",
     "text": "Hide friends",
     "pages": [
       "Group orders"
-    ]
-  },
-  {
-    "id": "lbl.cms.84439715c11a",
-    "text": "Contributors cannot see this list or the number of people who paid.",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -4133,13 +3965,6 @@
     ]
   },
   {
-    "id": "lbl.cms.8e4755e555e1",
-    "text": "Could not calculate the final estimate.",
-    "pages": [
-      "Group orders"
-    ]
-  },
-  {
     "id": "lbl.cms.8eeb9fd8177f",
     "text": "Could not complete group order checkout.",
     "pages": [
@@ -4165,13 +3990,6 @@
     "text": "ON",
     "pages": [
       "Courier"
-    ]
-  },
-  {
-    "id": "lbl.cms.8ff661770946",
-    "text": "Fully funded · preview",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -4378,13 +4196,6 @@
     ]
   },
   {
-    "id": "lbl.cms.a256d1f083f5",
-    "text": "Loading Goodies",
-    "pages": [
-      "Shared navigation and access states"
-    ]
-  },
-  {
     "id": "lbl.cms.a2cc2b9fa21d",
     "text": " from your location",
     "pages": [
@@ -4392,24 +4203,10 @@
     ]
   },
   {
-    "id": "lbl.cms.a323e7a83705",
-    "text": "Free (first order)",
-    "pages": [
-      "Cart"
-    ]
-  },
-  {
     "id": "lbl.cms.a366719f0771",
     "text": "Close",
     "pages": [
       "Cart"
-    ]
-  },
-  {
-    "id": "lbl.cms.a5199d9cdd76",
-    "text": "Courier accepted. Waiting for the first GPS location.",
-    "pages": [
-      "Shop · shared"
     ]
   },
   {
@@ -4483,13 +4280,6 @@
     ]
   },
   {
-    "id": "lbl.cms.aa7b44ff793b",
-    "text": "Your order from this store",
-    "pages": [
-      "Checkout"
-    ]
-  },
-  {
     "id": "lbl.cms.acf78f33a391",
     "text": "Today",
     "pages": [
@@ -4516,20 +4306,6 @@
     "text": "Main default",
     "pages": [
       "Addresses"
-    ]
-  },
-  {
-    "id": "lbl.cms.af5b6180fcea",
-    "text": "Customer's upfront share",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
-    "id": "lbl.cms.b054edffa0ed",
-    "text": "Could not calculate the delivery fee. Please check the delivery address.",
-    "pages": [
-      "Shared actions and validation"
     ]
   },
   {
@@ -4566,13 +4342,6 @@
     "pages": [
       "Checkout",
       "Order tracking"
-    ]
-  },
-  {
-    "id": "lbl.cms.b472632d5ebe",
-    "text": "reviews",
-    "pages": [
-      "Store reviews"
     ]
   },
   {
@@ -4654,13 +4423,6 @@
     ]
   },
   {
-    "id": "lbl.cms.be8b08bcf8db",
-    "text": "Preview friend's message",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
     "id": "lbl.cms.bf089c2685f9",
     "text": "stores",
     "pages": [
@@ -4672,13 +4434,6 @@
     "text": "Address saved to your Wantiss account.",
     "pages": [
       "Addresses"
-    ]
-  },
-  {
-    "id": "lbl.cms.bf6e025c5d90",
-    "text": "Open Wallet",
-    "pages": [
-      "Checkout"
     ]
   },
   {
@@ -4725,38 +4480,10 @@
     ]
   },
   {
-    "id": "lbl.cms.c36ec498735d",
-    "text": "How much would you like to pay?",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
     "id": "lbl.cms.c36ed3e83c8c",
     "text": ", selected ",
     "pages": [
       "Build Your Own"
-    ]
-  },
-  {
-    "id": "lbl.cms.c3f6f449738e",
-    "text": "Wantiss Wallet payments debit your available balance.",
-    "pages": [
-      "Checkout"
-    ]
-  },
-  {
-    "id": "lbl.cms.c460d20229b9",
-    "text": "How full payment works",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
-    "id": "lbl.cms.c73acc89640b",
-    "text": "Admin content is currently loaded.",
-    "pages": [
-      "Preview import"
     ]
   },
   {
@@ -4781,13 +4508,6 @@
     ]
   },
   {
-    "id": "lbl.cms.ca05018be110",
-    "text": "Equivalent to ",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
     "id": "lbl.cms.ca48b79aba54",
     "text": "Goodies store",
     "pages": [
@@ -4799,13 +4519,6 @@
     "text": "Close menu",
     "pages": [
       "Shared components"
-    ]
-  },
-  {
-    "id": "lbl.cms.cb52931e4fa7",
-    "text": "Help pay a Goodies order",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -4847,6 +4560,7 @@
     "id": "lbl.cms.ce2855382c78",
     "text": "Something went wrong. Please try again.",
     "pages": [
+      "Shared components",
       "Notifications"
     ]
   },
@@ -4915,7 +4629,7 @@
   },
   {
     "id": "lbl.cms.d0b078223c9e",
-    "text": "Explore the flow without sending a request or charging anyone",
+    "text": "Create a verified payment request and share it with friends",
     "pages": [
       "Checkout"
     ]
@@ -4956,13 +4670,6 @@
     ]
   },
   {
-    "id": "lbl.cms.d37983f61070",
-    "text": "Could not join this group order. It may have closed.",
-    "pages": [
-      "Group orders"
-    ]
-  },
-  {
     "id": "lbl.cms.d78ba6e23dc0",
     "text": "Have your valid government photo ID ready. The order is completed only after it is checked.",
     "pages": [
@@ -4988,13 +4695,6 @@
     "text": "Complete the secure verification from your bank. Your card is only captured after verification succeeds.",
     "pages": [
       "Card verification"
-    ]
-  },
-  {
-    "id": "lbl.cms.da77f6ee2ece",
-    "text": "Simulate paying {value0}",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -5030,6 +4730,14 @@
     "text": ". Adding from ",
     "pages": [
       "Sheets · newcart"
+    ]
+  },
+  {
+    "id": "lbl.cms.deliveryCalculating",
+    "text": "Calculating…",
+    "pages": [
+      "Cart",
+      "Shop · shared"
     ]
   },
   {
@@ -5082,13 +4790,6 @@
     ]
   },
   {
-    "id": "lbl.cms.e0f192b8b2cb",
-    "text": "Contributions · customer view only",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
     "id": "lbl.cms.e12b8e635219",
     "text": "Group order ended.",
     "pages": [
@@ -5138,13 +4839,6 @@
     ]
   },
   {
-    "id": "lbl.cms.e2cafebf4b38",
-    "text": "Delivery in progress · GPS tracking active",
-    "pages": [
-      "Courier"
-    ]
-  },
-  {
     "id": "lbl.cms.e3168f3cd560",
     "text": " for \"",
     "pages": [
@@ -5159,24 +4853,10 @@
     ]
   },
   {
-    "id": "lbl.cms.e5d115728d05",
-    "text": "Restart walkthrough",
-    "pages": [
-      "Help Pay walkthrough"
-    ]
-  },
-  {
     "id": "lbl.cms.e6097512cd01",
     "text": "checked by the courier",
     "pages": [
       "Order tracking"
-    ]
-  },
-  {
-    "id": "lbl.cms.e8f8942d465d",
-    "text": "Could not respond",
-    "pages": [
-      "Courier"
     ]
   },
   {
@@ -5219,13 +4899,6 @@
     "text": " km from your address",
     "pages": [
       "Checkout"
-    ]
-  },
-  {
-    "id": "lbl.cms.ec1cc0c94ace",
-    "text": "Goodies bill",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -5278,24 +4951,10 @@
     ]
   },
   {
-    "id": "lbl.cms.f387bbae5293",
-    "text": " min",
-    "pages": [
-      "Store"
-    ]
-  },
-  {
     "id": "lbl.cms.f409318cbe6e",
     "text": "Distance unavailable",
     "pages": [
       "Checkout"
-    ]
-  },
-  {
-    "id": "lbl.cms.f4a87149377d",
-    "text": "Full bill payment",
-    "pages": [
-      "Help Pay walkthrough"
     ]
   },
   {
@@ -5387,7 +5046,8 @@
     "id": "lbl.cms.ffb25a7171b4",
     "text": "Cash",
     "pages": [
-      "Checkout"
+      "Checkout",
+      "Shared components"
     ]
   },
   {
@@ -5461,6 +5121,20 @@
     ]
   },
   {
+    "id": "lbl.contactRemoveFailed",
+    "text": "Could not remove this number. Please retry.",
+    "pages": [
+      "Contact numbers sheet"
+    ]
+  },
+  {
+    "id": "lbl.contactSaveFailed",
+    "text": "Could not save this number. Please retry.",
+    "pages": [
+      "Contact number form"
+    ]
+  },
+  {
     "id": "lbl.contactSend",
     "text": "Send message",
     "pages": [
@@ -5503,6 +5177,20 @@
     ]
   },
   {
+    "id": "lbl.contentLoadFailed",
+    "text": "Goodies content is temporarily unavailable",
+    "pages": [
+      "Home"
+    ]
+  },
+  {
+    "id": "lbl.contentRetryHint",
+    "text": "Check your connection and try again.",
+    "pages": [
+      "Home"
+    ]
+  },
+  {
     "id": "lbl.coupons",
     "text": "Coupons and offers",
     "pages": [
@@ -5514,6 +5202,105 @@
     "text": "Codes you can use at checkout",
     "pages": [
       "Home"
+    ]
+  },
+  {
+    "id": "lbl.courierAcceptedStatus",
+    "text": "Delivery accepted",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.courierForegroundGpsActive",
+    "text": "Live location sharing is active while Wantiss is open.",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.courierMapUnavailable",
+    "text": "Could not open the map",
+    "pages": [
+      "Courier",
+      "Shop · shared"
+    ]
+  },
+  {
+    "id": "lbl.courierOfferStatus",
+    "text": "Delivery offer",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.courierOpenDeliveryMap",
+    "text": "Open delivery map",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.courierOpenPickupMap",
+    "text": "Open pickup map",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.courierPickupStore",
+    "text": "Pickup store",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.deliveryEligibilityFailed",
+    "text": "Could not verify first-delivery eligibility.",
+    "pages": [
+      "Shared state messages"
+    ]
+  },
+  {
+    "id": "lbl.deliveryEligibilityLoading",
+    "text": "Checking first-delivery offer…",
+    "pages": [
+      "Cart"
+    ]
+  },
+  {
+    "id": "lbl.deliveryFeeFailed",
+    "text": "Could not calculate the delivery fee. Please try again.",
+    "pages": [
+      "Shared state messages"
+    ]
+  },
+  {
+    "id": "lbl.deliveryFeeLoading",
+    "text": "Calculating…",
+    "pages": [
+      "Cart"
+    ]
+  },
+  {
+    "id": "lbl.deliveryOutOfRange",
+    "text": "Delivery is unavailable for this address. Choose pickup or another address.",
+    "pages": [
+      "Checkout"
+    ]
+  },
+  {
+    "id": "lbl.deliverySignIn",
+    "text": "Sign in to verify your first-delivery offer.",
+    "pages": [
+      "Shared state messages"
+    ]
+  },
+  {
+    "id": "lbl.deliveryUnavailableRetry",
+    "text": "Unavailable — retry",
+    "pages": [
+      "Cart"
     ]
   },
   {
@@ -5541,6 +5328,7 @@
     "id": "lbl.filterAll",
     "text": "All",
     "pages": [
+      "Category / store results",
       "Shared state messages"
     ]
   },
@@ -5642,6 +5430,70 @@
     ]
   },
   {
+    "id": "lbl.groupCreateFirst",
+    "text": "Create or join a group order first.",
+    "pages": [
+      "Group orders"
+    ]
+  },
+  {
+    "id": "lbl.groupDeclineFailed",
+    "text": "Could not decline this invitation. Please try again.",
+    "pages": [
+      "Group orders"
+    ]
+  },
+  {
+    "id": "lbl.groupInvitesFailed",
+    "text": "Could not load invitations. Please try again.",
+    "pages": [
+      "Group orders"
+    ]
+  },
+  {
+    "id": "lbl.groupInvitesLoading",
+    "text": "Loading invitations…",
+    "pages": [
+      "Group orders"
+    ]
+  },
+  {
+    "id": "lbl.groupInviteUnavailable",
+    "text": "This group invitation is unavailable. Create or join a group order again.",
+    "pages": [
+      "Group orders"
+    ]
+  },
+  {
+    "id": "lbl.groupOrderClosed",
+    "text": "This group order is no longer active. Check Orders for its payment status.",
+    "pages": [
+      "Group orders"
+    ]
+  },
+  {
+    "id": "lbl.groupQuoteChanged",
+    "text": "The group cart or total changed. Review it again before paying.",
+    "pages": [
+      "Group orders",
+      "Shared components"
+    ]
+  },
+  {
+    "id": "lbl.groupRefreshFailed",
+    "text": "Could not refresh this group order. Please try again.",
+    "pages": [
+      "Group orders"
+    ]
+  },
+  {
+    "id": "lbl.groupYou",
+    "text": "You",
+    "pages": [
+      "Group orders"
+    ]
+  },
+  {
     "id": "lbl.haitian",
     "text": "Haitian specialties",
     "pages": [
@@ -5663,73 +5515,285 @@
     ]
   },
   {
-    "id": "lbl.helpPay.friendA",
-    "text": "Friend A",
+    "id": "lbl.helpPayCancelError",
+    "text": "Could not confirm cancellation. Check the request status and retry.",
     "pages": [
-      "Help Pay walkthrough"
+      "Shared Bill requests"
     ]
   },
   {
-    "id": "lbl.helpPay.friendB",
-    "text": "Friend B",
+    "id": "lbl.helpPayCancelTitle",
+    "text": "Cancel request and refund everyone",
     "pages": [
-      "Help Pay walkthrough"
+      "Shared Bill requests"
     ]
   },
   {
-    "id": "lbl.helpPay.friendC",
-    "text": "Friend C",
+    "id": "lbl.helpPayConfirmed",
+    "text": "Payment confirmed · Order placed",
     "pages": [
-      "Help Pay walkthrough"
+      "Shared Bill requests"
     ]
   },
   {
-    "id": "lbl.helpPay.fullPay",
-    "text": "Help me fully pay",
+    "id": "lbl.helpPayContributorsTitle",
+    "text": "Who helped pay",
     "pages": [
-      "Help Pay walkthrough"
+      "Shared Bill requests"
     ]
   },
   {
-    "id": "lbl.helpPay.shareBill",
-    "text": "Share bill · 60/40",
+    "id": "lbl.helpPayCreateShare",
+    "text": "Pay {amount} and create request",
     "pages": [
-      "Help Pay walkthrough"
+      "Shared Bill requests"
     ]
   },
   {
-    "id": "lbl.helpPay.step.complete",
-    "text": "Order is fully funded",
+    "id": "lbl.helpPayCreateUnconfirmed",
+    "text": "Could not confirm this request. Reopen Shared Bill to recover its status before trying again.",
     "pages": [
-      "HelpPayPreview · shared"
+      "Shared actions and validation"
     ]
   },
   {
-    "id": "lbl.helpPay.step.invite",
-    "text": "Send to friends",
+    "id": "lbl.helpPayExpiresExplainer",
+    "text": "The request expires after 30 minutes. If it is not funded, every Wallet contribution is automatically refunded. The order is only created once the entire bill is paid.",
     "pages": [
-      "HelpPayPreview · shared"
+      "Shared Bill requests"
     ]
   },
   {
-    "id": "lbl.helpPay.step.pay",
-    "text": "Friend chooses an amount",
+    "id": "lbl.helpPayExplainer",
+    "text": "Create a secure Wallet request for your Goodies checkout. Friends can pay by scanning your QR code or opening your Wantiss message.",
     "pages": [
-      "HelpPayPreview · shared"
+      "Shared Bill requests"
     ]
   },
   {
-    "id": "lbl.helpPay.step.progress",
-    "text": "Track contributions",
+    "id": "lbl.helpPayFriendsCanCover",
+    "text": "Friends can cover",
     "pages": [
-      "HelpPayPreview · shared"
+      "Shared Bill requests"
     ]
   },
   {
-    "id": "lbl.helpPay.step.setup",
-    "text": "Choose how to split",
+    "id": "lbl.helpPayFriendsContributed",
+    "text": "Friends contributed",
     "pages": [
-      "HelpPayPreview · shared"
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayFriendsError",
+    "text": "Could not load your friends. Please retry.",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayGoodiesPrefix",
+    "text": "Goodies · ",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayGoodiesTotal",
+    "text": "Goodies total",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayLeftSuffix",
+    "text": " left",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayLoadError",
+    "text": "Could not load this payment request. Please retry.",
+    "pages": [
+      "Shared Bill requests",
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.helpPayLoadingStatus",
+    "text": "Loading request…",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayNoFriends",
+    "text": "No accepted friends yet. Add friends in Wantiss Messages, or share the payment link above.",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayOrderLoadError",
+    "text": "Your order is funded. Open Orders to reload its details.",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayOrderSent",
+    "text": "The store has received your funded Goodies order.",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayPaymentUnconfirmed",
+    "text": "Payment not confirmed. Check Wallet activity before trying again.",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.helpPayPayTogether",
+    "text": "Pay together.",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayPercentFundedSuffix",
+    "text": "% funded",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayRefunded",
+    "text": "This request could not be finalized. Your Wallet has been refunded.",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.helpPayRefundPending",
+    "text": "Your Wallet refund is being processed. Check Wallet activity for confirmation.",
+    "pages": [
+      "Shared Bill requests",
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.helpPayRemainingSuffix",
+    "text": " remaining",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayRetry",
+    "text": "Retry",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayReturnCheckout",
+    "text": "Return to checkout",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayScanInstructions",
+    "text": "Scan using the Wantiss Wallet scanner",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayScanTitle",
+    "text": "Scan to help pay",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayShareError",
+    "text": "Could not share this request. Please retry.",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayShareInMessages",
+    "text": "Share in Wantiss Messages",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayShareLink",
+    "text": "Share payment link",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayShareMessage",
+    "text": "Help me pay for my Goodies order on Wantiss. {amount} remaining. {link}",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayTitle",
+    "text": "Help Pay · Goodies",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayUnavailable",
+    "text": "Shared payments are not available yet.",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayUnavailableStatus",
+    "text": "Request unavailable",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayUpfrontShare",
+    "text": "Your upfront share",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayViewOrders",
+    "text": "View Goodies orders",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayYouPayNow",
+    "text": "You pay now",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.helpPayYourGoodiesBill",
+    "text": "Your Goodies bill",
+    "pages": [
+      "Shared Bill requests"
     ]
   },
   {
@@ -6022,6 +6086,13 @@
     ]
   },
   {
+    "id": "lbl.languageSyncFailed",
+    "text": "Language changed on this device, but your account preference could not be saved. Please retry in Wantiss Settings.",
+    "pages": [
+      "Shared state messages"
+    ]
+  },
+  {
     "id": "lbl.legalPolicyTitle",
     "text": "Policy",
     "pages": [
@@ -6061,6 +6132,24 @@
     "text": "This policy is not available yet",
     "pages": [
       "Account subpages"
+    ]
+  },
+  {
+    "id": "lbl.loading",
+    "text": "Loading…",
+    "pages": [
+      "Group orders"
+    ]
+  },
+  {
+    "id": "lbl.loadMore",
+    "text": "Load more",
+    "pages": [
+      "Store conversation",
+      "Notifications",
+      "Store",
+      "Store reviews",
+      "Order history"
     ]
   },
   {
@@ -6155,6 +6244,510 @@
     ]
   },
   {
+    "id": "lbl.notification.cardVerificationExpired.body",
+    "text": "Card verification expired. Open the order to check its payment status before trying again.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.cardVerificationExpired.title",
+    "text": "Goodies card verification expired",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.courierAccepted.body",
+    "text": "A courier accepted your delivery. Open the order for delivery details.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.courierAccepted.title",
+    "text": "Courier accepted your order",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.courierDeclined.body",
+    "text": "The courier declined the delivery offer. Open the order to review delivery options.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.courierDeclined.title",
+    "text": "Courier declined the offer",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.courierExpired.body",
+    "text": "The courier's delivery offer expired. Open the order to review delivery options.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.courierExpired.title",
+    "text": "Courier offer expired",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.courierOffered.body",
+    "text": "A delivery offer was sent for your order. Open the order to check courier acceptance.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.courierOffered.title",
+    "text": "Courier offer sent",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.deliveryReported.body",
+    "text": "A delivery problem was reported. Open the order to review its details and status.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.deliveryReported.title",
+    "text": "Delivery reported",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.disputeResolution.body",
+    "text": "Your delivery report has an update. Open the order to review the decision.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.disputeResolution.title",
+    "text": "Your report was reviewed",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_admin_product_submission.body",
+    "text": "A Goodies product is awaiting moderation. Open product review to inspect the submission.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_admin_product_submission.title",
+    "text": "Goodies product awaiting review",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_product_review.body",
+    "text": "Your product moderation status changed. Open your products to review the decision and any reason provided.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_product_review.title",
+    "text": "Goodies product review",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_cash_remittance_received.body",
+    "text": "Courier cash remittance was confirmed. Open payouts to review your balance.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_cash_remittance_received.title",
+    "text": "Goodies settlement update",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_commission_due_soon.body",
+    "text": "Your weekly Goodies commission settlement is due within 24 hours.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_commission_due_soon.title",
+    "text": "Goodies settlement update",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_commission_due.body",
+    "text": "Your weekly Goodies commission settlement is due. Open payouts to review the amount.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_commission_due.title",
+    "text": "Goodies settlement update",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_commission_paid.body",
+    "text": "Your Goodies cash-order commission payment is completed.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_commission_paid.title",
+    "text": "Goodies settlement update",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_destination_rejected.body",
+    "text": "Your Goodies settlement details were updated. Open payouts to review them.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_destination_rejected.title",
+    "text": "Goodies settlement update",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_destination_verified.body",
+    "text": "Your Goodies settlement details were updated. Open payouts to review them.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_destination_verified.title",
+    "text": "Goodies settlement update",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_payout_completed.body",
+    "text": "Your Goodies payout is completed.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_payout_completed.title",
+    "text": "Goodies settlement update",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_payout_failed.body",
+    "text": "Your Goodies payout could not be completed. Open payouts to review it.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_payout_failed.title",
+    "text": "Goodies settlement update",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_payout_processing.body",
+    "text": "Your Goodies settlement details were updated. Open payouts to review them.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_payout_processing.title",
+    "text": "Goodies settlement update",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_payout_requested.body",
+    "text": "Your Goodies payout request was recorded. Open payouts to check its status.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.goodies_vendor_settlement_payout_requested.title",
+    "text": "Goodies settlement update",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.newVendorOrder.body",
+    "text": "You have a new Goodies order. Open the order to accept or decline it within the response window.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.newVendorOrder.title",
+    "text": "New Goodies order",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.openFailed",
+    "text": "This update could not be opened. Please try again from your notifications.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderAccepted.body",
+    "text": "The store accepted your order. Open the order for details.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderAccepted.title",
+    "text": "Goodies order accepted",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderCancelled.body",
+    "text": "Your order was cancelled. Open the order to check payment and refund details.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderCancelled.title",
+    "text": "Goodies order cancelled",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderCompleted.body",
+    "text": "Your order is complete. Open the order to view its details or leave a review.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderCompleted.title",
+    "text": "Goodies order completed",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderDeclined.body",
+    "text": "The store declined your order. Open the order for the reason and payment details.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderDeclined.title",
+    "text": "Store declined your Goodies order",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderExpired.body",
+    "text": "The store did not respond in time. Open the order to check cancellation and payment details.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderExpired.title",
+    "text": "Goodies order expired",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderPlaced.body",
+    "text": "Your order was sent to the store. Open the order to follow its status.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderPlaced.title",
+    "text": "Goodies order placed",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderPreparing.body",
+    "text": "The store is preparing your order. Open the order to follow its progress.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderPreparing.title",
+    "text": "Store is preparing your Goodies order",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderReady.body",
+    "text": "Your order is ready. Open the order for pickup or delivery details.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderReady.title",
+    "text": "Goodies order is ready",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderScheduled.body",
+    "text": "Your order is scheduled. Open the order to check its scheduled time.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.orderScheduled.title",
+    "text": "Goodies order scheduled",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.ownDriverOnWay.body",
+    "text": "The store's driver is delivering your order. Open the order for details.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.ownDriverOnWay.title",
+    "text": "Your order is on its way",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.paymentFailed.body",
+    "text": "The order payment failed. Check the payment status before trying again.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.paymentFailed.title",
+    "text": "Goodies payment failed",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.push.body",
+    "text": "Open Wantiss to see your update.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.push.title",
+    "text": "Goodies update",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.receiptConfirmation.body",
+    "text": "Please open your order to confirm receipt or report a problem.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.receiptConfirmation.title",
+    "text": "Did you receive your order?",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.restaurantCancelled.body",
+    "text": "The restaurant cancelled your order. Open the order for the reason and refund details.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.restaurantCancelled.title",
+    "text": "Restaurant cancelled your Goodies order",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.scheduledOrderDue.body",
+    "text": "A scheduled Goodies order is due. Open the order to review the next action.",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notification.scheduledOrderDue.title",
+    "text": "Scheduled Goodies order is due",
+    "pages": [
+      "Notification templates"
+    ]
+  },
+  {
+    "id": "lbl.notificationsLoading",
+    "text": "Loading notifications…",
+    "pages": [
+      "Notifications"
+    ]
+  },
+  {
     "id": "lbl.notifsEmpty",
     "text": "You’re all caught up",
     "pages": [
@@ -6180,6 +6773,7 @@
     "text": "Notifications",
     "pages": [
       "Settings",
+      "Account subpages",
       "Notifications"
     ]
   },
@@ -6227,6 +6821,13 @@
     ]
   },
   {
+    "id": "lbl.orderCourierAwaitingGps",
+    "text": "Courier accepted. Waiting for the first GPS location.",
+    "pages": [
+      "Shop · shared"
+    ]
+  },
+  {
     "id": "lbl.orderCourierLive",
     "text": "Courier GPS location is updating live.",
     "pages": [
@@ -6262,6 +6863,20 @@
     ]
   },
   {
+    "id": "lbl.orderCourierRefreshFailed",
+    "text": "Courier tracking is temporarily unavailable. Retrying automatically.",
+    "pages": [
+      "Shop · shared"
+    ]
+  },
+  {
+    "id": "lbl.orderCourierStale",
+    "text": "The courier GPS signal is temporarily stale. Waiting for a fresh location update.",
+    "pages": [
+      "Shop · shared"
+    ]
+  },
+  {
     "id": "lbl.orderCourierUpdated",
     "text": "Updated {time}",
     "pages": [
@@ -6293,6 +6908,7 @@
     "id": "lbl.orderDeliveryDestination",
     "text": "Delivery address",
     "pages": [
+      "Courier",
       "Shop · shared"
     ]
   },
@@ -6413,6 +7029,7 @@
     "id": "lbl.orderPickedUp",
     "text": "Picked up",
     "pages": [
+      "Courier",
       "Order tracking"
     ]
   },
@@ -6420,6 +7037,7 @@
     "id": "lbl.orderPickupLocation",
     "text": "Pickup location",
     "pages": [
+      "Courier",
       "Shop · shared"
     ]
   },
@@ -6434,12 +7052,20 @@
     "id": "lbl.orderPickupUnavailable",
     "text": "Live location unavailable",
     "pages": [
+      "Courier",
       "Shop · shared"
     ]
   },
   {
     "id": "lbl.orderPreparing",
     "text": "Store is preparing your order",
+    "pages": [
+      "Order tracking"
+    ]
+  },
+  {
+    "id": "lbl.orderProofUnavailable",
+    "text": "Delivery photo unavailable. Please try again later.",
     "pages": [
       "Order tracking"
     ]
@@ -6472,6 +7098,13 @@
     "text": "Ready for pickup",
     "pages": [
       "Order tracking"
+    ]
+  },
+  {
+    "id": "lbl.orderRoadRouteUnavailable",
+    "text": "Road route unavailable. The map shows known locations only.",
+    "pages": [
+      "Shop · shared"
     ]
   },
   {
@@ -6510,6 +7143,20 @@
     ]
   },
   {
+    "id": "lbl.ordersLoading",
+    "text": "Loading orders…",
+    "pages": [
+      "Order history"
+    ]
+  },
+  {
+    "id": "lbl.ordersLoadingMore",
+    "text": "Loading orders…",
+    "pages": [
+      "Order history"
+    ]
+  },
+  {
     "id": "lbl.ordersNoActive",
     "text": "No active orders",
     "pages": [
@@ -6531,17 +7178,17 @@
     ]
   },
   {
-    "id": "lbl.ordersReorder",
-    "text": "Reorder",
+    "id": "lbl.ordersRefreshFailed",
+    "text": "Could not refresh orders. Pull down to try again.",
     "pages": [
       "Order history"
     ]
   },
   {
-    "id": "lbl.orderStatusHeading",
-    "text": "Order status is provided by the live order service.",
+    "id": "lbl.ordersReorder",
+    "text": "Reorder",
     "pages": [
-      "Order tracking"
+      "Order history"
     ]
   },
   {
@@ -6601,6 +7248,13 @@
     ]
   },
   {
+    "id": "lbl.orderTrackingFailed",
+    "text": "Could not refresh this order. Please try again.",
+    "pages": [
+      "Order tracking"
+    ]
+  },
+  {
     "id": "lbl.orderUnavailable",
     "text": "Order unavailable",
     "pages": [
@@ -6611,6 +7265,7 @@
     "id": "lbl.orderUpdated",
     "text": "Order update",
     "pages": [
+      "Courier",
       "Order tracking"
     ]
   },
@@ -6626,6 +7281,413 @@
     "text": "Your rating: {n} ★",
     "pages": [
       "Order tracking"
+    ]
+  },
+  {
+    "id": "lbl.page.actions.0e483440c6",
+    "text": "Choose Wantiss Wallet or cash to order from several stores.",
+    "pages": [
+      "Shared actions and validation"
+    ]
+  },
+  {
+    "id": "lbl.page.actions.0e98e7865b",
+    "text": "One of the stores is no longer taking orders.",
+    "pages": [
+      "Shared actions and validation"
+    ]
+  },
+  {
+    "id": "lbl.page.actions.672fe60e14",
+    "text": ": cash on delivery is not currently available. Choose Wantiss Wallet or try again later.",
+    "pages": [
+      "Shared actions and validation"
+    ]
+  },
+  {
+    "id": "lbl.page.actions.737e259f91",
+    "text": "You can order from up to ",
+    "pages": [
+      "Shared actions and validation"
+    ]
+  },
+  {
+    "id": "lbl.page.actions.78645fb5f6",
+    "text": " stores at once.",
+    "pages": [
+      "Shared actions and validation"
+    ]
+  },
+  {
+    "id": "lbl.page.actions.7d44819659",
+    "text": "The card payment could not be cancelled yet.",
+    "pages": [
+      "Shared actions and validation"
+    ]
+  },
+  {
+    "id": "lbl.page.actions.ad7e8cd3a2",
+    "text": "Card payment could not be completed.",
+    "pages": [
+      "Shared actions and validation"
+    ]
+  },
+  {
+    "id": "lbl.page.actions.cf161ce31c",
+    "text": "A store",
+    "pages": [
+      "Shared actions and validation"
+    ]
+  },
+  {
+    "id": "lbl.page.actions.cfb06d9224",
+    "text": "Wantiss number",
+    "pages": [
+      "Shared actions and validation"
+    ]
+  },
+  {
+    "id": "lbl.page.actions.d1c9a01d57",
+    "text": "Wallet",
+    "pages": [
+      "Shared actions and validation"
+    ]
+  },
+  {
+    "id": "lbl.page.actions.e2da108f63",
+    "text": "Cash",
+    "pages": [
+      "Shared actions and validation"
+    ]
+  },
+  {
+    "id": "lbl.page.actions.e7cb25f2ef",
+    "text": "Card •••• ",
+    "pages": [
+      "Shared actions and validation"
+    ]
+  },
+  {
+    "id": "lbl.page.components.cards.04b9a4b3d2",
+    "text": "Distance unavailable",
+    "pages": [
+      "Shared components"
+    ]
+  },
+  {
+    "id": "lbl.page.components.cards.2e75737a6b",
+    "text": " min",
+    "pages": [
+      "Shared components"
+    ]
+  },
+  {
+    "id": "lbl.page.components.Overlays.d2252166e4",
+    "text": "Close confirmation",
+    "pages": [
+      "Shared components"
+    ]
+  },
+  {
+    "id": "lbl.page.components.Sheets.59297174fd",
+    "text": "Create or join a group order first.",
+    "pages": [
+      "Group orders"
+    ]
+  },
+  {
+    "id": "lbl.page.components.Sheets.66f53417d3",
+    "text": "Just now",
+    "pages": [
+      "Review sheet"
+    ]
+  },
+  {
+    "id": "lbl.page.components.Sheets.a54b07b29c",
+    "text": "Join my Wantiss Goodies group order.\n\nOpen this invite in Wantiss: ",
+    "pages": [
+      "Group orders"
+    ]
+  },
+  {
+    "id": "lbl.page.components.Sheets.a686a8f76f",
+    "text": "Could not create the group invitation.",
+    "pages": [
+      "Group orders"
+    ]
+  },
+  {
+    "id": "lbl.page.components.Sheets.c4af5f55a9",
+    "text": "\n\nOr enter invite code: ",
+    "pages": [
+      "Group orders"
+    ]
+  },
+  {
+    "id": "lbl.page.components.Sheets.e947050714",
+    "text": "Could not join this group order.",
+    "pages": [
+      "Group orders"
+    ]
+  },
+  {
+    "id": "lbl.page.GoodiesCourierScreen.01753bced3",
+    "text": "Waiting for a fresh GPS location.",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.page.GoodiesCourierScreen.22a7f353b4",
+    "text": "Allow location access to track your active delivery.",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.page.GoodiesCourierScreen.5800646f2b",
+    "text": "Background permission was not granted. Live GPS works only while Wantiss is open.",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.page.GoodiesCourierScreen.5adac531a4",
+    "text": "Your live location is shared with the customer for this delivery.",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.page.GoodiesCourierScreen.66000cc67d",
+    "text": "Could not refresh delivery status",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.page.GoodiesCourierScreen.762dfff7c0",
+    "text": "Background GPS active · location sharing continues when you switch apps or lock your phone",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.page.GoodiesCourierScreen.82058ce156",
+    "text": "Background GPS is unavailable in this app build. Live GPS will continue while Wantiss is open.",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.page.GoodiesCourierScreen.9716bbbf48",
+    "text": "The response may have been saved. Refresh before retrying.",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.page.GoodiesCourierScreen.9ea62e5a2d",
+    "text": "Location sharing is off",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.page.GoodiesCourierScreen.c5dd75349b",
+    "text": "Location sharing stops when no delivery is active",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.page.GoodiesCourierScreen.c8c91e20b0",
+    "text": "Delivery address unavailable",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.page.GoodiesCourierScreen.ccaf4d36ba",
+    "text": "The update may have been saved. Refresh before retrying.",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.page.GoodiesCourierScreen.dc28ca1956",
+    "text": "Wantiss delivery tracking is active",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.page.GoodiesCourierScreen.e769b32cb8",
+    "text": "Foreground GPS only in Expo Go. A Wantiss development build is required for background tracking.",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.page.GoodiesCourierScreen.f37119df43",
+    "text": "Could not refresh delivery response",
+    "pages": [
+      "Courier"
+    ]
+  },
+  {
+    "id": "lbl.page.screens.Account.1a09f5e12f",
+    "text": "Support ticket ",
+    "pages": [
+      "Contact support"
+    ]
+  },
+  {
+    "id": "lbl.page.screens.Account.289cf25261",
+    "text": " · Order ",
+    "pages": [
+      "Contact support"
+    ]
+  },
+  {
+    "id": "lbl.page.screens.Account.2e1d18330b",
+    "text": "Please sign in again.",
+    "pages": [
+      "Addresses"
+    ]
+  },
+  {
+    "id": "lbl.page.screens.Account.49dca65f36",
+    "text": "United States",
+    "pages": [
+      "Addresses"
+    ]
+  },
+  {
+    "id": "lbl.page.screens.Account.71a14bea90",
+    "text": "Order problem",
+    "pages": [
+      "Contact support"
+    ]
+  },
+  {
+    "id": "lbl.page.screens.Account.81e884cb2e",
+    "text": "Dominican Republic",
+    "pages": [
+      "Addresses"
+    ]
+  },
+  {
+    "id": "lbl.page.screens.Account.f97e9da0e3",
+    "text": "Other",
+    "pages": [
+      "Addresses",
+      "Contact support"
+    ]
+  },
+  {
+    "id": "lbl.page.screens.Browse.1280456fb9",
+    "text": " to favorites",
+    "pages": [
+      "Search"
+    ]
+  },
+  {
+    "id": "lbl.page.screens.Browse.a9d3b30ba1",
+    "text": " from favorites",
+    "pages": [
+      "Search"
+    ]
+  },
+  {
+    "id": "lbl.page.screens.Payments.0d5c557a94",
+    "text": "Default card updated",
+    "pages": [
+      "Payment methods"
+    ]
+  },
+  {
+    "id": "lbl.page.screens.Payments.0e75e7b8ad",
+    "text": "Card removed",
+    "pages": [
+      "Payment methods"
+    ]
+  },
+  {
+    "id": "lbl.page.screens.Payments.5519facea3",
+    "text": "Could not change your default card.",
+    "pages": [
+      "Payment methods"
+    ]
+  },
+  {
+    "id": "lbl.page.screens.Payments.901ecf3e48",
+    "text": "Could not remove this card.",
+    "pages": [
+      "Payment methods"
+    ]
+  },
+  {
+    "id": "lbl.page.screens.Shop.9b6c227411",
+    "text": "Thanks for confirming.",
+    "pages": [
+      "Order tracking"
+    ]
+  },
+  {
+    "id": "lbl.page.screens.Shop.a03800365a",
+    "text": " reviews",
+    "pages": [
+      "Store reviews"
+    ]
+  },
+  {
+    "id": "lbl.page.screens.Shop.bfeb229338",
+    "text": "Your report was sent.",
+    "pages": [
+      "Order tracking"
+    ]
+  },
+  {
+    "id": "lbl.page.screens.Shop.c5a9016622",
+    "text": " stores · one delivery",
+    "pages": [
+      "Checkout"
+    ]
+  },
+  {
+    "id": "lbl.page.store.21bd4a6572",
+    "text": "All stores",
+    "pages": [
+      "Shared state messages"
+    ]
+  },
+  {
+    "id": "lbl.page.store.4f45fc13d6",
+    "text": "No longer taking orders",
+    "pages": [
+      "Shared state messages"
+    ]
+  },
+  {
+    "id": "lbl.page.store.6b987654a4",
+    "text": "PM",
+    "pages": [
+      "Shared state messages"
+    ]
+  },
+  {
+    "id": "lbl.page.store.c8f48a6864",
+    "text": "AM",
+    "pages": [
+      "Shared state messages"
+    ]
+  },
+  {
+    "id": "lbl.page.store.d8aea5db73",
+    "text": "This cart item is not linked to a live catalogue product.",
+    "pages": [
+      "Shared state messages"
     ]
   },
   {
@@ -6650,8 +7712,22 @@
     ]
   },
   {
+    "id": "lbl.paymentCardFallback",
+    "text": "Card",
+    "pages": [
+      "Payments · shared"
+    ]
+  },
+  {
     "id": "lbl.paymentDefaultCard",
     "text": "Default",
+    "pages": [
+      "Payment methods"
+    ]
+  },
+  {
+    "id": "lbl.paymentExpires",
+    "text": "Expires {expiry}",
     "pages": [
       "Payment methods"
     ]
@@ -6673,6 +7749,13 @@
   {
     "id": "lbl.paymentNoWallet",
     "text": "No Wantiss wallet found",
+    "pages": [
+      "Payment methods"
+    ]
+  },
+  {
+    "id": "lbl.paymentOpenWallet",
+    "text": "Open Wantiss Wallet from the main menu to add funds.",
     "pages": [
       "Payment methods"
     ]
@@ -6741,17 +7824,17 @@
     ]
   },
   {
-    "id": "lbl.paymentTopupUnavailable",
-    "text": "Wallet top-up is not available yet.",
-    "pages": [
-      "Payment methods"
-    ]
-  },
-  {
     "id": "lbl.popular",
     "text": "Popular vendors",
     "pages": [
       "Home"
+    ]
+  },
+  {
+    "id": "lbl.preferenceSaveFailed",
+    "text": "Could not save notification preferences. Please try again.",
+    "pages": [
+      "Shared actions and validation"
     ]
   },
   {
@@ -6923,6 +8006,14 @@
     ]
   },
   {
+    "id": "lbl.productUnavailable",
+    "text": "This product is unavailable.",
+    "pages": [
+      "Shared navigation and access states",
+      "Notifications"
+    ]
+  },
+  {
     "id": "lbl.profileOrderHistory",
     "text": "Order history",
     "pages": [
@@ -6949,6 +8040,27 @@
     "text": "Profile",
     "pages": [
       "Profile"
+    ]
+  },
+  {
+    "id": "lbl.promoBrowseOffers",
+    "text": "Browse offers",
+    "pages": [
+      "Sheets · promo"
+    ]
+  },
+  {
+    "id": "lbl.promoDetailsUnavailable",
+    "text": "Offer details are unavailable",
+    "pages": [
+      "Sheets · promo"
+    ]
+  },
+  {
+    "id": "lbl.promoDetailsUnavailableBody",
+    "text": "Browse the current offers for up-to-date details.",
+    "pages": [
+      "Sheets · promo"
     ]
   },
   {
@@ -6987,10 +8099,98 @@
     ]
   },
   {
+    "id": "lbl.ratingsUnavailable",
+    "text": "Ratings unavailable",
+    "pages": [
+      "Shared components",
+      "Store",
+      "Store reviews",
+      "Product"
+    ]
+  },
+  {
     "id": "lbl.recent",
     "text": "Recently viewed",
     "pages": [
       "Home"
+    ]
+  },
+  {
+    "id": "lbl.retry",
+    "text": "Try again",
+    "pages": [
+      "Shared navigation and access states",
+      "Courier",
+      "Group orders",
+      "Addresses",
+      "Home",
+      "Notifications",
+      "Card verification",
+      "Store",
+      "Store reviews",
+      "Cart",
+      "Checkout",
+      "Order tracking",
+      "Order history",
+      "Shared account addresses"
+    ]
+  },
+  {
+    "id": "lbl.reviewCustomer",
+    "text": "Customer",
+    "pages": [
+      "Shared components"
+    ]
+  },
+  {
+    "id": "lbl.reviewPending",
+    "text": "Your review is awaiting approval.",
+    "pages": [
+      "Review sheet"
+    ]
+  },
+  {
+    "id": "lbl.reviewSaveFailed",
+    "text": "Could not submit your review. Please try again.",
+    "pages": [
+      "Review sheet"
+    ]
+  },
+  {
+    "id": "lbl.reviewSaving",
+    "text": "Submitting…",
+    "pages": [
+      "Review sheet"
+    ]
+  },
+  {
+    "id": "lbl.reviewsFailed",
+    "text": "Could not load reviews",
+    "pages": [
+      "Store",
+      "Store reviews"
+    ]
+  },
+  {
+    "id": "lbl.reviewsLoading",
+    "text": "Loading reviews…",
+    "pages": [
+      "Store",
+      "Store reviews"
+    ]
+  },
+  {
+    "id": "lbl.reviewTooLong",
+    "text": "Keep your review under 1,000 characters.",
+    "pages": [
+      "Review sheet"
+    ]
+  },
+  {
+    "id": "lbl.reviewYou",
+    "text": "You",
+    "pages": [
+      "Shared components"
     ]
   },
   {
@@ -7130,6 +8330,1038 @@
     ]
   },
   {
+    "id": "lbl.settlement.account",
+    "text": "Account number",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.all",
+    "text": "All",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.amount",
+    "text": "Amount (USD)",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.available",
+    "text": "GOODIES AVAILABLE",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.bank",
+    "text": "Bank transfer",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.bankName",
+    "text": "Bank name",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.bankTiming",
+    "text": "7–14 business days",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.cashCommission",
+    "text": "Cash-order commission",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.cashLimit",
+    "text": "Settle Goodies cash-order commission to accept more cash orders.",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.cashSales",
+    "text": "Cash sales awaiting settlement",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.cashUnavailable",
+    "text": "Cash ordering is temporarily unavailable. Please try again later.",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.checkHistory",
+    "text": "Check payout history before changing an unresolved request.",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.confirm",
+    "text": "Confirm payout",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.countryHT",
+    "text": "Haiti",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.countryPH",
+    "text": "Philippines",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.countryUS",
+    "text": "United States",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.createWallet",
+    "text": "Create Wantiss Wallet",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.destinationReview",
+    "text": "External payout details require verification before use.",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.digitalTiming",
+    "text": "2 days",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.due",
+    "text": "Settle by",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.entryCommissionPaid",
+    "text": "Commission paid",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.entryFee",
+    "text": "Commission owed",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.entryOther",
+    "text": "Settlement",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.entryPayout",
+    "text": "Payout",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.entryRefund",
+    "text": "Refund",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.entrySale",
+    "text": "Sale",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.failed",
+    "text": "Could not complete this request. Check your history and try again.",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.fees",
+    "text": "Fees",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.history",
+    "text": "Payout history",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.historyFailed",
+    "text": "Could not load settlement history.",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.hold",
+    "text": "Earnings become available 24 hours after confirmed delivery. Disputed amounts remain held.",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.holder",
+    "text": "Account holder",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.instant",
+    "text": "Instant once earnings are available",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.ledger",
+    "text": "Ledger",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.loading",
+    "text": "Loading…",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.methods",
+    "text": "Manage payout methods",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.methodUnavailable",
+    "text": "Currently unavailable",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.next",
+    "text": "Next page",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.noHistory",
+    "text": "No settlement transactions yet",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.openWallet",
+    "text": "Open Wantiss Wallet",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.optionsFailed",
+    "text": "Payout methods are unavailable.",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.owed",
+    "text": "Commission and platform fees owed",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.ownerRequired",
+    "text": "Only a business owner can request payouts or manage payout details.",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.paused",
+    "text": "New cash orders are paused until settlement. Accepted orders continue.",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.payCommission",
+    "text": "Pay commission with Wantiss Wallet",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.payouts",
+    "text": "Payouts",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.pending",
+    "text": "Pending",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.phone",
+    "text": "Wallet phone number",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.previous",
+    "text": "Previous page",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.quoteExpired",
+    "text": "Refresh payout methods to get a current exchange quote.",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.receive",
+    "text": "You receive",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.recovery",
+    "text": "Balance requiring review",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.refunds",
+    "text": "Refunds",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.request",
+    "text": "Request payout",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.requested",
+    "text": "Payout requested. Check history for its status.",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.reviewPending",
+    "text": "Payout details submitted for verification.",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.routing",
+    "text": "Routing / SWIFT code",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.sales",
+    "text": "Sales",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.save",
+    "text": "Submit for verification",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.saveFailed",
+    "text": "Could not save payout details. Check the fields and try again.",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.statusCompleted",
+    "text": "Completed",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.statusFailed",
+    "text": "Failed",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.statusHeld",
+    "text": "On hold",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.statusProcessing",
+    "text": "Processing",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.statusRecorded",
+    "text": "Recorded",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.statusRejected",
+    "text": "Rejected",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.statusRequested",
+    "text": "Requested",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.statusReversed",
+    "text": "Reversed",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.statusReview",
+    "text": "Under review",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.statusVerified",
+    "text": "Verified",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.summaryFailed",
+    "text": "Goodies settlement details are unavailable.",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.unavailable",
+    "text": "Unavailable",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.wallet",
+    "text": "Wantiss Wallet",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.walletAutomatic",
+    "text": "Wantiss Wallet is available without an external payout account.",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.walletFunds",
+    "text": "Add funds to your Wantiss Wallet before paying commission.",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.settlement.walletSent",
+    "text": "Sent to your Wantiss Wallet",
+    "pages": [
+      "Vendor settlement"
+    ]
+  },
+  {
+    "id": "lbl.sharedAddressContactFallback",
+    "text": "Checkout contact",
+    "pages": [
+      "Shared account addresses"
+    ]
+  },
+  {
+    "id": "lbl.sharedAddressLoadFailed",
+    "text": "Could not load your saved addresses and Goodies contact numbers. Please retry.",
+    "pages": [
+      "Shared account addresses"
+    ]
+  },
+  {
+    "id": "lbl.sharedAddressNumbersHint",
+    "text": "Use these numbers at Goodies checkout.",
+    "pages": [
+      "Shared account addresses"
+    ]
+  },
+  {
+    "id": "lbl.sharedAddressNumbersTitle",
+    "text": "Goodies contact numbers",
+    "pages": [
+      "Shared account addresses"
+    ]
+  },
+  {
+    "id": "lbl.sharedAddressSignIn",
+    "text": "Sign in to view your saved addresses.",
+    "pages": [
+      "Shared account addresses"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.02cea13ccec6",
+    "text": "Payments are debited exactly once and automatically refunded if the order cannot be fulfilled.",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.04cd2b8aaa12",
+    "text": "Order fully funded",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.0ea70b1eccd8",
+    "text": "The Help Pay card was sent to ",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.0ff5e16d4eb0",
+    "text": "Request expired",
+    "pages": [
+      "Shared Bill requests",
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.17fd54ffc83e",
+    "text": "Create full-payment request",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.19ca27bcb4cf",
+    "text": "Invalid Wantiss payment link",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.1d5556f0ae86",
+    "text": "Your contribution was reserved. The order will be placed when fully funded.",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.20a7aa907eeb",
+    "text": "Or exact amount (USD)",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.23e39291d613",
+    "text": "Saving…",
+    "pages": [
+      "Contact number form"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.28b5ba9e934d",
+    "text": "No new payments can be accepted. Any expired or cancelled contributions are returned to their original Wallets.",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.2e7ab90ac60c",
+    "text": "Wallet balance",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.3259de868228",
+    "text": "Keep request",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.343e6dc6593a",
+    "text": "One friend pays the full remaining bill through Wantiss Wallet.",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.368953429e33",
+    "text": "Share bill · 60/40",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.38e31e9e9664",
+    "text": "Full bill",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.3908875a8ecd",
+    "text": "Create a Wantiss Wallet before paying this request.",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.416f4bdc7db9",
+    "text": "Not accepting payments",
+    "pages": [
+      "Shared Bill requests",
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.443643141b0d",
+    "text": "Preparing secure request…",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.460ed0499c69",
+    "text": "Confirm Help Pay contribution",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.4bf46f85b397",
+    "text": "Goodies bill",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.4e60343ccd34",
+    "text": "Help Pay · Goodies",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.5235c824c0e8",
+    "text": ". They can tap it in Messages to pay.",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.595478e89b6c",
+    "text": "Insufficient Wallet balance",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.5a4a4293580d",
+    "text": "You will pay",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.60c6b463eb3c",
+    "text": "Choose an amount between $0.01 and",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.620e8c691a5e",
+    "text": "Sent in Wantiss",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.709e29ca60c0",
+    "text": "Custom percentage",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.7108183f1888",
+    "text": "Request cancelled",
+    "pages": [
+      "Shared Bill requests",
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.761d0751f5d4",
+    "text": "Pay ",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.76900f1bfd16",
+    "text": "Back",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.7a919abc163d",
+    "text": "YOUR CONTRIBUTION",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.81659570b4ae",
+    "text": "Wallet not available",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.88295663710d",
+    "text": "Could not share",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.901b78876685",
+    "text": "This is your own request. Share your QR or message card with friends; you cannot pay yourself.",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.92432ea870cc",
+    "text": "Already funded",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.93ac77559da0",
+    "text": "Cancel Help Pay?",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.942087cc2d41",
+    "text": "Retry",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.9cd2ba51b7a1",
+    "text": "Help Pay is ready",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.9ddec70577a7",
+    "text": " from your Wantiss Wallet for this Goodies order? This payment is reserved until the order is fully funded or refunded.",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.a0e63d7c7125",
+    "text": "Not now",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.a106da9432de",
+    "text": "Choose a percentage of the remaining bill",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.ad68dbabf62f",
+    "text": "Custom contribution amount",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.adb5f4392989",
+    "text": "Your contribution completed the order.",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.aeca45af88a6",
+    "text": "Help pay a Goodies bill",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.b60de3ca37f2",
+    "text": "Still needed",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.b8ed5279e897",
+    "text": "Sending…",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.b9378c00f9db",
+    "text": "Confirming…",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.b97f77e01cbd",
+    "text": "Unable to cancel",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.c6935a2cf1c3",
+    "text": "Help me fully pay",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.cf8698e6a85f",
+    "text": "Your Wallet contributions:",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.d08a8574e8ca",
+    "text": "BILL SUMMARY",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.d353a99eb455",
+    "text": "Cancelled",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.d59713c10908",
+    "text": "All contributions have been returned to the Wallets that paid.",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.d5dc6f809720",
+    "text": "Payment not confirmed",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.d7cbce64a0d2",
+    "text": "Add money to your Wantiss Wallet before contributing.",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.d82f324531d1",
+    "text": "Order funded",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.ddf9b59c7bf4",
+    "text": "Custom percentage (%)",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.de9967524f05",
+    "text": "Expires in",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.e0f309639ee2",
+    "text": "All reserved Wallet contributions, including your upfront share, will be refunded.",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.e21a6332ee26",
+    "text": "A secure Wantiss request. Your payment goes directly toward the original customer's order.",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.e7f3ef2a0caf",
+    "text": "Your 60% is reserved from your Wantiss Wallet before sharing. Friends choose any amount or percentage of the remaining 40%.",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.ee77216dac18",
+    "text": "Wallet required",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.f6f4688ff23d",
+    "text": "Send",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.f95fe35ec83a",
+    "text": "Cancel and refund",
+    "pages": [
+      "Shared Bill requests"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.fbb4c1079b3d",
+    "text": "This request requires one person to cover the entire unpaid bill.",
+    "pages": [
+      "Shared Bill contribution"
+    ]
+  },
+  {
+    "id": "lbl.sharedPay.fd720ee2314f",
+    "text": "Help Pay requests must contain items from one store.",
+    "pages": [
+      "Shared actions and validation"
+    ]
+  },
+  {
     "id": "lbl.sheetAcceptingOrders",
     "text": "Accepting orders",
     "pages": [
@@ -7144,17 +9376,17 @@
     ]
   },
   {
+    "id": "lbl.sheetAddressFallback",
+    "text": "this address",
+    "pages": [
+      "Sheets · remove-address"
+    ]
+  },
+  {
     "id": "lbl.sheetAddressScope",
     "text": "Choosing an address here only changes Goodies. Your Wantiss default stays the same.",
     "pages": [
       "Sheets · addr"
-    ]
-  },
-  {
-    "id": "lbl.sheetAdminContentLoaded",
-    "text": "Admin content loaded",
-    "pages": [
-      "Preview import"
     ]
   },
   {
@@ -7193,24 +9425,10 @@
     ]
   },
   {
-    "id": "lbl.sheetAuto1DJ0R80",
-    "text": "Import Admin content",
-    "pages": [
-      "Preview import"
-    ]
-  },
-  {
     "id": "lbl.sheetAuto1DTRBEO",
     "text": "This clears your current choices. Items already in your cart are not affected.",
     "pages": [
       "Sheets · byoreset"
-    ]
-  },
-  {
-    "id": "lbl.sheetAuto1EXCTAI",
-    "text": "Import",
-    "pages": [
-      "Preview import"
     ]
   },
   {
@@ -7239,13 +9457,6 @@
     "text": "Back",
     "pages": [
       "Contact number form"
-    ]
-  },
-  {
-    "id": "lbl.sheetAuto1U4P0PS",
-    "text": "Go back to sample content",
-    "pages": [
-      "Preview import"
     ]
   },
   {
@@ -7281,13 +9492,6 @@
     "text": "• The courier checks your ID at the door. At a pickup, the shop checks it.",
     "pages": [
       "Sheets · alcrules"
-    ]
-  },
-  {
-    "id": "lbl.sheetAutoAED84A",
-    "text": "Paste JSON here",
-    "pages": [
-      "Preview import"
     ]
   },
   {
@@ -7384,7 +9588,7 @@
   },
   {
     "id": "lbl.sheetChooseDay",
-    "text": "Choose an available day.",
+    "text": "Choose a day",
     "pages": [
       "Scheduling"
     ]
@@ -7392,13 +9596,6 @@
   {
     "id": "lbl.sheetChooseStore",
     "text": "Choose a store before scheduling.",
-    "pages": [
-      "Scheduling"
-    ]
-  },
-  {
-    "id": "lbl.sheetClampEarliest",
-    "text": "Choose the minimum available time or a later available time.",
     "pages": [
       "Scheduling"
     ]
@@ -7415,13 +9612,6 @@
     "text": "Clear cart",
     "pages": [
       "Sheets · clear"
-    ]
-  },
-  {
-    "id": "lbl.sheetClosedDayReason",
-    "text": "This store has no remaining scheduled times on that day. Choose another day.",
-    "pages": [
-      "Scheduling"
     ]
   },
   {
@@ -7443,48 +9633,6 @@
     "text": "We use this number for this order only. Your Wantiss account number is never changed here.",
     "pages": [
       "Contact numbers sheet"
-    ]
-  },
-  {
-    "id": "lbl.sheetCourierAtGate",
-    "text": "I am at the gate",
-    "pages": [
-      "Sheets · msg"
-    ]
-  },
-  {
-    "id": "lbl.sheetCourierCall",
-    "text": "Please call me",
-    "pages": [
-      "Sheets · msg"
-    ]
-  },
-  {
-    "id": "lbl.sheetCourierDoor",
-    "text": "Leave it at the door",
-    "pages": [
-      "Sheets · msg"
-    ]
-  },
-  {
-    "id": "lbl.sheetCourierLate",
-    "text": "Running 5 min late",
-    "pages": [
-      "Sheets · msg"
-    ]
-  },
-  {
-    "id": "lbl.sheetCourierSent",
-    "text": "Sent: {message}",
-    "pages": [
-      "Sheets · msg"
-    ]
-  },
-  {
-    "id": "lbl.sheetCourierTitle",
-    "text": "Message courier",
-    "pages": [
-      "Sheets · msg"
     ]
   },
   {
@@ -7529,13 +9677,6 @@
     "text": "Delivery and pickup",
     "pages": [
       "Sheets · sinfo"
-    ]
-  },
-  {
-    "id": "lbl.sheetDemoMoney",
-    "text": "Demo: no real money moves.",
-    "pages": [
-      "Sheets · topup"
     ]
   },
   {
@@ -7638,13 +9779,6 @@
     ]
   },
   {
-    "id": "lbl.sheetInvalidJson",
-    "text": "That is not valid JSON",
-    "pages": [
-      "Preview import"
-    ]
-  },
-  {
     "id": "lbl.sheetInviteCode",
     "text": "GROUP INVITE CODE",
     "pages": [
@@ -7656,6 +9790,13 @@
     "text": "Invite people",
     "pages": [
       "Group orders"
+    ]
+  },
+  {
+    "id": "lbl.sheetItemFallback",
+    "text": "this item",
+    "pages": [
+      "Sheets · remove-item"
     ]
   },
   {
@@ -7736,6 +9877,13 @@
     "text": "This store does not accept scheduled orders.",
     "pages": [
       "Scheduling"
+    ]
+  },
+  {
+    "id": "lbl.sheetNumberFallback",
+    "text": "this number",
+    "pages": [
+      "Sheets · remove-number"
     ]
   },
   {
@@ -7886,13 +10034,6 @@
     ]
   },
   {
-    "id": "lbl.sheetSampleContent",
-    "text": "Using sample content",
-    "pages": [
-      "Preview import"
-    ]
-  },
-  {
     "id": "lbl.sheetScheduledAvailable",
     "text": "Available while closed",
     "pages": [
@@ -7907,13 +10048,6 @@
     ]
   },
   {
-    "id": "lbl.sheetScheduledMinimum",
-    "text": "Earliest available time",
-    "pages": [
-      "Scheduling"
-    ]
-  },
-  {
     "id": "lbl.sheetScheduledOnlyOpen",
     "text": "Only while open",
     "pages": [
@@ -7923,6 +10057,13 @@
   {
     "id": "lbl.sheetScheduleTitle",
     "text": "Schedule your order",
+    "pages": [
+      "Scheduling"
+    ]
+  },
+  {
+    "id": "lbl.sheetScheduleUnavailable",
+    "text": "No scheduled times are available.",
     "pages": [
       "Scheduling"
     ]
@@ -7977,27 +10118,6 @@
     ]
   },
   {
-    "id": "lbl.sheetTopup",
-    "text": "Top up wallet",
-    "pages": [
-      "Sheets · topup"
-    ]
-  },
-  {
-    "id": "lbl.sheetWalletToppedUp",
-    "text": "Wallet topped up to {amount}",
-    "pages": [
-      "Sheets · topup"
-    ]
-  },
-  {
-    "id": "lbl.shopAuto12HC9JV",
-    "text": "Demo only. No real payment is taken.",
-    "pages": [
-      "Checkout"
-    ]
-  },
-  {
     "id": "lbl.shopAuto15CA8YK",
     "text": "Order",
     "pages": [
@@ -8020,13 +10140,6 @@
     ]
   },
   {
-    "id": "lbl.shopAuto1RR9Q6U",
-    "text": "Demo: ID valid",
-    "pages": [
-      "Order tracking"
-    ]
-  },
-  {
     "id": "lbl.shopAuto1TZ3XVT",
     "text": "Goodies checkout number",
     "pages": [
@@ -8045,13 +10158,6 @@
     "text": "Change",
     "pages": [
       "Checkout"
-    ]
-  },
-  {
-    "id": "lbl.shopAuto2L0NX5",
-    "text": "Demo: ID failed",
-    "pages": [
-      "Order tracking"
     ]
   },
   {
@@ -8195,6 +10301,13 @@
     ]
   },
   {
+    "id": "lbl.startupFailed",
+    "text": "Goodies could not load",
+    "pages": [
+      "Shared navigation and access states"
+    ]
+  },
+  {
     "id": "lbl.storeAddAddressForDistance",
     "text": "Add address to see distance",
     "pages": [
@@ -8234,6 +10347,7 @@
     "id": "lbl.storeBackToStores",
     "text": "Back to stores",
     "pages": [
+      "Sheets · sinfo",
       "Store reviews"
     ]
   },
@@ -8410,7 +10524,15 @@
     "id": "lbl.storeNotFound",
     "text": "Store not found",
     "pages": [
-      "Store reviews"
+      "Shared actions and validation",
+      "Build Your Own",
+      "Sheets · sinfo",
+      "Contact support",
+      "Store reviews",
+      "Order confirmation",
+      "Order tracking",
+      "Order history",
+      "Shared state messages"
     ]
   },
   {
@@ -8500,14 +10622,6 @@
     ]
   },
   {
-    "id": "lbl.storeSampleReview",
-    "text": "sample review",
-    "pages": [
-      "Store",
-      "Store reviews"
-    ]
-  },
-  {
     "id": "lbl.storeSave",
     "text": "Save store",
     "pages": [
@@ -8563,6 +10677,2905 @@
     "pages": [
       "Home",
       "Search"
+    ]
+  },
+  {
+    "id": "lbl.unitKilometers",
+    "text": " km",
+    "pages": [
+      "Shared components"
+    ]
+  },
+  {
+    "id": "lbl.unitMinutes",
+    "text": " min",
+    "pages": [
+      "Sheets · sinfo",
+      "Store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.0357f9024b",
+    "text": "Product details",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.0ac7949b77",
+    "text": "Move section up",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.0bc637e5e9",
+    "text": "Extra price ($)",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.1068fb6099",
+    "text": "Give this custom product a name",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.1083157e68",
+    "text": "{value0}: \"{value1}\" limit must be between 1 and the group maximum",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.1211c3c98e",
+    "text": "Pick several",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.14a6924966",
+    "text": "+ Ingredient",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.179359b39e",
+    "text": "Save changes",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.258956aad9",
+    "text": "{value0}: \"same ingredient\" limit must be at least 1",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.260ff8ae71",
+    "text": "Move down",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.344d1cb236",
+    "text": "Every size needs a name",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.3e2c570409",
+    "text": "Included",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.41ba477e5b",
+    "text": "Max per product",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.4238dc4122",
+    "text": "Choose one",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.44873b76a6",
+    "text": "Custom product",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.490fd462be",
+    "text": "Pick one",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.4b78613147",
+    "text": "ingredients ·",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.4e06f8eb7a",
+    "text": "Unnamed ingredient",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.513a775255",
+    "text": "Request an ingredient",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.55f8ebc805",
+    "text": "Description",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.55fbc59fd2",
+    "text": "Custom product added",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.583a5e0da7",
+    "text": "· Max",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.644cbb99e4",
+    "text": "Add at least one group",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.644cec20e9",
+    "text": "Base price ($)",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.68294aebf9",
+    "text": "· Required",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.6c46da464b",
+    "text": "Back to Products",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.6f2b4d63b7",
+    "text": "Ingredient name",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.6ff2ef30e1",
+    "text": "Move section down",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.709a23220f",
+    "text": "Name",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.72d896200b",
+    "text": "{value0} needs at least one ingredient",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.75d2a1be46",
+    "text": "{value0}: minimum cannot be above maximum",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.75e2b3c1f8",
+    "text": "Section name",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.7c62a14244",
+    "text": "Available",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.7cc61b7395",
+    "text": "Add-on price ($)",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.7efcfe59ac",
+    "text": "Custom product saved",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.85f3f1d2ea",
+    "text": "Add custom product",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.890268ab02",
+    "text": "Base price must be 0 or more",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.8a6092adf0",
+    "text": "Free / included",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.96ae91f43b",
+    "text": "Choose several",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.96de489fe3",
+    "text": "Sizes",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.9841bb5a06",
+    "text": "{value0} is required but has no available ingredient",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.9f3236d30d",
+    "text": "A group",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.9f7f662909",
+    "text": "Size \"{value0}\" needs a price of 0 or more",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.a0152991fc",
+    "text": "Colour (hex, optional)",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.a8717db58c",
+    "text": "This custom product could not be found for this store. Return to Products and add a custom product there.",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.acdee40f13",
+    "text": "Available to customers",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.addSection",
+    "text": "Add section",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.addSize",
+    "text": "Add",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.b22b52c951",
+    "text": "{value0}: included picks cannot be above the maximum",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.b474575d2c",
+    "text": "Max same ingredient",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.b4f57cd0cd",
+    "text": "Move up",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.b69df538a9",
+    "text": "Every group needs a name",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.bc094912f8",
+    "text": "{value0}: \"{value1}\" needs a price of 0 or more",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.c99b180cd7",
+    "text": "Size name",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.cb25ec6741",
+    "text": "{value0}: maximum is more than the number of ingredients",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.d00da9ef2c",
+    "text": "Custom product unavailable",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.d28f91d944",
+    "text": "Remove size",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.d3c81046b6",
+    "text": "Fix these first",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.d7b31f7eaf",
+    "text": "Allow special instructions",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.d7e651f3fd",
+    "text": "Included free",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.da49fb3e5c",
+    "text": "Not offered",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.e0b4b419b6",
+    "text": "Sections and ingredients",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.e7eaff78b3",
+    "text": "Remove section",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.e963907dac",
+    "text": "Remove",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.eed6bfb410",
+    "text": "Required",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.ef3805eb1a",
+    "text": "Minimum picks",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.f42ca5f288",
+    "text": "Untitled section",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.f4a4a736be",
+    "text": "Maximum picks",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.fbe00241c0",
+    "text": "{value0}: every ingredient needs a name",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.builders.fd6fe55df6",
+    "text": "Add at least one size",
+    "pages": [
+      "Vendor builders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.043b9cc08c",
+    "text": "Driver phone",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.06d84b4546",
+    "text": "Assign courier ·",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.06fb2ccbda",
+    "text": "Add context for your team…",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.09fef5d8d9",
+    "text": "Failed",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.0bab2aabc0",
+    "text": "Assign courier",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.0cfb6bc682",
+    "text": "Cash on delivery disabled.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.10c06e234e",
+    "text": "Reason (required, at least 10 characters)",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.15e014f153",
+    "text": "Accepts cash",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.16927e1d6f",
+    "text": "Courier assigned",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.1798b3ba42",
+    "text": "Completed",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.1977c083e1",
+    "text": "Mark delivered with photo",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.1bda586997",
+    "text": "awaiting response on this page",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.1cd1bdad46",
+    "text": "Scheduled",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.1d4a885bd6",
+    "text": "Order marked as preparing",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.1eaf4f68bf",
+    "text": "Dispute won",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.1f585d7d3d",
+    "text": "Courier assignments could not refresh. Pull down to try again.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.1fa4feae4f",
+    "text": "Order declined. Customer notified.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.20a0418296",
+    "text": "Not provided",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.20a23c4b5a",
+    "text": "Could not load the delivery photo.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.20c7c5522f",
+    "text": "Ready",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.2a4a8a9231",
+    "text": "Cancel order ·",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.2d6166da35",
+    "text": "Choose the cancellation reason for your store’s records. The customer receives a separate, respectful explanation rather than your selected reason or private note.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.2e4837b5c8",
+    "text": "Address not provided",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.2e4c05df9f",
+    "text": "Could not load cash settings.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.3023cc8a9b",
+    "text": "Loading available couriers…",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.34539b869d",
+    "text": "Customer phone:",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.35556087e1",
+    "text": "Allow camera or photo access to add the delivery photo.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.3dc41c87a6",
+    "text": "km away",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.3f82e91675",
+    "text": "Courier accepted the offer. Live GPS tracking starts now.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.40b91e9354",
+    "text": "Explain why you cannot accept this order…",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.40e31a69cf",
+    "text": "Courier picked up this order.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.43a5517e77",
+    "text": "Wallet/card only",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.4428e67f62",
+    "text": "Delivery address:",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.465681c687",
+    "text": "Disputed",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.4808dd2cde",
+    "text": "No phone",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.482e8c36d3",
+    "text": "The customer reported a problem. Our team is reviewing it.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.49e73b03d8",
+    "text": "Card payment:",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.4bfc194b68",
+    "text": "Next page",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.50d8b4a941",
+    "text": "unknown",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.540385f4ee",
+    "text": "Product subtotal",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.556b1fc32c",
+    "text": "Wantiss Wallet is the default payment method. Cash on delivery is available when your store and an eligible courier both enable it.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.56a2285c5b",
+    "text": "Saving…",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.584a740d20",
+    "text": "Customer order total (includes excluded fees)",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.5ae39c4a82",
+    "text": "Cancel order",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.5c3027fc66",
+    "text": "Your net product earnings",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.61a0572c48",
+    "text": "Accepted",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.63a7342acd",
+    "text": "Driver name",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.6c1a5f266f",
+    "text": "Live tracking is not available for your own driver. Add a delivery photo when the order arrives.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.6fcad3b462",
+    "text": "Courier offer sent. The courier must accept before pickup.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.717daa6816",
+    "text": "Wantiss commission (",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.74e381179a",
+    "text": "Dispute lost",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.75a2b4f43e",
+    "text": "Complete order",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.76d2531727",
+    "text": "Card refund is pending and may need support follow-up.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.7cd4ffd44f",
+    "text": "Order accepted",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.7d925fd885",
+    "text": "Distance unavailable",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.7e0982279c",
+    "text": "Disable cash on delivery",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.7ff1b090bc",
+    "text": "Delivery photo saved. Waiting for the customer to confirm. It completes automatically after",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.7ffb864440",
+    "text": "Could not load available couriers. Please try again.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.81f547195b",
+    "text": "Previous page",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.8bed86c951",
+    "text": "· refunded",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.8cafc23055",
+    "text": "Enable cash on delivery",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.8de6b3f946",
+    "text": "Enter at least 10 characters (",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.8f50353fe4",
+    "text": "Order completed",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.8fb6f28e1c",
+    "text": "Commissionable product amount",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.90977a5334",
+    "text": "Confirm cancellation",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.92079d38f3",
+    "text": "Start preparing",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.924a70ff4b",
+    "text": "Picked up",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.94ce937116",
+    "text": "· Scheduled fulfilment:",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.958e5dc8da",
+    "text": "No Goodies orders yet",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.9631af52c6",
+    "text": "Delivery",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.96786592cd",
+    "text": "Could not assign your driver. Check the order status and driver details, then try again.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.96a9b7cdbe",
+    "text": "Preparing",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.96f608c16c",
+    "text": "Pending",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.971fad06e0",
+    "text": "Use my own driver",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.991f4cba92",
+    "text": "Authorized",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.99aff05594",
+    "text": "Refund pending",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.9a2b5e5fe2",
+    "text": "Your driver is assigned. Mark the order delivered with a photo once it arrives.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.9b730cbf1e",
+    "text": "Goodies orders",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.9c1f9b164c",
+    "text": "Order marked ready",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.9dfcfb5db1",
+    "text": "Add private context for your team…",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.9fa54807df",
+    "text": "15-minute response required",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.a1bf92eff4",
+    "text": "Cancelled",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.a51122c100",
+    "text": "Pickup",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.a5f995a220",
+    "text": "Action required",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.a689a999a5",
+    "text": "Expired",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.aba5d16c4f",
+    "text": "Reassign courier",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.ad5634db80",
+    "text": "Could not save the delivery photo. Please try again.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.aea7ce6af4",
+    "text": "Explain why your restaurant must cancel…",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.af033e24e6",
+    "text": "Accept order",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.b0e16f0dd9",
+    "text": "Only couriers currently online are listed. Cash orders are offered only to couriers who explicitly accept cash on delivery.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.b1536fb05a",
+    "text": "Could not update this order. Refresh and try again.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.b30522ada6",
+    "text": "Customer note:",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.b4b1b95374",
+    "text": "Confirm decline",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.b50b48689e",
+    "text": "Response deadline passed",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.b524936d7a",
+    "text": "Discount",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.b59cf9ed55",
+    "text": "Decline",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.b7ff1a6fb9",
+    "text": "Marked as delivered. The customer has 24 hours to confirm or report a problem.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.ba0df03fa0",
+    "text": "Order cancelled. Customer notified.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.be0b0bab55",
+    "text": "Courier",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.c04fbcb627",
+    "text": "Loading cash settings…",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.c612c0a4d6",
+    "text": "Partially refunded",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.c701cc4fb6",
+    "text": "left to respond",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.cashEnabled",
+    "text": "Cash on delivery enabled for your store.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.ccc3d63c6f",
+    "text": "New customer orders will appear here with a 15-minute response window.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.ce1e152b3f",
+    "text": "No eligible couriers online",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.cf07c3b59f",
+    "text": "Choose a reason. The customer will receive a clear, respectful explanation; your private note is not shared verbatim.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.cf1db178d8",
+    "text": "Internal note (optional)",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.d4e4f40147",
+    "text": "New order",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.d63b7c105f",
+    "text": "Could not assign this courier. Please refresh and try again.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.d6fbc7a82d",
+    "text": "Refunded",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.dacaad28c3",
+    "text": "Your driver:",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.dc9d4584a5",
+    "text": "Paid",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.dcd53826ac",
+    "text": "Delivery offer sent. Waiting for courier acceptance.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.dispatchFailed",
+    "text": "Could not check delivery options.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.dispatchLoading",
+    "text": "Checking delivery options…",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.e1cbec5f55",
+    "text": "No courier yet? You can use your own driver in",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.e5116ca1f1",
+    "text": "Please accept or decline each new order within 15 minutes. Orders not answered in time are automatically cancelled and the items are returned to your available stock.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.e6c9229a08",
+    "text": "Mark ready",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.e9c1d38743",
+    "text": "Could not update cash-on-delivery settings. Please try again.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.ec10013137",
+    "text": "Send delivery offer",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.ecdda59aea",
+    "text": "Item",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.eda24c6958",
+    "text": "Cash on delivery",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.eea364ed29",
+    "text": "Your own driver ·",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.f01a4bdff8",
+    "text": "Assign my driver",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.f4553c2513",
+    "text": "Try again when a courier is available and has enabled the required payment preference.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.f4a042f986",
+    "text": "if there is no report.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.f6bc8b8a23",
+    "text": "min.",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.ff59b80fe4",
+    "text": "Declined",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.orders.reasonLength",
+    "text": "Enter at least 10 characters ({count}/10).",
+    "pages": [
+      "Vendor orders"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.01eb73e0be",
+    "text": "Pizza",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.081ae3fdc4",
+    "text": "Custom",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.10cc9577c1",
+    "text": "No restriction",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.1424b805b2",
+    "text": "Enter a price between 0 and 100,000",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.1a6eee07e8",
+    "text": "Price ($)",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.1d1e7045ee",
+    "text": "Save product",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.213417ecb4",
+    "text": "A product can have up to 5 photos",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.23b0a87d8e",
+    "text": "Customers will no longer see it. Past orders are not affected.",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.27eeb7a291",
+    "text": "Rejected",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.2939664d78",
+    "text": "Product deleted",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.29968e2868",
+    "text": "Description is up to 500 characters",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.29cc70a6ac",
+    "text": "You receive",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.2e10af9f72",
+    "text": "Burger",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.35fa6a7b51",
+    "text": "Alcohol",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.388de6fa3a",
+    "text": "Description (optional)",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.3c76cc4b87",
+    "text": "Stock must be a whole number from 0 to 100,000",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.3f1356ad0e",
+    "text": "In stock",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.4068f879dd",
+    "text": "This looks like alcohol. Set the restriction to Alcohol.",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.44873b76a6",
+    "text": "Custom product",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.4a95123769",
+    "text": "Delete this product?",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.4bfc194b68",
+    "text": "Next page",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.4fb08c0f26",
+    "text": "{value0} · {value1} base price",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.5037fdc818",
+    "text": "Use at most two decimals in the price",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.513a0e17b4",
+    "text": "Delete product",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.56a2285c5b",
+    "text": "Saving…",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.57f1763709",
+    "text": "Product photos ·",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.5a5a12dce6",
+    "text": "Awaiting review",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.5d7deda98a",
+    "text": "Could not load custom product types. Please try again.",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.5de5861112",
+    "text": "Restriction",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.60fa396946",
+    "text": "Service fee (10%)",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.6467786779",
+    "text": "{value0} · {value1}{value2}",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.656630dc05",
+    "text": "+ Add product",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.709a23220f",
+    "text": "Name",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.7657ccd6e5",
+    "text": "Selling price",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.77dfd2135f",
+    "text": "Cancel",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.7c37958a3f",
+    "text": "Add product",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.81f547195b",
+    "text": "Previous page",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.8800aabbb8",
+    "text": "Allow photo access to choose product photos",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.8b78c7aec4",
+    "text": "Out of stock",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.910b0cc6da",
+    "text": "Regular product",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.9728302382",
+    "text": "No products on this page",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.9df9d3eb0b",
+    "text": "Alcohol cannot be ordered online yet. Mark it so it stays blocked.",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.9ffca18168",
+    "text": "{count} in stock",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.b7b32a9c85",
+    "text": "Your earnings per unit",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.c345f2388a",
+    "text": "Product type",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.c744db253d",
+    "text": "Enter a product name (up to 120 characters)",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.c7c5dbc0c2",
+    "text": "Product saved and updated in your store.",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.cdc10422af",
+    "text": "Product added to your store.",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.d143493095",
+    "text": "Add photo",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.d2fb4b513c",
+    "text": "No products yet",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.da4e1e0b2f",
+    "text": "Custom products",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.f581fe6918",
+    "text": "Over the counter",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.f6fdbe48dc",
+    "text": "Delete",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.fbeabd233f",
+    "text": "Edit product",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.products.fe0a091fdb",
+    "text": "Products",
+    "pages": [
+      "Vendor products"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.01eb73e0be",
+    "text": "Pizza",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.081ae3fdc4",
+    "text": "Custom",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.1759be7d1e",
+    "text": "Not approved",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.1d8ec4d7df",
+    "text": "What is it (topping, sauce, bun, patty…)",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.2d29367018",
+    "text": "Allow photo access to add a picture",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.2e10af9f72",
+    "text": "Burger",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.2f7360d6c2",
+    "text": "Use a clear, square, top-down photo of only the ingredient on a plain background.",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.33d3063284",
+    "text": "Waiting",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.3e8de24a3b",
+    "text": "✓ I have read the photo rules",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.40fea9a851",
+    "text": "No requests yet.",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.41b81eb8db",
+    "text": "Approved",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.42f37e978a",
+    "text": "Request sent to Wantiss",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.47fe8340e4",
+    "text": "Read the photo rules first",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.4a7eded8ed",
+    "text": "Choose photo",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.4bfc194b68",
+    "text": "Next page",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.513a775255",
+    "text": "Request an ingredient",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.677356e2db",
+    "text": "Enter the ingredient name",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.6a4afafecc",
+    "text": "Photo rules",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.6f2b4d63b7",
+    "text": "Ingredient name",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.7fbf2722db",
+    "text": "Could not load ingredient requests.",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.81f547195b",
+    "text": "Previous page",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.85a325745d",
+    "text": "No requests on this page.",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.87bf74571b",
+    "text": "For which custom product",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.90459ace80",
+    "text": "{value0}{value1}{value2}{value3}",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.91d672ff52",
+    "text": "Your requests",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.a89d641794",
+    "text": "Send request",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.d01d900383",
+    "text": "Photo",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.dd8023440a",
+    "text": "Ingredient requests",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.e2b9fff418",
+    "text": "Send a request with a photo and our team will review it. If approved, the ingredient appears in the library for your selected product type. You can then choose whether to offer it, set its price and define customer limits.",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.e76a8eae98",
+    "text": "I have read the photo rules",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.e9b6fb12d3",
+    "text": "Needs info",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.ed5690c3ae",
+    "text": "Change photo",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.f73f7d247c",
+    "text": "Notes for the team",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.requests.fde020ffcb",
+    "text": "Photo sent",
+    "pages": [
+      "Vendor ingredient requests"
+    ]
+  },
+  {
+    "id": "lbl.vendor.reviews.0d8a7046c8",
+    "text": "Store",
+    "pages": [
+      "Vendor reviews"
+    ]
+  },
+  {
+    "id": "lbl.vendor.reviews.217856565b",
+    "text": "Goodies reviews",
+    "pages": [
+      "Vendor reviews"
+    ]
+  },
+  {
+    "id": "lbl.vendor.reviews.4bfc194b68",
+    "text": "Next page",
+    "pages": [
+      "Vendor reviews"
+    ]
+  },
+  {
+    "id": "lbl.vendor.reviews.81f547195b",
+    "text": "Previous page",
+    "pages": [
+      "Vendor reviews"
+    ]
+  },
+  {
+    "id": "lbl.vendor.reviews.8e785c90be",
+    "text": "No comment",
+    "pages": [
+      "Vendor reviews"
+    ]
+  },
+  {
+    "id": "lbl.vendor.reviews.9631af52c6",
+    "text": "Delivery",
+    "pages": [
+      "Vendor reviews"
+    ]
+  },
+  {
+    "id": "lbl.vendor.reviews.b06bc37417",
+    "text": "{value0} / 5 · {value1}",
+    "pages": [
+      "Vendor reviews"
+    ]
+  },
+  {
+    "id": "lbl.vendor.reviews.e4d2123a31",
+    "text": "No reviews yet",
+    "pages": [
+      "Vendor reviews"
+    ]
+  },
+  {
+    "id": "lbl.vendor.shared.063af6006f",
+    "text": "Only business owners and admins can edit Goodies.",
+    "pages": [
+      "Vendor shared interface"
+    ]
+  },
+  {
+    "id": "lbl.vendor.shared.1f6e57759b",
+    "text": "Couldn't load this",
+    "pages": [
+      "Vendor shared interface"
+    ]
+  },
+  {
+    "id": "lbl.vendor.shared.242104c5f5",
+    "text": "Cash ordering is temporarily unavailable. Please try again later.",
+    "pages": [
+      "Vendor shared interface"
+    ]
+  },
+  {
+    "id": "lbl.vendor.shared.96f5cf1cde",
+    "text": "Refund under review",
+    "pages": [
+      "Vendor shared interface"
+    ]
+  },
+  {
+    "id": "lbl.vendor.shared.9e8a3b648c",
+    "text": "Under review",
+    "pages": [
+      "Vendor shared interface"
+    ]
+  },
+  {
+    "id": "lbl.vendor.shared.9f5cd8a2e8",
+    "text": "Retry",
+    "pages": [
+      "Vendor shared interface"
+    ]
+  },
+  {
+    "id": "lbl.vendor.shared.ca18449697",
+    "text": "Unavailable",
+    "pages": [
+      "Vendor shared interface"
+    ]
+  },
+  {
+    "id": "lbl.vendor.shared.d0bcafdda7",
+    "text": "Settle Goodies cash-order commission to accept more cash orders.",
+    "pages": [
+      "Vendor shared interface"
+    ]
+  },
+  {
+    "id": "lbl.vendor.shared.ff9c5a4064",
+    "text": "Could not complete this request. Please try again.",
+    "pages": [
+      "Vendor shared interface"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.01eb73e0be",
+    "text": "Pizza",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.0508f492d4",
+    "text": "Minimum order ($)",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.0589b60d42",
+    "text": "Store saved",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.066a886133",
+    "text": "Store thumbnail",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.09a64acd69",
+    "text": "Accept orders for later",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.13ed6f261a",
+    "text": "Slowest (min)",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.146318c8ca",
+    "text": "Allow location access to pin your store. You can enable it in your device settings.",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.15e66373a2",
+    "text": "Drugstore",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.1ac0a74d97",
+    "text": "Unpublish",
+    "pages": [
+      "Vendor shared interface",
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.1f74640d74",
+    "text": "By distance",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.1faa416418",
+    "text": "Store thumbnail selected. Save store setup to publish it.",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.21392896ce",
+    "text": "Maximum delivery distance in km (optional)",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.232d71339a",
+    "text": "Store cover photo",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.2a44ecc711",
+    "text": "Save store",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.2e10af9f72",
+    "text": "Burger",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.2ea69f1ae4",
+    "text": "Saved pin:",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.2f6c058fc6",
+    "text": "Location captured — review before saving",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.30d0eade5f",
+    "text": "Enter a valid delivery time range",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.30d1ea7183",
+    "text": "Update store location",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.32aae387db",
+    "text": "Allow photo access to choose a store cover",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.3585d7553d",
+    "text": "Restaurant",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.3818af74c1",
+    "text": "Street, building and number",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.422b63a00c",
+    "text": "Fastest (min)",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.4271627f4f",
+    "text": "City",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.44740cf9d3",
+    "text": "Save store location",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.45aceea954",
+    "text": "Store name translations",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.45acf3ed0c",
+    "text": "Earliest order time",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.484df3f383",
+    "text": "Pharmacy licence required during registration. Only over-the-counter products are allowed.",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.497a500af2",
+    "text": "Street address",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.4b789615bc",
+    "text": "Your store is live",
+    "pages": [
+      "Vendor shared interface",
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.4d293c105f",
+    "text": "Delivery fee ($, 0 = free)",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.543f4e0747",
+    "text": "Shown on the customer home page and store listings.",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.58ea091f9f",
+    "text": "Location captured. Review it below, then save the pin.",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.5ae6b06086",
+    "text": "Enter the full store address, city and country",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.5dd2889f89",
+    "text": "Capture your store location first.",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.5eaa320621",
+    "text": "Earliest scheduled order",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.5fb4c375d0",
+    "text": "Stand at your shop entrance and capture its position. This gives delivery-distance quotes a precise starting point even when map services cannot find your street address.",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.603b4fb25b",
+    "text": "Base delivery fee ($)",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.65c821a596",
+    "text": "Live",
+    "pages": [
+      "Vendor shared interface",
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.6a1f1120ba",
+    "text": "Choose a valid earliest order time",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.74192ee0fe",
+    "text": "Store type",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.77926b3396",
+    "text": "Add cover photo",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.7ac4a26ee0",
+    "text": "Use cover photo as thumbnail",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.7c401b0939",
+    "text": "Allow photo access to choose a store thumbnail",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.7e98f05e28",
+    "text": "Beverages",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.7eb704e710",
+    "text": "Name customers will see",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.80b169bf97",
+    "text": "Store category",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.85ded0ada2",
+    "text": "Price per kilometre ($)",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.87328054a9",
+    "text": "Change cover photo",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.8960674be5",
+    "text": "Add a language",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.8fd5db5884",
+    "text": "+ Add language",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.93458909aa",
+    "text": "Store address",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.9631af52c6",
+    "text": "Delivery",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.97239db863",
+    "text": "Haitian products",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.97ccc70c75",
+    "text": "Promotion line on your card (optional)",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.9aee064193",
+    "text": "Use my current location",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.9bd3f34c20",
+    "text": "Bakery & desserts",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.9c998ada9e",
+    "text": "Groceries",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.a065a911ec",
+    "text": "Keep delivery or pickup on",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.a33a4768ed",
+    "text": "Fixed fee",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.a3532e2f54",
+    "text": "Minimum order must be 0 or more",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.a51122c100",
+    "text": "Pickup",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.a7285b9867",
+    "text": "Delivery pricing",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.ab4b4c279f",
+    "text": "Store cover updated",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.af5935965f",
+    "text": "Minimum delivery fee ($)",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.b30b0d3064",
+    "text": "Meat & seafood",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.b5892b14ca",
+    "text": "Alcohol ads and promotions are prohibited on Wantiss",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.b8449f28d3",
+    "text": "Type any country name",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.b8d1bae42c",
+    "text": "Go live",
+    "pages": [
+      "Vendor shared interface",
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.bbb03b20d3",
+    "text": "Save your store address first, then save its location.",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.bcff18e0a6",
+    "text": "Delivery fee must be 0 or more (use 0 for free delivery)",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.bf75e59c88",
+    "text": "Fresh produce",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.c5f3af6576",
+    "text": "Make sure you are physically at the shop. Save your address changes first if you edited the address above.",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.cb3b18e9f7",
+    "text": "Choose a store category",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.cded093321",
+    "text": "Orders",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.cf7d0ae846",
+    "text": "Not live",
+    "pages": [
+      "Vendor shared interface",
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.d2e33e0b2e",
+    "text": "Enter valid distance delivery pricing values",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.d346a9bf85",
+    "text": "No store pin saved yet. Delivery distance may not work until you set one.",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.d523ebbd10",
+    "text": "Country",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.d53a2bec98",
+    "text": "Store location",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.d83dbff929",
+    "text": "Allow custom products",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.d99bf52681",
+    "text": "Upload thumbnail",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.da4e1e0b2f",
+    "text": "Custom products",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.e01a0ec6b7",
+    "text": "Discard captured location",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.e01ddbc892",
+    "text": "Store name",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.e0b431623a",
+    "text": "Enter a store name",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.e1ba5b5f09",
+    "text": "Store status",
+    "pages": [
+      "Vendor shared interface",
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.e262806a52",
+    "text": "Personal care",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.e39355de2b",
+    "text": "Add a cover photo first",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.e89cf98b5c",
+    "text": "Store setup",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.e9b450d14b",
+    "text": "Done",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.ea93e61773",
+    "text": "Search languages",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.ebdec74335",
+    "text": "· accuracy about {value0} m",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.ef8caf3797",
+    "text": "Store location saved. Delivery quotes can now use this pin.",
+    "pages": [
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.store.f66e947555",
+    "text": "Your store is unpublished",
+    "pages": [
+      "Vendor shared interface",
+      "Vendor store"
+    ]
+  },
+  {
+    "id": "lbl.vendor.tools.2a20f7d450",
+    "text": "Category, minimum order, delivery fee, time and publishing",
+    "pages": [
+      "Vendor tools"
+    ]
+  },
+  {
+    "id": "lbl.vendor.tools.4980af28a8",
+    "text": "Items, prices and stock customers can buy",
+    "pages": [
+      "Vendor tools"
+    ]
+  },
+  {
+    "id": "lbl.vendor.tools.76f75fca4b",
+    "text": "Read customer feedback on fulfilled orders",
+    "pages": [
+      "Vendor tools"
+    ]
+  },
+  {
+    "id": "lbl.vendor.tools.7f5de3cf37",
+    "text": "Goodies tools",
+    "pages": [
+      "Vendor tools"
+    ]
+  },
+  {
+    "id": "lbl.vendor.tools.b64350c575",
+    "text": "Review new orders and accept or decline within 15 minutes",
+    "pages": [
+      "Vendor tools"
+    ]
+  },
+  {
+    "id": "lbl.vendor.tools.b83c4cdafe",
+    "text": "Reviews",
+    "pages": [
+      "Vendor tools"
+    ]
+  },
+  {
+    "id": "lbl.vendor.tools.cded093321",
+    "text": "Orders",
+    "pages": [
+      "Vendor tools"
+    ]
+  },
+  {
+    "id": "lbl.vendor.tools.dd8023440a",
+    "text": "Ingredient requests",
+    "pages": [
+      "Vendor tools"
+    ]
+  },
+  {
+    "id": "lbl.vendor.tools.e5e9d55b6d",
+    "text": "Ask the platform to add a new ingredient",
+    "pages": [
+      "Vendor tools"
+    ]
+  },
+  {
+    "id": "lbl.vendor.tools.e89cf98b5c",
+    "text": "Store setup",
+    "pages": [
+      "Vendor tools"
+    ]
+  },
+  {
+    "id": "lbl.vendor.tools.fe0a091fdb",
+    "text": "Products",
+    "pages": [
+      "Vendor tools"
     ]
   },
   {
