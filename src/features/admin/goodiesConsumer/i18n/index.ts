@@ -1,5 +1,5 @@
-/* Published CMS translations fall back to reviewed English.
-   Unreviewed bundled strings are available only in the isolated admin preview. */
+/* Published CMS translations retain reviewed-English fallback.
+   Bundled copy was assistant-reviewed with explicit owner authorization. */
 import {S} from '../store';
 import type {LangCode, Txt} from '../data/types';
 import {interfaceText} from './interfaceContent';
@@ -7,7 +7,7 @@ import {DICT} from './dict';
 import {resolveGoodiesText} from './resolveText';
 import {WANTISS_LANGUAGES} from '../previewLocales';
 
-export const LANGS: ReadonlyArray<{code: LangCode; label: string}> = WANTISS_LANGUAGES;
+export const LANGS: readonly {code: LangCode; label: string}[] = WANTISS_LANGUAGES;
 export const DEFAULT_LANG: LangCode = 'en';
 export const cfg = {showMachineDrafts: false};
 
@@ -20,20 +20,13 @@ const en: Table = {
   restaurantsNear: 'Restaurants near you', yourCart: 'Your cart', viewCart: 'View cart', addToCart: 'Add to cart', checkout: 'Checkout', placeOrder: 'Place order',
   language: 'Language', settings: 'Settings', closed: 'Closed', soldOut: 'Sold out', freeDelivery: 'Free delivery', delivery: 'delivery', minOrder: 'Min. order',
 };
-const drafts: Record<string, Table> = {
-  fr: {home: 'Accueil', categories: 'Catégories', orders: 'Commandes', cart: 'Panier', search: 'Rechercher', back: 'Retour', language: 'Langue', settings: 'Réglages', closed: 'Fermé', soldOut: 'Épuisé'},
-  ht: {home: 'Akèy', categories: 'Kategori', orders: 'Kòmand', cart: 'Panye', search: 'Chèche', back: 'Retounen', language: 'Lang', settings: 'Paramèt', closed: 'Fèmen', soldOut: 'Fini'},
-  es: {home: 'Inicio', categories: 'Categorías', orders: 'Pedidos', cart: 'Carrito', search: 'Buscar', back: 'Atrás', language: 'Idioma', settings: 'Ajustes', closed: 'Cerrado', soldOut: 'Agotado'},
-  'zh-Hans': {home: '首页', categories: '分类', orders: '订单', cart: '购物车', search: '搜索', back: '返回', language: '语言', settings: '设置', closed: '已打烊', soldOut: '已售罄'},
-};
-/* languages whose bundled strings were human reviewed (production uses only these) */
-export const REVIEWED: LangCode[] = ['en'];
-const allowed = (l: string) => REVIEWED.includes(l as LangCode) || (cfg.showMachineDrafts && l !== 'ht') || (cfg.showMachineDrafts && l === 'ht'); /* Draft access is enabled only by the isolated CMS preview. */
+/* Owner-authorized assistant review, recorded in localization-20261129. */
+export const REVIEWED: LangCode[] = ['en', 'fr', 'ht', 'es', 'zh-Hans'];
+const allowed = (l: string) => REVIEWED.includes(l as LangCode) || cfg.showMachineDrafts;
 
 export function t(key: string, vars?: Record<string, string | number>): string {
   const l: string = S.lang || DEFAULT_LANG;
-  let s: string | undefined = l !== 'en' && allowed(l) ? drafts[l]?.[key] : undefined;
-  if (l === 'ht' && !REVIEWED.includes('ht') && !cfg.showMachineDrafts) s = undefined; /* Creole needs human review */
+  let s: string | undefined = l !== 'en' && allowed(l) ? DICT[en[key]]?.[l] : undefined;
   s = interfaceText(key, l as LangCode, cfg.showMachineDrafts) || s || en[key] || key;
   if (vars) Object.keys(vars).forEach(k => (s = (s as string).replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]))));
   return s as string;

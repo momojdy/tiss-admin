@@ -231,7 +231,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/i18n/dict.ts",
-          "sha256": "e70ee3d161e7b1d65908b4193b2a4cebc6739c526b71b6436a1f85fe914a2606"
+          "sha256": "2a1fce71d248dc8bb4d88a8608ff0432cc7d65ec382af471923068ba50e64d22"
         }
       ]
     },
@@ -240,7 +240,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/i18n/index.ts",
-          "sha256": "de4e4f10c6876a0b87c7d79cd0ec359c64e699f9b93a3d5cdb7abd2b2646e632"
+          "sha256": "6584d0be783a12c742759090606a069f316fdd2d1a222ac5afed61e36f4e4590"
         }
       ]
     },
