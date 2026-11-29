@@ -1,3 +1,5 @@
+import { StayzEditor } from './StayzEditor';
+import { canServerPermission } from '../../state/access';
 import { useCallback, useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { supabase } from '../../lib/supabase';
@@ -323,6 +325,7 @@ export function CustomerPageEditorScreen() {
     }
   };
 
+  const stayzEditor = pageGroup === 'Services' && pageChoice === 'Stayz';
   const homeEditor = pageGroup === 'Main' && pageChoice === 'Home page';
   const fieldStyle = { borderWidth: 1, borderColor: c.bd, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 8, marginTop: 5, marginBottom: 8, color: c.ink, backgroundColor: c.card, fontSize: 11 } as const;
 
@@ -378,7 +381,7 @@ export function CustomerPageEditorScreen() {
             };
             const key = keyByLabel[label] || label.toLowerCase();
             setPageKey(key);
-            if (label !== 'Authentication pages' && label !== 'Goodies') {
+            if (label !== 'Authentication pages' && label !== 'Goodies' && label !== 'Stayz') {
               const exists = Boolean((previewPayload?.pages || {})[key]);
               if (!exists) {
                 ui.editorFeature = key;
@@ -394,11 +397,12 @@ export function CustomerPageEditorScreen() {
       </Section>
       {error ? <Card><Txt size={11.5} color={c.or}>{error}</Txt></Card> : null}
 
+      {stayzEditor ? <StayzEditor canEdit={canServerPermission('content','edit')} canPublish={canServerPermission('content.publish','manage')} /> : null}
       {actualGoodiesPreview ? <GoodiesEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /> : null}
       {actualAuthEditor ? <AuthPageEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /> : null}
       {homeEditor ? <HomePageEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /> : null}
 
-      {!actualGoodiesPreview && !actualAuthEditor && !homeEditor ? (
+      {!stayzEditor && !actualGoodiesPreview && !actualAuthEditor && !homeEditor ? (
       <Section title="Live customer phone preview" right={<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
         <View style={{ width: 172 }}>
           <SelectMenu
@@ -440,7 +444,7 @@ export function CustomerPageEditorScreen() {
       </Section>
       ) : null}
 
-      {!actualGoodiesPreview && !actualAuthEditor && !homeEditor && selected && viewMode === 'Draft' && editorMode === 'Edit' ? (
+      {!stayzEditor && !actualGoodiesPreview && !actualAuthEditor && !homeEditor && selected && viewMode === 'Draft' && editorMode === 'Edit' ? (
         <>
           <Section title="Page and element structure">
             {pageKeys.length ? (

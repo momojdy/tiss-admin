@@ -11,8 +11,14 @@ import { Chips, OutlineBtn, Pill, Row, SearchInput, SelectMenu, StatusPill } fro
 import { ListRows, Small } from '../../ui/Lists';
 import { Txt } from '../../ui/Txt';
 import { GOODIES_MODULES } from '../goodies/modules';
+import { StayzAdminScreen } from '../stayz/StayzAdminScreen';
 
 export function ServiceWorkspaceScreen() {
+  useDb();
+  return /^(stays|stayz)$/i.test(String(ui.wsvc)) ? <StayzAdminScreen /> : <GenericServiceWorkspaceScreen />;
+}
+
+function GenericServiceWorkspaceScreen() {
   useDb();
   const { c } = useTheme();
   const { go } = useNav();

@@ -5,9 +5,9 @@ import { acs, can, effOf, expireStaff, LN, needs, nm, RIGHTS, session, staffByNa
 import { liveGrantsFor } from '../state/grants';
 import { REQ, useGuard } from '../state/requirements';
 import {
-  ACC_TONE, accById, accStatus, accStatusLabel, cancelInvite, createRole, editSuspension, expireAccounts, inviteCode, inviteEmail, liftRestriction, markAppeal,
-  openItems, reinstateStaff, resendInvite, restoreStaff, restrictAccount, RESTRICT_REASONS, revokeStaff, saveRoleTemplate, saveStaffAccess, scopeTxt, STAFF_TONE, suspendStaff,
-  svcNames, upholdBan, type AccessEdit, type RightChoice,
+  ACC_TONE, accById, accStatus, accStatusLabel, createRole, expireAccounts, inviteEmail, liftRestriction,
+  openItems, reinstateStaff, restoreStaff, RESTRICT_REASONS, revokeStaff, saveRoleTemplate, scopeTxt, STAFF_TONE, suspendStaff,
+  svcNames, upholdBan,
 } from '../state/people';
 import { Section } from '../ui/Card';
 import { OutlineBtn, Pill, StatusPill } from '../ui/Controls';
@@ -80,7 +80,7 @@ export function StaffDrawer({ id, close }: { id: string; close: () => void }) {
   const rows: [string, React.ReactNode][] = [
     ['Role template', s.role], ['Service scope', s.scope.length ? s.scope.join(', ') : 'All services'], ['Temporary grants', s.until ? 'Until ' + s.until : 'None'], ['Approved grants', liveG.length ? liveG.length + ' running' : 'None running'],
     ['Sign-in', 'Same Wantiss login · MFA required'],
-    ...((s.st === 'Invited' && mp ? [['Invited email', inviteEmail(id) ?? '—'], ['Invitation code', inviteCode(id) ?? '—']] : []) as [string, string][]),
+    ...((s.st === 'Invited' && mp ? [['Invited email', inviteEmail(id) ?? '—']] : []) as [string, string][]),
     ['Last active', s.last], ['Open items', String(s.st === 'Active' ? openItems(id) : 0)],
   ];
 
@@ -111,7 +111,6 @@ export function StaffDrawer({ id, close }: { id: string; close: () => void }) {
 }
 
 const RIGHT_OPTS = (on: boolean) => ['From role (' + (on ? 'on' : 'off') + ')', 'Grant', 'Remove'];
-const RIGHT_KEYS: RightChoice[] = ['role', 'grant', 'remove'];
 
 function EditAccessSheet({ name, onClose, onSaved }: { name: string; onClose: () => void; onSaved: () => void }) {
   const { c } = useTheme();
@@ -374,7 +373,6 @@ export function AccountDrawer({ id, close }: { id: string; close: () => void }) 
       {a.type === 'Customer' && canSusp ? <OutlineBtn onPress={() => restrictGoodies('Suspension')}>Suspend Goodies access</OutlineBtn> : null}
       {a.type === 'Customer' && canBan ? <OutlineBtn onPress={() => restrictGoodies('Ban')}>Permanently ban from Goodies</OutlineBtn> : null}
       {canBan ? <OutlineBtn onPress={ban}>Ban account</OutlineBtn> : <Txt size={9.5} mut style={{ marginBottom: 6 }}>Ban: Super Admin only</Txt>}
-      {s === 'Banned' && canBan ? <OutlineBtn onPress={() => { markAppeal(a); done('Appeal logged. Status: In review'); }}>Mark appeal received</OutlineBtn> : null}
       {s === 'In review' && canBan ? <OutlineBtn onPress={uphold}>Uphold ban</OutlineBtn> : null}
     </>
   );

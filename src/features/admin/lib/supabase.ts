@@ -3,6 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, Linking } from 'react-native';
 import { createClient } from '@supabase/supabase-js';
 
+const backendEnvironment=process.env.EXPO_PUBLIC_WANTISS_ENVIRONMENT??'production';
+if(backendEnvironment!=='production')throw new Error('Select a verified Wantiss environment.');
 const expectedUrl = 'https://ycbirmgppwavorwudlrv.supabase.co';
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL?.replace(/\/$/, '');
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
