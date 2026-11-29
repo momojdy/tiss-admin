@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: momojdy/tiss_tiss_beta
-          ref: 5d70f5173236f0e0638d669f7bbbf61b48b8a69d
+          ref: f3c85874f54e6fed8ccbf3d9fdafa188fbbc34be
           path: tiss_tiss_beta
           persist-credentials: false
       - name: Checkout current Konsoliss consumer source
