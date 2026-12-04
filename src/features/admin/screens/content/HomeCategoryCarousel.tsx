@@ -41,7 +41,7 @@ export function CategoryCarousel({ p, renderItem, onDragActive }: { p: Animated.
       setFlags((prev) => (prev.zoneFull === next.zoneFull && prev.collapsedOn === next.collapsedOn && prev.expandedOn === next.expandedOn ? prev : next));
     };
     const id = p.addListener(({ value: v }) => sync(v));
-    p.stopAnimation(sync);
+    p.stopAnimation(value=>{sync(value);if(value>0&&value<1)Animated.timing(p,{toValue:value>=.5?1:0,duration:450,easing:EASE_OUT_CUBIC,useNativeDriver:false}).start();});
     return () => { p.removeListener(id); dragCb.current(false); };
   }, [p]);
 
