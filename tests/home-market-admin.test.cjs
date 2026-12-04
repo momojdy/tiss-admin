@@ -27,7 +27,7 @@ test('add uses only guarded RPC, validated code/name, and confirmed UUID respons
 });
 test('editor represents all shopping selector copy/states and explicit addition review',()=>{
   const editor=fs.readFileSync(path.join(base,'HomePageEditor.tsx'),'utf8'),manager=fs.readFileSync(path.join(base,'ShoppingMarketManager.tsx'),'utf8');
-  for(const key of ['market_title','market_loading','market_error','market_unavailable','market_empty','market_cancel','market_close','market_confirm'])assert.ok(editor.includes("f('"+key+"'"));
+  for(const key of ['market_title','market_loading','market_error','market_unavailable','market_empty','market_cancel','market_close','market_confirm','market_saving','market_save_error','market_preference_error','market_retry'])assert.ok(editor.includes("f('"+key+"'"));
   for(const state of ["status:'loading'","status:'ready',countries:[]","status:'error'","status:'unavailable'","Live selection · tap pin"])assert.ok(editor.includes(state));
   assert.ok(editor.includes('<ShoppingMarketManager canPublish={canPublish}'));
   assert.ok(manager.includes("session.role === 'super_admin'"));
@@ -40,4 +40,12 @@ test('editor represents all shopping selector copy/states and explicit addition 
   assert.match(migration,/lock table public\.wantiss_shopping_markets in share row exclusive mode/);
   assert.match(migration,/shopping_market_added/);
   assert.match(migration,/revoke all on function public\.wantiss_admin_add_shopping_market\(text,text\) from public,anon,authenticated,service_role/);
+});
+
+
+test('persistence specimens use live catalogue and actual shared selector without a customer writer',()=>{
+ const preview=fs.readFileSync(path.join(base,'MarketPersistencePreview.tsx'),'utf8'),editor=fs.readFileSync(path.join(base,'HomePageEditor.tsx'),'utf8');
+ for(const scenario of ['saving','save-error','preference-error'])assert.ok(editor.includes("setMarketPersistence('"+scenario+"')"));
+ assert.match(preview,/readMarketCountries\(supabase, signal\)/);assert.match(preview,/<MarketCountrySelector/);assert.match(preview,/setTimeout\(onClose, 2000\)/);
+ assert.doesNotMatch(preview,/savePreferredMarket|wantiss_shopping_preferences|\.upsert\(/);
 });

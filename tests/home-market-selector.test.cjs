@@ -194,3 +194,21 @@ test('web wheel input releases initial alignment without a native drag event',()
   flushTimers();
   assert.deepEqual(calls,['test-market-b']);
 });
+
+test('saving is visible and blocks confirmation, wheel, cancel and native back; errors are editable and retryable',()=>{
+  let closes=0,confirms=0,retries=0;
+  const props={data:{status:'ready',countries:options},selectedMarketId:'test-market-a',onCountryPress(){},onConfirm(){confirms++},onClose(){closes++}};
+  const saving=render({...props,saveState:'saving'});
+  assert.ok(hasText(saving,'Saving…'));
+  assert.ok(rows(saving).every(row=>row.props.disabled));
+  assert.equal(nodes(saving).find(x=>x.type==='ScrollView').props.scrollEnabled,false);
+  nodes(saving).find(x=>x.type==='Modal').props.onRequestClose();
+  nodes(saving).find(x=>x.type==='Pressable'&&hasText(x,'Cancel')).props.onPress();
+  assert.equal(closes,0);assert.equal(confirms,0);
+  const error=render({...props,saveState:'error',copy:{market_save_error:'Custom save failure'}});
+  assert.ok(hasText(error,'Custom save failure'));assert.ok(rows(error).every(row=>!row.props.disabled));
+  const failed=render({...props,data:{status:'error'},preferenceError:true,onRetry(){retries++},copy:{market_preference_error:'Custom load failure',market_retry:'Try again'}});
+  assert.ok(hasText(failed,'Custom load failure'));
+  nodes(failed).find(x=>x.type==='Pressable'&&hasText(x,'Try again')).props.onPress();assert.equal(retries,1);
+  assert.equal(nodes(failed).find(x=>x.type==='Pressable'&&hasText(x,'Confirm')).props.disabled,true);
+});

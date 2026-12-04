@@ -177,3 +177,38 @@ test('login country selects any of the five approved markets; other or missing l
   const openedAgain=openMarketSelection(committed);
   assert.equal(applyMarketCatalogue(openedAgain,openedAgain.generation,ready(),'HT').draftMarketId,Canada.marketId);
 });
+
+test('account save waits for acknowledgment, keeps draft after failure and ignores abandoned operations',async()=>{
+  const refs=[],states=[],effects=[],callbacks=[],reads=[],saves=[];
+  let ri,si,ei,ci,pending,visible=true,closes=0,loginMarket={status:'ready',scope:'owner-a',confirmedMarketId:Haiti.marketId};
+  const react={
+    createElement:(type,props)=>({type,props}),
+    useRef(v){const i=ri++;return refs[i]??(refs[i]={current:v})},
+    useState(v){const i=si++;if(!(i in states))states[i]=v;return [states[i],n=>{states[i]=typeof n==='function'?n(states[i]):n}]},
+    useCallback(fn){const i=ci++;return callbacks[i]??(callbacks[i]=fn)},
+    useLayoutEffect(fn,deps){const i=ei++,old=effects[i];if(!old||deps.some((v,j)=>v!==old.deps[j]))pending.push(()=>{old?.cleanup?.();effects[i]={deps,cleanup:fn()}})},
+  };
+  const wrapper={exports:{}},source=fs.readFileSync(path.join(__dirname,'..','src/features/admin/screens/content/ConnectedMarketEntry.tsx'),'utf8');
+  new Function('require','module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText)(name=>{
+    if(name==='react')return react;
+    if(name==='../../lib/supabase')return {supabase:{}};
+    if(name==='./MarketEntryNotice')return {MarketCountrySelector:()=>null};
+    if(name==='./MarketSelection')return mod.exports;
+    if(name==='./MarketCatalogue')return {readMarketCountries(){},startMarketRead(_read,deliver){reads.push(deliver);deliver({status:'loading'});return()=>{}}};
+    throw Error(name);
+  },wrapper,wrapper.exports);
+  const render=()=>{ri=si=ei=ci=0;pending=[];const el=wrapper.exports.ConnectedMarketEntry({visible,loginMarket,onClose(){closes++;visible=false},onMarketConfirmed:(id,signal)=>new Promise((resolve,reject)=>saves.push({id,signal,resolve,reject}))});pending.forEach(fn=>fn());return el.props};
+  const settle=()=>{render();return render()},tick=()=>new Promise(setImmediate);
+  settle();reads[0](ready());let p=settle();p.onCountryPress(Canada.marketId);p=settle();p.onConfirm();p.onConfirm();
+  p=settle();assert.equal(p.saveState,'saving');assert.equal(saves.length,1);assert.equal(closes,0);
+  p.onClose();p.onCountryPress(Haiti.marketId);assert.equal(settle().selectedMarketId,Canada.marketId);assert.equal(closes,0);
+  saves[0].reject(Error('private'));await tick();p=settle();assert.equal(p.saveState,'error');assert.equal(p.selectedMarketId,Canada.marketId);assert.equal(closes,0);
+  p.onConfirm();assert.equal(saves.length,2);
+  // Host publishes the acknowledged choice before the promise continuation renders.
+  loginMarket={...loginMarket,confirmedMarketId:Canada.marketId};settle();assert.equal(reads.length,1);
+  saves[1].resolve();await tick();assert.equal(closes,1);assert.equal(settle().visible,false);
+  visible=true;settle();reads[1](ready());p=settle();assert.equal(p.selectedMarketId,Canada.marketId);p.onCountryPress(Haiti.marketId);settle().onConfirm();
+  visible=false;settle();assert.equal(saves[2].signal.aborted,true);
+  loginMarket={status:'ready',scope:'owner-b'};visible=true;settle();reads[2](ready());assert.equal(settle().selectedMarketId,Haiti.marketId);
+  saves[2].resolve();await tick();assert.equal(closes,1);assert.equal(settle().visible,true);
+});

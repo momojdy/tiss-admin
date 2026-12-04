@@ -12,6 +12,7 @@ import { OutlineBtn } from '../../ui/Controls';
 import { Txt } from '../../ui/Txt';
 import { HomePagePreview } from './HomePagePreview';
 import { MarketCountrySelector, type MarketCountryData } from './MarketEntryNotice';
+import { MarketPersistencePreview, type MarketPersistenceScenario } from './MarketPersistencePreview';
 import { ShoppingMarketManager } from './ShoppingMarketManager';
 import { PhoneFrame } from './PhoneFrame';
 
@@ -25,7 +26,7 @@ const ASSET_BUCKET = 'wantiss-cms-assets';
 const f = (key: string, label: string, multiline = false): Field => ({ key, label, multiline });
 
 const SINGLE: Record<string, TargetConfig> = {
-  market_selector: { title: 'Shopping country selector', fields: [f('market_title', 'Title text'), f('market_loading', 'Loading text'), f('market_error', 'Error text'), f('market_unavailable', 'Unavailable text'), f('market_empty', 'Empty text'), f('market_cancel', 'Cancel text'), f('market_close', 'Close text'), f('market_confirm', 'Confirm text')], images: [] },
+  market_selector: { title: 'Shopping country selector', fields: [f('market_title', 'Title text'), f('market_loading', 'Loading text'), f('market_error', 'Error text'), f('market_unavailable', 'Unavailable text'), f('market_empty', 'Empty text'), f('market_cancel', 'Cancel text'), f('market_close', 'Close text'), f('market_confirm', 'Confirm text'), f('market_saving', 'Saving text'), f('market_save_error', 'Save failure text'), f('market_preference_error', 'Preference load failure text'), f('market_retry', 'Retry text')], images: [] },
   tab_favs: { title: 'Tab · Favs', fields: [f('tab_favs', 'Tab label')], images: [] },
   tab_for_you: { title: 'Tab · For you', fields: [f('tab_for_you', 'Tab label')], images: [] },
   tab_flash: { title: 'Tab · Flash', fields: [f('tab_flash', 'Tab label')], images: [] },
@@ -86,6 +87,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   const [mode, setMode] = useState<'Manual editor' | 'Phone preview'>('Manual editor');
   const [selected, setSelected] = useState<string | null>(null);
   const [marketState, setMarketState] = useState<MarketCountryData | null>(null);
+  const [marketPersistence, setMarketPersistence] = useState<MarketPersistenceScenario | null>(null);
 
   const manual = mode === 'Manual editor';
   const editOnPhone = manual && canEdit;
@@ -183,7 +185,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
     finally { setBusy(''); }
   };
 
-  const useDefaultImage = (field: string) => {
+  const applyDefaultImage = (field: string) => {
     update(field, '');
     setPending((current) => { const next = { ...current }; delete next[field]; return next; });
     setPreviews((current) => { const next = { ...current }; delete next[field]; return next; });
@@ -245,7 +247,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
           <OutlineBtn onPress={() => { void uploadImage(key, 'photos'); }} disabled={!canEdit || !!busy}>{busy === key ? 'Uploading…' : 'Choose from Photos / Live Photos'}</OutlineBtn>
           <OutlineBtn onPress={() => { void uploadImage(key, 'files'); }} disabled={!canEdit || !!busy}>Choose from Files</OutlineBtn>
           {pending[key] ? <OutlineBtn onPress={() => { void publishImage(key); }} disabled={!canPublish || !!busy}>{busy === 'publish-' + key ? 'Publishing…' : 'Publish image'}</OutlineBtn> : null}
-          {draft[key] ? <OutlineBtn onPress={() => useDefaultImage(key)} disabled={!canEdit || !!busy}>Use built-in image</OutlineBtn> : null}
+          {draft[key] ? <OutlineBtn onPress={() => applyDefaultImage(key)} disabled={!canEdit || !!busy}>Use built-in image</OutlineBtn> : null}
         </View>
       </View>
     );
@@ -308,15 +310,19 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         </Section>
       )) : null}
       <Section title="Shopping country · screen states">
-        <Txt size={10.5} mut>Preview the actual selector with your draft copy. The live country list is available from the location pin in Phone preview.</Txt>
+        <Txt size={10.5} mut>Preview the actual selector with your draft copy. The live country list is available from the location pin in Phone preview. Persistence specimens use the actual selector and live catalogue without saving an account preference; Saving closes automatically after two seconds.</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <OutlineBtn onPress={() => setMarketState({status:'loading'})}>Loading</OutlineBtn>
           <OutlineBtn onPress={() => setMarketState({status:'ready',countries:[]})}>Empty list</OutlineBtn>
           <OutlineBtn onPress={() => setMarketState({status:'error'})}>Error</OutlineBtn>
           <OutlineBtn onPress={() => setMarketState({status:'unavailable'})}>Unavailable</OutlineBtn>
-          <OutlineBtn onPress={() => { switchMode('Phone preview'); }}>Live selection · tap pin</OutlineBtn>
+          <OutlineBtn onPress={() => setMarketPersistence('saving')}>Saving preference</OutlineBtn>
+          <OutlineBtn onPress={() => setMarketPersistence('save-error')}>Save failure</OutlineBtn>
+          <OutlineBtn onPress={() => setMarketPersistence('preference-error')}>Preference load failure</OutlineBtn>
+          <OutlineBtn onPress={() => { setMarketState(null); switchMode('Phone preview'); }}>Live selection · tap pin</OutlineBtn>
         </View>
         {marketState ? <MarketCountrySelector visible copy={draft} data={marketState} onClose={() => setMarketState(null)} onConfirm={() => {}} /> : null}
+        {marketPersistence ? <MarketPersistencePreview scenario={marketPersistence} copy={draft} onClose={() => setMarketPersistence(null)} /> : null}
       </Section>
       <ShoppingMarketManager canPublish={canPublish} />
       <Section title="Draft and publishing">

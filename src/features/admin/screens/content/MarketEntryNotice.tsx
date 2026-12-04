@@ -23,6 +23,9 @@ type Props = {
   /** Controlled draft intent; the caller owns confirmation and effective choice. */
   onCountryPress?: (marketId: string) => void;
   onConfirm?: () => void;
+  saveState?: 'idle' | 'saving' | 'error';
+  preferenceError?: boolean;
+  onRetry?: () => void;
   copy?: Record<string, string>;
 };
 
@@ -37,6 +40,10 @@ const DEFAULT_MARKET_COPY = {
   market_cancel: "Cancel",
   market_close: "Close",
   market_confirm: "Confirm",
+  market_saving: "Saving…",
+  market_save_error: "Couldn't confirm your saved country. Please try again.",
+  market_preference_error: "Couldn't load your shopping country. Please retry.",
+  market_retry: "Retry",
 };
 
 /**
@@ -45,7 +52,7 @@ const DEFAULT_MARKET_COPY = {
  * The caller must supply approved options and any selection intent handler.
  */
 export function MarketCountrySelector({
-  visible, onClose, data = UNAVAILABLE, selectedMarketId, onCountryPress, onConfirm, copy,
+  visible, onClose, data = UNAVAILABLE, selectedMarketId, onCountryPress, onConfirm, copy, saveState = 'idle', preferenceError = false, onRetry,
 }: Props) {
   const countries = data.status === 'ready' ? data.countries : EMPTY_COUNTRIES;
   const label = (key: keyof typeof DEFAULT_MARKET_COPY) => copy?.[key]?.trim() || DEFAULT_MARKET_COPY[key];
@@ -68,7 +75,9 @@ export function MarketCountrySelector({
     if (moving.current !== value) { moving.current = value; setBusy(value); }
   };
   const selectedIndex = countries.findIndex(country => country.marketId === selectedMarketId);
-  const canConfirm = visible && !busy && !!onConfirm && selectedIndex >= 0;
+  const saving = saveState === 'saving';
+  const canConfirm = visible && !busy && !saving && !preferenceError && !!onConfirm && selectedIndex >= 0;
+  const dismiss = () => { if (!saving) onClose(); };
 
   // Initialize once per catalogue/opening. Scroll frames do not change React selection state.
   useLayoutEffect(() => {
@@ -158,7 +167,7 @@ export function MarketCountrySelector({
     },
   } : {};
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={dismiss}>
       <View style={styles.backdrop}>
         <View style={styles.panel} accessibilityViewIsModal>
           <Text accessibilityRole="header" style={styles.title}>{label('market_title')}</Text>
@@ -168,7 +177,7 @@ export function MarketCountrySelector({
               <Text style={styles.message}>{label('market_loading')}</Text>
             </View>
           ) : data.status === 'error' ? (
-            <Text accessibilityLiveRegion="polite" style={styles.message}>{label('market_error')}</Text>
+            <Text accessibilityLiveRegion="polite" style={styles.message}>{label(preferenceError ? 'market_preference_error' : 'market_error')}</Text>
           ) : data.status === 'unavailable' ? (
             <Text style={styles.message}>{label('market_unavailable')}</Text>
           ) : countries.length === 0 ? (
@@ -178,6 +187,7 @@ export function MarketCountrySelector({
               {(selectedIndex >= 0 || busy) ? <View pointerEvents="none" style={[styles.centerBand, { top: wheelPadding }]} /> : null}
               <ScrollView
                 {...webWheelHandlers}
+                scrollEnabled={!saving}
                 ref={scroll}
                 style={styles.list}
                 contentContainerStyle={{ paddingVertical: wheelPadding }}
@@ -205,8 +215,8 @@ export function MarketCountrySelector({
                       accessibilityRole="radio"
                       accessibilityLabel={country.displayName}
                       aria-checked={checked}
-                      accessibilityState={{ checked, disabled: !onCountryPress }}
-                      disabled={!onCountryPress}
+                      accessibilityState={{ checked, disabled: !onCountryPress || saving }}
+                      disabled={!onCountryPress || saving}
                       onPress={onCountryPress ? () => align(index) : undefined}
                       style={styles.countryRow}
                     >
@@ -219,15 +229,17 @@ export function MarketCountrySelector({
               </ScrollView>
             </View>
           )}
+          {saveState === 'error' ? <Text accessibilityLiveRegion="polite" style={styles.message}>{label('market_save_error')}</Text> : null}
           <View style={styles.actions}>
-            <Pressable accessibilityRole="button" onPress={onClose} style={styles.close}>
+            {data.status === 'error' && onRetry ? <Pressable accessibilityRole="button" onPress={onRetry} style={styles.close}><Text style={styles.closeText}>{label('market_retry')}</Text></Pressable> : null}
+            <Pressable accessibilityRole="button" disabled={saving} accessibilityState={{ disabled: saving }} onPress={dismiss} style={styles.close}>
               <Text style={styles.closeText}>{label(onConfirm ? 'market_cancel' : 'market_close')}</Text>
             </Pressable>
             {onConfirm ? (
               <Pressable accessibilityRole="button" accessibilityState={{ disabled: !canConfirm }}
                 disabled={!canConfirm} onPress={canConfirm ? () => { if (!moving.current) onConfirm?.(); } : undefined}
                 style={[styles.confirm, !canConfirm && styles.confirmDisabled]}>
-                <Text style={styles.confirmText}>{label('market_confirm')}</Text>
+                <Text style={styles.confirmText}>{label(saving ? 'market_saving' : 'market_confirm')}</Text>
               </Pressable>
             ) : null}
           </View>

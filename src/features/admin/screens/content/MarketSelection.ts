@@ -2,10 +2,13 @@ import type { MarketCountryData, MarketCountryOption } from './MarketEntryNotice
 
 /** Founder-approved fallback, resolved ONLY against the live listed catalogue. */
 export const DEFAULT_SHOPPING_COUNTRY = 'HT';
+export type MarketConfirmation = (marketId: string, signal: AbortSignal) => void | Promise<void>;
+
 export type LoginMarketContext = Readonly<{
-  status: 'loading' | 'ready';
+  status: 'loading' | 'ready' | 'error';
+  scope?: string;
   detectedCountryCode?: string;
-  /** Resolved effective ID at login; not an account preference. */
+  /** Resolved effective ID; confirmedMarketId is the saved manual preference. */
   marketId?: string;
   confirmedMarketId?: string;
 }>;
@@ -63,7 +66,7 @@ export function closeMarketSelection(state: MarketSelection, generation: number)
   return { ...state, open: false, data: { status: 'unavailable' }, draftMarketId: undefined };
 }
 
-/** Local confirmation only; account persistence and eligibility are later packages. */
+/** Complete the local draft only after the caller has acknowledged any account save. */
 export function confirmMarketSelection(state: MarketSelection, generation: number): MarketSelection {
   if (!isCurrentMarketEntry(state, generation)) return state;
   const choice = selectedMarket(state);
