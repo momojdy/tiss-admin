@@ -130,9 +130,9 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
       <MarketEntryNotice visible={!editMode && marketEntryOpen} onClose={() => setMarketEntryOpen(false)} loginMarket={{status:'ready',scope:'editor-preview',confirmedMarketId:previewMarketId}} onMarketConfirmed={onPreviewMarketChange} copy={copy} />
       <View style={{ height: 100, backgroundColor: PINK_BG, flexDirection: 'row', alignItems: 'flex-end' }}>
         <Pressable onPress={() => editMode ? onSelect?.("market_selector") : setMarketEntryOpen(true)} accessibilityRole="button" accessibilityLabel={copy.market_title} style={{ paddingLeft: 12, paddingBottom: 15, paddingRight: 8 }}><Icon name="pin" size={26} color={MAGENTA} /></Pressable>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ alignItems: 'flex-end', height: 100 }}>
+        <ScrollView testID="home-channel-tabs" horizontal directionalLockEnabled nestedScrollEnabled keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ alignItems: 'flex-end', height: 100 }}>
           {visibleHomeChannels(order).map((item) => {
-            if(item.id==='categories')return <View key={item.id} style={{ paddingLeft: 8, paddingBottom: 16 }}>{editMode ? sel('categories_label', <Text style={{ fontSize: 16, fontWeight: '500', color: INK }}>{h('categories_label')}</Text>, 8) : <Pressable accessibilityRole="tab" accessibilityLabel={h('categories_label')} accessibilityState={{selected:tab==='categories'}} onPress={()=>setTab('categories')}><Text style={{fontSize:16,fontWeight:'500',color:tab==='categories'?MAGENTA:INK}}>{h('categories_label')}</Text></Pressable>}</View>;
+            if(item.id==='categories')return <View key={item.id} style={{ paddingLeft: 8, paddingBottom: 16 }}>{editMode ? sel('categories_label', <Text style={{ fontSize: 16, fontWeight: '500', color: INK }}>{h('categories_label')}</Text>, 8) : <Pressable testID="home-channel-categories" accessibilityRole="tab" accessibilityLabel={h('categories_label')} accessibilityState={{selected:tab==='categories'}} onPress={()=>setTab('categories')}><Text style={{fontSize:16,fontWeight:'500',color:tab==='categories'?MAGENTA:INK}}>{h('categories_label')}</Text></Pressable>}</View>;
             const active = tab === item.id;
             const inner = item.id === 'live' ? (
               <View style={{ flex: 1, paddingHorizontal: 6, paddingVertical: 6, justifyContent: 'space-between' }}>
@@ -151,7 +151,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
               </View>
             );
             return (
-              <Pressable key={item.id} accessibilityRole="tab" accessibilityLabel={h(item.labelKey)} accessibilityState={{selected:active}} onPress={() => (editMode ? onSelect?.(item.labelKey) : setTab(item.id))} style={{ width: item.width, height: 50, marginRight: 8, borderTopLeftRadius: 30, borderTopRightRadius: 50, backgroundColor: active ? '#fff' : 'transparent' }}>
+              <Pressable key={item.id} testID={'home-channel-'+item.id} accessibilityRole="tab" accessibilityLabel={h(item.labelKey)} accessibilityState={{selected:active}} onPress={() => (editMode ? onSelect?.(item.labelKey) : setTab(item.id))} style={{ width: item.width, height: 50, marginRight: 8, borderTopLeftRadius: 30, borderTopRightRadius: 50, backgroundColor: active ? '#fff' : 'transparent' }}>
                 {inner}
                 {editMode && selected === item.labelKey ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderWidth: 2, borderStyle: 'dashed', borderColor: SELECT, borderTopLeftRadius: 30, borderTopRightRadius: 50 }} /> : null}
               </Pressable>

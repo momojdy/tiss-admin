@@ -22,7 +22,7 @@ function ScrollBody({scope,channel,memory,children,...props}:Props & {memory:Hom
     current.layout(metrics.current.viewport);current.content(metrics.current.content);
     return ()=>{activation.current=null;current.dispose();};
   },[memory,scope,channel]);
-  return <ScrollView {...props} ref={ref} scrollEventThrottle={16}
+  return <ScrollView {...props} testID="home-channel-body" ref={ref} directionalLockEnabled nestedScrollEnabled keyboardShouldPersistTaps="handled" scrollEventThrottle={16}
     onLayout={event=>{metrics.current.viewport=event.nativeEvent.layout.height;activation.current?.layout(metrics.current.viewport);}}
     onContentSizeChange={(_width,height)=>{metrics.current.content=height;activation.current?.content(height);}}
     onScroll={event=>activation.current?.scroll(event.nativeEvent.contentOffset.y)}

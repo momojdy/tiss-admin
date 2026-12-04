@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, PanResponder, View } from 'react-native';
+import { useHomeCarouselGesture } from '../../lib/useHomeCarouselGesture';
+import { Animated, Easing, View } from 'react-native';
 
 // Port of MainDragCarousel from the customer app (src/screens/Main/mainHomeScreen.tsx) at its 390 point width:
 // five categories in one row; dragging sideways slides them away and opens the full 20-category grid.
@@ -13,7 +14,6 @@ export const CATEGORY_ITEMS: { label: string; file: string }[] = [
 const MAGENTA = '#BF008E';
 const WIDTH = 390;
 const COLUMNS = 5;
-const DRAG_SENSITIVITY = 850;
 export const ROW_H = 78;
 const INDICATOR_H = 10;
 export const TEASER_H = 156;
@@ -29,7 +29,6 @@ export function CategoryCarousel({ p, renderItem, onDragActive }: { p: Animated.
   const ew = WIDTH / COLUMNS;
   const cw = WIDTH / 5.59;
   const value = useRef(0);
-  const lastDx = useRef(0);
   const dragCb = useRef(onDragActive);
   dragCb.current = onDragActive;
   const [flags, setFlags] = useState({ zoneFull: false, collapsedOn: true, expandedOn: false });
@@ -50,24 +49,7 @@ export function CategoryCarousel({ p, renderItem, onDragActive }: { p: Animated.
     Animated.timing(p, { toValue: target, duration: 450, easing: EASE_OUT_CUBIC, useNativeDriver: false }).start();
   };
 
-  const pan = useMemo(() => PanResponder.create({
-    onStartShouldSetPanResponder: () => false,
-    onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) > 6 && Math.abs(g.dx) > Math.abs(g.dy) * 1.2,
-    onPanResponderTerminationRequest: () => false,
-    onPanResponderGrant: () => { p.stopAnimation(); lastDx.current = 0; dragCb.current(true); },
-    onPanResponderMove: (_e, g) => {
-      const d = g.dx - lastDx.current;
-      lastDx.current = g.dx;
-      p.setValue(Math.min(1, Math.max(0, value.current - d / DRAG_SENSITIVITY)));
-    },
-    onPanResponderRelease: (_e, g) => {
-      dragCb.current(false);
-      const v = g.vx * 1000;
-      settle(v < -200 ? 1 : v > 200 ? 0 : value.current >= 0.5 ? 1 : 0);
-    },
-    onPanResponderTerminate: () => { dragCb.current(false); settle(value.current >= 0.5 ? 1 : 0); },
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), []);
+  const gesture=useHomeCarouselGesture(p,WIDTH,()=>value.current,onDragActive,settle);
 
   const entries = useMemo<Entry[]>(() => {
     const list: Entry[] = [];
@@ -89,8 +71,8 @@ export function CategoryCarousel({ p, renderItem, onDragActive }: { p: Animated.
   const dotColor = p.interpolate({ inputRange: [0, 1], outputRange: ['#E0E0E0', MAGENTA] });
 
   return (
-    <Animated.View style={{ width: WIDTH, height, overflow: 'hidden' }}>
-      <View {...pan.panHandlers} style={{ position: 'absolute', left: 0, top: 0, width: WIDTH, height: flags.zoneFull ? EXPANDED_CONTENT_H : ROW_H }}>
+    <Animated.View testID="home-category-carousel" style={{ width: WIDTH, height, overflow: 'hidden' }}>
+      <View {...gesture.panHandlers} onTouchStart={gesture.touchStart} style={{ position: 'absolute', left: 0, top: 0, width: WIDTH, height: flags.zoneFull ? EXPANDED_CONTENT_H : ROW_H }}>
         {entries.map((entry) => {
           const translateX = p.interpolate({ inputRange: [0, 1], outputRange: [entry.x0, entry.x1] });
           const translateY = p.interpolate({ inputRange: [0, 1], outputRange: [0, entry.y1] });
@@ -100,7 +82,7 @@ export function CategoryCarousel({ p, renderItem, onDragActive }: { p: Animated.
           else if (entry.kind === 'stays') opacity = 1;
           else { opacity = p.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' }); active = flags.expandedOn; }
           return (
-            <Animated.View key={entry.key} pointerEvents={active ? 'box-none' : 'none'} style={{ position: 'absolute', left: 0, top: 0, width: ew, height: ROW_H, opacity, transform: [{ translateX }, { translateY }] }}>
+            <Animated.View key={entry.key} pointerEvents={active ? 'box-none' : 'none'} accessibilityElementsHidden={!active} importantForAccessibility={active?'auto':'no-hide-descendants'} style={{ position: 'absolute', left: 0, top: 0, width: ew, height: ROW_H, opacity, transform: [{ translateX }, { translateY }] }}>
               {renderItem(entry.item)}
             </Animated.View>
           );
