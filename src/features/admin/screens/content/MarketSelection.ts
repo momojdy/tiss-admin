@@ -40,10 +40,10 @@ export function isCurrentMarketEntry(state: MarketSelection, generation: number)
 
 export function applyMarketCatalogue(state: MarketSelection, generation: number, data: MarketCountryData, detectedCountryCode?: string): MarketSelection {
   if (!isCurrentMarketEntry(state, generation)) return state;
-  // A previous confirmed ID must never be silently replaced by the default if delisted.
+  // Propose listed Haïti for delisted intent; only explicit confirmation replaces it.
   const candidate = data.status === 'ready'
     ? (state.confirmedMarketId
-      ? data.countries.find(country => country.marketId === state.confirmedMarketId)
+      ? (data.countries.find(country => country.marketId === state.confirmedMarketId) ?? resolveDefaultMarket(data.countries))
       : resolveDefaultMarket(data.countries, detectedCountryCode))
     : undefined;
   return { ...state, data, draftMarketId: candidate?.marketId };
