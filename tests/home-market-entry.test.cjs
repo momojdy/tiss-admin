@@ -82,7 +82,7 @@ test('Phase 2.3 channel lifecycle and fixtures mirror consumer; preview has no a
  const consumer=process.env.HOME_CONSUMER_ROOT;
  for(const file of ['homeChannelContent.ts','useChannelContent.ts'])assert.equal(read('src/features/admin/lib/'+file),fs.readFileSync(path.join(consumer,'src/lib',file),'utf8'));
  assert.equal(read('tests/home-channel-content.test.cjs').replace("'../src/features/admin/lib'","'../src/lib'"),fs.readFileSync(path.join(consumer,'tests/home-channel-content.test.cjs'),'utf8'));
- assert.ok(read('src/features/admin/screens/content/HomePagePreview.tsx').includes("useChannelContent(tab,{scope:'editor-preview',marketId:previewMarketId})"));
+ assert.ok(read('src/features/admin/screens/content/HomePagePreview.tsx').includes("useChannelContent(tab,{scope:editMode?'editor-edit':'editor-preview',marketId:previewMarketId})"));
 });
 
 require('./home-state-presentation.test.cjs');
@@ -100,3 +100,6 @@ require('./home-channel-scroll.test.cjs');
 test('Phase 2.4 shared scroll memory and vertical body mirror Consumer',()=>{const consumer=process.env.HOME_CONSUMER_ROOT;for(const file of ['homeScrollMemory.ts','HomeChannelScrollView.tsx','homeStatePresentation.ts'])assert.equal(read('src/features/admin/lib/'+file),fs.readFileSync(path.join(consumer,'src/lib',file),'utf8'));assert.equal(read('tests/home-channel-scroll.test.cjs').replace("'../src/features/admin/lib'","'../src/lib'"),fs.readFileSync(path.join(consumer,'tests/home-channel-scroll.test.cjs'),'utf8'));assert.ok(read('src/features/admin/screens/content/HomePagePreview.tsx').includes('<HomeChannelScrollView scope={homeScrollScope('));});
 
 test('Phase 2.4 remounted category carousel synchronizes progress, settles interrupted motion and unlocks scrolling on cleanup',()=>{const source=read('src/features/admin/screens/content/HomeCategoryCarousel.tsx');const callback=source.match(/p\.stopAnimation\((value=>\{sync\(value\);[^\n]+?\})\);/);assert.ok(callback);for(const value of [0,.2,.5,.8,1]){const synced=[],targets=[];const run=new Function('sync','Animated','p','EASE_OUT_CUBIC','return ('+callback[1]+')')(v=>synced.push(v),{timing:(_p,opts)=>({start:()=>targets.push(opts.toValue)})},{},null);run(value);assert.deepEqual(synced,[value]);assert.deepEqual(targets,value>0&&value<1?[value>=.5?1:0]:[]);}assert.match(source,/p\.removeListener\(id\);\s*dragCb\.current\(false\)/);});
+
+require('./home-channel-cache.test.cjs');
+test('Phase 2.5 channel cache and fixtures mirror consumer, preview cache stays outside remounting body',()=>{const consumer=process.env.HOME_CONSUMER_ROOT;assert.equal(read('src/features/admin/lib/homeChannelCache.ts'),fs.readFileSync(path.join(consumer,'src/lib/homeChannelCache.ts'),'utf8'));assert.equal(read('tests/home-channel-cache.test.cjs').replace("'../src/features/admin/lib'","'../src/lib'"),fs.readFileSync(path.join(consumer,'tests/home-channel-cache.test.cjs'),'utf8'));const preview=read('src/features/admin/screens/content/HomePagePreview.tsx');assert.ok(preview.indexOf('const channelResource=useChannelContent')<preview.indexOf('<HomeChannelScrollView'));});

@@ -65,7 +65,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
 }) {
   const [channelSelection,setChannelSelection]=useState<HomeChannelSelection>({channel:DEFAULT_HOME_CHANNEL});
   const tab=channelSelection.channel;
-  const channelResource=useChannelContent(tab,{scope:'editor-preview',marketId:previewMarketId});
+  const channelResource=useChannelContent(tab,{scope:editMode?'editor-edit':'editor-preview',marketId:previewMarketId});
   const visualState=previewState??selectHomeVisualState(channelResource,{marketStatus:'ready',marketId:previewMarketId});
   const setTab=(id:unknown)=>setChannelSelection(previous=>selectHomeChannel(previous,undefined,id));
   const [marketEntryOpen, setMarketEntryOpen] = useState(false);
