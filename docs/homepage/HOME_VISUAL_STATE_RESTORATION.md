@@ -38,3 +38,7 @@ No real channel provider or verified commercial entry renderer exists yet; the c
 
 ## Permanent acceptance rule
 Both READMEs require visual continuity and comprehensive state coverage for all phases/features; this correction fulfills the approved direction for Home. Do not label unavailable data as success or remove the visual layout. Report which states are actually wired versus preview-only, source prerequisites, native visual evidence, publication and permission tests. Phase 2 remains 3/8 implemented (37.5%). Stop before 2.4. No further founder decision required for this correction.
+
+## Final acceptance readback
+
+Final consumer CI 47427444783 SUCCESS: 113/113 Home/market/channel/auth/host and 63/63 Konsoliss tests, zero failures/skips, TypeScript and web export passed. Admin final CI 47427464361 SUCCESS: 67/67 Home/market/channel/parity, 74/74 Goodies admin, 12/12 Konsoliss, TypeScript and Android/iOS exports. Broader consumer CI 47427444753: Goodies cross-role 47/47, settlement and Edge jobs and web export passed; existing Expo Doctor SDK mismatch (19/20) failed overall validation and downstream local API job skipped. Services validation failure pre-existing. State designs and scoped automated acceptance complete; native visual acceptance and real feed provider/rendering are not certified. Phase 2 remains 3/8, stop before 2.4.
