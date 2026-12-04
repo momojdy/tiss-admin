@@ -13,6 +13,7 @@ test('Home visual states and every user-facing text field round-trip through sha
  assert.equal(state.HOME_VISUAL_STATES.length,14);
  for(const key of state.HOME_STATE_FIELDS){assert.equal(copy[key],state.HOME_STATE_DEFAULTS[key],key);assert.equal(cms.mergeHomeCopy({[key]:'Edited '+key})[key],'Edited '+key);}
  assert.deepEqual(state.HOME_DECORATION_COLUMNS.map(col=>col.map(x=>x.height)),[[190,250,200],[250,190,240]]);
+ assert.deepEqual(state.HOME_DECORATION_COLUMNS.map(col=>col.map(x=>x.color)),[['#FCEFD9','#F6E4E8','#FCEFD9'],['#F6E4E8','#FCEFD9','#F6E4E8']]);
 });
 test('actual visual state selection distinguishes pending, market/CMS loading or errors, offline and expired data',()=>{
  for(const [context,expected] of [[{},'pending'],[{marketStatus:'loading'},'initialLoading'],[{marketStatus:'error'},'errorEmpty'],[{marketStatus:'ready'},'unavailable'],[{marketStatus:'ready',marketId:'x',presentationStatus:'loading'},'initialLoading'],[{marketStatus:'ready',marketId:'x',presentationStatus:'error'},'errorEmpty'],[{offline:true,marketStatus:'error'},'offline'],[{marketStatus:'ready',marketId:'x',presentationStatus:'ready'},'pending']])assert.equal(state.selectHomeVisualState(pending,context),expected);

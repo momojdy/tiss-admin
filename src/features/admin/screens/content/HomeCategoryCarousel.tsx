@@ -35,12 +35,14 @@ export function CategoryCarousel({ p, renderItem, onDragActive }: { p: Animated.
   const [flags, setFlags] = useState({ zoneFull: false, collapsedOn: true, expandedOn: false });
 
   useEffect(() => {
-    const id = p.addListener(({ value: v }) => {
+    const sync = (v: number) => {
       value.current = v;
       const next = { zoneFull: v > 0.5, collapsedOn: v <= 0.3, expandedOn: v >= 0.15 };
       setFlags((prev) => (prev.zoneFull === next.zoneFull && prev.collapsedOn === next.collapsedOn && prev.expandedOn === next.expandedOn ? prev : next));
-    });
-    return () => p.removeListener(id);
+    };
+    const id = p.addListener(({ value: v }) => sync(v));
+    p.stopAnimation(sync);
+    return () => { p.removeListener(id); dragCb.current(false); };
   }, [p]);
 
   const settle = (target: number) => {

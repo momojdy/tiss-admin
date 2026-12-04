@@ -3,6 +3,8 @@ import { Animated, Image, Pressable, ScrollView, Text, View } from 'react-native
 import Svg, { Path } from 'react-native-svg';
 import { CategoryCarousel, TEASER_H } from './HomeCategoryCarousel';
 import { ConnectedMarketEntry as MarketEntryNotice } from './ConnectedMarketEntry';
+import { HomeChannelScrollView } from '../../lib/HomeChannelScrollView';
+import { homeScrollScope } from '../../lib/homeScrollMemory';
 import { HomeStateSurface, HomeNeutralBanner, HomeNeutralTeaser } from '../../lib/HomeStateSurface';
 import { selectHomeVisualState, canShowHomeResults, type HomeVisualState } from '../../lib/homeStatePresentation';
 import { useChannelContent } from '../../lib/useChannelContent';
@@ -169,7 +171,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
         </View>
       </View>
 
-      <ScrollView scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 105 }}>
+      <HomeChannelScrollView scope={homeScrollScope(editMode?'editor-edit':'editor-preview',previewMarketId)} channel={tab} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 105 }}>
         <View style={{ marginTop: 6 }}>
           <CategoryCarousel p={progress} onDragActive={setScrollLocked} renderItem={(item) => sel('cat:' + homeCategorySlug(item.label), category(item), 12)} />
         </View>
@@ -219,7 +221,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
         <HomeStateSurface state={visualState} copy={copy} channelLabel={h(homeChannelLabelKey(channelResource.channel))} action={!editMode&&previewState&&['errorEmpty','errorWithData','stale'].includes(visualState)?{label:h('home_state_retry'),onPress:()=>onPreviewStateChange?.('initialLoading')}:!editMode&&previewState&&['unavailable','permissionDenied'].includes(visualState)?{label:h('home_state_choose_market'),onPress:()=>setMarketEntryOpen(true)}:!editMode&&previewState&&visualState==='empty'&&tab!=='forYou'?{label:h('home_state_explore'),onPress:()=>{setTab('forYou');onPreviewStateChange?.('pending')}}:undefined}>
           {previewState&&canShowHomeResults(visualState)?<View style={{paddingHorizontal:8,flexDirection:'row',gap:12}}>{['#FCEFD9','#F6E4E8'].map(color=><View key={color} style={{flex:1,borderRadius:12,height:190,backgroundColor:color}} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none"/>)}</View>:undefined}
         </HomeStateSurface>
-      </ScrollView>
+      </HomeChannelScrollView>
 
       {(popupOn && popupOpen) || editMode ? (
         <View pointerEvents="box-none" style={{ position: 'absolute', left: 8, right: 23, bottom: 102, height: 40, opacity: popupOn || editMode && h('popup_enabled') !== 'false' ? 1 : 0.4 }}>

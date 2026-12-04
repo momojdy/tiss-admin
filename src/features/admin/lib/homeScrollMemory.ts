@@ -1,0 +1,46 @@
+import type { HomeChannelId } from './homeChannelSelection';
+/** Session-memory only. Offsets are isolated by account, effective market and channel. */
+export function homeScrollScope(scope?:string,marketId?:string){return JSON.stringify([scope??null,marketId??null]);}
+export function boundedHomeOffset(y:number,contentHeight:number,viewportHeight:number){
+  if(!Number.isFinite(y)||!Number.isFinite(contentHeight)||!Number.isFinite(viewportHeight)||viewportHeight<=0||contentHeight<0)return 0;
+  return Math.min(Math.max(0,y),Math.max(0,contentHeight-viewportHeight));
+}
+export function createHomeScrollMemory(){
+  let scope:string|undefined,active:symbol|undefined;
+  const offsets=new Map<HomeChannelId,number>();
+  return {
+    activate(nextScope:string,channel:HomeChannelId){
+      if(scope!==nextScope){offsets.clear();scope=nextScope;}
+      const token=Symbol(channel);active=token;
+      return {token,desired:offsets.get(channel)??0};
+    },
+    save(token:symbol,channel:HomeChannelId,y:number,contentHeight:number,viewportHeight:number){
+      if(active!==token||!Number.isFinite(y)||!Number.isFinite(contentHeight)||!Number.isFinite(viewportHeight)||viewportHeight<=0||contentHeight<0)return false;
+      offsets.set(channel,boundedHomeOffset(y,contentHeight,viewportHeight));return true;
+    },
+    deactivate(token:symbol){if(active===token)active=undefined;},
+  };
+}
+export type HomeScrollMemory=ReturnType<typeof createHomeScrollMemory>;
+/** Wait for both native measurements, clamp once, and ignore mount/programmatic events until the restoration frame completes. */
+export function createHomeScrollActivation(memory:HomeScrollMemory,scope:string,channel:HomeChannelId,move:(y:number)=>void,schedule:(fn:()=>void)=>()=>void){
+  const {token,desired}=memory.activate(scope,channel);
+  let viewport=0,content=-1,alive=true,restored=false,recording=false,cancel:(()=>void)|undefined;
+  const restore=()=>{
+    if(!alive||restored||viewport<=0||content<0)return;
+    cancel?.();
+    cancel=schedule(()=>{
+      if(!alive||restored)return;
+      restored=true;
+      move(boundedHomeOffset(desired,content,viewport));
+      cancel=schedule(()=>{if(alive)recording=true;});
+    });
+  };
+  return {
+    layout(height:number){if(Number.isFinite(height)&&height>0){viewport=height;restore();}},
+    content(height:number){if(Number.isFinite(height)&&height>=0){content=height;restore();}},
+    scroll(y:number){if(alive&&recording)memory.save(token,channel,y,content,viewport);},
+    userScroll(y:number){if(!alive||viewport<=0||content<0)return;cancel?.();restored=true;recording=true;memory.save(token,channel,y,content,viewport);},
+    dispose(){alive=false;cancel?.();memory.deactivate(token);},
+  };
+}

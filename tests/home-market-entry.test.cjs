@@ -95,3 +95,6 @@ test('Home restored state surfaces and state fixtures exactly mirror consumer',(
  assert.ok(editor.includes('HOME_VISUAL_STATES.map'));assert.ok(editor.includes('HOME_STATE_FIELDS.map'));assert.ok(preview.includes('previewState??selectHomeVisualState'));
  assert.ok(preview.includes('HomeNeutralBanner'));assert.ok(preview.includes('HomeNeutralTeaser'));
 });
+
+require('./home-channel-scroll.test.cjs');
+test('Phase 2.4 shared scroll memory and vertical body mirror Consumer',()=>{const consumer=process.env.HOME_CONSUMER_ROOT;for(const file of ['homeScrollMemory.ts','HomeChannelScrollView.tsx','homeStatePresentation.ts'])assert.equal(read('src/features/admin/lib/'+file),fs.readFileSync(path.join(consumer,'src/lib',file),'utf8'));assert.equal(read('tests/home-channel-scroll.test.cjs').replace("'../src/features/admin/lib'","'../src/lib'"),fs.readFileSync(path.join(consumer,'tests/home-channel-scroll.test.cjs'),'utf8'));assert.ok(read('src/features/admin/screens/content/HomePagePreview.tsx').includes('<HomeChannelScrollView scope={homeScrollScope('));});

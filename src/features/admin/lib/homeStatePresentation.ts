@@ -45,7 +45,7 @@ export const HOME_STATE_DEFAULTS:Record<string,string>={
 for(const [state,[title]] of Object.entries(HOME_STATE_COPY))if(title)HOME_STATE_DEFAULTS['home_state_'+state+'_title']=title;
 export const HOME_STATE_FIELDS=Object.keys(HOME_STATE_DEFAULTS);
 export const HOME_DECORATION_COLUMNS=[
-  [{height:190,color:'#FCEFD9'},{height:250,color:'#F6E4E8'},{height:200,color:'#F3F3F3'}],
+  [{height:190,color:'#FCEFD9'},{height:250,color:'#F6E4E8'},{height:200,color:'#FCEFD9'}],
   [{height:250,color:'#F6E4E8'},{height:190,color:'#FCEFD9'},{height:240,color:'#F6E4E8'}],
 ] as const;
 export type HomeStateContext=Readonly<{marketStatus?:'loading'|'ready'|'error';marketId?:string;offline?:boolean;presentationStatus?:'loading'|'ready'|'error'|'refreshing'}>;
