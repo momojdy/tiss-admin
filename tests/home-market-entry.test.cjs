@@ -84,3 +84,14 @@ test('Phase 2.3 channel lifecycle and fixtures mirror consumer; preview has no a
  assert.equal(read('tests/home-channel-content.test.cjs').replace("'../src/features/admin/lib'","'../src/lib'"),fs.readFileSync(path.join(consumer,'tests/home-channel-content.test.cjs'),'utf8'));
  assert.ok(read('src/features/admin/screens/content/HomePagePreview.tsx').includes("useChannelContent(tab,{scope:'editor-preview',marketId:previewMarketId})"));
 });
+
+require('./home-state-presentation.test.cjs');
+
+test('Home restored state surfaces and state fixtures exactly mirror consumer',()=>{
+ const consumer=process.env.HOME_CONSUMER_ROOT;
+ for(const file of ['HomeStateSurface.tsx','homeStatePresentation.ts'])assert.equal(read('src/features/admin/lib/'+file),fs.readFileSync(path.join(consumer,'src/lib',file),'utf8'));
+ assert.equal(read('tests/home-state-presentation.test.cjs').replace("'../src/features/admin/lib'","'../src/lib'"),fs.readFileSync(path.join(consumer,'tests/home-state-presentation.test.cjs'),'utf8'));
+ const editor=read('src/features/admin/screens/content/HomePageEditor.tsx'),preview=read('src/features/admin/screens/content/HomePagePreview.tsx');
+ assert.ok(editor.includes('HOME_VISUAL_STATES.map'));assert.ok(editor.includes('HOME_STATE_FIELDS.map'));assert.ok(preview.includes('previewState??selectHomeVisualState'));
+ assert.ok(preview.includes('HomeNeutralBanner'));assert.ok(preview.includes('HomeNeutralTeaser'));
+});
