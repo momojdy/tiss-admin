@@ -14,3 +14,39 @@ test('2.3 cancellation rejects late A/B/A, account and market responses even whe
 test('2.3 malformed envelopes, wrong context and failed entry decoders never publish data',async()=>{for(const patch of [{channel:'flash'},{contextRevision:'wrong'},{entries:[{type:'listing',entryId:'x',private:'x'}]}]){const f=fixture(),seen=[];c.startChannelRead(c.planChannelRead('forYou',ctx,f.sources),r=>seen.push(r));f.reads[0].resolve(response(f.reads[0].req,[],patch));await tick();assert.equal(seen.at(-1).status,'errorEmpty');assert.equal(seen.at(-1).error.retryable,false);assert.equal('page' in seen.at(-1),false);}});
 test('2.3 empty, partial and advancing empty pages are distinct; no retry or fake fallback',async()=>{for(const [patch,status] of [[{},'empty'],[{coverage:'partial',unavailableFeatures:['goodies']},'partial'],[{nextCursor:'next',hasMore:true},'ready']]){const f=fixture(),seen=[];c.startChannelRead(c.planChannelRead('forYou',ctx,f.sources),r=>seen.push(r));f.reads[0].resolve(response(f.reads[0].req,[],patch));await tick();assert.equal(seen.at(-1).status,status);assert.equal(f.reads.length,1);}});
 test('2.3 timeout aborts, late completion ignored, typed authorization failure is unavailable',async()=>{const f=fixture(),seen=[];c.startChannelRead(c.planChannelRead('forYou',ctx,f.sources),r=>seen.push(r),5);await new Promise(r=>setTimeout(r,25));assert.equal(f.reads[0].signal.aborted,true);assert.equal(seen.at(-1).status,'errorEmpty');assert.equal(seen.at(-1).error.retryable,true);f.reads[0].resolve(response(f.reads[0].req));await tick();assert.equal(seen.length,2);c.startChannelRead(c.planChannelRead('flash',ctx,f.sources),r=>seen.push(r));f.reads[1].reject({code:'FORBIDDEN',requestId:'req',retryable:false});await tick();assert.equal(seen.at(-1).status,'unavailable');assert.equal(seen.at(-1).error.code,'FORBIDDEN');});
+
+test('2.3 actual hook invalidates visible state before cleanup, reads only the selected channel, and refetches on revisit',async()=>{
+ const f=fixture(),slots=[],effects=[];let index=0,queued=[];
+ const equal=(a,b)=>!!a&&a.length===b.length&&a.every((x,i)=>Object.is(x,b[i]));
+ const react={
+  useMemo(fn,deps){const i=index++;if(!slots[i]||!equal(slots[i].deps,deps))slots[i]={deps,value:fn()};return slots[i].value;},
+  useState(initial){const i=index++;if(!slots[i])slots[i]={value:typeof initial==='function'?initial():initial};return [slots[i].value,next=>{slots[i].value=typeof next==='function'?next(slots[i].value):next;}];},
+  useEffect(fn,deps){const i=index++;if(!equal(effects[i]?.deps,deps))queued.push(()=>{effects[i]?.cleanup?.();effects[i]={deps,cleanup:fn()};});}
+ };
+ const m={exports:{}},file='useChannelContent.ts';
+ const code=ts.transpileModule(fs.readFileSync(path.join(base,file),'utf8'),{fileName:file,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ new Function('require','module','exports',code)(name=>name==='react'?react:load(name.replace(/^\.\//,'')),m,m.exports);
+ const {useChannelContent}=m.exports;
+ const render=(id,context=ctx,sources=f.sources)=>{index=0;return useChannelContent(id,context,sources);};
+ const commit=()=>{const next=queued;queued=[];next.forEach(fn=>fn());};
+ assert.equal(render('forYou').status,'initialLoading');commit();
+ assert.equal(f.reads.length,1);
+ f.reads[0].resolve(response(f.reads[0].req,[{type:'listing',entryId:'for-you'}]));await tick();
+ assert.equal(render('forYou').page.entries[0].entryId,'for-you');commit();
+ assert.equal(f.reads.length,1);
+ const switched=render('flash');assert.equal(switched.channel,'flash');assert.equal(switched.status,'initialLoading');assert.equal('page' in switched,false);commit();
+ assert.equal(f.reads.length,2);assert.equal(f.reads[1].id,'flash');
+ assert.equal(render('forYou').status,'initialLoading');commit();
+ assert.equal(f.reads[1].signal.aborted,true);assert.equal(f.reads.length,3);
+ f.reads[1].resolve(response(f.reads[1].req,[{type:'listing',entryId:'stale-flash'}]));await tick();
+ assert.equal(render('forYou').status,'initialLoading');commit();
+ f.reads[2].resolve(response(f.reads[2].req,[{type:'listing',entryId:'fresh-for-you'}]));await tick();
+ assert.equal(render('forYou').page.entries[0].entryId,'fresh-for-you');commit();
+ const changed={...ctx,marketId:'market-b',contextRevision:'server-revision-b'};
+ assert.equal(render('forYou',changed).status,'initialLoading');commit();assert.equal(f.reads.length,4);
+ const pending=render('forYou',{});assert.equal(pending.status,'pending');assert.equal('page' in pending,false);commit();assert.equal(f.reads[3].signal.aborted,true);
+ f.reads[3].resolve(response(f.reads[3].req,[{type:'listing',entryId:'old-market'}]));await tick();
+ assert.equal(render('forYou',{}).status,'pending');commit();assert.equal(f.reads.length,4);
+ assert.equal(render('live',ctx,c.NO_CHANNEL_SOURCES).status,'pending');commit();assert.equal(f.reads.length,4);
+ effects.forEach(x=>x?.cleanup?.());
+});
