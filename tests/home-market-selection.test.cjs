@@ -60,9 +60,12 @@ test('delisted previous selection never silently reverts to default',()=>{
   const confirmed=confirmMarketSelection(chooseMarket(first,first.generation,Canada.marketId),first.generation);
   const state=opened(confirmed,ready([Haiti]));
   assert.equal(state.confirmedMarketId,Canada.marketId);
-  assert.equal(state.draftMarketId,undefined);
-  assert.equal(confirmMarketSelection(state,state.generation),state);
-  const chosen=chooseMarket(state,state.generation,Haiti.marketId);
+  assert.equal(state.draftMarketId,Haiti.marketId);
+  assert.equal(closeMarketSelection(state,state.generation).confirmedMarketId,Canada.marketId);
+  const noFallback=opened(confirmed,ready(others));
+  assert.equal(noFallback.draftMarketId,undefined);
+  assert.equal(confirmMarketSelection(noFallback,noFallback.generation),noFallback);
+  const chosen=state;
   assert.equal(confirmMarketSelection(chosen,chosen.generation).confirmedMarketId,Haiti.marketId);
 });
 test('unknown IDs, duplicate confirms, closed entries and stale generations do nothing',()=>{
