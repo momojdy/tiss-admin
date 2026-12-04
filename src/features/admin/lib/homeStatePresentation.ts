@@ -48,12 +48,14 @@ export const HOME_DECORATION_COLUMNS=[
   [{height:190,color:'#FCEFD9'},{height:250,color:'#F6E4E8'},{height:200,color:'#F3F3F3'}],
   [{height:250,color:'#F6E4E8'},{height:190,color:'#FCEFD9'},{height:240,color:'#F6E4E8'}],
 ] as const;
-export type HomeStateContext=Readonly<{marketStatus?:'loading'|'ready'|'error';marketId?:string;offline?:boolean}>;
+export type HomeStateContext=Readonly<{marketStatus?:'loading'|'ready'|'error';marketId?:string;offline?:boolean;presentationStatus?:'loading'|'ready'|'error'|'refreshing'}>;
 export function selectHomeVisualState(resource:ChannelResource<ChannelEntryIdentity>,context:HomeStateContext={}):HomeVisualState{
   if(context.offline)return 'offline';
   if(context.marketStatus==='loading')return 'initialLoading';
   if(context.marketStatus==='error')return 'errorEmpty';
   if(context.marketStatus==='ready'&&!context.marketId)return 'unavailable';
+  if(resource.status==='pending'&&context.presentationStatus==='loading')return 'initialLoading';
+  if(resource.status==='pending'&&context.presentationStatus==='error')return 'errorEmpty';
   if('page' in resource && Date.parse(resource.page.validUntil)<=Date.now())return 'stale';
   return resource.status;
 }

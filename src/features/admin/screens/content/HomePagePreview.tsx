@@ -65,7 +65,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
   const [channelSelection,setChannelSelection]=useState<HomeChannelSelection>({channel:DEFAULT_HOME_CHANNEL});
   const tab=channelSelection.channel;
   const channelResource=useChannelContent(tab,{scope:'editor-preview',marketId:previewMarketId});
-  const visualState=previewState??selectHomeVisualState(channelResource);
+  const visualState=previewState??selectHomeVisualState(channelResource,{marketStatus:'ready',marketId:previewMarketId});
   const setTab=(id:unknown)=>setChannelSelection(previous=>selectHomeChannel(previous,undefined,id));
   const [marketEntryOpen, setMarketEntryOpen] = useState(false);
   const [tickValue, setTick] = useState(0);
@@ -117,7 +117,8 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
   const notices = [h('notice_1'), h('notice_2'), h('notice_3')];
   const popupMessages = [h('popup_message_1'), h('popup_message_2'), h('popup_message_3')];
   const eligible = homeMarketEligibility(copy, previewMarketId);
-  const popupOn = eligible.popup;
+  const showLivePromo=visualState!=='offline'&&visualState!=='stale'&&visualState!=='unavailable';
+  const popupOn = showLivePromo&&eligible.popup;
   const newWords = h('tab_new_arrivals').split(' ');
 
   return (
@@ -173,14 +174,14 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
           <CategoryCarousel p={progress} onDragActive={setScrollLocked} renderItem={(item) => sel('cat:' + homeCategorySlug(item.label), category(item), 12)} />
         </View>
 
-        {(editMode || eligible.teaser) ? <Animated.View style={{ height: progress.interpolate({ inputRange: [0, 1], outputRange: [TEASER_H, 0] }), opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), overflow: 'hidden' }}>
+        {(editMode || (showLivePromo&&eligible.teaser)) ? <Animated.View style={{ height: progress.interpolate({ inputRange: [0, 1], outputRange: [TEASER_H, 0] }), opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), overflow: 'hidden' }}>
           <View style={{ height: TEASER_H, flexDirection: 'row' }}>
             {teaser('featured', h('featured_label'), 'sparkle', '#FBEAF0', FEATURED_COLORS[tick % 3], [h('featured_caption_1'), h('featured_caption_2'), h('featured_caption_3')][tick % 3])}
             {teaser('flash', h('flash_label'), 'clock', '#FCEFD9', '#E8C888', [h('flash_caption_1'), h('flash_caption_2'), h('flash_caption_3')][tick % 3])}
           </View>
         </Animated.View> : <HomeNeutralTeaser p={progress} copy={copy}/> }
 
-        {(editMode || eligible.banner) ? <View style={{ marginHorizontal: 6, marginTop: 6 }}>
+        {(editMode || (showLivePromo&&eligible.banner)) ? <View style={{ marginHorizontal: 6, marginTop: 6 }}>
           <View style={{ height: 150, padding: 10, paddingTop: 16, borderRadius: 16, backgroundColor: LAVENDER }}>
             <View style={{ flexDirection: 'row' }}>
               <View style={{ flex: 1, marginRight: 6 }}>
@@ -215,8 +216,8 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
           </View>
         </View> : <HomeNeutralBanner copy={copy}/>}
 
-        <HomeStateSurface state={visualState} copy={copy} channelLabel={h(homeChannelLabelKey(channelResource.channel))} action={!editMode&&previewState&&['errorEmpty','errorWithData','stale'].includes(visualState)?{label:h('home_state_retry'),onPress:()=>onPreviewStateChange?.('initialLoading')}:!editMode&&previewState&&visualState==='unavailable'?{label:h('home_state_choose_market'),onPress:()=>setMarketEntryOpen(true)}:!editMode&&previewState&&visualState==='empty'&&tab!=='forYou'?{label:h('home_state_explore'),onPress:()=>{setTab('forYou');onPreviewStateChange?.('pending')}}:undefined}>
-          {previewState&&canShowHomeResults(visualState)?<View style={{paddingHorizontal:8,flexDirection:'row',gap:12}}>{['#FCEFD9','#F6E4E8'].map(color=><View key={color} style={{flex:1,borderRadius:12,height:190,backgroundColor:color}} accessible={false}/>)}</View>:undefined}
+        <HomeStateSurface state={visualState} copy={copy} channelLabel={h(homeChannelLabelKey(channelResource.channel))} action={!editMode&&previewState&&['errorEmpty','errorWithData','stale'].includes(visualState)?{label:h('home_state_retry'),onPress:()=>onPreviewStateChange?.('initialLoading')}:!editMode&&previewState&&['unavailable','permissionDenied'].includes(visualState)?{label:h('home_state_choose_market'),onPress:()=>setMarketEntryOpen(true)}:!editMode&&previewState&&visualState==='empty'&&tab!=='forYou'?{label:h('home_state_explore'),onPress:()=>{setTab('forYou');onPreviewStateChange?.('pending')}}:undefined}>
+          {previewState&&canShowHomeResults(visualState)?<View style={{paddingHorizontal:8,flexDirection:'row',gap:12}}>{['#FCEFD9','#F6E4E8'].map(color=><View key={color} style={{flex:1,borderRadius:12,height:190,backgroundColor:color}} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none"/>)}</View>:undefined}
         </HomeStateSurface>
       </ScrollView>
 

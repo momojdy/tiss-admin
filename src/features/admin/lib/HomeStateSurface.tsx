@@ -15,11 +15,11 @@ export function HomeStateSurface({state,copy,channelLabel,children,action}:{stat
   const busy=effective==='initialLoading'||effective==='refreshing'||effective==='loadingMore';
   const button=action?<Pressable accessibilityRole="button" onPress={action.onPress} style={{minHeight:44,paddingHorizontal:18,paddingVertical:10,backgroundColor:accent,borderRadius:12,justifyContent:'center',alignItems:'center',marginTop:12}}><Text style={{color:'#fff',fontSize:13,fontWeight:'600',textAlign:'center'}}>{action.label}</Text></Pressable>:null;
   if(visible)return <View style={{paddingTop:8}}>{effective!=='ready'&&effective!=='loadingMore'?<View accessibilityLiveRegion="polite" style={{padding:12,flexDirection:'row',alignItems:'center',gap:8}}>{busy?<ActivityIndicator color={accent}/>:null}<Text style={{flex:1,color:ink,fontSize:12}}>{keys.message?label(copy,keys.message):''}</Text>{button}</View>:null}{children}{effective==='loadingMore'?<View accessibilityLiveRegion="polite" style={{padding:16,alignItems:'center',gap:8}}><ActivityIndicator color={accent}/><Text style={{color:ink,fontSize:12}}>{label(copy,'home_state_more_message')}</Text><View {...hidden} style={{flexDirection:'row',gap:12,width:'100%'}}><View style={{flex:1,height:110,borderRadius:12,backgroundColor:'#FCEFD9'}}/><View style={{flex:1,height:110,borderRadius:12,backgroundColor:'#F6E4E8'}}/></View></View>:null}</View>;
-  return <View style={{paddingHorizontal:8,paddingTop:8,paddingBottom:8}}>
-    <View {...hidden} style={{flexDirection:'row',gap:12,opacity:busy?0.65:0.8}}>
+  return <View style={{paddingHorizontal:8,paddingTop:8,paddingBottom:8,minHeight:716,overflow:'hidden'}}>
+    <View {...hidden} style={{position:'absolute',left:8,right:8,top:8,flexDirection:'row',gap:12,opacity:busy?0.65:0.8}}>
       {HOME_DECORATION_COLUMNS.map((column,i)=><View key={i} style={{flex:1,minWidth:0}}>{column.map((tile,j)=><View key={j} style={{height:tile.height,backgroundColor:tile.color,borderRadius:12,marginBottom:12}}/>)}</View>)}
     </View>
-    <View pointerEvents="box-none" style={{position:'absolute',top:8,left:8,right:8,minHeight:300,justifyContent:'center',paddingHorizontal:16,paddingVertical:20}}>
+    <View pointerEvents="box-none" style={{minHeight:300,justifyContent:'center',paddingHorizontal:16,paddingVertical:20}}>
       <View accessibilityLiveRegion="polite" style={{alignItems:'center',borderRadius:18,backgroundColor:'rgba(255,255,255,0.94)',paddingHorizontal:16,paddingVertical:22}}>
         <Text style={{fontSize:12,color:'#80556F',fontWeight:'600',textAlign:'center'}}>{channelLabel}</Text>
         {busy?<ActivityIndicator size="small" color={accent} style={{marginTop:12}}/>:null}
