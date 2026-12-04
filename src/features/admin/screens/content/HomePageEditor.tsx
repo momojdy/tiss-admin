@@ -363,7 +363,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
           </View>;
         })}
       </Section>
-      <ShoppingMarketManager canPublish={canPublish} />
+      <ShoppingMarketManager canPublish={canPublish} onCatalogueChanged={()=>reloadCatalogue(v=>v+1)} />
       <Section title="Draft and publishing">
         <Txt size={10.5} mut>{loading ? 'Loading current CMS version…' : row ? 'Current version: ' + row.version + ' · ' + row.status : 'Nothing published yet: the app uses its built-in Home. Saving creates the first draft.'}</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>

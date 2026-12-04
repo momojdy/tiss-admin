@@ -58,3 +58,28 @@ test('location permission copy and six simulated states are editable without a s
  assert.ok(preview.includes('previewCountryCode'));
  assert.doesNotMatch(editor+preview,/expo-location|requestForegroundPermissionsAsync|requestBackgroundPermissionsAsync/);
 });
+
+
+test('full admin catalogue validates listed/unlisted rows, rejects duplicates and uses guarded RPC with expected snapshot',async()=>{
+ const {parseAdminMarkets,readAdminMarkets,updateAdminMarket}=load('MarketAdminCatalogue.ts',()=>reference);
+ const first={market_id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',country_code:'HT',display_name:'Haïti',sort_order:10,is_listed:true};
+ const second={market_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',country_code:'CA',display_name:'Canada',sort_order:20,is_listed:false};
+ assert.deepEqual(parseAdminMarkets([second,first]),[first,second]);
+ assert.throws(()=>parseAdminMarkets([first,first]));
+ assert.throws(()=>parseAdminMarkets([{...first,is_listed:'true'}]));
+ const calls=[],signal=new AbortController().signal;
+ assert.deepEqual(await readAdminMarkets({rpc:name=>{calls.push(name);return {abortSignal:s=>{assert.equal(s,signal);return Promise.resolve({data:[second,first]})}}}},signal),[first,second]);
+ const expected={...first,display_name:'Haiti',is_listed:false,sort_order:20};
+ const client={rpc:async(name,args)=>{calls.push([name,args]);return {data:expected}}};
+ assert.deepEqual(await updateAdminMarket(client,first,'Haiti',false,second),expected);
+ assert.deepEqual(calls[1],['wantiss_admin_update_shopping_market',{p_market_id:first.market_id,p_expected:first,p_display_name:'Haiti',p_is_listed:false,p_swap_with:second.market_id,p_expected_swap:second}]);
+ await assert.rejects(updateAdminMarket({rpc:async()=>({error:{code:'40001'}})},first,'Haiti',false),/Reload/);
+ await assert.rejects(updateAdminMarket({rpc:async()=>({error:{code:'42501'}})},first,'Haiti',false),/Super Admin/);
+ await assert.rejects(updateAdminMarket({rpc:async()=>({data:first})},first,'Haiti',false),/Reload/);
+});
+test('management has explicit review, server readback, immutable identity and existing editor refresh',()=>{
+ const manager=fs.readFileSync(path.join(base,'ShoppingMarketManager.tsx'),'utf8'),editor=fs.readFileSync(path.join(base,'HomePageEditor.tsx'),'utf8');
+ for(const marker of ['Review market change','Confirm market change','Move up','Move down','Unlisted','expectedEdit.current','onCatalogueChanged?.()'])assert.ok(manager.includes(marker));
+ assert.ok(editor.includes('onCatalogueChanged={()=>reloadCatalogue(v=>v+1)}'));
+ assert.doesNotMatch(manager,/\.delete\(|\.upsert\(|\.update\(/);
+});

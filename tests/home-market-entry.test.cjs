@@ -48,3 +48,5 @@ test('catalogue adapter, paired wrapper and migration are synchronized',()=>{
  for(const group of ['teaser','banner','popup'])assert.ok(preview.includes('eligible.'+group));
  assert.doesNotMatch(editor,/savePreferredMarket|wantiss_shopping_preferences/);
  });
+
+test('Phase 1.9 migration mirrored byte-for-byte',()=>{const p='supabase/migrations/20261204202608_wantiss_admin_market_controls.sql';assert.equal(read(p),fs.readFileSync(path.join(process.env.HOME_CONSUMER_ROOT,p),'utf8'));});
