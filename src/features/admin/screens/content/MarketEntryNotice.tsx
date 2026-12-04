@@ -40,7 +40,7 @@ export function MarketCountrySelector({
   const { height } = useWindowDimensions();
   const visibleRows = height < 360 ? 1 : height < 520 ? 3 : 5;
   const wheelPadding = ((visibleRows - 1) / 2) * MARKET_ROW_HEIGHT;
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const lastId = useRef<string | undefined>(selectedMarketId);
   const pendingOffset = useRef<number | undefined>(undefined);
   const programmaticUntil = useRef(0);
