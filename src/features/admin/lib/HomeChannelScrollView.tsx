@@ -1,4 +1,4 @@
-import React,{useLayoutEffect,useRef,type ReactNode} from 'react';
+import React,{useLayoutEffect,useRef,type ReactNode,type ComponentRef} from 'react';
 import {ScrollView,type ScrollViewProps} from 'react-native';
 import {createHomeScrollActivation,createHomeScrollMemory,type HomeScrollMemory} from './homeScrollMemory';
 import type {HomeChannelId} from './homeChannelSelection';
@@ -11,7 +11,7 @@ export function HomeChannelScrollView({scope,channel,children,...props}:Props){
   return <ScrollBody key={JSON.stringify([scope,channel])} memory={memory.current} scope={scope} channel={channel} {...props}>{children}</ScrollBody>;
 }
 function ScrollBody({scope,channel,memory,children,...props}:Props & {memory:HomeScrollMemory}){
-  const ref=useRef<ScrollView>(null);
+  const ref=useRef<ComponentRef<typeof ScrollView>>(null);
   const activation=useRef<ReturnType<typeof createHomeScrollActivation>|null>(null);
   const metrics=useRef({viewport:0,content:-1});
   useLayoutEffect(()=>{
