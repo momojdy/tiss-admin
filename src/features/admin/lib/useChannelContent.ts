@@ -15,7 +15,7 @@ export type ChannelContentController={resource:Resource;retry?:()=>void;refresh?
 
 /** Host-owned resource, explicit single-flight retry/refresh, and bounded session cache. */
 export function useChannelContent(channel:HomeChannelId,context:ChannelReadContext={},sources:ChannelSources<ChannelEntryIdentity>=NO_CHANNEL_SOURCES):ChannelContentController{
-  const {scope,marketId,contextRevision,offline}=context;
+  const {scope,marketId,contextRevision,offline,navigationRevision}=context;
   const [lifecycle,setLifecycle]=useState(()=>({active:AppState.currentState!=='background'&&AppState.currentState!=='inactive',epoch:0}));
   useEffect(()=>{
     const sub=AppState.addEventListener('change',state=>setLifecycle(prev=>{
@@ -24,7 +24,7 @@ export function useChannelContent(channel:HomeChannelId,context:ChannelReadConte
     return ()=>sub.remove();
   },[]);
   const enabled=!offline&&lifecycle.active;
-  const cache=useMemo(()=>createChannelCache<ChannelEntryIdentity>(),[scope,marketId,contextRevision,enabled,lifecycle.epoch,sources]);
+  const cache=useMemo(()=>createChannelCache<ChannelEntryIdentity>(),[scope,marketId,contextRevision,enabled,lifecycle.epoch,sources,navigationRevision]);
   const delays=useMemo(()=>new Map<HomeChannelId,{resource:Failure;retryAt:number}>(),[cache]);
   useEffect(()=>()=>{cache.clear();delays.clear();},[cache,delays]);
   const source=Object.prototype.hasOwnProperty.call(sources,channel)?sources[channel]:undefined;

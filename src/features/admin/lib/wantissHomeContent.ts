@@ -3,6 +3,17 @@
 // Keep this file identical to src/features/admin/lib/wantissHomeContent.ts in the tiss-admin repo.
 
 export const HOME_CONTENT_KEY = 'wantiss.home';
+export const DEFAULT_CHANNEL_ORDER='favs,forYou,flash,locals,newArrivals,live,categories';
+/** Missing legacy field uses default; malformed explicit configuration is not accepted. */
+export function parseHomeChannelOrder(value:unknown):string[]|null{
+  if(typeof value!=='string')return null;
+  const ids=value.split(',');
+  return ids.length>=1&&ids.length<=7&&new Set(ids).size===ids.length&&ids.every(id=>DEFAULT_CHANNEL_ORDER.split(',').includes(id))?ids:null;
+}
+export function resolvedHomeChannelOrder(value:unknown):string{
+  return value===undefined?DEFAULT_CHANNEL_ORDER:parseHomeChannelOrder(value)?.join(',')??'forYou';
+}
+
 
 export const HOME_CATEGORIES = [
   'Goodies', 'Woulib', 'Services', 'Globiz', 'Konsoliss', 'Stays', 'Flyz', 'Habita', 'Rideza', 'Frenzies',
@@ -16,6 +27,7 @@ export type HomeCopy = Record<string, string>;
 export type HomeContent = { copy: HomeCopy; images: Record<string, string>; eligibility?: Record<HomeMarketGroup, boolean> };
 
 const base: HomeCopy = {
+  channel_order: DEFAULT_CHANNEL_ORDER,
   teaser_market_ids: '', banner_market_ids: '', popup_market_ids: '',
   market_title: "Shopping country",
   market_loading: "Loading countries…",
@@ -90,6 +102,7 @@ export function mergeHomeCopy(payload: unknown): HomeCopy {
   const source = payload as Record<string, unknown>;
   Object.keys(DEFAULT_HOME_COPY).forEach((key) => {
     const value = source[key];
+    if(key==='channel_order'){copy[key]=resolvedHomeChannelOrder(value);return;}
     if (typeof value !== 'string') return;
     const text = value.trim();
     if (key.endsWith('_market_ids')) { copy[key] = parseHomeMarketIds(text).join(','); return; }

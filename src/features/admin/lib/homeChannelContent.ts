@@ -8,7 +8,7 @@ export type ChannelSource<E extends ChannelEntryIdentity> = Readonly<{
 }>;
 export type ChannelSources<E extends ChannelEntryIdentity> = Readonly<Partial<Record<HomeChannelId,ChannelSource<E>>>>;
 export const NO_CHANNEL_SOURCES:ChannelSources<ChannelEntryIdentity>=Object.freeze({});
-export type ChannelReadContext = Readonly<{scope?:string;marketId?:string;contextRevision?:string;offline?:boolean}>;
+export type ChannelReadContext = Readonly<{scope?:string;marketId?:string;contextRevision?:string;offline?:boolean;navigationRevision?:string}>;
 export type ChannelReadPlan<E extends ChannelEntryIdentity> = Readonly<{
   channel:HomeChannelId; scope:string; marketId:string; request:ChannelRequest; source:ChannelSource<E>;
 }>;

@@ -82,7 +82,7 @@ test('Phase 2.3 channel lifecycle and fixtures mirror consumer; preview has no a
  const consumer=process.env.HOME_CONSUMER_ROOT;
  for(const file of ['homeChannelContent.ts','useChannelContent.ts'])assert.equal(read('src/features/admin/lib/'+file),fs.readFileSync(path.join(consumer,'src/lib',file),'utf8'));
  assert.equal(read('tests/home-channel-content.test.cjs').replace("'../src/features/admin/lib'","'../src/lib'"),fs.readFileSync(path.join(consumer,'tests/home-channel-content.test.cjs'),'utf8'));
- assert.ok(read('src/features/admin/screens/content/HomePagePreview.tsx').includes("useChannelContent(tab,{scope:editMode?'editor-edit':'editor-preview',marketId:previewMarketId})"));
+ assert.ok(read('src/features/admin/screens/content/HomePagePreview.tsx').includes("useChannelContent(tab,{scope:editMode?'editor-edit':'editor-preview',marketId:previewMarketId,navigationRevision:order})"));
 });
 
 require('./home-state-presentation.test.cjs');
@@ -103,3 +103,6 @@ test('Phase 2.4 remounted category carousel synchronizes progress, settles inter
 
 require('./home-channel-cache.test.cjs');
 test('Phase 2.5 channel cache and fixtures mirror consumer, preview cache stays outside remounting body',()=>{const consumer=process.env.HOME_CONSUMER_ROOT;assert.equal(read('src/features/admin/lib/homeChannelCache.ts'),fs.readFileSync(path.join(consumer,'src/lib/homeChannelCache.ts'),'utf8'));assert.equal(read('tests/home-channel-cache.test.cjs').replace("'../src/features/admin/lib'","'../src/lib'"),fs.readFileSync(path.join(consumer,'tests/home-channel-cache.test.cjs'),'utf8'));const preview=read('src/features/admin/screens/content/HomePagePreview.tsx');assert.ok(preview.indexOf('const channelController=useChannelContent')<preview.indexOf('<HomeChannelScrollView'));});
+
+require('./home-channel-admin.test.cjs');
+test('Phase 2.7 published channel configuration and schema match consumer',()=>{const consumer=process.env.HOME_CONSUMER_ROOT;for(const file of ['wantissHomeContent.ts','homeChannelSelection.ts','homeChannelContent.ts','useChannelContent.ts'])assert.equal(read('src/features/admin/lib/'+file),fs.readFileSync(path.join(consumer,'src/lib',file),'utf8'));assert.equal(read('supabase/migrations/20261204221459_wantiss_home_channel_publication_validation.sql'),fs.readFileSync(path.join(consumer,'supabase/migrations/20261204221459_wantiss_home_channel_publication_validation.sql'),'utf8'));const editor=read('src/features/admin/screens/content/HomePageEditor.tsx'),preview=read('src/features/admin/screens/content/HomePagePreview.tsx');assert.ok(editor.includes('changeChannel(id,\'toggle\')'));assert.ok(preview.includes('visibleHomeChannels(order).map'));});

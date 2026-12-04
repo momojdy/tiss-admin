@@ -8,7 +8,7 @@ import { homeScrollScope } from '../../lib/homeScrollMemory';
 import { HomeStateSurface, HomeNeutralBanner, HomeNeutralTeaser } from '../../lib/HomeStateSurface';
 import { selectHomeVisualState, canShowHomeResults, type HomeVisualState } from '../../lib/homeStatePresentation';
 import { useChannelContent } from '../../lib/useChannelContent';
-import { HOME_CHANNELS, DEFAULT_HOME_CHANNEL, selectHomeChannel, homeChannelLabelKey, type HomeChannelSelection } from '../../lib/homeChannelSelection';
+import { visibleHomeChannels, effectiveHomeChannel, DEFAULT_HOME_CHANNEL, selectHomeChannel, homeChannelLabelKey, type HomeChannelSelection } from '../../lib/homeChannelSelection';
 import { DEFAULT_HOME_COPY, homeCategorySlug, homeMarketEligibility, type HomeCopy } from '../../lib/wantissHomeContent';
 
 // Copy of the customer Home screen (tiss_tiss_beta: src/screens/Main/mainHomeScreen.tsx) at its 390 point design width.
@@ -23,7 +23,7 @@ const SELECT = MAGENTA;
 const BASE = 'https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/';
 const LOGO = BASE + 'WantisslogoOuterless.PNG';
 
-const TABS = HOME_CHANNELS.filter(item=>item.id!=='categories');
+
 const FEATURED_COLORS = ['#E8C7D8', '#D8B7E0', '#C9A8DE'];
 const CARD_COLORS = ['#D8CFC0', '#C9CEDD', '#D9D9D9'];
 
@@ -64,11 +64,13 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
   onSelect?: (target: string) => void;
 }) {
   const [channelSelection,setChannelSelection]=useState<HomeChannelSelection>({channel:DEFAULT_HOME_CHANNEL});
-  const tab=channelSelection.channel;
-  const channelController=useChannelContent(tab,{scope:editMode?'editor-edit':'editor-preview',marketId:previewMarketId});
+  const order=copy.channel_order;
+  const tab=effectiveHomeChannel(channelSelection,undefined,order);
+  useEffect(()=>{setChannelSelection(previous=>selectHomeChannel(previous,undefined,tab,order));},[tab,order]);
+  const channelController=useChannelContent(tab,{scope:editMode?'editor-edit':'editor-preview',marketId:previewMarketId,navigationRevision:order});
   const channelResource=channelController.resource;
   const visualState=previewState??selectHomeVisualState(channelResource,{marketStatus:'ready',marketId:previewMarketId});
-  const setTab=(id:unknown)=>setChannelSelection(previous=>selectHomeChannel(previous,undefined,id));
+  const setTab=(id:unknown)=>setChannelSelection(previous=>selectHomeChannel(previous,undefined,id,order));
   const [marketEntryOpen, setMarketEntryOpen] = useState(false);
   const [tickValue, setTick] = useState(0);
   const [popupOpen, setPopupOpen] = useState(true);
@@ -129,7 +131,8 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
       <View style={{ height: 100, backgroundColor: PINK_BG, flexDirection: 'row', alignItems: 'flex-end' }}>
         <Pressable onPress={() => editMode ? onSelect?.("market_selector") : setMarketEntryOpen(true)} accessibilityRole="button" accessibilityLabel={copy.market_title} style={{ paddingLeft: 12, paddingBottom: 15, paddingRight: 8 }}><Icon name="pin" size={26} color={MAGENTA} /></Pressable>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ alignItems: 'flex-end', height: 100 }}>
-          {TABS.map((item) => {
+          {visibleHomeChannels(order).map((item) => {
+            if(item.id==='categories')return <View key={item.id} style={{ paddingLeft: 8, paddingBottom: 16 }}>{editMode ? sel('categories_label', <Text style={{ fontSize: 16, fontWeight: '500', color: INK }}>{h('categories_label')}</Text>, 8) : <Pressable accessibilityRole="tab" accessibilityLabel={h('categories_label')} accessibilityState={{selected:tab==='categories'}} onPress={()=>setTab('categories')}><Text style={{fontSize:16,fontWeight:'500',color:tab==='categories'?MAGENTA:INK}}>{h('categories_label')}</Text></Pressable>}</View>;
             const active = tab === item.id;
             const inner = item.id === 'live' ? (
               <View style={{ flex: 1, paddingHorizontal: 6, paddingVertical: 6, justifyContent: 'space-between' }}>
@@ -154,7 +157,6 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
               </Pressable>
             );
           })}
-          <View style={{ paddingLeft: 8, paddingBottom: 16 }}>{editMode ? sel('categories_label', <Text style={{ fontSize: 16, fontWeight: '500', color: INK }}>{h('categories_label')}</Text>, 8) : <Pressable accessibilityRole="tab" accessibilityLabel={h('categories_label')} accessibilityState={{selected:tab==='categories'}} onPress={()=>setTab('categories')}><Text style={{fontSize:16,fontWeight:'500',color:tab==='categories'?MAGENTA:INK}}>{h('categories_label')}</Text></Pressable>}</View>
           <View style={{ width: 12 }} />
         </ScrollView>
       </View>
@@ -218,7 +220,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
           </View>
         </View> : <HomeNeutralBanner copy={copy}/>}
 
-        <HomeStateSurface state={visualState} copy={copy} channelLabel={h(homeChannelLabelKey(channelResource.channel))} action={!editMode&&previewState&&['errorEmpty','errorWithData','stale','partial'].includes(visualState)?{label:h('home_state_retry'),onPress:()=>onPreviewStateChange?.(['errorWithData','partial'].includes(visualState)?'refreshing':'initialLoading')}:!editMode&&previewState&&['unavailable','permissionDenied'].includes(visualState)?{label:h('home_state_choose_market'),onPress:()=>setMarketEntryOpen(true)}:!editMode&&previewState&&visualState==='empty'&&tab!=='forYou'?{label:h('home_state_explore'),onPress:()=>{setTab('forYou');onPreviewStateChange?.('pending')}}:undefined}>
+        <HomeStateSurface state={visualState} copy={copy} channelLabel={h(homeChannelLabelKey(channelResource.channel))} action={!editMode&&previewState&&['errorEmpty','errorWithData','stale','partial'].includes(visualState)?{label:h('home_state_retry'),onPress:()=>onPreviewStateChange?.(['errorWithData','partial'].includes(visualState)?'refreshing':'initialLoading')}:!editMode&&previewState&&['unavailable','permissionDenied'].includes(visualState)?{label:h('home_state_choose_market'),onPress:()=>setMarketEntryOpen(true)}:!editMode&&previewState&&visualState==='empty'&&tab!=='forYou'&&visibleHomeChannels(order).some(item=>item.id==='forYou')?{label:h('home_state_explore'),onPress:()=>{setTab('forYou');onPreviewStateChange?.('pending')}}:undefined}>
           {previewState&&canShowHomeResults(visualState)?<View style={{paddingHorizontal:8,flexDirection:'row',gap:12}}>{['#FCEFD9','#F6E4E8'].map(color=><View key={color} style={{flex:1,borderRadius:12,height:190,backgroundColor:color}} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none"/>)}</View>:undefined}
         </HomeStateSurface>
       </HomeChannelScrollView>

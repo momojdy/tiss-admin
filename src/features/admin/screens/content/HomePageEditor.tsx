@@ -5,7 +5,8 @@ import * as DocumentPicker from 'expo-document-picker';
 import { supabase } from '../../lib/supabase';
 import { listCmsAssets, publishCmsAsset, publishCmsVersion, saveCmsVersion, uploadCmsAsset } from '../../lib/adminBackend';
 import { fetchPublishedWantissContent } from '../../lib/wantissCms';
-import { DEFAULT_HOME_COPY, HOME_CATEGORIES, HOME_CONTENT_KEY, HOME_MARKET_GROUPS, homeMarketEligibility, parseHomeMarketIds, buildHomeContent, homeCategorySlug, mergeHomeCopy, type HomeCopy } from '../../lib/wantissHomeContent';
+import { DEFAULT_HOME_COPY, DEFAULT_CHANNEL_ORDER, parseHomeChannelOrder, HOME_CATEGORIES, HOME_CONTENT_KEY, HOME_MARKET_GROUPS, homeMarketEligibility, parseHomeMarketIds, buildHomeContent, homeCategorySlug, mergeHomeCopy, type HomeCopy } from '../../lib/wantissHomeContent';
+import { HOME_CHANNELS } from '../../lib/homeChannelSelection';
 import { useTheme } from '../../theme/ThemeContext';
 import { Card, Section } from '../../ui/Card';
 import { OutlineBtn } from '../../ui/Controls';
@@ -100,6 +101,8 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   const markets = catalogue.status === 'ready' ? catalogue.countries : [];
   const effectivePreview = markets.some(m => m.marketId === previewMarket) ? previewMarket : undefined;
   const allowedMarketIds = new Set(markets.map(m => m.marketId.toLowerCase()));
+  const channelOrder=parseHomeChannelOrder(draft.channel_order);
+  const channelsValid=channelOrder!==null;
   const scopesValid = Object.keys(HOME_MARKET_GROUPS).every(group =>
     !draft[group+'_market_ids'] || (parseHomeMarketIds(draft[group+'_market_ids']).length > 0 &&
       parseHomeMarketIds(draft[group+'_market_ids']).every(id => allowedMarketIds.has(id))));
@@ -152,6 +155,13 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   useEffect(() => { void load(); }, [load]);
 
   const update = (key: string, value: string) => { if (!canEdit || busy) return; setDraft((current) => ({ ...current, [key]: value })); setNotice(''); };
+  const changeChannel=(id:string,action:'toggle'|'up'|'down')=>{
+    if(!canEdit||busy||loading||!channelOrder||!HOME_CHANNELS.some(item=>item.id===id))return;
+    const ids=[...channelOrder],index=ids.indexOf(id);
+    if(action==='toggle'){if(index<0)ids.push(id);else if(ids.length>1)ids.splice(index,1);else return;}
+    else{const next=index+(action==='up'?-1:1);if(index<0||next<0||next>=ids.length)return;[ids[index],ids[next]]=[ids[next],ids[index]];}
+    update('channel_order',ids.join(','));
+  };
   const switchMode = (next: 'Manual editor' | 'Phone preview') => { setMode(next); setSelected(null); };
 
   const uploadImage = async (field: string, source: 'photos' | 'files') => {
@@ -211,7 +221,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   };
 
   const save = async () => {
-    if (!canEdit || busy || catalogue.status !== 'ready' || !scopesValid) return;
+    if (!canEdit || busy || catalogue.status !== 'ready' || !scopesValid || !channelsValid) return;
     setBusy('save'); setError(''); setNotice('');
     try {
       const id = await saveCmsVersion({ key: HOME_CONTENT_KEY, locale: 'en', payload: draft, status: 'draft' });
@@ -330,6 +340,24 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
           })}
         </Section>
       )) : null}
+      <Section title="Homepage channel controls">
+        <Txt size={10.5} mut>Global navigation presentation only. Changes affect the draft preview immediately; customers receive them only after publishing. Keep at least one channel enabled. When For you is hidden, the first enabled channel becomes the fallback. This does not grant access to any feature or commercial data.</Txt>
+        <Txt size={10} mut>{loading?'Loading configuration…':channelOrder?.length+' / 7 enabled'}</Txt>
+        {[...(channelOrder??[]),...HOME_CHANNELS.map(item=>item.id).filter(id=>!channelOrder?.includes(id))].map(id=>{
+          const item=HOME_CHANNELS.find(row=>row.id===id)!;
+          const index=channelOrder?.indexOf(id)??-1,enabled=index>=0;
+          const blocked=!canEdit||!!busy||loading||!channelsValid;
+          return <View key={id} style={{paddingVertical:6,gap:5,borderTopWidth:0.5,borderTopColor:c.bd}}>
+            <Txt size={11} weight={500}>{(enabled?String(index+1)+'. ':'')+draft[item.labelKey]+' · '+(enabled?'Enabled':'Disabled')}</Txt>
+            <View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}>
+              <OutlineBtn disabled={blocked||(enabled&&channelOrder?.length===1)} onPress={()=>changeChannel(id,'toggle')}>{enabled?'Disable':'Enable'}</OutlineBtn>
+              {enabled?<OutlineBtn disabled={blocked||index===0} onPress={()=>changeChannel(id,'up')}>Move up</OutlineBtn>:null}
+              {enabled?<OutlineBtn disabled={blocked||index===(channelOrder?.length??0)-1} onPress={()=>changeChannel(id,'down')}>Move down</OutlineBtn>:null}
+            </View>
+          </View>;
+        })}
+        <OutlineBtn disabled={!canEdit||!!busy||loading} onPress={()=>update('channel_order',DEFAULT_CHANNEL_ORDER)}>Restore original channel order</OutlineBtn>
+      </Section>
       <Section title="Shopping country · screen states">
         <Txt size={10.5} mut>Preview the actual selector with your draft copy. The live country list is available from the location pin in Phone preview. Persistence specimens use the actual selector and live catalogue without saving an account preference; Saving closes automatically after two seconds.</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
