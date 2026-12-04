@@ -28,3 +28,7 @@ Technical decisions: four pages total (not three per channel); 60s cap, session-
 
 ## Progress
 Phase 2 implementation 5/8 (62.5%); 2.1 selection, 2.2 shared contract, 2.3 independent mechanism, 2.4 scroll, 2.5 caching implemented. 2.6 loading/error handling, 2.7 admin channel controls, 2.8 gesture verification pending. No new founder business decision required for 2.5. Stop before 2.6. No deployment.
+
+## Final scoped acceptance
+
+Consumer final CI 47433300165 SUCCESS: 127/127 Home/market/channel/auth/host tests and 63/63 Konsoliss tests, TypeScript and web export passed. Admin final CI 47433320306 SUCCESS: 88/88 Home/market/channel/parity tests, 74/74 Goodies admin, 12/12 Konsoliss, isolated CMS/backend integration, TypeScript and Android/iOS exports passed. Zero failures or skips in those suites. Five new portable cache tests, expanded hook tests and per-app wiring/parity checks passed. Broader Expo workflow 47433300136: settlement and Edge jobs passed; overall validation still running at final readback. Native visual and live authorized feed acceptance remain outstanding. Phase 2.5 implementation and scoped automated acceptance passed; Phase 2 implementation 5/8 (62.5%). Stop before 2.6. No deployment.
