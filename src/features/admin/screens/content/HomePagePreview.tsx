@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { CategoryCarousel, TEASER_H } from './HomeCategoryCarousel';
-import { MarketEntryNotice } from './MarketEntryNotice';
+import { ConnectedMarketEntry as MarketEntryNotice } from './ConnectedMarketEntry';
 import { DEFAULT_HOME_COPY, homeCategorySlug, type HomeCopy } from '../../lib/wantissHomeContent';
 
 // Copy of the customer Home screen (tiss_tiss_beta: src/screens/Main/mainHomeScreen.tsx) at its 390 point design width.

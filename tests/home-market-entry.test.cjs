@@ -18,3 +18,15 @@ test('market entry preview mirrors the consumer without adding live market polic
   assert.ok(notice.includes('onRequestClose={onClose}'));
   assert.doesNotMatch(notice,/supabase|AsyncStorage|expo-location|user_settings|requestPermissions|onSelect|onConfirm/i);
 });
+
+test('catalogue adapter, paired wrapper and migration are synchronized',()=>{
+  const consumerRoot=process.env.HOME_CONSUMER_ROOT;
+  assert.ok(consumerRoot);
+  const consumer=file=>fs.readFileSync(path.join(consumerRoot,file),'utf8');
+  assert.equal(read('src/features/admin/screens/content/MarketCatalogue.ts'),consumer('src/screens/Main/home/MarketCatalogue.ts'));
+  assert.equal(read('src/features/admin/screens/content/ConnectedMarketEntry.tsx').replace('../../lib/supabase','../../../lib/supabase'),consumer('src/screens/Main/home/ConnectedMarketEntry.tsx'));
+  assert.equal(read('supabase/migrations/20261204182451_wantiss_shopping_market_catalogue.sql'),consumer('supabase/migrations/20261204182451_wantiss_shopping_market_catalogue.sql'));
+  const preview=read('src/features/admin/screens/content/HomePagePreview.tsx');
+  assert.ok(preview.includes("import { ConnectedMarketEntry as MarketEntryNotice } from './ConnectedMarketEntry'"));
+  assert.ok(preview.includes('visible={!editMode && marketEntryOpen}'));
+});
