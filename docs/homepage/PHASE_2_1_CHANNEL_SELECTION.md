@@ -33,3 +33,11 @@ Consumer [57f9e65](https://github.com/momojdy/tiss_tiss_beta/commit/57f9e652b77d
 ## Progress
 
 2.1 implemented; scoped automated acceptance passed. Native visual acceptance remains outstanding. 2.2–2.8 pending. Phase 2 implementation 1/8 (12.5%). No new founder business decision needed in 2.1. Stop before 2.2.
+
+## Final scoped CI acceptance — independently read back
+
+- Consumer implementation workflow [47421196455](https://github.com/momojdy/tiss_tiss_beta/actions/runs/47421196455) completed successfully: 86/86 Home, market, auth and host regression tests, including both new Phase 2.1 tests; 63/63 Konsoliss tests across 15+17+22+3+6; full TypeScript and web export passed.
+- Admin implementation workflow [47421288430](https://github.com/momojdy/tiss-admin/actions/runs/47421288430) completed successfully: 44/44 market/channel/preview/parity tests; 74/74 Goodies admin tests; 12/12 Konsoliss tests, isolated backend tests and Android/iOS exports passed. Habita admin workflow 47421288474 passed.
+- Broader consumer Expo workflow [47421196386](https://github.com/momojdy/tiss_tiss_beta/actions/runs/47421196386): 47/47 Goodies cross-role tests and Edge/settlement jobs passed; overall failure due to unchanged Expo Doctor SDK patch-version mismatch; downstream Goodies local API skipped. Services workflow 47421196419 failed; not a Phase 2.1 source failure. No bypass. The 22-test group in the primary consumer workflow is Konsoliss, not a standalone vendor suite.
+- All seven channel callbacks, selected accessibility state, visible CMS label and pending-state rendering tested with compiled component stubs. Consumer/admin registry and CMS parity verified. Header/shortcut design retained; six nonfunctional rectangles intentionally replaced with truthful pending state. Channel state remains HomeScreen-local; no claim of host remount restoration, per-channel scroll, caching, independent retrieval, actual native gestures, translations or live CMS publish acceptance. Those belong to subsequent packages or outstanding acceptance.
+- No Supabase or vendor runtime changes required; no application or Edge Function deployed. Scoped Phase 2.1 implementation and automated acceptance complete; real-device signed-in visual/gesture acceptance outstanding. Phase 2 implementation progress 1/8 (12.5%); stop before 2.2 (shared channel data contract).
