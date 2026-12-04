@@ -63,8 +63,16 @@ test('Phase 2.1 channel identity and pending content state mirror consumer; edit
  const preview=read('src/features/admin/screens/content/HomePagePreview.tsx'),editor=read('src/features/admin/screens/content/HomePageEditor.tsx');
  assert.ok(preview.includes('editMode ? onSelect?.(item.labelKey) : setTab(item.id)'));
  assert.ok(preview.includes("onPress={()=>setTab('categories')}"));
- assert.ok(preview.includes('h(homeChannelLabelKey(tab))'));
- assert.ok(preview.includes("h('channel_content_pending')"));
+ assert.ok(preview.includes('h(homeChannelLabelKey(channelResource.channel))'));
+ assert.ok(preview.includes("h(channelResource.copyKey)"));
  assert.ok(editor.includes("f('channel_content_pending', 'Message')"));
  assert.doesNotMatch(preview,/MASONRY/);
+});
+
+require('./home-channel-contract.test.cjs');
+test('Phase 2.2 shared versioned channel contract and fixture suite match consumer',()=>{
+ const consumer=process.env.HOME_CONSUMER_ROOT;
+ assert.equal(read('src/features/admin/lib/homeChannelContract.ts'),fs.readFileSync(path.join(consumer,'src/lib/homeChannelContract.ts'),'utf8'));
+ assert.equal(read('tests/home-channel-contract.test.cjs').replace("'../src/features/admin/lib'","'../src/lib'"),fs.readFileSync(path.join(consumer,'tests/home-channel-contract.test.cjs'),'utf8'));
+ assert.ok(read('src/features/admin/screens/content/HomePagePreview.tsx').includes('pendingChannel(tab)'));
 });

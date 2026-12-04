@@ -3,6 +3,7 @@ import { Animated, Image, Pressable, ScrollView, Text, View } from 'react-native
 import Svg, { Path } from 'react-native-svg';
 import { CategoryCarousel, TEASER_H } from './HomeCategoryCarousel';
 import { ConnectedMarketEntry as MarketEntryNotice } from './ConnectedMarketEntry';
+import { pendingChannel } from '../../lib/homeChannelContract';
 import { HOME_CHANNELS, DEFAULT_HOME_CHANNEL, selectHomeChannel, homeChannelLabelKey, type HomeChannelSelection } from '../../lib/homeChannelSelection';
 import { DEFAULT_HOME_COPY, homeCategorySlug, homeMarketEligibility, type HomeCopy } from '../../lib/wantissHomeContent';
 
@@ -59,6 +60,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
 }) {
   const [channelSelection,setChannelSelection]=useState<HomeChannelSelection>({channel:DEFAULT_HOME_CHANNEL});
   const tab=channelSelection.channel;
+  const channelResource=pendingChannel(tab);
   const setTab=(id:unknown)=>setChannelSelection(previous=>selectHomeChannel(previous,undefined,id));
   const [marketEntryOpen, setMarketEntryOpen] = useState(false);
   const [tickValue, setTick] = useState(0);
@@ -209,8 +211,8 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
         </View> : null}
 
         {sel('channel_content_pending',<View accessibilityLiveRegion="polite" style={{paddingHorizontal:12,paddingTop:16,paddingBottom:16}}>
-          <Text accessibilityRole="header" style={{fontSize:14,fontWeight:'500',color:INK}}>{h(homeChannelLabelKey(tab))}</Text>
-          <Text style={{fontSize:12,color:'#666',marginTop:6}}>{h('channel_content_pending')}</Text>
+          <Text accessibilityRole="header" style={{fontSize:14,fontWeight:'500',color:INK}}>{h(homeChannelLabelKey(channelResource.channel))}</Text>
+          <Text style={{fontSize:12,color:'#666',marginTop:6}}>{h(channelResource.copyKey)}</Text>
         </View>)}
       </ScrollView>
 
