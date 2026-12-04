@@ -242,7 +242,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
       } catch { message += ' Could not read it back from the public endpoint; press Reload to check.'; }
       await load();
       setNotice(message);
-    } catch (e) { setError(e instanceof Error ? e.message : 'Home page could not be published.'); }
+    } catch (e) { reloadCatalogue(value => value + 1); setError(e instanceof Error ? e.message : 'Home page could not be published.'); }
     finally { setBusy(''); }
   };
 

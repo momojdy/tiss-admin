@@ -232,3 +232,14 @@ test('optional location action and all permission states use editable copy witho
   assert.equal(button(render({...props,onUseLocation:undefined}),copy.market_use_location),undefined);
   assert.equal(button(render({...props,data:{status:'error'}}),copy.market_use_location),undefined);
 });
+
+test('short windows reserve room for location controls and a save failure without changing the normal wheel',()=>{
+ const original=rn.useWindowDimensions;
+ try {
+  rn.useWindowDimensions=()=>({height:390,width:844});
+  const el=render({data:{status:'ready',countries:options},selectedMarketId:'test-market-a',onCountryPress(){},onConfirm(){},onUseLocation(){},saveState:'error'});
+  const scroll=nodes(el).find(x=>x.type==='ScrollView');assert.equal(scroll.props.contentContainerStyle.paddingVertical,0);
+  assert.ok(nodes(el).some(n=>Array.isArray(n.props?.style)&&n.props.style.some(style=>style?.height===48)));
+  assert.ok(hasText(el,"Couldn't confirm your saved country. Please try again."));
+ } finally {rn.useWindowDimensions=original;}
+});
