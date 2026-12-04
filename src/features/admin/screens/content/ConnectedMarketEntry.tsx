@@ -11,8 +11,8 @@ import {
  * Consumer confirmation lives in the current login's memory; admin preview remains isolated.
  * A fresh listed catalogue is required on each opening. Phase 1.5 owns persistence.
  */
-export function ConnectedMarketEntry({ visible, onClose, loginMarket, onMarketConfirmed }: {
-  visible: boolean; onClose: () => void; loginMarket?: LoginMarketContext; onMarketConfirmed?: (marketId: string) => void;
+export function ConnectedMarketEntry({ visible, onClose, loginMarket, onMarketConfirmed, copy }: {
+  visible: boolean; onClose: () => void; loginMarket?: LoginMarketContext; onMarketConfirmed?: (marketId: string) => void; copy?: Record<string,string>;
 }) {
   const current = useRef<MarketSelection>(INITIAL_MARKET_SELECTION);
   const [selection, setSelection] = useState<MarketSelection>(INITIAL_MARKET_SELECTION);
@@ -65,6 +65,7 @@ export function ConnectedMarketEntry({ visible, onClose, loginMarket, onMarketCo
       selectedMarketId={selection.draftMarketId}
       onCountryPress={choose}
       onConfirm={confirm}
+      copy={copy}
     />
   );
 }

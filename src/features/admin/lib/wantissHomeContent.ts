@@ -16,6 +16,14 @@ export type HomeCopy = Record<string, string>;
 export type HomeContent = { copy: HomeCopy; images: Record<string, string> };
 
 const base: HomeCopy = {
+  market_title: "Shopping country",
+  market_loading: "Loading countries…",
+  market_error: "Couldn't load countries.",
+  market_unavailable: "Country selection is not available yet.",
+  market_empty: "No shopping countries available.",
+  market_cancel: "Cancel",
+  market_close: "Close",
+  market_confirm: "Confirm",
   tab_favs: 'Favs', tab_for_you: 'For you', tab_flash: 'Flash', tab_locals: 'Locals', tab_new_arrivals: 'New Arrivals', tab_live: 'Live',
   categories_label: 'Categories...',
   slogan_1: 'Buy Happiness', slogan_2: 'Wantiss', slogan_3: 'Sell Joy',

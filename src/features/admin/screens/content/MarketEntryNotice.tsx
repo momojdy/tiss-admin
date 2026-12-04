@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type NativeSyntheticEvent, type NativeScrollEvent } from 'react-native';
 import { MARKET_ROW_HEIGHT, marketWheelIndex } from './MarketWheel';
 
@@ -23,9 +23,21 @@ type Props = {
   /** Controlled draft intent; the caller owns confirmation and effective choice. */
   onCountryPress?: (marketId: string) => void;
   onConfirm?: () => void;
+  copy?: Record<string, string>;
 };
 
 const UNAVAILABLE: MarketCountryData = { status: 'unavailable' };
+const EMPTY_COUNTRIES: readonly MarketCountryOption[] = [];
+const DEFAULT_MARKET_COPY = {
+  market_title: "Shopping country",
+  market_loading: "Loading countries…",
+  market_error: "Couldn't load countries.",
+  market_unavailable: "Country selection is not available yet.",
+  market_empty: "No shopping countries available.",
+  market_cancel: "Cancel",
+  market_close: "Close",
+  market_confirm: "Confirm",
+};
 
 /**
  * A display-only country selector. It does not derive market availability from
@@ -33,111 +45,143 @@ const UNAVAILABLE: MarketCountryData = { status: 'unavailable' };
  * The caller must supply approved options and any selection intent handler.
  */
 export function MarketCountrySelector({
-  visible, onClose, data = UNAVAILABLE, selectedMarketId, onCountryPress, onConfirm,
+  visible, onClose, data = UNAVAILABLE, selectedMarketId, onCountryPress, onConfirm, copy,
 }: Props) {
-  const countries = data.status === 'ready' ? data.countries : [];
-  const canConfirm = visible && !!onConfirm && countries.some(country => country.marketId === selectedMarketId);
+  const countries = data.status === 'ready' ? data.countries : EMPTY_COUNTRIES;
+  const label = (key: keyof typeof DEFAULT_MARKET_COPY) => copy?.[key]?.trim() || DEFAULT_MARKET_COPY[key];
   const { height } = useWindowDimensions();
-  const visibleRows = height < 360 ? 1 : height < 520 ? 3 : 5;
+  const visibleRows = height < 350 ? 1 : 3;
   const wheelPadding = ((visibleRows - 1) / 2) * MARKET_ROW_HEIGHT;
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const lastId = useRef<string | undefined>(selectedMarketId);
-  const pendingOffset = useRef<number | undefined>(undefined);
-  const programmaticUntil = useRef(0);
-  const drag = useRef(false);
-  const snapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const clearSnap = () => { if (snapTimer.current !== undefined) clearTimeout(snapTimer.current); snapTimer.current = undefined; };
+  const offset = useRef(0);
+  const lastId = useRef(selectedMarketId);
+  const initialOffset = useRef<number | undefined>(undefined);
+  const target = useRef<number | undefined>(undefined);
+  const dragging = useRef(false);
+  const momentum = useRef(false);
+  const moving = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const clearIdle = () => { if (timer.current !== undefined) clearTimeout(timer.current); timer.current = undefined; };
+  const motion = (value: boolean) => {
+    if (moving.current !== value) { moving.current = value; setBusy(value); }
+  };
   const selectedIndex = countries.findIndex(country => country.marketId === selectedMarketId);
+  const canConfirm = visible && !busy && !!onConfirm && selectedIndex >= 0;
 
-  // Position a newly loaded list without choosing an arbitrary first country.
-  // Never re-align on every draft update, which would fight a user's scroll.
+  // Initialize once per catalogue/opening. Scroll frames do not change React selection state.
   useLayoutEffect(() => {
-    clearSnap();
-    drag.current = false;
+    clearIdle();
+    dragging.current = false;
+    momentum.current = false;
+    target.current = undefined;
+    motion(false);
+    initialOffset.current = undefined;
     if (!visible || data.status !== 'ready') return;
-    const offset = Math.max(0, data.countries.findIndex(country => country.marketId === selectedMarketId)) * MARKET_ROW_HEIGHT;
+    const y = Math.max(0, data.countries.findIndex(country => country.marketId === selectedMarketId)) * MARKET_ROW_HEIGHT;
     lastId.current = selectedMarketId;
-    pendingOffset.current = offset;
-    programmaticUntil.current = Date.now() + 350;
-    scroll.current?.scrollTo({ y: offset, animated: false });
-    return clearSnap;
+    offset.current = y;
+    initialOffset.current = y;
+    scroll.current?.scrollTo({ y, animated: false });
+    return clearIdle;
   }, [visible, data, visibleRows]);
 
-  const align = (index: number) => {
+  const settle = () => {
+    clearIdle();
+    if (!visible || !onCountryPress || dragging.current || momentum.current) return;
+    const index = marketWheelIndex(offset.current, countries.length);
     const country = countries[index];
-    if (!country || !onCountryPress) return;
-    clearSnap();
-    const offset = index * MARKET_ROW_HEIGHT;
-    pendingOffset.current = offset;
-    programmaticUntil.current = Date.now() + 350;
-    lastId.current = country.marketId;
-    onCountryPress(country.marketId);
-    scroll.current?.scrollTo({ y: offset, animated: false });
+    if (!country) { motion(false); return; }
+    const y = index * MARKET_ROW_HEIGHT;
+    // Native snapping normally reaches this offset. Correct a fractional web/short
+    // drag once, with animation, instead of fighting the active native gesture.
+    if (Math.abs(offset.current - y) >= 1 && target.current === undefined) {
+      target.current = y;
+      scroll.current?.scrollTo({ y, animated: true });
+      timer.current = setTimeout(settle, 220);
+      return;
+    }
+    if (target.current !== undefined && Math.abs(offset.current - target.current) >= 1) {
+      // If a platform does not emit animated scroll events, use the requested target.
+      // Never run this branch during user drag or native momentum.
+      offset.current = target.current;
+    }
+    const final = countries[marketWheelIndex(offset.current, countries.length)];
+    target.current = undefined;
+    if (final && final.marketId !== lastId.current) {
+      lastId.current = final.marketId;
+      onCountryPress(final.marketId);
+    }
+    motion(false);
+  };
+  const idle = () => {
+    clearIdle();
+    if (!dragging.current && !momentum.current) timer.current = setTimeout(settle, 180);
   };
   const readScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!visible || !onCountryPress) return;
-    const offset = event.nativeEvent.contentOffset.y;
-    if (pendingOffset.current !== undefined) {
-      if (Math.abs(offset - pendingOffset.current) < 1) {
-        pendingOffset.current = undefined;
-        return;
-      }
-      if (Date.now() < programmaticUntil.current) return;
-      pendingOffset.current = undefined;
+    const y = event.nativeEvent.contentOffset.y;
+    if (!Number.isFinite(y)) return;
+    if (initialOffset.current !== undefined) {
+      if (Math.abs(y - initialOffset.current) < 1) { offset.current = y; initialOffset.current = undefined; }
+      return;
     }
-    const index = marketWheelIndex(offset, countries.length);
-    const country = countries[index];
-    if (country && country.marketId !== lastId.current) {
-      lastId.current = country.marketId;
-      onCountryPress(country.marketId);
-    }
-    clearSnap();
-    // Native snap handles momentum. The idle fallback also centers mouse-wheel/trackpad scrolling on web.
-    if (!drag.current && country && Math.abs(offset - index * MARKET_ROW_HEIGHT) >= 1) {
-      snapTimer.current = setTimeout(() => align(index), 180);
-    }
+    offset.current = y;
+    motion(true);
+    if (!dragging.current && !momentum.current) idle();
+  };
+  const align = (index: number) => {
+    if (!countries[index] || !onCountryPress) return;
+    clearIdle();
+    initialOffset.current = undefined;
+    dragging.current = false;
+    momentum.current = false;
+    target.current = index * MARKET_ROW_HEIGHT;
+    motion(true);
+    scroll.current?.scrollTo({ y: target.current, animated: true });
+    idle();
   };
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View style={styles.panel} accessibilityViewIsModal>
-          <Text accessibilityRole="header" style={styles.title}>Shopping country</Text>
+          <Text accessibilityRole="header" style={styles.title}>{label('market_title')}</Text>
           {data.status === 'loading' ? (
             <View style={styles.loading} accessibilityLiveRegion="polite">
               <ActivityIndicator color="#BF008E" />
-              <Text style={styles.message}>Loading countries…</Text>
+              <Text style={styles.message}>{label('market_loading')}</Text>
             </View>
           ) : data.status === 'error' ? (
-            <Text accessibilityLiveRegion="polite" style={styles.message}>Couldn't load countries.</Text>
+            <Text accessibilityLiveRegion="polite" style={styles.message}>{label('market_error')}</Text>
           ) : data.status === 'unavailable' ? (
-            <Text style={styles.message}>Country selection is not available yet.</Text>
+            <Text style={styles.message}>{label('market_unavailable')}</Text>
           ) : countries.length === 0 ? (
-            <Text style={styles.message}>No shopping countries available.</Text>
+            <Text style={styles.message}>{label('market_empty')}</Text>
           ) : (
             <View style={[styles.wheel, { height: visibleRows * MARKET_ROW_HEIGHT }]}>
+              {(selectedIndex >= 0 || busy) ? <View pointerEvents="none" style={[styles.centerBand, { top: wheelPadding }]} /> : null}
               <ScrollView
                 ref={scroll}
                 style={styles.list}
                 contentContainerStyle={{ paddingVertical: wheelPadding }}
                 onContentSizeChange={() => {
-                  if (pendingOffset.current !== undefined) scroll.current?.scrollTo({ y: pendingOffset.current, animated: false });
+                  if (initialOffset.current !== undefined) scroll.current?.scrollTo({ y: initialOffset.current, animated: false });
                 }}
                 showsVerticalScrollIndicator={false}
                 snapToInterval={MARKET_ROW_HEIGHT}
                 snapToAlignment="start"
-                decelerationRate="fast"
+                decelerationRate="normal"
                 bounces={false}
                 overScrollMode="never"
-                scrollEventThrottle={16}
-                onScrollBeginDrag={() => { clearSnap(); drag.current = true; pendingOffset.current = undefined; }}
+                scrollEventThrottle={32}
+                onScrollBeginDrag={() => { clearIdle(); initialOffset.current = undefined; target.current = undefined; dragging.current = true; momentum.current = false; motion(true); }}
                 onScroll={readScroll}
-                onScrollEndDrag={event => { drag.current = false; readScroll(event); }}
-                onMomentumScrollBegin={clearSnap}
-                onMomentumScrollEnd={event => { drag.current = false; readScroll(event); }}
+                onScrollEndDrag={event => { dragging.current = false; readScroll(event); idle(); }}
+                onMomentumScrollBegin={() => { clearIdle(); momentum.current = true; motion(true); }}
+                onMomentumScrollEnd={event => { momentum.current = false; dragging.current = false; readScroll(event); settle(); }}
               >
                 {countries.map((country, index) => {
                   const checked = country.marketId === selectedMarketId;
-                  const distance = selectedIndex < 0 ? 0 : Math.abs(index - selectedIndex);
                   return (
                     <Pressable
                       key={country.marketId}
@@ -146,9 +190,9 @@ export function MarketCountrySelector({
                       accessibilityState={{ checked, disabled: !onCountryPress }}
                       disabled={!onCountryPress}
                       onPress={onCountryPress ? () => align(index) : undefined}
-                      style={[styles.countryRow, checked && styles.countrySelected]}
+                      style={styles.countryRow}
                     >
-                      <Text numberOfLines={1} style={[styles.countryName, checked ? styles.countryNameSelected : distance >= 2 ? styles.countryNameOuter : styles.countryNameNear]}>
+                      <Text numberOfLines={1} style={[styles.countryName, checked && !busy && styles.countryNameSelected]}>
                         {country.displayName}
                       </Text>
                     </Pressable>
@@ -159,13 +203,13 @@ export function MarketCountrySelector({
           )}
           <View style={styles.actions}>
             <Pressable accessibilityRole="button" onPress={onClose} style={styles.close}>
-              <Text style={styles.closeText}>{onConfirm ? 'Cancel' : 'Close'}</Text>
+              <Text style={styles.closeText}>{label(onConfirm ? 'market_cancel' : 'market_close')}</Text>
             </Pressable>
             {onConfirm ? (
               <Pressable accessibilityRole="button" accessibilityState={{ disabled: !canConfirm }}
-                disabled={!canConfirm} onPress={canConfirm ? onConfirm : undefined}
+                disabled={!canConfirm} onPress={canConfirm ? () => { if (!moving.current) onConfirm?.(); } : undefined}
                 style={[styles.confirm, !canConfirm && styles.confirmDisabled]}>
-                <Text style={styles.confirmText}>Confirm</Text>
+                <Text style={styles.confirmText}>{label('market_confirm')}</Text>
               </Pressable>
             ) : null}
           </View>
@@ -180,18 +224,16 @@ export const MarketEntryNotice = MarketCountrySelector;
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'center', alignItems: 'center', padding: 24 },
-  panel: { backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 16, padding: 20, width: '100%', maxWidth: 340, maxHeight: '85%' },
-  title: { fontSize: 17, fontWeight: '600', color: '#222', marginBottom: 8 },
+  panel: { backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 16, padding: 14, width: '100%', maxWidth: 300, maxHeight: '85%' },
+  title: { fontSize: 17, fontWeight: '600', color: '#222', marginBottom: 4, textAlign: 'center' },
   message: { fontSize: 14, color: '#555', marginBottom: 20 },
   loading: { alignItems: 'center', paddingTop: 8, gap: 8 },
-  wheel: { marginBottom: 12, overflow: 'hidden' },
+  wheel: { marginBottom: 6, overflow: 'hidden' },
   list: { flex: 1 },
   countryRow: { height: MARKET_ROW_HEIGHT, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8, borderRadius: 8 },
-  countrySelected: { backgroundColor: 'rgba(191,0,142,0.08)' },
+  centerBand: { position: 'absolute', left: 0, right: 0, height: MARKET_ROW_HEIGHT, borderRadius: 8, backgroundColor: 'rgba(191,0,142,0.08)' },
   countryName: { fontSize: 15, color: '#222', textAlign: 'center' },
   countryNameSelected: { color: '#222', fontWeight: '600' },
-  countryNameNear: { opacity: 0.82 },
-  countryNameOuter: { opacity: 0.58 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12, alignItems: 'center' },
   confirm: { minHeight: 44, minWidth: 88, paddingHorizontal: 16, borderRadius: 8, backgroundColor: '#BF008E', alignItems: 'center', justifyContent: 'center' },
   confirmDisabled: { opacity: 0.4 },

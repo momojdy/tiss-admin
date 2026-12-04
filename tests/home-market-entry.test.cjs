@@ -9,8 +9,9 @@ test('market entry preview mirrors the consumer without adding live market polic
   assert.ok(consumerRoot,'Set HOME_CONSUMER_ROOT to the consumer checkout');
   const notice = read('src/features/admin/screens/content/MarketEntryNotice.tsx');
   assert.equal(notice,fs.readFileSync(path.join(consumerRoot,'src/screens/Main/home/MarketEntryNotice.tsx'),'utf8'));
+  assert.equal(read('src/features/admin/lib/wantissHomeContent.ts'),fs.readFileSync(path.join(consumerRoot,'src/lib/wantissHomeContent.ts'),'utf8'));
   const preview = read('src/features/admin/screens/content/HomePagePreview.tsx');
-  assert.ok(preview.includes('disabled={editMode} onPress={() => setMarketEntryOpen(true)}'));
+  assert.ok(preview.includes('editMode ? onSelect?.("market_selector") : setMarketEntryOpen(true)'));
   assert.ok(preview.includes('visible={!editMode && marketEntryOpen} onClose={() => setMarketEntryOpen(false)}'));
   assert.ok(preview.includes('if (editMode) setMarketEntryOpen(false)'));
   assert.ok(preview.includes('paddingLeft: 12, paddingBottom: 15, paddingRight: 8'));

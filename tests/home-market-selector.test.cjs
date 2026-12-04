@@ -9,8 +9,10 @@ const root = path.resolve(__dirname,'..');
 const sourcePath = path.join(root, 'src/features/admin/screens/content/MarketEntryNotice.tsx');
 const source = fs.readFileSync(sourcePath,'utf8');
 const scrollPositions=[];
+let timerId=0;const timers=new Map();
+const flushTimers=()=>{const work=[...timers.values()];timers.clear();work.forEach(fn=>fn());};
 const cleanups=[];
-const react = { createElement: (type, props, ...children) => ({type, props:props||{}, children}), useRef: value=>({current:value===null?{scrollTo:options=>scrollPositions.push(options)}:value}), useLayoutEffect: fn=>{const cleanup=fn();if(cleanup)cleanups.push(cleanup);} };
+const react = { createElement: (type, props, ...children) => ({type, props:props||{}, children}), useRef: value=>({current:value===null?{scrollTo:options=>scrollPositions.push(options)}:value}), useState: value=>[value,()=>{}], useLayoutEffect: fn=>{const cleanup=fn();if(cleanup)cleanups.push(cleanup);} };
 const rn = Object.fromEntries(['ActivityIndicator','Modal','Pressable','ScrollView','Text','View'].map(name => [name,name]));
 rn.StyleSheet = {create: x=>x, hairlineWidth: 1};
 rn.useWindowDimensions=()=>({height:800,width:390});
@@ -19,12 +21,12 @@ new Function('module','exports',ts.transpileModule(fs.readFileSync(path.join(pat
 const wheel=wheelMod.exports;
 const mod = {exports:{}};
 const output = ts.transpileModule(source,{fileName:sourcePath,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText;
-new Function('require','module','exports',output)(name=>{
+new Function('require','module','exports','setTimeout','clearTimeout',output)(name=>{
   if (name==='react') return react;
   if (name==='react-native') return rn;
   if (name==='./MarketWheel') return wheel;
   throw Error('Unexpected dependency '+name);
-},mod,mod.exports);
+},mod,mod.exports,fn=>{const id=++timerId;timers.set(id,fn);return id},id=>timers.delete(id));
 const {MarketCountrySelector,MarketEntryNotice}=mod.exports;
 const options=[{marketId:'test-market-a',countryCode:'AA',displayName:'Test country A'},{marketId:'test-market-b',countryCode:'BB',displayName:'Test country B'}];
 function nodes(element) {
@@ -32,7 +34,7 @@ function nodes(element) {
   if (element==null || typeof element!=='object') return [];
   return [element,...nodes(element.children)];
 }
-const render = props=>{while(cleanups.length)cleanups.pop()();scrollPositions.length=0;return MarketCountrySelector({visible:true,onClose:()=>{},...props});};
+const render = props=>{while(cleanups.length)cleanups.pop()();timers.clear();scrollPositions.length=0;return MarketCountrySelector({visible:true,onClose:()=>{},...props});};
 const rows = el=>nodes(el).filter(x=>x.type==='Pressable'&&x.props.accessibilityRole==='radio');
 const hasText = (el,value)=>nodes(el).some(x=>x.type==='Text'&&x.children.includes(value));
 test('default entry is unavailable, contains zero country rows and retains the old entry alias',()=>{
@@ -71,6 +73,7 @@ test('explicit selection is controlled by caller, press sends only supplied mark
   assert.deepEqual(r.map(x=>x.props.accessibilityState.checked),[false,true]);
   assert.ok(r.every(x=>!x.props.disabled));
   r[0].props.onPress();
+  const scroll=nodes(el).find(x=>x.type==='ScrollView');scroll.props.onScroll({nativeEvent:{contentOffset:{y:0}}});flushTimers();
   assert.deepEqual(calls,['test-market-a']);
   assert.deepEqual(r.map(x=>x.props.accessibilityState.checked),[false,true]);
   assert.deepEqual(rows(render({data,selectedMarketId:'unknown'})).map(x=>x.props.accessibilityState.checked),[false,false]);
@@ -92,6 +95,7 @@ test('confirmation and cancellation are explicit and guarded by a valid visible 
   const getButton=(el,label)=>nodes(el).find(x=>x.type==='Pressable'&&x.props.accessibilityRole==='button'&&hasText(x,label));
   const el=render(props);
   rows(el)[0].props.onPress();
+  nodes(el).find(x=>x.type==='ScrollView').props.onScroll({nativeEvent:{contentOffset:{y:0}}});flushTimers();
   assert.deepEqual(calls,['test-market-a']);
   getButton(el,'Cancel').props.onPress();
   getButton(el,'Confirm').props.onPress();
@@ -105,38 +109,48 @@ test('confirmation and cancellation are explicit and guarded by a valid visible 
   }
 });
 
-test('centered wheel uses pink selection, fixed snap geometry and scrolls to draft without visible radio circles',()=>{
-  const calls=[];
-  const data={status:'ready',countries:options};
+test('compact centered wheel has stationary pink band, no visible circles and native snapping',()=>{
+  const calls=[];const data={status:'ready',countries:options};
   const el=render({data,selectedMarketId:'test-market-b',onCountryPress:id=>calls.push(id)});
   const scroll=nodes(el).find(x=>x.type==='ScrollView');
   assert.equal(scroll.props.snapToInterval,48);
-  assert.equal(scroll.props.contentContainerStyle.paddingVertical,96);
-  assert.equal(scroll.props.contentOffset,undefined); // no prop-driven resets while rolling
+  assert.equal(scroll.props.contentContainerStyle.paddingVertical,48);
+  assert.equal(scroll.props.contentOffset,undefined);
   assert.deepEqual(scrollPositions.at(-1),{y:48,animated:false});
-  assert.equal(rows(el)[1].props.style[1].backgroundColor,'rgba(191,0,142,0.08)');
-  assert.match(source,/backgroundColor: 'rgba\(255,255,255,0\.92\)'/);
+  assert.ok(nodes(el).some(n=>n.props?.pointerEvents==='none'&&n.props.style?.[0]?.backgroundColor==='rgba(191,0,142,0.08)'));
+  assert.match(source,/maxWidth: 300/);
   assert.doesNotMatch(source,/radioDot|radioChecked|styles\.radio\b/);
   scroll.props.onScrollBeginDrag();
-  scroll.props.onScroll({nativeEvent:{contentOffset:{y:0}}});
+  for(let y=48;y>=0;y--)scroll.props.onScroll({nativeEvent:{contentOffset:{y}}});
+  assert.deepEqual(calls,[]);
+  scroll.props.onScrollEndDrag({nativeEvent:{contentOffset:{y:0}}});
+  scroll.props.onMomentumScrollBegin();
+  flushTimers();assert.deepEqual(calls,[]);
+  scroll.props.onMomentumScrollEnd({nativeEvent:{contentOffset:{y:0}}});
   assert.deepEqual(calls,['test-market-a']);
-  rows(el)[1].props.onPress();
-  assert.deepEqual(calls,['test-market-a','test-market-b']);
+  assert.equal(scrollPositions.length,1);
   assert.equal(wheel.marketWheelIndex(-999,5),0);
   assert.equal(wheel.marketWheelIndex(72,5),2);
   assert.equal(wheel.marketWheelIndex(999,5),4);
   assert.equal(wheel.marketWheelIndex(NaN,5),-1);
 });
-
-test('wheel idle fallback snaps a partial scroll to the nearest centered row',async()=>{
-  const calls=[];
-  const el=render({data:{status:'ready',countries:options},selectedMarketId:'test-market-a',onCountryPress:id=>calls.push(id)});
+test('partial scroll uses one animated idle correction, commits only after settling',()=>{
+  const calls=[];const el=render({data:{status:'ready',countries:options},selectedMarketId:'test-market-a',onCountryPress:id=>calls.push(id)});
   const scroll=nodes(el).find(x=>x.type==='ScrollView');
-  scroll.props.onScrollBeginDrag();
-  scroll.props.onScroll({nativeEvent:{contentOffset:{y:31}}});
+  scroll.props.onScrollBeginDrag();scroll.props.onScroll({nativeEvent:{contentOffset:{y:31}}});
+  assert.deepEqual(calls,[]);
+  scroll.props.onScrollEndDrag({nativeEvent:{contentOffset:{y:31}}});flushTimers();
+  assert.deepEqual(scrollPositions.at(-1),{y:48,animated:true});
+  assert.deepEqual(calls,[]);
+  scroll.props.onScroll({nativeEvent:{contentOffset:{y:48}}});flushTimers();
   assert.deepEqual(calls,['test-market-b']);
-  scroll.props.onScrollEndDrag({nativeEvent:{contentOffset:{y:31}}});
-  await new Promise(resolve=>setTimeout(resolve,210));
-  assert.deepEqual(scrollPositions.at(-1),{y:48,animated:false});
-  while(cleanups.length)cleanups.pop()();
+  assert.equal(scrollPositions.length,2);
+});
+test('draft CMS copy renders all selector states and action labels',()=>{
+  const copy={market_title:'Title override',market_loading:'Loading override',market_error:'Error override',market_unavailable:'Unavailable override',market_empty:'Empty override',market_cancel:'Cancel override',market_confirm:'Confirm override',market_close:'Close override'};
+  for(const [data,key] of [[{status:'loading'},'market_loading'],[{status:'error'},'market_error'],[{status:'unavailable'},'market_unavailable'],[{status:'ready',countries:[]},'market_empty']]){
+    const el=render({data,copy,onConfirm(){}});
+    for(const k of ['market_title',key,'market_cancel','market_confirm'])assert.ok(hasText(el,copy[k]));
+  }
+  assert.ok(hasText(render({copy}),'Close override'));
 });

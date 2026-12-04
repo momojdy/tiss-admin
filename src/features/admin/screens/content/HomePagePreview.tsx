@@ -113,9 +113,9 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
 
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
-      <MarketEntryNotice visible={!editMode && marketEntryOpen} onClose={() => setMarketEntryOpen(false)} />
+      <MarketEntryNotice visible={!editMode && marketEntryOpen} onClose={() => setMarketEntryOpen(false)} copy={copy} />
       <View style={{ height: 100, backgroundColor: PINK_BG, flexDirection: 'row', alignItems: 'flex-end' }}>
-        <Pressable disabled={editMode} onPress={() => setMarketEntryOpen(true)} accessibilityRole="button" accessibilityLabel="Shopping country" style={{ paddingLeft: 12, paddingBottom: 15, paddingRight: 8 }}><Icon name="pin" size={26} color={MAGENTA} /></Pressable>
+        <Pressable onPress={() => editMode ? onSelect?.("market_selector") : setMarketEntryOpen(true)} accessibilityRole="button" accessibilityLabel={copy.market_title} style={{ paddingLeft: 12, paddingBottom: 15, paddingRight: 8 }}><Icon name="pin" size={26} color={MAGENTA} /></Pressable>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ alignItems: 'flex-end', height: 100 }}>
           {TABS.map((item) => {
             const active = tab === item.label;

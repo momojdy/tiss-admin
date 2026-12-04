@@ -11,6 +11,7 @@ import { Card, Section } from '../../ui/Card';
 import { OutlineBtn } from '../../ui/Controls';
 import { Txt } from '../../ui/Txt';
 import { HomePagePreview } from './HomePagePreview';
+import { MarketCountrySelector, type MarketCountryData } from './MarketEntryNotice';
 import { PhoneFrame } from './PhoneFrame';
 
 type CmsRow = { id: string; version: number; status: 'draft' | 'published' | 'archived'; payload: Record<string, unknown> };
@@ -23,6 +24,7 @@ const ASSET_BUCKET = 'wantiss-cms-assets';
 const f = (key: string, label: string, multiline = false): Field => ({ key, label, multiline });
 
 const SINGLE: Record<string, TargetConfig> = {
+  market_selector: { title: 'Shopping country selector', fields: [f('market_title', 'Title text'), f('market_loading', 'Loading text'), f('market_error', 'Error text'), f('market_unavailable', 'Unavailable text'), f('market_empty', 'Empty text'), f('market_cancel', 'Cancel text'), f('market_close', 'Close text'), f('market_confirm', 'Confirm text')], images: [] },
   tab_favs: { title: 'Tab · Favs', fields: [f('tab_favs', 'Tab label')], images: [] },
   tab_for_you: { title: 'Tab · For you', fields: [f('tab_for_you', 'Tab label')], images: [] },
   tab_flash: { title: 'Tab · Flash', fields: [f('tab_flash', 'Tab label')], images: [] },
@@ -58,6 +60,7 @@ function targetConfig(id: string): TargetConfig | null {
 }
 
 const SECTIONS: { title: string; ids: string[] }[] = [
+  { title: 'Shopping country', ids: ['market_selector'] },
   { title: 'Tabs and search', ids: ['tab_favs', 'tab_for_you', 'tab_flash', 'tab_locals', 'tab_new_arrivals', 'tab_live', 'categories_label', 'slogans', 'search_button'] },
   { title: 'Categories', ids: HOME_CATEGORIES.map((label) => 'cat:' + homeCategorySlug(label)) },
   { title: 'Featured and flash cards', ids: ['featured', 'flash'] },
@@ -81,6 +84,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   const [notice, setNotice] = useState('');
   const [mode, setMode] = useState<'Manual editor' | 'Phone preview'>('Manual editor');
   const [selected, setSelected] = useState<string | null>(null);
+  const [marketState, setMarketState] = useState<MarketCountryData | null>(null);
 
   const manual = mode === 'Manual editor';
   const editOnPhone = manual && canEdit;
@@ -302,6 +306,17 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
           })}
         </Section>
       )) : null}
+      <Section title="Shopping country · screen states">
+        <Txt size={10.5} mut>Preview the actual selector with your draft copy. The live country list is available from the location pin in Phone preview.</Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <OutlineBtn onPress={() => setMarketState({status:'loading'})}>Loading</OutlineBtn>
+          <OutlineBtn onPress={() => setMarketState({status:'ready',countries:[]})}>Empty list</OutlineBtn>
+          <OutlineBtn onPress={() => setMarketState({status:'error'})}>Error</OutlineBtn>
+          <OutlineBtn onPress={() => setMarketState({status:'unavailable'})}>Unavailable</OutlineBtn>
+          <OutlineBtn onPress={() => { switchMode('Phone preview'); }}>Live selection · tap pin</OutlineBtn>
+        </View>
+        {marketState ? <MarketCountrySelector visible copy={draft} data={marketState} onClose={() => setMarketState(null)} onConfirm={() => {}} /> : null}
+      </Section>
       <Section title="Draft and publishing">
         <Txt size={10.5} mut>{loading ? 'Loading current CMS version…' : row ? 'Current version: ' + row.version + ' · ' + row.status : 'Nothing published yet: the app uses its built-in Home. Saving creates the first draft.'}</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
