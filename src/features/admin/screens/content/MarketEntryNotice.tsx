@@ -38,28 +38,35 @@ export function MarketCountrySelector({
   const countries = data.status === 'ready' ? data.countries : [];
   const canConfirm = visible && !!onConfirm && countries.some(country => country.marketId === selectedMarketId);
   const { height } = useWindowDimensions();
-  const visibleRows = height < 520 ? 3 : 5;
+  const visibleRows = height < 360 ? 1 : height < 520 ? 3 : 5;
   const wheelPadding = ((visibleRows - 1) / 2) * MARKET_ROW_HEIGHT;
   const scroll = useRef<ScrollView>(null);
   const lastId = useRef<string | undefined>(selectedMarketId);
   const pendingOffset = useRef<number | undefined>(undefined);
   const programmaticUntil = useRef(0);
+  const drag = useRef(false);
+  const snapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const clearSnap = () => { if (snapTimer.current !== undefined) clearTimeout(snapTimer.current); snapTimer.current = undefined; };
   const selectedIndex = countries.findIndex(country => country.marketId === selectedMarketId);
 
   // Position a newly loaded list without choosing an arbitrary first country.
   // Never re-align on every draft update, which would fight a user's scroll.
   useLayoutEffect(() => {
+    clearSnap();
+    drag.current = false;
     if (!visible || data.status !== 'ready') return;
     const offset = Math.max(0, data.countries.findIndex(country => country.marketId === selectedMarketId)) * MARKET_ROW_HEIGHT;
     lastId.current = selectedMarketId;
     pendingOffset.current = offset;
     programmaticUntil.current = Date.now() + 350;
     scroll.current?.scrollTo({ y: offset, animated: false });
+    return clearSnap;
   }, [visible, data, visibleRows]);
 
   const align = (index: number) => {
     const country = countries[index];
     if (!country || !onCountryPress) return;
+    clearSnap();
     const offset = index * MARKET_ROW_HEIGHT;
     pendingOffset.current = offset;
     programmaticUntil.current = Date.now() + 350;
@@ -78,10 +85,16 @@ export function MarketCountrySelector({
       if (Date.now() < programmaticUntil.current) return;
       pendingOffset.current = undefined;
     }
-    const country = countries[marketWheelIndex(offset, countries.length)];
+    const index = marketWheelIndex(offset, countries.length);
+    const country = countries[index];
     if (country && country.marketId !== lastId.current) {
       lastId.current = country.marketId;
       onCountryPress(country.marketId);
+    }
+    clearSnap();
+    // Native snap handles momentum. The idle fallback also centers mouse-wheel/trackpad scrolling on web.
+    if (!drag.current && country && Math.abs(offset - index * MARKET_ROW_HEIGHT) >= 1) {
+      snapTimer.current = setTimeout(() => align(index), 180);
     }
   };
   return (
@@ -106,7 +119,6 @@ export function MarketCountrySelector({
                 ref={scroll}
                 style={styles.list}
                 contentContainerStyle={{ paddingVertical: wheelPadding }}
-                contentOffset={{ x: 0, y: Math.max(0, selectedIndex) * MARKET_ROW_HEIGHT }}
                 onContentSizeChange={() => {
                   if (pendingOffset.current !== undefined) scroll.current?.scrollTo({ y: pendingOffset.current, animated: false });
                 }}
@@ -117,10 +129,11 @@ export function MarketCountrySelector({
                 bounces={false}
                 overScrollMode="never"
                 scrollEventThrottle={16}
-                onScrollBeginDrag={() => { pendingOffset.current = undefined; }}
+                onScrollBeginDrag={() => { clearSnap(); drag.current = true; pendingOffset.current = undefined; }}
                 onScroll={readScroll}
-                onScrollEndDrag={readScroll}
-                onMomentumScrollEnd={readScroll}
+                onScrollEndDrag={event => { drag.current = false; readScroll(event); }}
+                onMomentumScrollBegin={clearSnap}
+                onMomentumScrollEnd={event => { drag.current = false; readScroll(event); }}
               >
                 {countries.map((country, index) => {
                   const checked = country.marketId === selectedMarketId;

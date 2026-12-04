@@ -8,7 +8,9 @@ const ts = require('typescript');
 const root = path.resolve(__dirname,'..');
 const sourcePath = path.join(root, 'src/features/admin/screens/content/MarketEntryNotice.tsx');
 const source = fs.readFileSync(sourcePath,'utf8');
-const react = { createElement: (type, props, ...children) => ({type, props:props||{}, children}), useRef: value=>({current:value}), useLayoutEffect: fn=>fn() };
+const scrollPositions=[];
+const cleanups=[];
+const react = { createElement: (type, props, ...children) => ({type, props:props||{}, children}), useRef: value=>({current:value===null?{scrollTo:options=>scrollPositions.push(options)}:value}), useLayoutEffect: fn=>{const cleanup=fn();if(cleanup)cleanups.push(cleanup);} };
 const rn = Object.fromEntries(['ActivityIndicator','Modal','Pressable','ScrollView','Text','View'].map(name => [name,name]));
 rn.StyleSheet = {create: x=>x, hairlineWidth: 1};
 rn.useWindowDimensions=()=>({height:800,width:390});
@@ -30,7 +32,7 @@ function nodes(element) {
   if (element==null || typeof element!=='object') return [];
   return [element,...nodes(element.children)];
 }
-const render = props=>MarketCountrySelector({visible:true,onClose:()=>{},...props});
+const render = props=>{while(cleanups.length)cleanups.pop()();scrollPositions.length=0;return MarketCountrySelector({visible:true,onClose:()=>{},...props});};
 const rows = el=>nodes(el).filter(x=>x.type==='Pressable'&&x.props.accessibilityRole==='radio');
 const hasText = (el,value)=>nodes(el).some(x=>x.type==='Text'&&x.children.includes(value));
 test('default entry is unavailable, contains zero country rows and retains the old entry alias',()=>{
@@ -110,7 +112,8 @@ test('centered wheel uses pink selection, fixed snap geometry and scrolls to dra
   const scroll=nodes(el).find(x=>x.type==='ScrollView');
   assert.equal(scroll.props.snapToInterval,48);
   assert.equal(scroll.props.contentContainerStyle.paddingVertical,96);
-  assert.equal(scroll.props.contentOffset.y,48);
+  assert.equal(scroll.props.contentOffset,undefined); // no prop-driven resets while rolling
+  assert.deepEqual(scrollPositions.at(-1),{y:48,animated:false});
   assert.equal(rows(el)[1].props.style[1].backgroundColor,'rgba(191,0,142,0.08)');
   assert.match(source,/backgroundColor: 'rgba\(255,255,255,0\.92\)'/);
   assert.doesNotMatch(source,/radioDot|radioChecked|styles\.radio\b/);
@@ -123,4 +126,17 @@ test('centered wheel uses pink selection, fixed snap geometry and scrolls to dra
   assert.equal(wheel.marketWheelIndex(72,5),2);
   assert.equal(wheel.marketWheelIndex(999,5),4);
   assert.equal(wheel.marketWheelIndex(NaN,5),-1);
+});
+
+test('wheel idle fallback snaps a partial scroll to the nearest centered row',async()=>{
+  const calls=[];
+  const el=render({data:{status:'ready',countries:options},selectedMarketId:'test-market-a',onCountryPress:id=>calls.push(id)});
+  const scroll=nodes(el).find(x=>x.type==='ScrollView');
+  scroll.props.onScrollBeginDrag();
+  scroll.props.onScroll({nativeEvent:{contentOffset:{y:31}}});
+  assert.deepEqual(calls,['test-market-b']);
+  scroll.props.onScrollEndDrag({nativeEvent:{contentOffset:{y:31}}});
+  await new Promise(resolve=>setTimeout(resolve,210));
+  assert.deepEqual(scrollPositions.at(-1),{y:48,animated:false});
+  while(cleanups.length)cleanups.pop()();
 });
