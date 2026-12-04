@@ -68,7 +68,7 @@ export function MarketCountrySelector({
   const countries = data.status === 'ready' ? data.countries : EMPTY_COUNTRIES;
   const label = (key: keyof typeof DEFAULT_MARKET_COPY) => copy?.[key]?.trim() || DEFAULT_MARKET_COPY[key];
   const { height } = useWindowDimensions();
-  const visibleRows = height < 350 ? 1 : height < 480 ? 3 : 4;
+  const visibleRows = height < (onUseLocation ? 480 : 350) ? 1 : height < (onUseLocation ? 600 : 480) ? 3 : 4;
   const wheelPadding = ((visibleRows - 1) / 2) * MARKET_ROW_HEIGHT;
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
@@ -111,7 +111,7 @@ export function MarketCountrySelector({
 
   const settle = () => {
     clearIdle();
-    if (!visible || !onCountryPress || dragging.current || momentum.current) return;
+    if (!visible || !onCountryPress || locating || dragging.current || momentum.current) return;
     const index = marketWheelIndex(offset.current, countries.length);
     const country = countries[index];
     if (!country) { motion(false); return; }
@@ -142,7 +142,7 @@ export function MarketCountrySelector({
     if (!dragging.current && !momentum.current) timer.current = setTimeout(settle, 180);
   };
   const readScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (!visible || !onCountryPress) return;
+    if (!visible || !onCountryPress || locating) return;
     const y = event.nativeEvent.contentOffset.y;
     if (!Number.isFinite(y)) return;
     if (initialOffset.current !== undefined) {
@@ -155,7 +155,7 @@ export function MarketCountrySelector({
     if (!dragging.current && !momentum.current) idle();
   };
   const align = (index: number) => {
-    if (!countries[index] || !onCountryPress) return;
+    if (!countries[index] || !onCountryPress || locating || saving) return;
     clearIdle();
     initialOffset.current = undefined;
     dragging.current = false;

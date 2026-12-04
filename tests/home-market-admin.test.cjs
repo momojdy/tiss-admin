@@ -49,3 +49,12 @@ test('persistence specimens use live catalogue and actual shared selector withou
  assert.match(preview,/readMarketCountries\(supabase, signal\)/);assert.match(preview,/<MarketCountrySelector/);assert.match(preview,/setTimeout\(onClose, 2000\)/);
  assert.doesNotMatch(preview,/savePreferredMarket|wantiss_shopping_preferences|\.upsert\(/);
 });
+
+test('location permission copy and six simulated states are editable without a staff location request',()=>{
+ const editor=fs.readFileSync(path.join(base,'HomePageEditor.tsx'),'utf8');
+ const preview=fs.readFileSync(path.join(base,'HomePagePreview.tsx'),'utf8');
+ for(const key of ['market_use_location','market_location_purpose','market_locating','market_location_denied','market_location_unavailable','market_location_unsupported','market_location_found'])assert.ok(editor.includes("f('"+key+"'"));
+ assert.ok(editor.includes("['idle','locating','denied','unavailable','unsupported','found']"));
+ assert.ok(preview.includes('previewCountryCode'));
+ assert.doesNotMatch(editor+preview,/expo-location|requestForegroundPermissionsAsync|requestBackgroundPermissionsAsync/);
+});

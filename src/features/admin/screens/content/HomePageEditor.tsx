@@ -296,10 +296,10 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         <OutlineBtn primary={!manual} onPress={() => switchMode('Phone preview')}>Phone preview</OutlineBtn>
       </View>}>
         <Txt size={10} mut>{manual ? (canEdit ? 'Select an item on the phone or edit it below.' : 'View access only: editing is disabled.') : 'Preview of the Home screen with your draft.'}</Txt>
-        {!manual ? <View style={{gap:5,marginTop:8}}><Txt size={10} mut>Preview shopping country (no customer preference write)</Txt><View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}><OutlineBtn primary={!effectivePreview} onPress={()=>setPreviewMarket(undefined)}>No effective market</OutlineBtn>{markets.map(m=><OutlineBtn key={m.marketId} primary={effectivePreview===m.marketId} onPress={()=>setPreviewMarket(m.marketId)}>{m.displayName}</OutlineBtn>)}</View></View> : null}
+        {!manual ? <View style={{gap:5,marginTop:8}}><Txt size={10} mut>Preview shopping country (location is simulated; no customer preference write)</Txt><View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}><OutlineBtn primary={!effectivePreview} onPress={()=>setPreviewMarket(undefined)}>No effective market</OutlineBtn>{markets.map(m=><OutlineBtn key={m.marketId} primary={effectivePreview===m.marketId} onPress={()=>setPreviewMarket(m.marketId)}>{m.displayName}</OutlineBtn>)}</View></View> : null}
         <View style={{ alignItems: 'center', paddingVertical: 8 }}>
           <PhoneFrame>
-            <HomePagePreview copy={draft} images={phoneImages} editMode={editOnPhone} previewMarketId={effectivePreview} onPreviewMarketChange={setPreviewMarket} selected={selected} onSelect={setSelected} />
+            <HomePagePreview copy={draft} images={phoneImages} editMode={editOnPhone} previewMarketId={effectivePreview} previewCountryCode={markets.find(m=>m.marketId===effectivePreview)?.countryCode} onPreviewMarketChange={setPreviewMarket} selected={selected} onSelect={setSelected} />
           </PhoneFrame>
         </View>
       </Section>

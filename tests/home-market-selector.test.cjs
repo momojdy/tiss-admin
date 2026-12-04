@@ -212,3 +212,23 @@ test('saving is visible and blocks confirmation, wheel, cancel and native back; 
   nodes(failed).find(x=>x.type==='Pressable'&&hasText(x,'Try again')).props.onPress();assert.equal(retries,1);
   assert.equal(nodes(failed).find(x=>x.type==='Pressable'&&hasText(x,'Confirm')).props.disabled,true);
 });
+test('optional location action and all permission states use editable copy without device APIs',()=>{
+  const data={status:'ready',countries:options}, calls=[];
+  const copy={market_use_location:'Use location override',market_location_purpose:'Optional purpose override',market_locating:'Locating override',market_location_denied:'Denied override',market_location_unavailable:'Unavailable override',market_location_unsupported:'Unsupported override',market_location_found:'Found override'};
+  const props={data,selectedMarketId:options[0].marketId,onCountryPress(){},onConfirm(){calls.push('confirm')},onUseLocation(){calls.push('location')},copy};
+  const button=(el,label)=>nodes(el).find(x=>x.type==='Pressable'&&hasText(x,label));
+  const idle=render(props);
+  assert.ok(hasText(idle,copy.market_location_purpose));
+  button(idle,copy.market_use_location).props.onPress();assert.deepEqual(calls,['location']);
+  const busy=render({...props,locationState:'locating'});
+  assert.equal(button(busy,copy.market_locating).props.disabled,true);
+  assert.equal(button(busy,'Confirm').props.disabled,true);
+  assert.equal(nodes(busy).find(x=>x.type==='ScrollView').props.scrollEnabled,false);
+  for(const state of ['denied','unavailable','unsupported','found']){
+    const el=render({...props,locationState:state});
+    assert.ok(hasText(el,copy['market_location_'+state]));
+    assert.equal(button(el,'Confirm').props.disabled,false);
+  }
+  assert.equal(button(render({...props,onUseLocation:undefined}),copy.market_use_location),undefined);
+  assert.equal(button(render({...props,data:{status:'error'}}),copy.market_use_location),undefined);
+});
