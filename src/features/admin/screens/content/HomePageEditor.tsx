@@ -236,7 +236,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   };
 
   const publish = async () => {
-    if (!row || row.status !== 'draft' || !canPublish || busy || dirty || pendingFields.length || catalogue.status !== 'ready' || !scopesValid || !targetedCopyReady) return;
+    if (!row || row.status !== 'draft' || !canPublish || busy || dirty || pendingFields.length || catalogue.status !== 'ready' || !scopesValid || !channelsValid || !targetedCopyReady) return;
     setBusy('publish'); setError(''); setNotice('');
     try {
       await publishCmsVersion(row.id);
@@ -395,8 +395,8 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         <Txt size={10.5} mut>{loading ? 'Loading current CMS version…' : row ? 'Current version: ' + row.version + ' · ' + row.status : 'Nothing published yet: the app uses its built-in Home. Saving creates the first draft.'}</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
           <OutlineBtn onPress={() => { void load(); }} disabled={loading || !!busy}>Reload</OutlineBtn>
-          <OutlineBtn primary onPress={() => { void save(); }} disabled={!canEdit || !!busy || loading || catalogue.status !== 'ready' || !scopesValid || (!dirty && !!row)}>{busy === 'save' ? 'Saving…' : 'Save private draft'}</OutlineBtn>
-          <OutlineBtn onPress={() => { void publish(); }} disabled={!row || row.status !== 'draft' || !canPublish || !!busy || loading || dirty || pendingFields.length > 0 || catalogue.status !== 'ready' || !scopesValid || !targetedCopyReady}>{busy === 'publish' ? 'Publishing…' : 'Publish page'}</OutlineBtn>
+          <OutlineBtn primary onPress={() => { void save(); }} disabled={!canEdit || !!busy || loading || catalogue.status !== 'ready' || !scopesValid || !channelsValid || (!dirty && !!row)}>{busy === 'save' ? 'Saving…' : 'Save private draft'}</OutlineBtn>
+          <OutlineBtn onPress={() => { void publish(); }} disabled={!row || row.status !== 'draft' || !canPublish || !!busy || loading || dirty || pendingFields.length > 0 || catalogue.status !== 'ready' || !scopesValid || !channelsValid || !targetedCopyReady}>{busy === 'publish' ? 'Publishing…' : 'Publish page'}</OutlineBtn>
         </View>
         {!targetedCopyReady ? <Txt size={10} color={c.or}>Replace the sample promotional amounts, captions and messages before publishing targeted placements. Untargeted placements stay hidden.</Txt> : null}
         {dirty ? <Txt size={10} color={c.or} style={{ marginTop: 7 }}>You have unsaved edits. Save a draft before publishing.</Txt> : null}
