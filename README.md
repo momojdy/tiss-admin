@@ -167,3 +167,8 @@ Standing execution rule: main only; preserve approved UI; coordinate affected wo
 ### 2026-12-05 — Phase 1.9 administrative market controls
 
 Implemented and scoped automated acceptance verified. [Detailed technical report](docs/homepage/PHASE_1_9_ADMINISTRATIVE_MARKET_CONTROLS.md). Consumer 84/84 Home and 22/22 vendor checks, admin 43/43 market/editor/parity checks, TypeScript and exports pass. Live migration 20261204202608 applied and mirrored; rollback-only role, update, delist/relist, reorder, stale-edit, audit and saved-preference checks pass, original five countries unchanged. Native authenticated journeys remain outstanding; pre-existing Expo Doctor mismatch remains. Phase 1 implementation 9/9, full acceptance not certified. No deployment. Next: Phase 2 after the authorized boundary; no new business decision needed for 1.9.
+
+
+### 2026-12-05 — Phase 2.1 channel selection
+
+[Technical report and exact Phase 2 roadmap](docs/homepage/PHASE_2_1_CHANNEL_SELECTION.md). Seven stable channel IDs now drive the actual consumer screen and paired admin phone preview. For you default, Categories connected, account-scope guard, shared copy and editable pending-content state. No fake feed data, no new database or vendor logic, no deployment. Scoped homepage and admin parity regression steps passed; full build/export acceptance pending at checkpoint. Phase 2 implementation 1/8 (12.5%); stop before 2.2.
