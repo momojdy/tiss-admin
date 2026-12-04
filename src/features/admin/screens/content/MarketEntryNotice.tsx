@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type NativeSyntheticEvent, type NativeScrollEvent } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type NativeSyntheticEvent, type NativeScrollEvent } from 'react-native';
 import { MARKET_ROW_HEIGHT, marketWheelIndex } from './MarketWheel';
 
 /** Listed-country projection supplied by the authoritative market catalogue. */
@@ -144,6 +144,19 @@ export function MarketCountrySelector({
     scroll.current?.scrollTo({ y: target.current, animated: true });
     idle();
   };
+  // Web mouse/trackpad input has no native onScrollBeginDrag event. Release
+  // the initial-position guard before allowing the browser's normal wheel scroll.
+  const webWheelHandlers = Platform.OS === 'web' ? {
+    onWheel: () => {
+      clearIdle();
+      initialOffset.current = undefined;
+      target.current = undefined;
+      dragging.current = false;
+      momentum.current = false;
+      motion(true);
+      idle();
+    },
+  } : {};
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
@@ -164,6 +177,7 @@ export function MarketCountrySelector({
             <View style={[styles.wheel, { height: visibleRows * MARKET_ROW_HEIGHT }]}>
               {(selectedIndex >= 0 || busy) ? <View pointerEvents="none" style={[styles.centerBand, { top: wheelPadding }]} /> : null}
               <ScrollView
+                {...webWheelHandlers}
                 ref={scroll}
                 style={styles.list}
                 contentContainerStyle={{ paddingVertical: wheelPadding }}
@@ -190,6 +204,7 @@ export function MarketCountrySelector({
                       key={country.marketId}
                       accessibilityRole="radio"
                       accessibilityLabel={country.displayName}
+                      aria-checked={checked}
                       accessibilityState={{ checked, disabled: !onCountryPress }}
                       disabled={!onCountryPress}
                       onPress={onCountryPress ? () => align(index) : undefined}

@@ -14,6 +14,7 @@ const flushTimers=()=>{const work=[...timers.values()];timers.clear();work.forEa
 const cleanups=[];
 const react = { createElement: (type, props, ...children) => ({type, props:props||{}, children}), useRef: value=>({current:value===null?{scrollTo:options=>scrollPositions.push(options)}:value}), useState: value=>[value,()=>{}], useLayoutEffect: fn=>{const cleanup=fn();if(cleanup)cleanups.push(cleanup);} };
 const rn = Object.fromEntries(['ActivityIndicator','Modal','Pressable','ScrollView','Text','View'].map(name => [name,name]));
+rn.Platform = {OS: 'web'};
 rn.StyleSheet = {create: x=>x, hairlineWidth: 1};
 rn.useWindowDimensions=()=>({height:800,width:390});
 const wheelMod={exports:{}};
@@ -71,11 +72,13 @@ test('explicit selection is controlled by caller, press sends only supplied mark
   const el=render({data,selectedMarketId:'test-market-b',onCountryPress:id=>calls.push(id)});
   const r=rows(el);
   assert.deepEqual(r.map(x=>x.props.accessibilityState.checked),[false,true]);
+  assert.deepEqual(r.map(x=>x.props['aria-checked']),[false,true]);
   assert.ok(r.every(x=>!x.props.disabled));
   r[0].props.onPress();
   const scroll=nodes(el).find(x=>x.type==='ScrollView');scroll.props.onScroll({nativeEvent:{contentOffset:{y:0}}});flushTimers();
   assert.deepEqual(calls,['test-market-a']);
   assert.deepEqual(r.map(x=>x.props.accessibilityState.checked),[false,true]);
+  assert.deepEqual(r.map(x=>x.props['aria-checked']),[false,true]);
   assert.deepEqual(rows(render({data,selectedMarketId:'unknown'})).map(x=>x.props.accessibilityState.checked),[false,false]);
 });
 test('Close and native back delegate to onClose without a market write',()=>{
@@ -180,4 +183,14 @@ test('initial zero scroll with no platform event cannot trap later web wheel scr
     scroll.props.onScroll({nativeEvent:{contentOffset:{y:48}}});flushTimers();
     assert.deepEqual(calls,['test-market-b']);
   } finally {Date.now=original;}
+});
+
+test('web wheel input releases initial alignment without a native drag event',()=>{
+  const calls=[];const el=render({data:{status:'ready',countries:options},selectedMarketId:'test-market-a',onCountryPress:id=>calls.push(id)});
+  const scroll=nodes(el).find(x=>x.type==='ScrollView');
+  scroll.props.onWheel();
+  scroll.props.onScroll({nativeEvent:{contentOffset:{y:48}}});
+  assert.deepEqual(calls,[]);
+  flushTimers();
+  assert.deepEqual(calls,['test-market-b']);
 });
