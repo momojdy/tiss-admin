@@ -36,3 +36,15 @@ test('catalogue adapter, paired wrapper and migration are synchronized',()=>{
   assert.ok(preview.includes("import { ConnectedMarketEntry as MarketEntryNotice } from './ConnectedMarketEntry'"));
   assert.ok(preview.includes('visible={!editMode && marketEntryOpen}'));
 });
+
+ test('market targeting uses same consumer contract, live catalogue and isolated preview',()=>{
+ const editor=read('src/features/admin/screens/content/HomePageEditor.tsx');
+ const preview=read('src/features/admin/screens/content/HomePagePreview.tsx');
+ assert.ok(editor.includes('readMarketCountries(supabase, signal)'));
+ assert.ok(editor.includes('!scopesValid'));
+ assert.ok(editor.includes('previewMarketId={effectivePreview}'));
+ assert.ok(editor.includes('parseHomeMarketIds(draft[group+\'_market_ids\'])'));
+ assert.ok(preview.includes('homeMarketEligibility(copy, previewMarketId)'));
+ for(const group of ['teaser','banner','popup'])assert.ok(preview.includes('eligible.'+group));
+ assert.doesNotMatch(editor,/savePreferredMarket|wantiss_shopping_preferences/);
+ });

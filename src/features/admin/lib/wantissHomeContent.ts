@@ -13,9 +13,10 @@ export const homeCategorySlug = (label: string) =>
   label.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 
 export type HomeCopy = Record<string, string>;
-export type HomeContent = { copy: HomeCopy; images: Record<string, string> };
+export type HomeContent = { copy: HomeCopy; images: Record<string, string>; eligibility?: Record<HomeMarketGroup, boolean> };
 
 const base: HomeCopy = {
+  teaser_market_ids: '', banner_market_ids: '', popup_market_ids: '',
   market_title: "Shopping country",
   market_loading: "Loading countries…",
   market_error: "Couldn't load countries.",
@@ -61,6 +62,7 @@ export function mergeHomeCopy(payload: unknown): HomeCopy {
     const value = source[key];
     if (typeof value !== 'string') return;
     const text = value.trim();
+    if (key.endsWith('_market_ids')) { copy[key] = parseHomeMarketIds(text).join(','); return; }
     if (key.endsWith('_asset_key')) { copy[key] = text; return; }
     if (key === 'popup_enabled') { if (text === 'true' || text === 'false') copy[key] = text; return; }
     if (text) copy[key] = text;
@@ -87,4 +89,31 @@ export function buildHomeContent(records: PublishedRecord[], assets: { asset_key
   if (!latest) return { content: DEFAULT_HOME_CONTENT, found: false };
   const copy = mergeHomeCopy(latest.payload);
   return { content: { copy, images: resolveHomeImages(copy, assets) }, found: true };
+}
+
+/** Public editorial placement targeting only. Never grants feature, listing, offer or checkout eligibility. */
+export const HOME_MARKET_GROUPS = {
+  teaser: ['featured_label','featured_caption_1','featured_caption_2','featured_caption_3','flash_label','flash_caption_1','flash_caption_2','flash_caption_3'],
+  banner: ['voucher_amount','voucher_text','banner_caption_1','banner_caption_2','banner_caption_3','notice_1','notice_2','notice_3'],
+  popup: ['popup_badge','popup_message_1','popup_message_2','popup_message_3'],
+} as const;
+export type HomeMarketGroup = keyof typeof HOME_MARKET_GROUPS;
+const MARKET_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function parseHomeMarketIds(value: unknown): string[] {
+  if (typeof value !== 'string' || !value.trim()) return [];
+  const ids = value.split(',').map(id => id.trim().toLowerCase());
+  return ids.length <= 250 && ids.every(id => MARKET_UUID.test(id)) && new Set(ids).size === ids.length ? ids : [];
+}
+export function homeMarketEligibility(payload: unknown, marketId?: string): Record<HomeMarketGroup, boolean> {
+  const raw = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload as Record<string, unknown> : {};
+  const eligible = (group: HomeMarketGroup) => !!marketId && MARKET_UUID.test(marketId) &&
+    parseHomeMarketIds(raw[group + '_market_ids']).includes(marketId.toLowerCase()) &&
+    HOME_MARKET_GROUPS[group].every(key => typeof raw[key] === 'string' && (raw[key] as string).trim().length > 0) &&
+    (group !== 'popup' || raw.popup_enabled === 'true');
+  return { teaser: eligible('teaser'), banner: eligible('banner'), popup: eligible('popup') };
+}
+export function buildMarketHomeContent(records: PublishedRecord[], assets: { asset_key: string; url: string }[], marketId?: string): HomeContent {
+  const latest = records.filter(item => item.content_key === HOME_CONTENT_KEY).sort((a,b) => b.version-a.version)[0];
+  const {content} = buildHomeContent(records, assets);
+  return { ...content, eligibility: homeMarketEligibility(latest?.payload, marketId) };
 }

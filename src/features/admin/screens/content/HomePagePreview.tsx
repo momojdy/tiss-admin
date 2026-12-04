@@ -3,7 +3,7 @@ import { Animated, Image, Pressable, ScrollView, Text, View } from 'react-native
 import Svg, { Path } from 'react-native-svg';
 import { CategoryCarousel, TEASER_H } from './HomeCategoryCarousel';
 import { ConnectedMarketEntry as MarketEntryNotice } from './ConnectedMarketEntry';
-import { DEFAULT_HOME_COPY, homeCategorySlug, type HomeCopy } from '../../lib/wantissHomeContent';
+import { DEFAULT_HOME_COPY, homeCategorySlug, homeMarketEligibility, type HomeCopy } from '../../lib/wantissHomeContent';
 
 // Copy of the customer Home screen (tiss_tiss_beta: src/screens/Main/mainHomeScreen.tsx) at its 390 point design width.
 // Drawn from the same content fields the app reads, so what is edited here is what the app shows once published.
@@ -50,8 +50,9 @@ function Icon({ name, size = 24, color = INK }: { name: keyof typeof ICONS; size
 }
 
 /** Home screen drawn from published-style content. In edit mode every element is tappable and rotating text stays still. */
-export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMode = false, selected = null, onSelect }: {
+export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMode = false, selected = null, onSelect, previewMarketId }: {
   copy?: HomeCopy;
+  previewMarketId?: string;
   images?: Record<string, string>;
   editMode?: boolean;
   selected?: string | null;
@@ -108,7 +109,8 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
   const slogans = [h('slogan_1'), h('slogan_2'), h('slogan_3')];
   const notices = [h('notice_1'), h('notice_2'), h('notice_3')];
   const popupMessages = [h('popup_message_1'), h('popup_message_2'), h('popup_message_3')];
-  const popupOn = h('popup_enabled') !== 'false';
+  const eligible = homeMarketEligibility(copy, previewMarketId);
+  const popupOn = eligible.popup;
   const newWords = h('tab_new_arrivals').split(' ');
 
   return (
@@ -164,14 +166,14 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
           <CategoryCarousel p={progress} onDragActive={setScrollLocked} renderItem={(item) => sel('cat:' + homeCategorySlug(item.label), category(item), 12)} />
         </View>
 
-        <Animated.View style={{ height: progress.interpolate({ inputRange: [0, 1], outputRange: [TEASER_H, 0] }), opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), overflow: 'hidden' }}>
+        {(editMode || eligible.teaser) ? <Animated.View style={{ height: progress.interpolate({ inputRange: [0, 1], outputRange: [TEASER_H, 0] }), opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), overflow: 'hidden' }}>
           <View style={{ height: TEASER_H, flexDirection: 'row' }}>
             {teaser('featured', h('featured_label'), 'sparkle', '#FBEAF0', FEATURED_COLORS[tick % 3], [h('featured_caption_1'), h('featured_caption_2'), h('featured_caption_3')][tick % 3])}
             {teaser('flash', h('flash_label'), 'clock', '#FCEFD9', '#E8C888', [h('flash_caption_1'), h('flash_caption_2'), h('flash_caption_3')][tick % 3])}
           </View>
-        </Animated.View>
+        </Animated.View> : null}
 
-        <View style={{ marginHorizontal: 6, marginTop: 6 }}>
+        {(editMode || eligible.banner) ? <View style={{ marginHorizontal: 6, marginTop: 6 }}>
           <View style={{ height: 150, padding: 10, paddingTop: 16, borderRadius: 16, backgroundColor: LAVENDER }}>
             <View style={{ flexDirection: 'row' }}>
               <View style={{ flex: 1, marginRight: 6 }}>
@@ -204,7 +206,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
               </View>
             ), 8)}
           </View>
-        </View>
+        </View> : null}
 
         <View style={{ paddingHorizontal: 8, paddingTop: 8, flexDirection: 'row' }}>
           {MASONRY.map((column, ci) => (
@@ -216,7 +218,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
       </ScrollView>
 
       {(popupOn && popupOpen) || editMode ? (
-        <View pointerEvents="box-none" style={{ position: 'absolute', left: 8, right: 23, bottom: 102, height: 40, opacity: popupOn ? 1 : 0.4 }}>
+        <View pointerEvents="box-none" style={{ position: 'absolute', left: 8, right: 23, bottom: 102, height: 40, opacity: popupOn || editMode && h('popup_enabled') !== 'false' ? 1 : 0.4 }}>
           {sel('popup', (
             <View style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 30, backgroundColor: PINK_BG, flexDirection: 'row', alignItems: 'center' }}>
               <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, backgroundColor: MAGENTA }}><Text style={{ color: '#fff', fontSize: 11, fontWeight: '600' }}>{h('popup_badge')}</Text></View>

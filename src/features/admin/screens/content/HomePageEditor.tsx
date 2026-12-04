@@ -5,7 +5,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { supabase } from '../../lib/supabase';
 import { listCmsAssets, publishCmsAsset, publishCmsVersion, saveCmsVersion, uploadCmsAsset } from '../../lib/adminBackend';
 import { fetchPublishedWantissContent } from '../../lib/wantissCms';
-import { DEFAULT_HOME_COPY, HOME_CATEGORIES, HOME_CONTENT_KEY, buildHomeContent, homeCategorySlug, mergeHomeCopy, type HomeCopy } from '../../lib/wantissHomeContent';
+import { DEFAULT_HOME_COPY, HOME_CATEGORIES, HOME_CONTENT_KEY, HOME_MARKET_GROUPS, homeMarketEligibility, parseHomeMarketIds, buildHomeContent, homeCategorySlug, mergeHomeCopy, type HomeCopy } from '../../lib/wantissHomeContent';
 import { useTheme } from '../../theme/ThemeContext';
 import { Card, Section } from '../../ui/Card';
 import { OutlineBtn } from '../../ui/Controls';
@@ -13,6 +13,7 @@ import { Txt } from '../../ui/Txt';
 import { HomePagePreview } from './HomePagePreview';
 import { MarketCountrySelector, type MarketCountryData } from './MarketEntryNotice';
 import { MarketPersistencePreview, type MarketPersistenceScenario } from './MarketPersistencePreview';
+import { readMarketCountries, startMarketRead } from './MarketCatalogue';
 import { ShoppingMarketManager } from './ShoppingMarketManager';
 import { PhoneFrame } from './PhoneFrame';
 
@@ -89,6 +90,16 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   const [marketState, setMarketState] = useState<MarketCountryData | null>(null);
   const [marketPersistence, setMarketPersistence] = useState<MarketPersistenceScenario | null>(null);
 
+  const [catalogue, setCatalogue] = useState<MarketCountryData>({status:'loading'});
+  const [catalogueRevision, reloadCatalogue] = useState(0);
+  const [previewMarket, setPreviewMarket] = useState<string>();
+  useEffect(() => startMarketRead(signal => readMarketCountries(supabase, signal), setCatalogue), [catalogueRevision]);
+  const markets = catalogue.status === 'ready' ? catalogue.countries : [];
+  const effectivePreview = markets.some(m => m.marketId === previewMarket) ? previewMarket : undefined;
+  const allowedMarketIds = new Set(markets.map(m => m.marketId.toLowerCase()));
+  const scopesValid = Object.keys(HOME_MARKET_GROUPS).every(group =>
+    !draft[group+'_market_ids'] || (parseHomeMarketIds(draft[group+'_market_ids']).length > 0 &&
+      parseHomeMarketIds(draft[group+'_market_ids']).every(id => allowedMarketIds.has(id))));
   const manual = mode === 'Manual editor';
   const editOnPhone = manual && canEdit;
   const dirty = JSON.stringify(draft) !== baseline;
@@ -132,7 +143,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
 
   useEffect(() => { void load(); }, [load]);
 
-  const update = (key: string, value: string) => { setDraft((current) => ({ ...current, [key]: value })); setNotice(''); };
+  const update = (key: string, value: string) => { if (!canEdit || busy) return; setDraft((current) => ({ ...current, [key]: value })); setNotice(''); };
   const switchMode = (next: 'Manual editor' | 'Phone preview') => { setMode(next); setSelected(null); };
 
   const uploadImage = async (field: string, source: 'photos' | 'files') => {
@@ -192,7 +203,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   };
 
   const save = async () => {
-    if (!canEdit || busy) return;
+    if (!canEdit || busy || catalogue.status !== 'ready' || !scopesValid) return;
     setBusy('save'); setError(''); setNotice('');
     try {
       const id = await saveCmsVersion({ key: HOME_CONTENT_KEY, locale: 'en', payload: draft, status: 'draft' });
@@ -207,7 +218,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   };
 
   const publish = async () => {
-    if (!row || row.status !== 'draft' || !canPublish || busy || dirty || pendingFields.length) return;
+    if (!row || row.status !== 'draft' || !canPublish || busy || dirty || pendingFields.length || catalogue.status !== 'ready' || !scopesValid) return;
     setBusy('publish'); setError(''); setNotice('');
     try {
       await publishCmsVersion(row.id);
@@ -219,7 +230,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         const expected = mergeHomeCopy(row.payload);
         const same = found && Object.keys(expected).every((key) => content.copy[key] === expected[key]);
         const missingImages = Object.keys(expected).filter((key) => key.endsWith('_asset_key') && expected[key] && !content.images[key]);
-        if (same && !missingImages.length) message += ' Confirmed: the public endpoint serves this exact content. The app picks it up the next time Home opens (the endpoint caches for up to a minute).';
+        if (same && !missingImages.length) message += ' Confirmed: the public endpoint serves this exact content. The app refreshes on Home entry, market change, foreground and its active refresh interval.';
         else if (!found) message += ' The public endpoint has not returned it yet. Press Reload in a minute to check.';
         else message += ' Warning: the public endpoint does not match this draft' + (missingImages.length ? ' (images not served: ' + missingImages.join(', ') + ')' : '') + '. Press Reload in a minute and check again.';
       } catch { message += ' Could not read it back from the public endpoint; press Reload to check.'; }
@@ -279,9 +290,10 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         <OutlineBtn primary={!manual} onPress={() => switchMode('Phone preview')}>Phone preview</OutlineBtn>
       </View>}>
         <Txt size={10} mut>{manual ? (canEdit ? 'Select an item on the phone or edit it below.' : 'View access only: editing is disabled.') : 'Preview of the Home screen with your draft.'}</Txt>
+        {!manual ? <View style={{gap:5,marginTop:8}}><Txt size={10} mut>Preview shopping country (no customer preference write)</Txt><View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}><OutlineBtn primary={!effectivePreview} onPress={()=>setPreviewMarket(undefined)}>No effective market</OutlineBtn>{markets.map(m=><OutlineBtn key={m.marketId} primary={effectivePreview===m.marketId} onPress={()=>setPreviewMarket(m.marketId)}>{m.displayName}</OutlineBtn>)}</View></View> : null}
         <View style={{ alignItems: 'center', paddingVertical: 8 }}>
           <PhoneFrame>
-            <HomePagePreview copy={draft} images={phoneImages} editMode={editOnPhone} selected={selected} onSelect={setSelected} />
+            <HomePagePreview copy={draft} images={phoneImages} editMode={editOnPhone} previewMarketId={effectivePreview} selected={selected} onSelect={setSelected} />
           </PhoneFrame>
         </View>
       </Section>
@@ -324,13 +336,30 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         {marketState ? <MarketCountrySelector visible copy={draft} data={marketState} onClose={() => setMarketState(null)} onConfirm={() => {}} /> : null}
         {marketPersistence ? <MarketPersistencePreview scenario={marketPersistence} copy={draft} onClose={() => setMarketPersistence(null)} /> : null}
       </Section>
+      <Section title="Shopping-market content targeting">
+        <Txt size={10.5} mut>Target public Home presentation only. Empty means hidden. Newly listed countries are not automatically eligible. This does not authorize listings, feature release, prices, discounts or fulfilment. The manual editor shows all draft slots; Phone preview shows only placements eligible for its selected market.</Txt>
+        <OutlineBtn onPress={()=>reloadCatalogue(v=>v+1)} disabled={catalogue.status==='loading'||!!busy}>Reload listed countries</OutlineBtn>
+        {catalogue.status!=='ready' ? <Txt size={10} color={c.or}>Catalogue unavailable or loading. Save and publish are disabled until targeting can be validated.</Txt> : null}
+        {Object.keys(HOME_MARKET_GROUPS).map(group=>{
+          const field=group+'_market_ids', ids=parseHomeMarketIds(draft[field]);
+          return <View key={group} style={{marginTop:8,gap:5}}>
+            <Txt size={11} weight={500}>{group==='teaser'?'Featured and flash cards':group==='banner'?'Voucher, banner and notices':'Promo popup'}</Txt>
+            <View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}>
+              {markets.map(m=><OutlineBtn key={m.marketId} primary={ids.includes(m.marketId.toLowerCase())} disabled={!canEdit||!!busy} onPress={()=>{const id=m.marketId.toLowerCase();update(field,(ids.includes(id)?ids.filter(x=>x!==id):[...ids,id]).join(','));}}>{m.displayName}</OutlineBtn>)}
+              <OutlineBtn disabled={!canEdit||!!busy} onPress={()=>update(field,'')}>Clear targeting</OutlineBtn>
+            </View>
+            {ids.some(id=>!allowedMarketIds.has(id)) ? <Txt size={10} color={c.or}>A previously targeted market is not listed. Clear or update targeting before publication.</Txt> : null}
+            <Txt size={10} mut>{ids.length} targeted · {effectivePreview && homeMarketEligibility(draft,effectivePreview)[group as keyof typeof HOME_MARKET_GROUPS]?'visible in selected preview':'not visible in selected preview'}</Txt>
+          </View>;
+        })}
+      </Section>
       <ShoppingMarketManager canPublish={canPublish} />
       <Section title="Draft and publishing">
         <Txt size={10.5} mut>{loading ? 'Loading current CMS version…' : row ? 'Current version: ' + row.version + ' · ' + row.status : 'Nothing published yet: the app uses its built-in Home. Saving creates the first draft.'}</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
           <OutlineBtn onPress={() => { void load(); }} disabled={loading || !!busy}>Reload</OutlineBtn>
-          <OutlineBtn primary onPress={() => { void save(); }} disabled={!canEdit || !!busy || loading || (!dirty && !!row)}>{busy === 'save' ? 'Saving…' : 'Save private draft'}</OutlineBtn>
-          <OutlineBtn onPress={() => { void publish(); }} disabled={!row || row.status !== 'draft' || !canPublish || !!busy || loading || dirty || pendingFields.length > 0}>{busy === 'publish' ? 'Publishing…' : 'Publish page'}</OutlineBtn>
+          <OutlineBtn primary onPress={() => { void save(); }} disabled={!canEdit || !!busy || loading || catalogue.status !== 'ready' || !scopesValid || (!dirty && !!row)}>{busy === 'save' ? 'Saving…' : 'Save private draft'}</OutlineBtn>
+          <OutlineBtn onPress={() => { void publish(); }} disabled={!row || row.status !== 'draft' || !canPublish || !!busy || loading || dirty || pendingFields.length > 0 || catalogue.status !== 'ready' || !scopesValid}>{busy === 'publish' ? 'Publishing…' : 'Publish page'}</OutlineBtn>
         </View>
         {dirty ? <Txt size={10} color={c.or} style={{ marginTop: 7 }}>You have unsaved edits. Save a draft before publishing.</Txt> : null}
         {pendingFields.length ? <Txt size={10} color={c.or} style={{ marginTop: 7 }}>Publish the uploaded image{pendingFields.length > 1 ? 's' : ''} before publishing the page.</Txt> : null}
