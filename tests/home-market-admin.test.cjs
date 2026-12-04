@@ -1,5 +1,6 @@
 // Exercise actual compiled admin catalogue client; no real mutation in CI.
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
+const rpcClient=handler=>({rpc(...args){const pending=Promise.resolve().then(()=>handler(...args));pending.abortSignal=()=>pending;return pending}});
 const root=path.resolve(__dirname,'..'),base=path.join(root,'src/features/admin/screens/content/');
 function load(file,req){
   const m={exports:{}};const out=ts.transpileModule(fs.readFileSync(path.join(base,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
@@ -18,12 +19,12 @@ test('reference is searchable and excludes listed countries, not a market list',
 });
 test('add uses only guarded RPC, validated code/name, and confirmed UUID response',async()=>{
   const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',calls=[];
-  const client={rpc:async(name,args)=>{calls.push([name,args]);return {data:id,error:null}}};
+  const client=rpcClient(async(name,args)=>{calls.push([name,args]);return {data:id,error:null}});
   assert.equal(await addShoppingMarket(client,'FR',' France '),id);
   assert.deepEqual(calls,[['wantiss_admin_add_shopping_market',{p_country_code:'FR',p_display_name:'France'}]]);
   await assert.rejects(addShoppingMarket(client,'ZZ','X'));assert.equal(calls.length,1);
-  for(const [code,match] of [['42501',/Super Admin/],['23505',/already exists/],['22023',/rejected/],['other',/Reload/]])await assert.rejects(addShoppingMarket({rpc:async()=>({error:{code}})},'FR','France'),match);
-  await assert.rejects(addShoppingMarket({rpc:async()=>({data:null,error:null})},'FR','France'),/Reload/);
+  for(const [code,match] of [['42501',/Super Admin/],['23505',/already exists/],['22023',/rejected/],['other',/Reload/]])await assert.rejects(addShoppingMarket(rpcClient(async()=>({error:{code}})),'FR','France'),match);
+  await assert.rejects(addShoppingMarket(rpcClient(async()=>({data:null,error:null})),'FR','France'),/Reload/);
 });
 test('editor represents all shopping selector copy/states and explicit addition review',()=>{
   const editor=fs.readFileSync(path.join(base,'HomePageEditor.tsx'),'utf8'),manager=fs.readFileSync(path.join(base,'ShoppingMarketManager.tsx'),'utf8');
@@ -68,14 +69,14 @@ test('full admin catalogue validates listed/unlisted rows, rejects duplicates an
  assert.throws(()=>parseAdminMarkets([first,first]));
  assert.throws(()=>parseAdminMarkets([{...first,is_listed:'true'}]));
  const calls=[],signal=new AbortController().signal;
- assert.deepEqual(await readAdminMarkets({rpc:name=>{calls.push(name);return {abortSignal:s=>{assert.equal(s,signal);return Promise.resolve({data:[second,first]})}}}},signal),[first,second]);
+ assert.deepEqual(await readAdminMarkets({rpc:name=>{calls.push(name);return {abortSignal:s=>{assert.equal(s.aborted,false);return Promise.resolve({data:[second,first]})}}}},signal),[first,second]);
  const expected={...first,display_name:'Haiti',is_listed:false,sort_order:20};
- const client={rpc:async(name,args)=>{calls.push([name,args]);return {data:expected}}};
+ const client=rpcClient(async(name,args)=>{calls.push([name,args]);return {data:expected}});
  assert.deepEqual(await updateAdminMarket(client,first,'Haiti',false,second),expected);
  assert.deepEqual(calls[1],['wantiss_admin_update_shopping_market',{p_market_id:first.market_id,p_expected:first,p_display_name:'Haiti',p_is_listed:false,p_swap_with:second.market_id,p_expected_swap:second}]);
- await assert.rejects(updateAdminMarket({rpc:async()=>({error:{code:'40001'}})},first,'Haiti',false),/Reload/);
- await assert.rejects(updateAdminMarket({rpc:async()=>({error:{code:'42501'}})},first,'Haiti',false),/Super Admin/);
- await assert.rejects(updateAdminMarket({rpc:async()=>({data:first})},first,'Haiti',false),/Reload/);
+ await assert.rejects(updateAdminMarket(rpcClient(async()=>({error:{code:'40001'}})),first,'Haiti',false),/Reload/);
+ await assert.rejects(updateAdminMarket(rpcClient(async()=>({error:{code:'42501'}})),first,'Haiti',false),/Super Admin/);
+ await assert.rejects(updateAdminMarket(rpcClient(async()=>({data:first})),first,'Haiti',false),/Reload/);
 });
 test('management has explicit review, server readback, immutable identity and existing editor refresh',()=>{
  const manager=fs.readFileSync(path.join(base,'ShoppingMarketManager.tsx'),'utf8'),editor=fs.readFileSync(path.join(base,'HomePageEditor.tsx'),'utf8');

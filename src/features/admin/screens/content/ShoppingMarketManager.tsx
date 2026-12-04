@@ -33,13 +33,15 @@ export function ShoppingMarketManager({ canPublish, onCatalogueChanged }: { canP
   const [showAll,setShowAll] = useState(false);
   const live = useRef(false);
   const locked = useRef(false);
+  const mutation = useRef<AbortController | undefined>(undefined);
   const expectedId = useRef<string | undefined>(undefined);
-  useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
+  useEffect(() => { live.current = true; return () => { live.current = false; mutation.current?.abort(); }; }, []);
   useEffect(() => startMarketRead(signal => readMarketCountries(supabase, signal), next => {
     setData(next);
+    if (next.status === 'ready') onCatalogueChanged?.();
     if (expectedId.current && next.status === 'ready') {
       const added = next.countries.find(country => country.marketId === expectedId.current);
-      if (added) { onCatalogueChanged?.(); expectedId.current = undefined; setNotice(added.displayName + ' is now listed. The consumer selector reads the same live catalogue.'); setError(''); }
+      if (added) { expectedId.current = undefined; setNotice(added.displayName + ' is now listed. The consumer selector reads the same live catalogue.'); setError(''); }
       else setError('The addition was acknowledged but not found in the list. Reload before retrying.');
     } else if (expectedId.current && next.status === 'error') {
       setError('The addition was acknowledged, but the live list could not be verified. Reload.');
@@ -69,12 +71,13 @@ export function ShoppingMarketManager({ canPublish, onCatalogueChanged }: { canP
   const matches = marketReferenceMatches(query,listedCodes);
   const valid = canAdd && adminRows !== null && !expectedEdit.current && !edit && data.status === 'ready' && !busy && !expectedId.current && validMarketAddition(code,name,listedCodes);
   const clearForm = () => { setCode(''); setName(''); setQuery(''); setReview(false); };
-  const refresh = () => { setEdit(null);setEditReview(false);setSwap(undefined);setReview(false); setError(''); setNotice(''); setData({status:'loading'}); reload(value=>value+1); };
+  const refresh = () => { if (locked.current) return; expectedEdit.current = null; expectedId.current = undefined; setAdminRows(null); setEdit(null);setEditReview(false);setSwap(undefined);setReview(false); setError(''); setNotice(''); setData({status:'loading'}); reload(value=>value+1); };
   const submit = async () => {
     if (!valid || !review || locked.current) return;
     locked.current = true; setBusy(true); setError(''); setNotice('');
+    const controller = new AbortController(); mutation.current = controller;
     try {
-      const id = await addShoppingMarket(supabase,code,name);
+      const id = await addShoppingMarket(supabase,code,name,controller.signal);
       if (!live.current) return;
       expectedId.current = id;
       clearForm();
@@ -84,6 +87,7 @@ export function ShoppingMarketManager({ canPublish, onCatalogueChanged }: { canP
       setError(e instanceof Error ? e.message : 'Could not confirm the addition. Reload.');
       setReview(false);
     } finally {
+      if (mutation.current === controller) mutation.current = undefined;
       locked.current = false;
       if (live.current) {
         setBusy(false);
@@ -98,13 +102,14 @@ export function ShoppingMarketManager({ canPublish, onCatalogueChanged }: { canP
   const saveEdit=async()=>{
     if(!edit||!editValid||!editReview||locked.current)return;
     locked.current=true;setBusy(true);setError('');setNotice('');
+    const controller=new AbortController();mutation.current=controller;
     try{
-      const next=await updateAdminMarket(supabase,edit,editName,editListed,swap);
+      const next=await updateAdminMarket(supabase,edit,editName,editListed,swap,controller.signal);
       if(!live.current)return;
       expectedEdit.current={row:next,swap:swap?{...swap,sort_order:edit.sort_order}:undefined};
       setNotice('Change acknowledged. Checking live catalogue…');
     }catch(e){if(live.current)setError(e instanceof Error?e.message:'Change could not be confirmed. Reload.');}
-    finally{locked.current=false;if(live.current){setEdit(null);setEditReview(false);setSwap(undefined);setBusy(false);setData({status:'loading'});reload(v=>v+1);}}
+    finally{if(mutation.current===controller)mutation.current=undefined;locked.current=false;if(live.current){setEdit(null);setEditReview(false);setSwap(undefined);setBusy(false);setData({status:'loading'});reload(v=>v+1);}}
   };
   const field = {borderWidth:1,borderColor:c.bd,borderRadius:10,backgroundColor:c.card,color:c.ink,paddingHorizontal:10,paddingVertical:10,fontSize:12,marginVertical:5};
   return (
@@ -115,7 +120,7 @@ export function ShoppingMarketManager({ canPublish, onCatalogueChanged }: { canP
       <View style={{marginTop:8}}>
         <Txt size={11} weight={500}>{data.status==='loading' ? 'Loading live countries…' : data.status==='ready' ? rows.length+' listed countries' : 'Live catalogue unavailable'}</Txt>
         {rows.slice(0,showAll?rows.length:8).map(row=><View key={row.marketId} style={{paddingVertical:6,borderBottomWidth:1,borderBottomColor:c.bd,flexDirection:'row',justifyContent:'space-between',gap:8}}>
-          <Txt size={11}>{row.displayName}</Txt><Txt size={10} mut>{row.countryCode}</Txt>
+          <Txt size={11} style={{flex:1,minWidth:0}}>{row.displayName}</Txt><Txt size={10} mut>{row.countryCode}</Txt>
         </View>)}
         {rows.length>8 ? <OutlineBtn onPress={()=>setShowAll(value=>!value)}>{showAll?'Show fewer':'Show all listed countries'}</OutlineBtn> : null}
         <OutlineBtn onPress={refresh} disabled={busy || data.status==='loading'}>Reload live catalogue</OutlineBtn>
@@ -123,7 +128,7 @@ export function ShoppingMarketManager({ canPublish, onCatalogueChanged }: { canP
       {canAdd ? <View style={{marginTop:8,gap:5}}>
         <Txt size={11} weight={500}>Manage listed and unlisted markets</Txt>
         <Txt size={10} mut>Market IDs and country codes stay unchanged. Unlisting retains saved customer intent but removes the effective market until explicit replacement. Relisting restores availability and may restore previously targeted content. Ordering changes only the selector order.</Txt>
-        {adminRows===null?<Txt size={10} mut>Loading or unavailable administrative catalogue. Reload to manage.</Txt>:adminRows.map(row=><View key={row.market_id} style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:6}}><Txt size={11}>{row.display_name+' · '+row.country_code+' · '+(row.is_listed?'Listed':'Unlisted')}</Txt><OutlineBtn disabled={busy||!!expectedEdit.current||!!expectedId.current||review} onPress={()=>beginEdit(row)}>Manage</OutlineBtn></View>)}
+        {adminRows===null?<Txt size={10} mut>Loading or unavailable administrative catalogue. Reload to manage.</Txt>:adminRows.map(row=><View key={row.market_id} style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:6}}><Txt size={11} style={{flex:1,minWidth:0}}>{row.display_name+' · '+row.country_code+' · '+(row.is_listed?'Listed':'Unlisted')}</Txt><OutlineBtn disabled={busy||!!expectedEdit.current||!!expectedId.current||review} onPress={()=>beginEdit(row)}>Manage</OutlineBtn></View>)}
         {edit?<View style={{gap:5}}>
           <Txt size={11} weight={500}>Manage {edit.country_code}</Txt>
           <TextInput accessibilityLabel="Market display name" value={editName} onChangeText={setEditName} editable={!busy&&!editReview} maxLength={100} style={field}/>

@@ -16,7 +16,7 @@ export function parseMarketCountries(rows: unknown): readonly MarketCountryOptio
       typeof market_id !== 'string' || !UUID.test(market_id) ||
       typeof country_code !== 'string' || !/^[A-Z]{2}$/.test(country_code) ||
       typeof display_name !== 'string' || !display_name.length ||
-      display_name.length > 100 || display_name !== display_name.trim() ||
+      Array.from(display_name).length > 100 || display_name !== display_name.trim() ||
       marketIds.has(market_id.toLowerCase()) || countryCodes.has(country_code)
     ) throw new Error('Invalid market row');
     marketIds.add(market_id.toLowerCase());

@@ -66,3 +66,10 @@ test('transport rejection or timeout yields safe error and ignores late success'
   resolve({status:'ready',countries:[]});await turn();
   assert.deepEqual(states,[{status:'loading'},{status:'error'}]);close();
 });
+
+
+test('catalogue accepts the same 100 Unicode character limit as the database and admin',()=>{
+ const label='🌎'.repeat(100);
+ assert.equal(parseMarketCountries([{...A,display_name:label}])[0].displayName,label);
+ assert.throws(()=>parseMarketCountries([{...A,display_name:label+'x'}]));
+});
