@@ -162,3 +162,8 @@ Apply to every Wantiss implementation package and future phase, not only the hom
 6. **Next phase/business decision:** identify exact next package. Only request approval if a genuinely unresolved founder-owned decision prevents implementation; show options, consequences and recommendation. Never re-ask recorded decisions or request redundant permission for already authorized work. If no decision is required, say so. End with actual completion status and stopping boundary.
 
 Standing execution rule: main only; preserve approved UI; coordinate affected workspaces; finish authorized work rather than stopping after partial changes; update both READMEs with verifiable evidence. Do not certify unperformed tests, invent results or hide blockers. No deployment without separate authorization. This instruction supersedes older requirements for redundant approval between already authorized packages, but not genuine founder decisions or technical blockers.
+
+
+### 2026-12-05 — Phase 1.9 administrative market controls
+
+Implemented and scoped automated acceptance verified. [Detailed technical report](docs/homepage/PHASE_1_9_ADMINISTRATIVE_MARKET_CONTROLS.md). Consumer 84/84 Home and 22/22 vendor checks, admin 43/43 market/editor/parity checks, TypeScript and exports pass. Live migration 20261204202608 applied and mirrored; rollback-only role, update, delist/relist, reorder, stale-edit, audit and saved-preference checks pass, original five countries unchanged. Native authenticated journeys remain outstanding; pre-existing Expo Doctor mismatch remains. Phase 1 implementation 9/9, full acceptance not certified. No deployment. Next: Phase 2 after the authorized boundary; no new business decision needed for 1.9.
