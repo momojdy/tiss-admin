@@ -37,6 +37,10 @@ jobs:
           cache: npm
           cache-dependency-path: tiss-admin/package-lock.json
       - run: npm ci
+      - name: Main homepage country entry preview parity
+        env:
+          HOME_CONSUMER_ROOT: ${{ github.workspace }}/konsoliss-consumer
+        run: node --test tests/home-market-entry.test.cjs
       - name: TypeScript check
         run: npm run typecheck
       - name: Goodies permissions, CMS and settlement tests

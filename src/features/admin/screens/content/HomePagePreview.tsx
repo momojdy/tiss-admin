@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { CategoryCarousel, TEASER_H } from './HomeCategoryCarousel';
+import { MarketEntryNotice } from './MarketEntryNotice';
 import { DEFAULT_HOME_COPY, homeCategorySlug, type HomeCopy } from '../../lib/wantissHomeContent';
 
 // Copy of the customer Home screen (tiss_tiss_beta: src/screens/Main/mainHomeScreen.tsx) at its 390 point design width.
@@ -57,11 +58,13 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
   onSelect?: (target: string) => void;
 }) {
   const [tab, setTab] = useState('For you');
+  const [marketEntryOpen, setMarketEntryOpen] = useState(false);
   const [tickValue, setTick] = useState(0);
   const [popupOpen, setPopupOpen] = useState(true);
   const progress = useRef(new Animated.Value(0)).current;
   const [scrollLocked, setScrollLocked] = useState(false);
   useEffect(() => { if (editMode) return; const id = setInterval(() => setTick((v) => v + 1), 3000); return () => clearInterval(id); }, [editMode]);
+  useEffect(() => { if (editMode) setMarketEntryOpen(false); }, [editMode]);
   const tick = editMode ? 0 : tickValue;
   const colW = (390 - 16 - 12) / 2;
   const h = (key: string) => copy[key] || DEFAULT_HOME_COPY[key] || '';
@@ -110,8 +113,9 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
 
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
+      <MarketEntryNotice visible={!editMode && marketEntryOpen} onClose={() => setMarketEntryOpen(false)} />
       <View style={{ height: 100, backgroundColor: PINK_BG, flexDirection: 'row', alignItems: 'flex-end' }}>
-        <View style={{ paddingLeft: 12, paddingBottom: 15, paddingRight: 8 }}><Icon name="pin" size={26} color={MAGENTA} /></View>
+        <Pressable disabled={editMode} onPress={() => setMarketEntryOpen(true)} accessibilityRole="button" accessibilityLabel="Shopping country" style={{ paddingLeft: 12, paddingBottom: 15, paddingRight: 8 }}><Icon name="pin" size={26} color={MAGENTA} /></Pressable>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ alignItems: 'flex-end', height: 100 }}>
           {TABS.map((item) => {
             const active = tab === item.label;

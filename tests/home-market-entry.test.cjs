@@ -1,0 +1,20 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname,'..');
+const read = file => fs.readFileSync(path.join(root,file),'utf8');
+test('market entry preview mirrors the consumer without adding live market policy',()=>{
+  const consumerRoot = process.env.HOME_CONSUMER_ROOT;
+  assert.ok(consumerRoot,'Set HOME_CONSUMER_ROOT to the consumer checkout');
+  const notice = read('src/features/admin/screens/content/MarketEntryNotice.tsx');
+  assert.equal(notice,fs.readFileSync(path.join(consumerRoot,'src/screens/Main/home/MarketEntryNotice.tsx'),'utf8'));
+  const preview = read('src/features/admin/screens/content/HomePagePreview.tsx');
+  assert.ok(preview.includes('disabled={editMode} onPress={() => setMarketEntryOpen(true)}'));
+  assert.ok(preview.includes('visible={!editMode && marketEntryOpen} onClose={() => setMarketEntryOpen(false)}'));
+  assert.ok(preview.includes('if (editMode) setMarketEntryOpen(false)'));
+  assert.ok(preview.includes('paddingLeft: 12, paddingBottom: 15, paddingRight: 8'));
+  assert.ok(preview.includes('name="pin" size={26} color={MAGENTA}'));
+  assert.ok(notice.includes('onRequestClose={onClose}'));
+  assert.doesNotMatch(notice,/supabase|AsyncStorage|expo-location|user_settings|requestPermissions|onSelect|onConfirm/i);
+});
