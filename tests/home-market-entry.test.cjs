@@ -50,3 +50,20 @@ test('catalogue adapter, paired wrapper and migration are synchronized',()=>{
  });
 
 test('Phase 1.9 migration mirrored byte-for-byte',()=>{const p='supabase/migrations/20261204202608_wantiss_admin_market_controls.sql';assert.equal(read(p),fs.readFileSync(path.join(process.env.HOME_CONSUMER_ROOT,p),'utf8'));});
+
+test('Phase 2.1 channel identity and pending content state mirror consumer; edit mode remains non-navigating',()=>{
+ const ts=require('typescript'),consumer=process.env.HOME_CONSUMER_ROOT;
+ const source=read('src/features/admin/lib/homeChannelSelection.ts'),m={exports:{}};
+ assert.equal(source,fs.readFileSync(path.join(consumer,'src/lib/homeChannelSelection.ts'),'utf8'));
+ new Function('module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(m,m.exports);
+ const {HOME_CHANNELS,selectHomeChannel,homeChannelLabelKey}=m.exports;
+ let state={channel:'forYou'};
+ for(const item of HOME_CHANNELS){state=selectHomeChannel(state,undefined,item.id);assert.equal(state.channel,item.id);assert.equal(homeChannelLabelKey(state.channel),item.labelKey);}
+ const preview=read('src/features/admin/screens/content/HomePagePreview.tsx'),editor=read('src/features/admin/screens/content/HomePageEditor.tsx');
+ assert.ok(preview.includes('editMode ? onSelect?.(item.labelKey) : setTab(item.id)'));
+ assert.ok(preview.includes("onPress={()=>setTab('categories')}"));
+ assert.ok(preview.includes('h(homeChannelLabelKey(tab))'));
+ assert.ok(preview.includes("h('channel_content_pending')"));
+ assert.ok(editor.includes("f('channel_content_pending', 'Message')"));
+ assert.doesNotMatch(preview,/MASONRY/);
+});
