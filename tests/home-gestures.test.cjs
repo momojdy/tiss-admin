@@ -18,11 +18,12 @@ test('2.8 termination, second finger, duplicate grant/release and cleanup cannot
  h.touchStart();h.begin();h.move(g(-200));h.terminate();assert.deepEqual(f.locks,[true,false,true,false]);h.begin();h.cancel();h.move(g(-100));h.release(g(-100));assert.equal(f.locks.at(-1),false);assert.equal(f.targets.length,2);h.dispose();assert.equal(h.shouldClaim(g(-100)),false);h.begin();assert.equal(f.locks.at(-1),false);
 });
 test('2.8 shared responder wires real grant/move/release/termination and cleans lock without animation',()=>{
- const f=fixture(),cleanups=[];let config;
+ const f=fixture(),cleanups=[];let config;const frames=new Map();let sequence=0;
  const react={useRef:v=>({current:v}),useMemo:fn=>fn(),useEffect:fn=>cleanups.push(fn())};
+ const priorRAF=global.requestAnimationFrame,priorCAF=global.cancelAnimationFrame;global.requestAnimationFrame=fn=>{const id=++sequence;frames.set(id,fn);return id};global.cancelAnimationFrame=id=>frames.delete(id);
  const {useHomeCarouselGesture}=load('useHomeCarouselGesture.ts',name=>name==='react'?react:name==='react-native'?{PanResponder:{create:x=>{config=x;return{panHandlers:x}}}}:name==='./homeGesturePolicy'?c:undefined);
  let progress=0;const locks=[],targets=[];const p={setValue:v=>progress=v,stopAnimation:()=>{}};
  const h=useHomeCarouselGesture(p,320,()=>progress,v=>locks.push(v),v=>targets.push(v));
  assert.equal(config.onStartShouldSetPanResponder(),false);assert.equal(config.onMoveShouldSetPanResponder(null,g(3,40)),false);assert.equal(config.onMoveShouldSetPanResponder(null,g(-100)),true);
- config.onPanResponderGrant();config.onPanResponderMove(null,g(-100));assert.equal(h.allowPress(),false);assert.equal(config.onPanResponderTerminationRequest(),true);config.onPanResponderRelease(null,g(-100));assert.deepEqual(targets,[1]);config.onStartShouldSetPanResponder();assert.equal(h.allowPress(),true);config.onPanResponderGrant();cleanups.forEach(fn=>fn());assert.equal(locks.at(-1),false);assert.deepEqual(targets,[1]);
+ config.onPanResponderGrant();config.onPanResponderMove(null,g(-100));assert.equal(h.allowPress(),false);assert.equal(config.onPanResponderTerminationRequest(),true);config.onPanResponderRelease(null,g(-100));assert.deepEqual(targets,[1]);assert.equal(h.allowPress(),false);for(const fn of frames.values())fn();frames.clear();assert.equal(h.allowPress(),true);config.onStartShouldSetPanResponder();config.onPanResponderGrant();cleanups.forEach(fn=>fn());assert.equal(locks.at(-1),false);assert.deepEqual(targets,[1]);assert.equal(frames.size,0);global.requestAnimationFrame=priorRAF;global.cancelAnimationFrame=priorCAF;
 });

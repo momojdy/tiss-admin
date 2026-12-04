@@ -25,7 +25,7 @@ const EASE_OUT_CUBIC = Easing.bezier(0.215, 0.61, 0.355, 1);
 type Entry = { key: string; item: { label: string; file: string }; kind: 'collapsed' | 'stays' | 'row1' | 'grid'; x0: number; x1: number; y1: number };
 
 /** `p` is shared with the teaser cards: 0 = collapsed row, 1 = full grid. */
-export function CategoryCarousel({ p, renderItem, onDragActive }: { p: Animated.Value; renderItem: (item: { label: string; file: string }) => ReactNode; onDragActive: (active: boolean) => void }) {
+export function CategoryCarousel({ p, renderItem, onDragActive }: { p: Animated.Value; renderItem: (item: { label: string; file: string },allowPress:()=>boolean) => ReactNode; onDragActive: (active: boolean) => void }) {
   const ew = WIDTH / COLUMNS;
   const cw = WIDTH / 5.59;
   const value = useRef(0);
@@ -83,7 +83,7 @@ export function CategoryCarousel({ p, renderItem, onDragActive }: { p: Animated.
           else { opacity = p.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' }); active = flags.expandedOn; }
           return (
             <Animated.View key={entry.key} pointerEvents={active ? 'box-none' : 'none'} accessibilityElementsHidden={!active} importantForAccessibility={active?'auto':'no-hide-descendants'} style={{ position: 'absolute', left: 0, top: 0, width: ew, height: ROW_H, opacity, transform: [{ translateX }, { translateY }] }}>
-              {renderItem(entry.item)}
+              {renderItem(entry.item,gesture.allowPress)}
             </Animated.View>
           );
         })}

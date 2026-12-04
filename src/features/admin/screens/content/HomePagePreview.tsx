@@ -82,10 +82,10 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
   const h = (key: string) => copy[key] || DEFAULT_HOME_COPY[key] || '';
 
   /** Makes an element tappable in edit mode and outlines it when selected. */
-  const sel = (target: string, node: ReactNode, radius = 10) => {
+  const sel = (target: string, node: ReactNode, radius = 10, allowPress=()=>true) => {
     if (!editMode) return node;
     return (
-      <Pressable onPress={() => onSelect?.(target)} accessibilityRole="button" accessibilityLabel={'Edit ' + target}>
+      <Pressable onPress={() => {if(allowPress())onSelect?.(target)}} accessibilityRole="button" accessibilityLabel={'Edit ' + target}>
         {node}
         {selected === target ? <View pointerEvents="none" style={{ position: 'absolute', top: -3, left: -3, right: -3, bottom: -3, borderWidth: 2, borderStyle: 'dashed', borderColor: SELECT, borderRadius: radius }} /> : null}
       </Pressable>
@@ -175,7 +175,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
 
       <HomeChannelScrollView scope={homeScrollScope(editMode?'editor-edit':'editor-preview',previewMarketId)} channel={tab} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 105 }}>
         <View style={{ marginTop: 6 }}>
-          <CategoryCarousel p={progress} onDragActive={setScrollLocked} renderItem={(item) => sel('cat:' + homeCategorySlug(item.label), category(item), 12)} />
+          <CategoryCarousel p={progress} onDragActive={setScrollLocked} renderItem={(item,allowPress) => sel('cat:' + homeCategorySlug(item.label), category(item), 12,allowPress)} />
         </View>
 
         {(editMode || (showLivePromo&&eligible.teaser)) ? <Animated.View style={{ height: progress.interpolate({ inputRange: [0, 1], outputRange: [TEASER_H, 0] }), opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), overflow: 'hidden' }}>
