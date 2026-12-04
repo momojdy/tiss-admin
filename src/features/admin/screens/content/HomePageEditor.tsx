@@ -28,7 +28,7 @@ const ASSET_BUCKET = 'wantiss-cms-assets';
 const f = (key: string, label: string, multiline = false): Field => ({ key, label, multiline });
 
 const SINGLE: Record<string, TargetConfig> = {
-  market_selector: { title: 'Shopping country selector', fields: [f('market_title', 'Title text'), f('market_loading', 'Loading text'), f('market_error', 'Error text'), f('market_unavailable', 'Unavailable text'), f('market_empty', 'Empty text'), f('market_cancel', 'Cancel text'), f('market_close', 'Close text'), f('market_confirm', 'Confirm text'), f('market_saving', 'Saving text'), f('market_save_error', 'Save failure text'), f('market_preference_error', 'Preference load failure text'), f('market_retry', 'Retry text'), f('market_use_location', 'use location'), f('market_location_purpose', 'location purpose'), f('market_locating', 'locating'), f('market_location_denied', 'location denied'), f('market_location_unavailable', 'location unavailable'), f('market_location_unsupported', 'location unsupported'), f('market_location_found', 'location found')], images: [] },
+  market_selector: { title: 'Shopping country selector', fields: [f('market_title', 'Title text'), f('market_loading', 'Loading text'), f('market_error', 'Error text'), f('market_unavailable', 'Unavailable text'), f('market_empty', 'Empty text'), f('market_cancel', 'Cancel text'), f('market_close', 'Close text'), f('market_confirm', 'Confirm text'), f('market_saving', 'Saving text'), f('market_save_error', 'Save failure text'), f('market_preference_error', 'Preference load failure text'), f('market_retry', 'Retry text')], images: [] },
   tab_favs: { title: 'Tab · Favs', fields: [f('tab_favs', 'Tab label')], images: [] },
   tab_for_you: { title: 'Tab · For you', fields: [f('tab_for_you', 'Tab label')], images: [] },
   tab_flash: { title: 'Tab · Flash', fields: [f('tab_flash', 'Tab label')], images: [] },
@@ -90,7 +90,6 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   const [mode, setMode] = useState<'Manual editor' | 'Phone preview'>('Manual editor');
   const [selected, setSelected] = useState<string | null>(null);
   const [marketState, setMarketState] = useState<MarketCountryData | null>(null);
-  const [locationSpecimen, setLocationSpecimen] = useState<import('./MarketEntryNotice').MarketLocationState | null>(null);
   const [marketPersistence, setMarketPersistence] = useState<MarketPersistenceScenario | null>(null);
 
   const [catalogue, setCatalogue] = useState<MarketCountryData>({status:'loading'});
@@ -303,7 +302,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         <View style={{gap:6,marginTop:8}}><Txt size={10} mut>Homepage state simulation · no customer data or live offers. Populated layouts use decorative samples only.</Txt><View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}><OutlineBtn primary={!previewState} onPress={()=>setPreviewState(undefined)}>Actual state</OutlineBtn>{HOME_VISUAL_STATES.map(state=><OutlineBtn key={state} primary={previewState===state} onPress={()=>setPreviewState(state)}>{state}</OutlineBtn>)}</View></View>
         <View style={{ alignItems: 'center', paddingVertical: 8 }}>
           <PhoneFrame>
-            <HomePagePreview previewState={previewState} onPreviewStateChange={setPreviewState} copy={draft} images={phoneImages} editMode={editOnPhone} previewMarketId={effectivePreview} previewCountryCode={markets.find(m=>m.marketId===effectivePreview)?.countryCode} onPreviewMarketChange={setPreviewMarket} selected={selected} onSelect={setSelected} />
+            <HomePagePreview previewState={previewState} onPreviewStateChange={setPreviewState} copy={draft} images={phoneImages} editMode={editOnPhone} previewMarketId={effectivePreview} onPreviewMarketChange={setPreviewMarket} selected={selected} onSelect={setSelected} />
           </PhoneFrame>
         </View>
       </Section>
@@ -343,10 +342,6 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
           <OutlineBtn onPress={() => setMarketPersistence('preference-error')}>Preference load failure</OutlineBtn>
           <OutlineBtn onPress={() => { setMarketState(null); switchMode('Phone preview'); }}>Live selection · tap pin</OutlineBtn>
         </View>
-        <View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}>
-          {(['idle','locating','denied','unavailable','unsupported','found'] as const).map(state=><OutlineBtn key={state} onPress={()=>setLocationSpecimen(state)}>{'Location · '+state}</OutlineBtn>)}
-        </View>
-        {locationSpecimen ? <MarketCountrySelector visible copy={draft} data={catalogue} selectedMarketId={markets[0]?.marketId} onCountryPress={()=>{}} onConfirm={()=>setLocationSpecimen(null)} onClose={()=>setLocationSpecimen(null)} onUseLocation={()=>setLocationSpecimen('found')} locationState={locationSpecimen} /> : null}
         {marketState ? <MarketCountrySelector visible copy={draft} data={marketState} onClose={() => setMarketState(null)} onConfirm={() => {}} /> : null}
         {marketPersistence ? <MarketPersistencePreview scenario={marketPersistence} copy={draft} onClose={() => setMarketPersistence(null)} /> : null}
       </Section>

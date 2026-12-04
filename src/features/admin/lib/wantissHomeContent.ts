@@ -17,13 +17,6 @@ export type HomeContent = { copy: HomeCopy; images: Record<string, string>; elig
 
 const base: HomeCopy = {
   teaser_market_ids: '', banner_market_ids: '', popup_market_ids: '',
-  market_use_location: "Use current country",
-  market_location_purpose: "Optional: use your location once to suggest a shopping country. You can also choose manually.",
-  market_locating: "Finding country…",
-  market_location_denied: "Location permission is off. Choose a country manually or enable location in device settings.",
-  market_location_unavailable: "Couldn't detect your country. Choose a country manually.",
-  market_location_unsupported: "Your current country is not listed. Choose a shopping country manually.",
-  market_location_found: "Country detected. Confirm to save your choice.",
   market_title: "Shopping country",
   market_loading: "Loading countries…",
   market_error: "Couldn't load countries.",

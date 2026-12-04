@@ -52,12 +52,11 @@ function Icon({ name, size = 24, color = INK }: { name: keyof typeof ICONS; size
 }
 
 /** Home screen drawn from published-style content. In edit mode every element is tappable and rotating text stays still. */
-export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMode = false, selected = null, onSelect, previewMarketId, onPreviewMarketChange, previewCountryCode, previewState, onPreviewStateChange }: {
+export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMode = false, selected = null, onSelect, previewMarketId, onPreviewMarketChange, previewState, onPreviewStateChange }: {
   copy?: HomeCopy;
   previewMarketId?: string;
   previewState?: HomeVisualState;
   onPreviewStateChange?: (state:HomeVisualState)=>void;
-  previewCountryCode?: string;
   onPreviewMarketChange?: (id: string) => void;
   images?: Record<string, string>;
   editMode?: boolean;
@@ -125,7 +124,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
 
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
-      <MarketEntryNotice visible={!editMode && marketEntryOpen} onClose={() => setMarketEntryOpen(false)} loginMarket={{status:'ready',scope:'editor-preview',confirmedMarketId:previewMarketId}} onMarketConfirmed={onPreviewMarketChange} onLocateCountry={async()=>previewCountryCode?{status:'found',countryCode:previewCountryCode}:{status:'unavailable'}} copy={copy} />
+      <MarketEntryNotice visible={!editMode && marketEntryOpen} onClose={() => setMarketEntryOpen(false)} loginMarket={{status:'ready',scope:'editor-preview',confirmedMarketId:previewMarketId}} onMarketConfirmed={onPreviewMarketChange} copy={copy} />
       <View style={{ height: 100, backgroundColor: PINK_BG, flexDirection: 'row', alignItems: 'flex-end' }}>
         <Pressable onPress={() => editMode ? onSelect?.("market_selector") : setMarketEntryOpen(true)} accessibilityRole="button" accessibilityLabel={copy.market_title} style={{ paddingLeft: 12, paddingBottom: 15, paddingRight: 8 }}><Icon name="pin" size={26} color={MAGENTA} /></Pressable>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ alignItems: 'flex-end', height: 100 }}>

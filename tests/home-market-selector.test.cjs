@@ -212,34 +212,13 @@ test('saving is visible and blocks confirmation, wheel, cancel and native back; 
   nodes(failed).find(x=>x.type==='Pressable'&&hasText(x,'Try again')).props.onPress();assert.equal(retries,1);
   assert.equal(nodes(failed).find(x=>x.type==='Pressable'&&hasText(x,'Confirm')).props.disabled,true);
 });
-test('optional location action and all permission states use editable copy without device APIs',()=>{
-  const data={status:'ready',countries:options}, calls=[];
-  const copy={market_use_location:'Use location override',market_location_purpose:'Optional purpose override',market_locating:'Locating override',market_location_denied:'Denied override',market_location_unavailable:'Unavailable override',market_location_unsupported:'Unsupported override',market_location_found:'Found override'};
-  const props={data,selectedMarketId:options[0].marketId,onCountryPress(){},onConfirm(){calls.push('confirm')},onUseLocation(){calls.push('location')},copy};
-  const button=(el,label)=>nodes(el).find(x=>x.type==='Pressable'&&hasText(x,label));
-  const idle=render(props);
-  assert.ok(hasText(idle,copy.market_location_purpose));
-  button(idle,copy.market_use_location).props.onPress();assert.deepEqual(calls,['location']);
-  const busy=render({...props,locationState:'locating'});
-  assert.equal(button(busy,copy.market_locating).props.disabled,true);
-  assert.equal(button(busy,'Confirm').props.disabled,true);
-  assert.equal(nodes(busy).find(x=>x.type==='ScrollView').props.scrollEnabled,false);
-  for(const state of ['denied','unavailable','unsupported','found']){
-    const el=render({...props,locationState:state});
-    assert.ok(hasText(el,copy['market_location_'+state]));
-    assert.equal(button(el,'Confirm').props.disabled,false);
-  }
-  assert.equal(button(render({...props,onUseLocation:undefined}),copy.market_use_location),undefined);
-  assert.equal(button(render({...props,data:{status:'error'}}),copy.market_use_location),undefined);
-});
-
-test('short windows reserve room for location controls and a save failure without changing the normal wheel',()=>{
+test('short windows keep the selector and save failure within the reduced panel',()=>{
  const original=rn.useWindowDimensions;
  try {
   rn.useWindowDimensions=()=>({height:390,width:844});
-  const el=render({data:{status:'ready',countries:options},selectedMarketId:'test-market-a',onCountryPress(){},onConfirm(){},onUseLocation(){},saveState:'error'});
-  const scroll=nodes(el).find(x=>x.type==='ScrollView');assert.equal(scroll.props.contentContainerStyle.paddingVertical,0);
-  assert.ok(nodes(el).some(n=>Array.isArray(n.props?.style)&&n.props.style.some(style=>style?.height===48)));
+  const el=render({data:{status:'ready',countries:options},selectedMarketId:'test-market-a',onCountryPress(){},onConfirm(){},saveState:'error'});
+  const scroll=nodes(el).find(x=>x.type==='ScrollView');assert.equal(scroll.props.contentContainerStyle.paddingVertical,48);
+  assert.ok(nodes(el).some(n=>Array.isArray(n.props?.style)&&n.props.style.some(style=>style?.height===144)));
   assert.ok(hasText(el,"Couldn't confirm your saved country. Please try again."));
  } finally {rn.useWindowDimensions=original;}
 });
