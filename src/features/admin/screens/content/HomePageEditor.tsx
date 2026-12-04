@@ -100,6 +100,11 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   const scopesValid = Object.keys(HOME_MARKET_GROUPS).every(group =>
     !draft[group+'_market_ids'] || (parseHomeMarketIds(draft[group+'_market_ids']).length > 0 &&
       parseHomeMarketIds(draft[group+'_market_ids']).every(id => allowedMarketIds.has(id))));
+  const targetedCopyReady = Object.keys(HOME_MARKET_GROUPS).every(group => {
+    const ids = parseHomeMarketIds(draft[group+'_market_ids']);
+    return !ids.length || (group === 'popup' && draft.popup_enabled === 'false') ||
+      homeMarketEligibility(draft, ids[0])[group as keyof typeof HOME_MARKET_GROUPS];
+  });
   const manual = mode === 'Manual editor';
   const editOnPhone = manual && canEdit;
   const dirty = JSON.stringify(draft) !== baseline;
@@ -218,7 +223,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   };
 
   const publish = async () => {
-    if (!row || row.status !== 'draft' || !canPublish || busy || dirty || pendingFields.length || catalogue.status !== 'ready' || !scopesValid) return;
+    if (!row || row.status !== 'draft' || !canPublish || busy || dirty || pendingFields.length || catalogue.status !== 'ready' || !scopesValid || !targetedCopyReady) return;
     setBusy('publish'); setError(''); setNotice('');
     try {
       await publishCmsVersion(row.id);
@@ -293,7 +298,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         {!manual ? <View style={{gap:5,marginTop:8}}><Txt size={10} mut>Preview shopping country (no customer preference write)</Txt><View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}><OutlineBtn primary={!effectivePreview} onPress={()=>setPreviewMarket(undefined)}>No effective market</OutlineBtn>{markets.map(m=><OutlineBtn key={m.marketId} primary={effectivePreview===m.marketId} onPress={()=>setPreviewMarket(m.marketId)}>{m.displayName}</OutlineBtn>)}</View></View> : null}
         <View style={{ alignItems: 'center', paddingVertical: 8 }}>
           <PhoneFrame>
-            <HomePagePreview copy={draft} images={phoneImages} editMode={editOnPhone} previewMarketId={effectivePreview} selected={selected} onSelect={setSelected} />
+            <HomePagePreview copy={draft} images={phoneImages} editMode={editOnPhone} previewMarketId={effectivePreview} onPreviewMarketChange={setPreviewMarket} selected={selected} onSelect={setSelected} />
           </PhoneFrame>
         </View>
       </Section>
@@ -359,8 +364,9 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
           <OutlineBtn onPress={() => { void load(); }} disabled={loading || !!busy}>Reload</OutlineBtn>
           <OutlineBtn primary onPress={() => { void save(); }} disabled={!canEdit || !!busy || loading || catalogue.status !== 'ready' || !scopesValid || (!dirty && !!row)}>{busy === 'save' ? 'Saving…' : 'Save private draft'}</OutlineBtn>
-          <OutlineBtn onPress={() => { void publish(); }} disabled={!row || row.status !== 'draft' || !canPublish || !!busy || loading || dirty || pendingFields.length > 0 || catalogue.status !== 'ready' || !scopesValid}>{busy === 'publish' ? 'Publishing…' : 'Publish page'}</OutlineBtn>
+          <OutlineBtn onPress={() => { void publish(); }} disabled={!row || row.status !== 'draft' || !canPublish || !!busy || loading || dirty || pendingFields.length > 0 || catalogue.status !== 'ready' || !scopesValid || !targetedCopyReady}>{busy === 'publish' ? 'Publishing…' : 'Publish page'}</OutlineBtn>
         </View>
+        {!targetedCopyReady ? <Txt size={10} color={c.or}>Replace the sample promotional amounts, captions and messages before publishing targeted placements. Untargeted placements stay hidden.</Txt> : null}
         {dirty ? <Txt size={10} color={c.or} style={{ marginTop: 7 }}>You have unsaved edits. Save a draft before publishing.</Txt> : null}
         {pendingFields.length ? <Txt size={10} color={c.or} style={{ marginTop: 7 }}>Publish the uploaded image{pendingFields.length > 1 ? 's' : ''} before publishing the page.</Txt> : null}
       </Section>

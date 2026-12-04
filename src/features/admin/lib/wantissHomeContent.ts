@@ -108,7 +108,8 @@ export function homeMarketEligibility(payload: unknown, marketId?: string): Reco
   const raw = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload as Record<string, unknown> : {};
   const eligible = (group: HomeMarketGroup) => !!marketId && MARKET_UUID.test(marketId) &&
     parseHomeMarketIds(raw[group + '_market_ids']).includes(marketId.toLowerCase()) &&
-    HOME_MARKET_GROUPS[group].every(key => typeof raw[key] === 'string' && (raw[key] as string).trim().length > 0) &&
+    HOME_MARKET_GROUPS[group].every(key => typeof raw[key] === 'string' && (raw[key] as string).trim().length > 0 &&
+      (!(/_caption_|^notice_|^popup_message_|^voucher_amount$/.test(key)) || (raw[key] as string).trim() !== DEFAULT_HOME_COPY[key])) &&
     (group !== 'popup' || raw.popup_enabled === 'true');
   return { teaser: eligible('teaser'), banner: eligible('banner'), popup: eligible('popup') };
 }
