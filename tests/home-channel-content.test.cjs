@@ -74,5 +74,26 @@ test('2.5 actual hook invalidates visible state before cleanup, reads only selec
  f.reads[7].reject({code:'FORBIDDEN',requestId:'revoked',retryable:false});await tick();
  assert.equal(render('flash').status,'unavailable');commit();
  assert.equal(render('forYou').status,'initialLoading');commit();assert.equal(f.reads.length,9);
- effects.forEach(x=>x?.cleanup?.());assert.equal(f.reads[8].signal.aborted,true);assert.equal(timers.size,0);assert.equal(appListener,undefined);
+ f.reads[8].resolve(currentResponse(f.reads[8].req,'refreshable'));await tick();
+ let ctl=control('forYou');commit();assert.equal(ctl.resource.status,'ready');assert.equal(typeof ctl.refresh,'function');
+ ctl.refresh();ctl.refresh();assert.equal(render('forYou').status,'refreshing');commit();assert.equal(f.reads.length,10);
+ f.reads[9].reject({code:'RATE_LIMITED',requestId:'limited',retryable:true,retryAfterSeconds:3});await tick();
+ ctl=control('forYou');commit();assert.equal(ctl.resource.status,'errorWithData');assert.equal(ctl.retryBlocked,true);assert.equal(ctl.resource.page.entries[0].entryId,'refreshable');
+ ctl.retry();commit();assert.equal(f.reads.length,10);
+ // Switching away and back must not circumvent the current channel's server cooldown.
+ assert.equal(render('flash').status,'initialLoading');commit();assert.equal(f.reads.length,11);
+ render('forYou');commit();assert.equal(f.reads[10].signal.aborted,true);assert.equal(f.reads.length,11);
+ ctl=control('forYou');commit();assert.equal(ctl.resource.status,'errorEmpty');assert.equal(ctl.retryBlocked,true);
+ advance(3001);ctl=control('forYou');commit();assert.equal(ctl.retryBlocked,false);ctl.retry();ctl.retry();
+ assert.equal(render('forYou').status,'initialLoading');commit();assert.equal(f.reads.length,12);
+ f.reads[11].resolve(currentResponse(f.reads[11].req,'after-retry'));await tick();
+ ctl=control('forYou');commit();assert.equal(ctl.resource.status,'ready');ctl.refresh();render('forYou');commit();assert.equal(f.reads.length,13);
+ f.reads[12].reject({code:'TEMPORARY_FAILURE',requestId:'typed',retryable:true});await tick();ctl=control('forYou');commit();assert.equal(ctl.resource.status,'errorWithData');
+ advance(30001);ctl=control('forYou');commit();assert.equal(ctl.resource.status,'errorEmpty');assert.equal('page' in ctl.resource,false);assert.equal(f.reads.length,13);
+ ctl.retry();render('forYou');commit();assert.equal(f.reads.length,14);
+ f.reads[13].resolve(currentResponse(f.reads[13].req,'allowed'));await tick();ctl=control('forYou');commit();ctl.refresh();render('forYou');commit();assert.equal(f.reads.length,15);
+ f.reads[14].reject({code:'AUTH_REQUIRED',requestId:'signed-out',retryable:false});await tick();
+ ctl=control('forYou');commit();assert.equal(ctl.resource.status,'unavailable');assert.equal('page' in ctl.resource,false);assert.equal(ctl.retry,undefined);
+ const old=ctl;assert.equal(render('live').status,'initialLoading');commit();assert.equal(f.reads.length,16);
+ old.retry?.();effects.forEach(x=>x?.cleanup?.());assert.equal(f.reads[15].signal.aborted,true);assert.equal(timers.size,0);assert.equal(appListener,undefined);
 });

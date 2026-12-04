@@ -9,6 +9,7 @@ import { canRefreshChannel, canRetryChannel, canRetainOnFailure, isChannelSecuri
 type Entry=ChannelCacheEntry<ChannelEntryIdentity>;
 type Plan=ChannelReadPlan<ChannelEntryIdentity>;
 type Resource=ChannelResource<ChannelEntryIdentity>;
+type Failure=Extract<Resource,{status:'errorEmpty'|'unavailable'}>;
 type Snapshot={plan:Plan;revision:number;resource:Resource;entry?:Entry;retryAt?:number};
 export type ChannelContentController={resource:Resource;retry?:()=>void;refresh?:()=>void;retryBlocked:boolean};
 
@@ -24,7 +25,8 @@ export function useChannelContent(channel:HomeChannelId,context:ChannelReadConte
   },[]);
   const enabled=!offline&&lifecycle.active;
   const cache=useMemo(()=>createChannelCache<ChannelEntryIdentity>(),[scope,marketId,contextRevision,enabled,lifecycle.epoch,sources]);
-  useEffect(()=>()=>cache.clear(),[cache]);
+  const delays=useMemo(()=>new Map<HomeChannelId,{resource:Failure;retryAt:number}>(),[cache]);
+  useEffect(()=>()=>{cache.clear();delays.clear();},[cache,delays]);
   const source=Object.prototype.hasOwnProperty.call(sources,channel)?sources[channel]:undefined;
   const plan=useMemo(()=>enabled?planChannelRead(channel,{scope,marketId,contextRevision},source?{[channel]:source}:NO_CHANNEL_SOURCES):null,[channel,scope,marketId,contextRevision,source,enabled,lifecycle.epoch,cache]);
   const [revision,setRevision]=useState(0);
@@ -43,15 +45,18 @@ export function useChannelContent(channel:HomeChannelId,context:ChannelReadConte
       clearTimers();
       setSnapshot({plan,revision,resource,entry,retryAt});
       if(entry)expiry=setTimeout(()=>{
-        if(resource.status==='refreshing'||resource.status==='errorWithData')wake(v=>v+1);
+        if(resource.status==='refreshing'||resource.status==='errorWithData')setSnapshot(previous=>previous?.plan===plan&&previous.revision===revision&&previous.resource===resource?{plan,revision,resource:resource.status==='errorWithData'?{channel,contextRevision:plan.request.contextRevision,status:'errorEmpty',error:resource.error}:initialChannelResource(channel,plan),retryAt}:previous);
         else setRevision(v=>v+1);
       },Math.max(1,Math.ceil(channelRemaining(entry))));
       if(retryAt!==undefined&&retryAt>channelClock().mono)cooldown=setTimeout(()=>wake(v=>v+1),Math.ceil(retryAt-channelClock().mono));
     };
+    const delay=delays.get(channel);
+    if(delay&&channelClock().mono<delay.retryAt){publish(delay.resource,undefined,delay.retryAt);return clearTimers;}
+    delays.delete(channel);
     const cached=command?undefined:cache.get(plan);
     if(cached){publish(cached.resource,cached);return clearTimers;}
     if(command)cache.drop(plan);
-    const retained=retainChannelPage(command?.entry);
+    const retained=retainChannelPage(command?.entry,channelClock());
     const started=channelClock();
     const dispose=startChannelRead(plan,resource=>{
       if(resource.status==='initialLoading'&&retained){
@@ -61,7 +66,8 @@ export function useChannelContent(channel:HomeChannelId,context:ChannelReadConte
         cache.drop(plan);
         if(isChannelSecurityFailure(resource.error))cache.clear();
         const retryAt=channelClock().mono+retryDelayMs(resource.error);
-        const keep=canRetainOnFailure(resource.error)?retainChannelPage(retained):undefined;
+        if(retryAt>channelClock().mono&& (resource.status==='errorEmpty'||resource.status==='unavailable'))delays.set(channel,{resource,retryAt});
+        const keep=canRetainOnFailure(resource.error)?retainChannelPage(retained,channelClock()):undefined;
         if(keep){publish({channel,contextRevision:plan.request.contextRevision,status:'errorWithData',page:keep.resource.page,error:resource.error},keep,retryAt);return;}
         publish(resource,undefined,retryAt);return;
       }
@@ -73,7 +79,7 @@ export function useChannelContent(channel:HomeChannelId,context:ChannelReadConte
       publish(resource);
     });
     return ()=>{dispose();clearTimers();};
-  },[plan,cache,revision]);
+  },[plan,cache,revision,delays]);
   const current=plan&&snapshot?.plan===plan&&snapshot.revision===revision?snapshot:null;
   let resource:Resource=initialChannelResource(channel,plan);
   let entry:Entry|undefined;
@@ -82,7 +88,7 @@ export function useChannelContent(channel:HomeChannelId,context:ChannelReadConte
     else if(current.resource.status==='errorWithData')resource={channel,contextRevision:plan!.request.contextRevision,status:'errorEmpty',error:current.resource.error};
   }else if(plan){
     const command=manual.current?.plan===plan&&manual.current.revision===revision?manual.current:null;
-    entry=command?retainChannelPage(command.entry):cache.peek(plan);
+    entry=command?retainChannelPage(command.entry,channelClock()):cache.peek(plan);
     if(entry)resource=command?{channel,contextRevision:plan.request.contextRevision,status:'refreshing',page:entry.resource.page}:entry.resource;
   }
   const retryable='error' in resource&&canRetryChannel(resource.error);
@@ -94,7 +100,7 @@ export function useChannelContent(channel:HomeChannelId,context:ChannelReadConte
   const requestAgain=()=>{
     if(!plan||committedAction.current!==token||retryBlocked||(!retryable&&!refreshable))return;
     committedAction.current=null;
-    manual.current={plan,revision:revision+1,entry:retainChannelPage(entry)};
+    manual.current={plan,revision:revision+1,entry:retainChannelPage(entry,channelClock())};
     setRevision(v=>v+1);
   };
   return {resource,retry:retryable?requestAgain:undefined,refresh:refreshable?requestAgain:undefined,retryBlocked};

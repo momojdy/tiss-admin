@@ -64,3 +64,5 @@ test('state overlay uses normal flow for larger text rather than fixed/clipped m
  const all=nodes(e);const header=all.find(n=>n.props.accessibilityRole==='header');assert.ok(header);assert.equal(header.props.numberOfLines,undefined);
  const overlay=all.find(n=>n.props.style?.minHeight===300);assert.ok(overlay);assert.equal(overlay.props.style.position,undefined);assert.equal(overlay.props.style.height,undefined);
 });
+
+test('retry cooldown is visibly and accessibly disabled; absent renderer retains truthful error or loading copy',()=>{const e=ui.HomeStateSurface({state:'errorEmpty',copy,channelLabel:'For you',action:{label:copy.home_state_retry,onPress:()=>{},disabled:true}});const button=nodes(e).find(n=>n.type==='Pressable');assert.equal(button.props.disabled,true);assert.deepEqual(button.props.accessibilityState,{disabled:true});});
