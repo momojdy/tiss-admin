@@ -65,7 +65,8 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
 }) {
   const [channelSelection,setChannelSelection]=useState<HomeChannelSelection>({channel:DEFAULT_HOME_CHANNEL});
   const tab=channelSelection.channel;
-  const channelResource=useChannelContent(tab,{scope:editMode?'editor-edit':'editor-preview',marketId:previewMarketId});
+  const channelController=useChannelContent(tab,{scope:editMode?'editor-edit':'editor-preview',marketId:previewMarketId});
+  const channelResource=channelController.resource;
   const visualState=previewState??selectHomeVisualState(channelResource,{marketStatus:'ready',marketId:previewMarketId});
   const setTab=(id:unknown)=>setChannelSelection(previous=>selectHomeChannel(previous,undefined,id));
   const [marketEntryOpen, setMarketEntryOpen] = useState(false);
@@ -217,7 +218,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
           </View>
         </View> : <HomeNeutralBanner copy={copy}/>}
 
-        <HomeStateSurface state={visualState} copy={copy} channelLabel={h(homeChannelLabelKey(channelResource.channel))} action={!editMode&&previewState&&['errorEmpty','errorWithData','stale'].includes(visualState)?{label:h('home_state_retry'),onPress:()=>onPreviewStateChange?.('initialLoading')}:!editMode&&previewState&&['unavailable','permissionDenied'].includes(visualState)?{label:h('home_state_choose_market'),onPress:()=>setMarketEntryOpen(true)}:!editMode&&previewState&&visualState==='empty'&&tab!=='forYou'?{label:h('home_state_explore'),onPress:()=>{setTab('forYou');onPreviewStateChange?.('pending')}}:undefined}>
+        <HomeStateSurface state={visualState} copy={copy} channelLabel={h(homeChannelLabelKey(channelResource.channel))} action={!editMode&&previewState&&['errorEmpty','errorWithData','stale','partial'].includes(visualState)?{label:h('home_state_retry'),onPress:()=>onPreviewStateChange?.(['errorWithData','partial'].includes(visualState)?'refreshing':'initialLoading')}:!editMode&&previewState&&['unavailable','permissionDenied'].includes(visualState)?{label:h('home_state_choose_market'),onPress:()=>setMarketEntryOpen(true)}:!editMode&&previewState&&visualState==='empty'&&tab!=='forYou'?{label:h('home_state_explore'),onPress:()=>{setTab('forYou');onPreviewStateChange?.('pending')}}:undefined}>
           {previewState&&canShowHomeResults(visualState)?<View style={{paddingHorizontal:8,flexDirection:'row',gap:12}}>{['#FCEFD9','#F6E4E8'].map(color=><View key={color} style={{flex:1,borderRadius:12,height:190,backgroundColor:color}} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none"/>)}</View>:undefined}
         </HomeStateSurface>
       </HomeChannelScrollView>

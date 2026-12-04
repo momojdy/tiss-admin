@@ -4,16 +4,16 @@ import { HOME_DECORATION_COLUMNS, HOME_STATE_DEFAULTS, canShowHomeResults, state
 const ink='rgba(0,0,0,0.87)',accent='#BF008E';
 const hidden={accessible:false,accessibilityElementsHidden:true,importantForAccessibility:'no-hide-descendants' as const,pointerEvents:'none' as const};
 const label=(copy:Record<string,string>,key:string)=>copy[key]||HOME_STATE_DEFAULTS[key]||'';
-type Action={label:string;onPress:()=>void};
+type Action={label:string;onPress:()=>void;disabled?:boolean};
 
 /** Shared real screen / isolated editor preview. The mosaic is decorative art, never listing data. */
 export function HomeStateSurface({state,copy,channelLabel,children,action}:{state:HomeVisualState;copy:Record<string,string>;channelLabel:string;children?:ReactNode;action?:Action}){
   // An entry renderer must supply verified content. Never use an empty children prop as success.
   const visible=canShowHomeResults(state)&&children!=null;
-  const effective=visible?state:canShowHomeResults(state)?'pending':state;
+  const effective=visible?state:state==='ready'?'pending':state==='errorWithData'?'errorEmpty':state==='refreshing'||state==='loadingMore'?'initialLoading':state;
   const keys=stateCopyKeys(effective);
   const busy=effective==='initialLoading'||effective==='refreshing'||effective==='loadingMore';
-  const button=action?<Pressable accessibilityRole="button" onPress={action.onPress} style={{minHeight:44,paddingHorizontal:18,paddingVertical:10,backgroundColor:accent,borderRadius:12,justifyContent:'center',alignItems:'center',marginTop:12}}><Text style={{color:'#fff',fontSize:13,fontWeight:'600',textAlign:'center'}}>{action.label}</Text></Pressable>:null;
+  const button=action?<Pressable accessibilityRole="button" accessibilityState={{disabled:!!action.disabled}} disabled={action.disabled} onPress={action.onPress} style={{minHeight:44,paddingHorizontal:18,paddingVertical:10,backgroundColor:accent,opacity:action.disabled?0.5:1,borderRadius:12,justifyContent:'center',alignItems:'center',marginTop:12}}><Text style={{color:'#fff',fontSize:13,fontWeight:'600',textAlign:'center'}}>{action.label}</Text></Pressable>:null;
   if(visible)return <View style={{paddingTop:8}}>{effective!=='ready'&&effective!=='loadingMore'?<View accessibilityLiveRegion="polite" style={{padding:12,flexDirection:'row',alignItems:'center',gap:8}}>{busy?<ActivityIndicator color={accent}/>:null}<Text style={{flex:1,color:ink,fontSize:12}}>{keys.message?label(copy,keys.message):''}</Text>{button}</View>:null}{children}{effective==='loadingMore'?<View accessibilityLiveRegion="polite" style={{padding:16,alignItems:'center',gap:8}}><ActivityIndicator color={accent}/><Text style={{color:ink,fontSize:12}}>{label(copy,'home_state_more_message')}</Text><View {...hidden} style={{flexDirection:'row',gap:12,width:'100%'}}><View style={{flex:1,height:110,borderRadius:12,backgroundColor:'#FCEFD9'}}/><View style={{flex:1,height:110,borderRadius:12,backgroundColor:'#F6E4E8'}}/></View></View>:null}</View>;
   return <View style={{paddingHorizontal:8,paddingTop:8,paddingBottom:8,minHeight:716,overflow:'hidden'}}>
     <View {...hidden} style={{position:'absolute',left:8,right:8,top:8,flexDirection:'row',gap:12,opacity:busy?0.65:0.8}}>

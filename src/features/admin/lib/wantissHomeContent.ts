@@ -37,7 +37,7 @@ const base: HomeCopy = {
   home_state_empty_message: "There are no results in this channel right now. Explore another channel.",
   home_state_error_message: "We couldn’t load this content. Try again when you’re ready.",
   home_state_offline_message: "Reconnect to the internet to continue exploring.",
-  home_state_unavailable_message: "This content is not available for your shopping country right now.",
+  home_state_unavailable_message: "This content is not available right now.",
   home_state_permission_message: "You can explore by choosing your shopping country manually.",
   home_state_refreshing_message: "Updating your results…",
   home_state_more_message: "Loading more…",

@@ -40,7 +40,8 @@ test('every one of fourteen designs renders editable state copy; only authorized
   assert.equal(all.filter(n=>n.type==='Pressable').length,0);
  }
  for(const name of ['ready','refreshing','loadingMore','partial','errorWithData']){
-  const e=ui.HomeStateSurface({state:name,copy,channelLabel:'For you'});assert.ok(strings(e).includes(copy.channel_content_pending));
+  const e=ui.HomeStateSurface({state:name,copy,channelLabel:'For you'});const expected={ready:'channel_content_pending',refreshing:'home_state_loading_message',loadingMore:'home_state_loading_message',partial:'home_state_partial_message',errorWithData:'home_state_error_message'};
+  assert.ok(strings(e).includes(copy[expected[name]]));
  }
 });
 test('recovery controls exist only when a callback is supplied, and invoke the intended action',()=>{

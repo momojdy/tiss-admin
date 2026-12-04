@@ -25,13 +25,16 @@ test('2.5 actual hook invalidates visible state before cleanup, reads only selec
  const react={
   useMemo(fn,deps){const i=index++;if(!slots[i]||!equal(slots[i].deps,deps))slots[i]={deps,value:fn()};return slots[i].value;},
   useState(initial){const i=index++;if(!slots[i])slots[i]={value:typeof initial==='function'?initial():initial};return [slots[i].value,next=>{slots[i].value=typeof next==='function'?next(slots[i].value):next;}];},
-  useEffect(fn,deps){const i=index++;if(!equal(effects[i]?.deps,deps))queued.push(()=>{effects[i]?.cleanup?.();effects[i]={deps,cleanup:fn()};});}
+  useRef(v){const i=index++;if(!slots[i])slots[i]={current:v};return slots[i];},
+  useLayoutEffect(fn,deps){react.useEffect(fn,deps);},
+  useEffect(fn,deps){const i=index++;if(!deps||!equal(effects[i]?.deps,deps))queued.push(()=>{effects[i]?.cleanup?.();effects[i]={deps,cleanup:fn()};});}
  };
  const m={exports:{}},file='useChannelContent.ts';
  const code=ts.transpileModule(fs.readFileSync(path.join(base,file),'utf8'),{fileName:file,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  new Function('require','module','exports','setTimeout','clearTimeout',code)(name=>name==='./homeChannelCache'?testCache:name==='react'?react:name==='react-native'?{AppState:{currentState:'active',addEventListener:(_event,fn)=>{appListener=fn;return {remove(){appListener=undefined}}}}}:load(name.replace(/^\.\//,'')),m,m.exports,schedule,cancel);
  const {useChannelContent}=m.exports;
- const render=(id,context=ctx,sources=f.sources)=>{index=0;return useChannelContent(id,context,sources);};
+ const control=(id,context=ctx,sources=f.sources)=>{index=0;return useChannelContent(id,context,sources);};
+ const render=(...args)=>control(...args).resource;
  const commit=()=>{const next=queued;queued=[];next.forEach(fn=>fn());};
  assert.equal(render('forYou').status,'initialLoading');commit();
  assert.equal(f.reads.length,1);

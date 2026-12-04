@@ -38,7 +38,7 @@ export function startChannelRead<E extends ChannelEntryIdentity>(plan:ChannelRea
     const unavailable=['AUTH_REQUIRED','FORBIDDEN','MARKET_UNAVAILABLE','CONTEXT_CHANGED','UNAVAILABLE','UPGRADE_REQUIRED'].includes(error.code);
     finish({...identity,status:unavailable?'unavailable':'errorEmpty',error});
   };
-  timer=setTimeout(()=>{if(!active)return;controller.abort();failure(localFailure(true));},timeoutMs);
+  timer=setTimeout(()=>{if(!active)return;controller.abort();failure({...localFailure(true),requestId:'client-channel-timeout'});},timeoutMs);
   publish({...identity,status:'initialLoading'});
   void (async()=>{
     try{

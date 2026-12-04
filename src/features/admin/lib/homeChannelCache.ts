@@ -45,6 +45,7 @@ export function createChannelCache<E extends ChannelEntryIdentity>(){
       while(pages.size>CHANNEL_CACHE_MAX_PAGES){const oldest=pages.keys().next();if(oldest.done)break;pages.delete(oldest.value);}
       return true;
     },
+    drop(plan:ChannelReadPlan<E>){pages.delete(key(plan));},
     clear(){pages.clear();},
     get size(){return pages.size;},
   };
