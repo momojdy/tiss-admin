@@ -1,0 +1,43 @@
+// Exercise actual compiled admin catalogue client; no real mutation in CI.
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
+const root=path.resolve(__dirname,'..'),base=path.join(root,'src/features/admin/screens/content/');
+function load(file,req){
+  const m={exports:{}};const out=ts.transpileModule(fs.readFileSync(path.join(base,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  new Function('require','module','exports',out)(req,m,m.exports);return m.exports;
+}
+const reference=load('MarketCountryReference.ts',()=>{throw Error('Unexpected import')});
+const {marketReferenceMatches,validMarketAddition,addShoppingMarket}=load('MarketAdminCatalogue.ts',name=>{assert.equal(name,'./MarketCountryReference');return reference});
+test('reference is searchable and excludes listed countries, not a market list',()=>{
+  assert.equal(reference.COUNTRIES.length,248);
+  assert.equal(marketReferenceMatches('',[]).length,0);
+  assert.ok(marketReferenceMatches('France',[]).some(x=>x.code==='FR'));
+  assert.ok(!marketReferenceMatches('France',['FR']).some(x=>x.code==='FR'));
+  assert.ok(!validMarketAddition('HT','Haïti',['HT']));
+  for(const [code,label] of [['ZZ','X'],['FR',' '],['FR','x'.repeat(101)],['FR','a\nb']])assert.equal(validMarketAddition(code,label,[]),false);
+  assert.equal(validMarketAddition('FR','France',[]),true);
+});
+test('add uses only guarded RPC, validated code/name, and confirmed UUID response',async()=>{
+  const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',calls=[];
+  const client={rpc:async(name,args)=>{calls.push([name,args]);return {data:id,error:null}}};
+  assert.equal(await addShoppingMarket(client,'FR',' France '),id);
+  assert.deepEqual(calls,[['wantiss_admin_add_shopping_market',{p_country_code:'FR',p_display_name:'France'}]]);
+  await assert.rejects(addShoppingMarket(client,'ZZ','X'));assert.equal(calls.length,1);
+  for(const [code,match] of [['42501',/Super Admin/],['23505',/already exists/],['22023',/rejected/],['other',/Reload/]])await assert.rejects(addShoppingMarket({rpc:async()=>({error:{code}})},'FR','France'),match);
+  await assert.rejects(addShoppingMarket({rpc:async()=>({data:null,error:null})},'FR','France'),/Reload/);
+});
+test('editor represents all shopping selector copy/states and explicit addition review',()=>{
+  const editor=fs.readFileSync(path.join(base,'HomePageEditor.tsx'),'utf8'),manager=fs.readFileSync(path.join(base,'ShoppingMarketManager.tsx'),'utf8');
+  for(const key of ['market_title','market_loading','market_error','market_unavailable','market_empty','market_cancel','market_close','market_confirm'])assert.ok(editor.includes("f('"+key+"'"));
+  for(const state of ["status:'loading'","status:'ready',countries:[]","status:'error'","status:'unavailable'","Live selection · tap pin"])assert.ok(editor.includes(state));
+  assert.ok(editor.includes('<ShoppingMarketManager canPublish={canPublish}'));
+  assert.ok(manager.includes("session.role === 'super_admin'"));
+  assert.ok(manager.includes('!valid || !review || locked.current'));
+  assert.ok(manager.includes('Add to live catalogue'));
+  assert.ok(manager.includes('country.marketId === expectedId.current'));
+  const migration=fs.readFileSync(path.join(root,'supabase/migrations/20261204190104_wantiss_admin_add_shopping_market.sql'),'utf8');
+  assert.match(migration,/security invoker set search_path = ''/i);
+  assert.match(migration,/s\.role='super_admin'/);
+  assert.match(migration,/lock table public\.wantiss_shopping_markets in share row exclusive mode/);
+  assert.match(migration,/shopping_market_added/);
+  assert.match(migration,/revoke all on function public\.wantiss_admin_add_shopping_market\(text,text\) from public,anon,authenticated,service_role/);
+});

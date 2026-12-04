@@ -29,6 +29,8 @@ test('catalogue adapter, paired wrapper and migration are synchronized',()=>{
   assert.equal(read('src/features/admin/screens/content/MarketWheel.ts'),consumer('src/screens/Main/home/MarketWheel.ts'));
   assert.equal(read('src/features/admin/screens/content/ConnectedMarketEntry.tsx').replace('../../lib/supabase','../../../lib/supabase'),consumer('src/screens/Main/home/ConnectedMarketEntry.tsx'));
   assert.equal(read('supabase/migrations/20261204182451_wantiss_shopping_market_catalogue.sql'),consumer('supabase/migrations/20261204182451_wantiss_shopping_market_catalogue.sql'));
+  assert.equal(read('supabase/migrations/20261204190104_wantiss_admin_add_shopping_market.sql'),consumer('supabase/migrations/20261204190104_wantiss_admin_add_shopping_market.sql'));
+  assert.equal(read('src/features/admin/screens/content/MarketCountryReference.ts'),consumer('src/data/countries.ts'));
   const preview=read('src/features/admin/screens/content/HomePagePreview.tsx');
   assert.ok(preview.includes("import { ConnectedMarketEntry as MarketEntryNotice } from './ConnectedMarketEntry'"));
   assert.ok(preview.includes('visible={!editMode && marketEntryOpen}'));
