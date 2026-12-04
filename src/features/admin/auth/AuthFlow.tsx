@@ -1,15 +1,14 @@
-import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, View, Linking } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Linking } from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
 import { Pill } from '../ui/Controls';
 import { Txt } from '../ui/Txt';
 import { AuthField, BigBadge, LinkText, NoticeBox, PasswordChecklist, PrimaryButton, SecondaryButton } from './AuthFields';
 import { AppIcon } from '../ui/AppIcon';
 import { emailOk, passwordError } from './authLogic';
-import { supabase } from '../lib/supabase';
+import { supabase, consumeAuthLink as verifyAuthLink, getPendingAuthLink } from '../lib/supabase';
 import { session, setServerGrants } from '../state/access';
 import { bump } from '../state/db';
 import { hydrateAdminState } from '../lib/hydrateAdminState';
@@ -30,6 +29,7 @@ export function AuthFlow({ notice, noticeBad, onDone }: Props) {
   const [noticeText, setNoticeText] = useState(notice || '');
   const [bad, setBad] = useState(!!noticeBad);
   const [busy, setBusy] = useState(false);
+  const requestLock = useRef(false);
 
   const message = (text: string, isBad = false) => { setNoticeText(text); setBad(isBad); };
 
@@ -38,28 +38,19 @@ export function AuthFlow({ notice, noticeBad, onDone }: Props) {
     const consumeAuthLink = async (rawUrl: string | null | undefined) => {
       if (!rawUrl || !active) return;
       try {
-        const parsed = new URL(rawUrl);
-        const query = parsed.searchParams;
-        const hash = new URLSearchParams(parsed.hash.replace(/^#/, ''));
-        const type = query.get('type') || hash.get('type') || '';
-        const tokenHash = query.get('token_hash');
-        if (tokenHash && (type === 'invite' || type === 'recovery' || type === 'signup' || type === 'email')) {
-          const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: type as 'invite' | 'recovery' | 'signup' | 'email' });
-          if (error) throw error;
-        }
-        if (!active) return;
-        if (type === 'invite' || parsed.pathname.includes('accept-invite')) {
-          setView('invite');
-          message(INVITATION_VERIFIED_MESSAGE);
-        } else if (type === 'recovery' || parsed.pathname.includes('reset-password')) {
-          setView('reset');
-          message('Choose a new password from your verified reset link.');
-        }
+        const kind = await verifyAuthLink(rawUrl);
+        if (!active || !kind) return;
+        setView(kind === 'invite' ? 'invite' : 'reset');
+        message(kind === 'invite' ? INVITATION_VERIFIED_MESSAGE : 'Choose a new password from your verified reset link.');
       } catch {
         if (active) message('This verification link is invalid or expired. Request a new email.', true);
       }
     };
-    void Linking.getInitialURL().then(consumeAuthLink);
+    void getPendingAuthLink().then(kind => {
+      if (!active || !kind) return;
+      setView(kind === 'invite' ? 'invite' : 'reset');
+      message(kind === 'invite' ? INVITATION_VERIFIED_MESSAGE : 'Choose a new password from your verified reset link.');
+    }).catch(() => { if (active) message('This verification link is invalid or expired. Request a new email.', true); });
     void supabase.auth.getSession().then(async ({ data }) => {
       const user = data.session?.user;
       if (!active || !user?.email_confirmed_at) return;
@@ -77,12 +68,17 @@ export function AuthFlow({ notice, noticeBad, onDone }: Props) {
     return () => { active = false; linkSubscription.remove(); listener.subscription.unsubscribe(); };
   }, []);
   const signIn = async () => {
+    if (requestLock.current) return;
     const e = email.trim().toLowerCase();
     if (!emailOk(e) || !password) return message('Enter your work email and password.', true);
+    requestLock.current = true;
     setBusy(true);
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email: e, password });
-      if (error || !data.user || !data.session) throw new Error('Email or password is incorrect.');
+      if (error?.code === 'invalid_credentials') throw new Error('Email or password is incorrect.');
+      if (error?.status === 429) throw new Error('Too many attempts. Please wait before signing in again.');
+      if (error) throw new Error(error.message);
+      if (!data.user || !data.session) throw new Error('Email or password is incorrect.');
       if (!data.user.email_confirmed_at) {
         await supabase.auth.signOut();
         throw new Error('Verify your work email using the confirmation link before signing in.');
@@ -111,6 +107,10 @@ export function AuthFlow({ notice, noticeBad, onDone }: Props) {
         message(INVITATION_VERIFIED_MESSAGE);
         return;
       }
+      const { data: grants, error: grantError } = await supabase.from('wantiss_admin_permission_grants').select('permission_key,access_level,expires_at,revoked_at').eq('staff_user_id', data.user.id);
+      if (grantError) throw new Error('Staff permissions could not be verified. Try again later.');
+      const { data: current } = await supabase.auth.getSession();
+      if (current.session?.user.id !== data.user.id) throw new Error('Your session changed. Please sign in again.');
       session.who = staff.display_name;
       session.view = staff.display_name;
       session.last = Date.now();
@@ -119,34 +119,37 @@ export function AuthFlow({ notice, noticeBad, onDone }: Props) {
       session.avatarUrl = typeof data.user.user_metadata?.avatar_url === 'string' ? data.user.user_metadata.avatar_url : null;
       session.role = staff.role;
       session.status = staff.status;
-      const { data: grants } = await supabase.from('wantiss_admin_permission_grants').select('permission_key,access_level,expires_at,revoked_at').eq('staff_user_id', data.user.id);
       setServerGrants(grants || []);
       await hydrateAdminState();
       bump();
       onDone();
     } catch (err) {
       message(err instanceof Error ? err.message : 'Unable to sign in. Try again.', true);
-    } finally { setBusy(false); }
+    } finally { requestLock.current = false; setBusy(false); }
   };
   const sendReset = async () => {
+    if (requestLock.current) return;
     const e = email.trim().toLowerCase();
     if (!emailOk(e)) return message('Enter a valid work email.', true);
+    requestLock.current = true;
     setBusy(true);
     try {
       // Recovery uses the email OTP code so it works in Expo Go without app deep-link handling.
-      const { error } = await supabase.auth.resetPasswordForEmail(e);
+      const { error } = await supabase.auth.resetPasswordForEmail(e, { redirectTo: 'wantiss-admin://reset-password' });
       if (error) throw error;
       setView('sent');
       message('If this address belongs to a staff account, a password-reset email will arrive shortly.');
     } catch {
       message('We could not request a reset email. Please try again later.', true);
-    } finally { setBusy(false); }
+    } finally { requestLock.current = false; setBusy(false); }
   };
   const verifyResetCode = async () => {
+    if (requestLock.current) return;
     const e = email.trim().toLowerCase();
     const token = resetCode.trim();
     if (!emailOk(e)) return message('Enter the email address that received the code.', true);
     if (!/^\d{6}$/.test(token)) return message('Enter the 6-digit code from your reset email.', true);
+    requestLock.current = true;
     setBusy(true);
     try {
       const { error } = await supabase.auth.verifyOtp({ email: e, token, type: 'recovery' });
@@ -157,13 +160,15 @@ export function AuthFlow({ notice, noticeBad, onDone }: Props) {
       message('Code verified. Choose a new password.');
     } catch {
       message('That code is invalid or expired. Request a new reset email and try again.', true);
-    } finally { setBusy(false); }
+    } finally { requestLock.current = false; setBusy(false); }
   };
 
   const savePassword = async () => {
+    if (requestLock.current) return;
     const problem = passwordError(password, email);
     if (problem) return message(problem, true);
     if (password !== confirm) return message('Passwords do not match.', true);
+    requestLock.current = true;
     setBusy(true);
     try {
       const acceptingInvite = view === 'invite';
@@ -179,7 +184,7 @@ export function AuthFlow({ notice, noticeBad, onDone }: Props) {
       message(acceptingInvite ? 'Invitation accepted. Sign in with your new password.' : 'Password updated. Sign in with your new password.');
     } catch {
       message('The reset link is invalid or expired. Request a new password-reset email.', true);
-    } finally { setBusy(false); }
+    } finally { requestLock.current = false; setBusy(false); }
   };
 
   return (
@@ -239,6 +244,7 @@ export function AuthFlow({ notice, noticeBad, onDone }: Props) {
             </>}
             {view === 'reset' && <>
               <Txt size={22.1} lh={1.08}>{'Choose a new\npassword'}</Txt>
+              {noticeText ? <NoticeBox bad={bad}>{noticeText}</NoticeBox> : null}
               <AuthField label="New password" value={password} onChangeText={setPassword} error={undefined} password textContentType="newPassword" />
               <PasswordChecklist value={password} />
               <AuthField label="Confirm password" value={confirm} onChangeText={setConfirm} error={undefined} password textContentType="newPassword" />

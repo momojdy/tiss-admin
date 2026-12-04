@@ -18,7 +18,7 @@ import { AuthFlow } from './auth/AuthFlow';
 import { clearAppSession, idleExpired, leaveApp, sessionStillValid, touch } from './auth/authLogic';
 import { session, expireStaff, setServerGrants, secLv } from './state/access';
 import { bump, useDb } from './state/db';
-import { supabase } from './lib/supabase';
+import { supabase, initialAuthLink, subscribeAuthLinks } from './lib/supabase';
 import { hydrateAdminState } from './lib/hydrateAdminState';
 import './overlays/ApplicationDrawers';
 import './overlays/TransactionDrawers';
@@ -73,12 +73,16 @@ function AuthGate() {
   const [notice, setNotice] = useState<string | undefined>();
   useEffect(() => {
     let mounted = true;
+    let generation = 0;
+    let recovery = false;
     const restore = async () => {
       if (session.who) return;
-      const { data } = await supabase.auth.getSession();
-      if (!mounted || !data.session) return;
+      const epoch = generation;
+      const { data: verified, error: userError } = await supabase.auth.getUser();
+      if (!mounted || epoch !== generation || recovery || userError || !verified.user) return;
+      const data = { session: { user: verified.user } };
       const { data: staff, error } = await supabase.from('wantiss_admin_staff').select('user_id,display_name,status,role,invitation_expires_at,invited_at').eq('user_id', data.session.user.id).maybeSingle();
-      if (!mounted) return;
+      if (!mounted || epoch !== generation || recovery) return;
       // A temporary database/network error is not proof that this user's access was revoked.
       // Keep the persisted Supabase session and let the next restore/validation attempt retry.
       if (error) {
@@ -86,12 +90,25 @@ function AuthGate() {
         return;
       }
       if (!staff || staff.status !== 'active' || (staff.invitation_expires_at && Date.parse(staff.invitation_expires_at) <= Date.now()) || !data.session.user.email_confirmed_at ) { await supabase.auth.signOut(); return; }
-      if (staff.invited_at && data.session.user.user_metadata?.wantiss_invite_accepted !== true) return;
-      session.who = staff.display_name; session.view = staff.display_name; session.last = Date.now(); session.userId = staff.user_id; session.email = data.session.user.email || null; session.avatarUrl = typeof data.session.user.user_metadata?.avatar_url === 'string' ? data.session.user.user_metadata.avatar_url : null; session.role = staff.role; session.status = staff.status; const { data: grants } = await supabase.from('wantiss_admin_permission_grants').select('permission_key,access_level,expires_at,revoked_at').eq('staff_user_id', data.session.user.id); setServerGrants(grants || []); await hydrateAdminState(); bump();
+      if (staff.invited_at && staff.invitation_expires_at) return;
+      const { data: grants, error: grantError } = await supabase.from('wantiss_admin_permission_grants').select('permission_key,access_level,expires_at,revoked_at').eq('staff_user_id', data.session.user.id);
+      if (!mounted || epoch !== generation || recovery || grantError) return;
+      session.who = staff.display_name; session.view = staff.display_name; session.last = Date.now(); session.userId = staff.user_id; session.email = data.session.user.email || null; session.avatarUrl = typeof data.session.user.user_metadata?.avatar_url === 'string' ? data.session.user.user_metadata.avatar_url : null; session.role = staff.role; session.status = staff.status;
+      setServerGrants(grants || []);
+      await hydrateAdminState();
+      if (mounted && epoch === generation && !recovery) bump();
     };
-    void restore();
+    const stopAuthLinks = subscribeAuthLinks(() => { recovery = true; generation += 1; clearAppSession(); });
+    void initialAuthLink.then(kind => {
+      if (!mounted) return;
+      if (kind) { recovery = true; clearAppSession(); return; }
+      return restore();
+    }).catch(() => { if (mounted) setNotice('This verification link is invalid or expired. Request a new email.'); });
     const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_IN') void Promise.resolve().then(restore);
+      // Explicit sign-in is authorized by AuthFlow; never race a recovery or invite session.
+      if (event === 'PASSWORD_RECOVERY') { recovery = true; generation += 1; clearAppSession(); }
+      if (event === 'SIGNED_IN') generation += 1;
+      if (event === 'SIGNED_OUT') { recovery = false; generation += 1; }
       if (event === 'SIGNED_OUT' && session.who) { clearAppSession(); setNotice('Your sign-in expired. Please sign in again.'); }
     });
     const t = setInterval(() => {
@@ -100,7 +117,9 @@ function AuthGate() {
       if (idleExpired()) { leaveApp(); setNotice('You were signed out after 12 hours of inactivity.'); }
       else if (!sessionStillValid()) { leaveApp(); setNotice('Your access changed. Please sign in again.'); }
       else {
+        const epoch = generation;
         void (async () => {
+          const identity = session.userId;
           const { data: auth, error: authError } = await supabase.auth.getUser();
           let authUser = auth.user;
           if (authError) {
@@ -125,6 +144,7 @@ function AuthGate() {
               return;
             }
           }
+          if (!mounted || epoch !== generation || identity !== session.userId) return;
           if (!authUser || !authUser.email_confirmed_at) {
             leaveApp();
             setNotice('Your sign-in expired. Please sign in again.');
@@ -133,22 +153,23 @@ function AuthGate() {
           const { data: staff, error } = await supabase.from('wantiss_admin_staff')
             .select('status,role,invitation_expires_at,invited_at')
             .eq('user_id', session.userId || '').maybeSingle();
-          if (error) return;
+          if (error || !mounted || epoch !== generation || identity !== session.userId) return;
           if (!staff || staff.status !== 'active' ||
               (staff.invitation_expires_at && Date.parse(staff.invitation_expires_at) <= Date.now()) ||
-              (staff.invited_at && authUser.user_metadata?.wantiss_invite_accepted !== true)) {
+              (staff.invited_at && staff.invitation_expires_at)) {
             leaveApp(); setNotice('Your access changed. Please sign in again.'); return;
           }
           session.role = staff.role;
           session.status = staff.status;
           const { data: grants, error: grantError } = await supabase.from('wantiss_admin_permission_grants')
             .select('permission_key,access_level,expires_at,revoked_at').eq('staff_user_id', session.userId || '');
+          if (!mounted || epoch !== generation || identity !== session.userId) return;
           if (!grantError) setServerGrants(grants || []);
           bump();
-        })();
+        })().catch(() => undefined);
       }
     }, 30000);
-    return () => { mounted = false; clearInterval(t); authListener.subscription.unsubscribe(); };
+    return () => { mounted = false; generation += 1; stopAuthLinks(); clearInterval(t); authListener.subscription.unsubscribe(); };
   }, []);
   if (!session.who) return <AuthFlow notice={notice} noticeBad onDone={() => setNotice(undefined)} />;
   return <Frame />;

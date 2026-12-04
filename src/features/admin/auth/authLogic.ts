@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { bump } from '../state/db';
-import { session } from '../state/access';
+import { session, setServerGrants } from '../state/access';
 
 export const AUTH_CONFIG = { idleMs: 12 * 60 * 60 * 1000 };
 
@@ -23,6 +23,7 @@ export const passwordError = (p: string, email?: string) => {
 
 /** Clears in-memory staff state without starting another Supabase auth event. */
 export function clearAppSession() {
+  setServerGrants([]);
   session.who = null;
   session.view = '';
   session.userId = null;
