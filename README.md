@@ -180,3 +180,8 @@ Code: admin [9540796](https://github.com/momojdy/tiss-admin/commit/95407964416ab
 ### 2026-12-05 — Phase 2.1 channel selection
 
 [Technical report and exact Phase 2 roadmap](docs/homepage/PHASE_2_1_CHANNEL_SELECTION.md). Seven stable channel IDs now drive the actual consumer screen and paired admin phone preview. For you default, Categories connected, account-scope guard, shared copy and editable pending-content state. No fake feed data, no new database or vendor logic, no deployment. Scoped automated acceptance passed. Consumer 86/86 Home and 22/22 vendor tests; Admin 44/44 market/channel/parity, 74/74 Goodies, 12/12 Konsoliss. TypeScript, consumer web export and admin Android/iOS export passed. Existing unrelated Expo Doctor/Services failures and native acceptance remain outstanding. Phase 2 implementation 1/8 (12.5%); stop before 2.2.
+
+
+### 2026-12-05 — Phase 2.2 shared channel data contract
+
+[Technical report](docs/homepage/PHASE_2_2_CHANNEL_CONTRACT.md). Versioned shared channel request/page/error/resource/transport interfaces and runtime envelope validation mirrored byte-for-byte. Existing consumer and admin pending presentation uses the contract, with no UI redesign, fake results, new database or vendor authority. Six new contract tests passed in initial consumer CI; corrected existing TS/TSX test harness; final workflow acceptance pending. Domain payload validation and retrieval remain explicitly deferred. Phase 2 implementation 2/8 (25%). No deployment. Stop before 2.3.
