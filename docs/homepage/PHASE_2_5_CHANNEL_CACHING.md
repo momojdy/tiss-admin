@@ -1,0 +1,30 @@
+# Phase 2.5 — Channel caching
+
+2026-12-05 Asia/Manila. Scope: Phase 2.5 in the exact recovered roadmap in PHASE_2_1_CHANNEL_SELECTION.md, using the private session cache guidance in consumer PHASE_0_6_SHARED_DATA_ARCHITECTURE.md. Both main branches only.
+
+## Delivered
+- Shared homeChannelCache.ts and useChannelContent.ts provide bounded in-memory reuse of complete validated initial pages (including genuine terminal empty pages), with LRU eviction and a maximum of four pages (active + up to three inactive), 20 entries per current initial read, 60 seconds maximum freshness. Earlier server validUntil and server lifetime minus request elapsed time take precedence. Both wall and monotonic time are checked; rollback is rejected at lookup. No private disk storage, prefetch, fabricated feed, or persistent preference mutation.
+- Cache identity includes session/account scope, effective market, server context revision, contract version, stable channel, request limit, cursor and normalized filters, with strict source-object identity. Stable registry identity is required for reuse. Server context revision must account for applicable locale/currency/privacy/release/delivery changes; no client-generated server revision. Registry replacement, context/account/market changes, loss of source, known offline, background/foreground lifecycle transitions and Home unmount discard the old cache. Hard authorization/context failures purge all pages in the current cache. No cached private data used as an offline authorization grant.
+- Active resource hook now lives in HomeScreen, above the keyed vertical scroll body, so a fresh cache hit is available before render of the revisited channel. Admin phone preview uses the same hook above its keyed scroll body, with separate edit/preview scope. Unchanged inputs do not initiate duplicate reads. Channel change aborts old active reads, late responses cannot replace new active data. Expired visible page masks on render; an active expiry timer schedules a fresh read and cleanup cancels timer/transport. Partial results can be displayed while valid but are not reused; errors, mismatched/expired responses and append pages are not reusable.
+- The existing fourteen state designs, copy, neutral Discover/Explore, pink/yellow mosaic, promo gates, and all navigation/scroll behavior are preserved. No new CMS fields or preview labels. Existing actual loading/error/offline and unavailable state presentations remain; populated designs still require verified live channel providers and entry renderer. No live authenticated feed provider or server context service is registered at this stage. No database schema, live content publication, vendor runtime, new dependencies, or deployment.
+
+## State coverage and boundaries
+| State | Cache behavior | Presentation |
+| --- | --- | --- |
+| Pending / idle | No provider/context => no read or cache | Existing decorated pending/idle design |
+| Initial loading | Cache miss, scoped cancellable read | Existing loading |
+| Ready / true empty | Valid complete initial page reusable within deadline | Existing state layout; ready renderer deferred |
+| Partial | Valid active result only, never cached for revisit | Existing partial specimen |
+| Refreshing / loading more | No new append/refresh UX introduced | Existing specimens; 2.6 and later |
+| Offline / permission denied / unavailable | Known offline or missing context invalidates; hard security failure purges | Existing states |
+| Stale / error without data / error with data | Expiry prevents old page being shown; no expired/private fallback; typed error | Existing designs; explicit retry UX belongs to 2.6 |
+
+Technical decisions: four pages total (not three per channel); 60s cap, session-memory only, conservative invalidation on background/foreground; no stale-while-revalidate retention or private offline feed. Expiry and reuse depend on future server-issued revision and earliest authoritative page validity including per-item/offer expiry; cached candidates never authorize a commercial action. Actual bytes, cursor integrity, server-side invalidation, entry authorization, checkout revalidation, item anchor restoration and performance require later discovery/cache/refresh packages. Native visual/device acceptance and real feed retrieval remain outstanding.
+
+## Repository evidence
+- Consumer implementation [4463323](https://github.com/momojdy/tiss_tiss_beta/commit/4463323694ac78a0ba57481cadf31deb90ade5f2); deterministic hook/lifecycle test correction [00373bc](https://github.com/momojdy/tiss_tiss_beta/commit/00373bcb4d6249fbfe0a79b5973ea4007fd92721).
+- Admin implementation [d8f221a](https://github.com/momojdy/tiss-admin/commit/d8f221ad98767ff16449015855f3607f9c7a9d4a); test correction [67fa96b](https://github.com/momojdy/tiss-admin/commit/67fa96b39a08949006ecccda7d70ee41a58f997b).
+- Exact shared blobs: homeChannelCache.ts c30cdc525432f36ec7b7a15f308897fe547fb849; useChannelContent.ts 398509155d97c317849b9b6ceb1a0f235d1c74cf; homeChannelContent.ts 20f92f2145728c9228cc2821acc1439563f2b92c. Five new cache model tests, one expanded actual-hook test (mock React lifecycle/clock/transport), per-app integration/parity tests, existing controller and state/scroll regressions. Initial CI caught erroneous fixture index in earlier cancellation test; fixed without removing a test. Final [Consumer 47433300165](https://github.com/momojdy/tiss_tiss_beta/actions/runs/47433300165) and [Admin 47433320306](https://github.com/momojdy/tiss-admin/actions/runs/47433320306) passed Home/host and Home/parity regression steps; final build outcomes pending at checkpoint. [Broader consumer Expo 47433300136](https://github.com/momojdy/tiss_tiss_beta/actions/runs/47433300136). Known Expo Doctor/Services defects not claimed fixed.
+
+## Progress
+Phase 2 implementation 5/8 (62.5%); 2.1 selection, 2.2 shared contract, 2.3 independent mechanism, 2.4 scroll, 2.5 caching implemented. 2.6 loading/error handling, 2.7 admin channel controls, 2.8 gesture verification pending. No new founder business decision required for 2.5. Stop before 2.6. No deployment.
