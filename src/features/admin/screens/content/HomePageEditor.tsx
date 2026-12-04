@@ -10,6 +10,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import { Card, Section } from '../../ui/Card';
 import { OutlineBtn } from '../../ui/Controls';
 import { Txt } from '../../ui/Txt';
+import { HOME_STATE_FIELDS, HOME_VISUAL_STATES, type HomeVisualState } from '../../lib/homeStatePresentation';
 import { HomePagePreview } from './HomePagePreview';
 import { MarketCountrySelector, type MarketCountryData } from './MarketEntryNotice';
 import { MarketPersistencePreview, type MarketPersistenceScenario } from './MarketPersistencePreview';
@@ -35,7 +36,7 @@ const SINGLE: Record<string, TargetConfig> = {
   tab_new_arrivals: { title: 'Tab · New Arrivals', fields: [f('tab_new_arrivals', 'Tab label (first word goes on the top line)')], images: [] },
   tab_live: { title: 'Tab · Live', fields: [f('tab_live', 'Tab label')], images: [] },
   categories_label: { title: 'Categories link', fields: [f('categories_label', 'Link text')], images: [] },
-  channel_content_pending: { title: 'Channel content unavailable', fields: [f('channel_content_pending', 'Message')], images: [] },
+  channel_content_pending: { title: 'Homepage states and decorative sections', fields: HOME_STATE_FIELDS.map(key=>f(key,key.replace(/^home_/, '').replace(/_/g,' '),key.endsWith('_message')||key==='channel_content_pending')), images: [] },
   slogans: { title: 'Search bar slogans', fields: [f('slogan_1', 'Slogan 1'), f('slogan_2', 'Slogan 2'), f('slogan_3', 'Slogan 3')], images: [] },
   search_button: { title: 'Search button', fields: [f('search_button', 'Button text')], images: [] },
   featured: { title: 'Featured picks card', fields: [f('featured_label', 'Card title'), f('featured_caption_1', 'Caption 1'), f('featured_caption_2', 'Caption 2'), f('featured_caption_3', 'Caption 3')], images: [] },
@@ -94,6 +95,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
 
   const [catalogue, setCatalogue] = useState<MarketCountryData>({status:'loading'});
   const [catalogueRevision, reloadCatalogue] = useState(0);
+  const [previewState, setPreviewState] = useState<HomeVisualState|undefined>();
   const [previewMarket, setPreviewMarket] = useState<string>();
   useEffect(() => startMarketRead(signal => readMarketCountries(supabase, signal), setCatalogue), [catalogueRevision]);
   const markets = catalogue.status === 'ready' ? catalogue.countries : [];
@@ -298,9 +300,10 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
       </View>}>
         <Txt size={10} mut>{manual ? (canEdit ? 'Select an item on the phone or edit it below.' : 'View access only: editing is disabled.') : 'Preview of the Home screen with your draft.'}</Txt>
         {!manual ? <View style={{gap:5,marginTop:8}}><Txt size={10} mut>Preview shopping country (location is simulated; no customer preference write)</Txt><View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}><OutlineBtn primary={!effectivePreview} onPress={()=>setPreviewMarket(undefined)}>No effective market</OutlineBtn>{markets.map(m=><OutlineBtn key={m.marketId} primary={effectivePreview===m.marketId} onPress={()=>setPreviewMarket(m.marketId)}>{m.displayName}</OutlineBtn>)}</View></View> : null}
+        <View style={{gap:6,marginTop:8}}><Txt size={10} mut>Homepage state simulation · no customer data or live offers. Populated layouts use decorative samples only.</Txt><View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}><OutlineBtn primary={!previewState} onPress={()=>setPreviewState(undefined)}>Actual state</OutlineBtn>{HOME_VISUAL_STATES.map(state=><OutlineBtn key={state} primary={previewState===state} onPress={()=>setPreviewState(state)}>{state}</OutlineBtn>)}</View></View>
         <View style={{ alignItems: 'center', paddingVertical: 8 }}>
           <PhoneFrame>
-            <HomePagePreview copy={draft} images={phoneImages} editMode={editOnPhone} previewMarketId={effectivePreview} previewCountryCode={markets.find(m=>m.marketId===effectivePreview)?.countryCode} onPreviewMarketChange={setPreviewMarket} selected={selected} onSelect={setSelected} />
+            <HomePagePreview previewState={previewState} onPreviewStateChange={setPreviewState} copy={draft} images={phoneImages} editMode={editOnPhone} previewMarketId={effectivePreview} previewCountryCode={markets.find(m=>m.marketId===effectivePreview)?.countryCode} onPreviewMarketChange={setPreviewMarket} selected={selected} onSelect={setSelected} />
           </PhoneFrame>
         </View>
       </Section>

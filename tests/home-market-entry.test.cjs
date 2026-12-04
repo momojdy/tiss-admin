@@ -64,8 +64,8 @@ test('Phase 2.1 channel identity and pending content state mirror consumer; edit
  assert.ok(preview.includes('editMode ? onSelect?.(item.labelKey) : setTab(item.id)'));
  assert.ok(preview.includes("onPress={()=>setTab('categories')}"));
  assert.ok(preview.includes('h(homeChannelLabelKey(channelResource.channel))'));
- assert.ok(preview.includes("h(channelResource.status==='pending'?channelResource.copyKey:'channel_content_pending')"));
- assert.ok(editor.includes("f('channel_content_pending', 'Message')"));
+ assert.ok(preview.includes('<HomeStateSurface state={visualState}'));
+ assert.ok(editor.includes('HOME_STATE_FIELDS.map'));
  assert.doesNotMatch(preview,/MASONRY/);
 });
 

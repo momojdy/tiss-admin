@@ -3,6 +3,8 @@ import { Animated, Image, Pressable, ScrollView, Text, View } from 'react-native
 import Svg, { Path } from 'react-native-svg';
 import { CategoryCarousel, TEASER_H } from './HomeCategoryCarousel';
 import { ConnectedMarketEntry as MarketEntryNotice } from './ConnectedMarketEntry';
+import { HomeStateSurface, HomeNeutralBanner, HomeNeutralTeaser } from '../../lib/HomeStateSurface';
+import { selectHomeVisualState, canShowHomeResults, type HomeVisualState } from '../../lib/homeStatePresentation';
 import { useChannelContent } from '../../lib/useChannelContent';
 import { HOME_CHANNELS, DEFAULT_HOME_CHANNEL, selectHomeChannel, homeChannelLabelKey, type HomeChannelSelection } from '../../lib/homeChannelSelection';
 import { DEFAULT_HOME_COPY, homeCategorySlug, homeMarketEligibility, type HomeCopy } from '../../lib/wantissHomeContent';
@@ -48,9 +50,11 @@ function Icon({ name, size = 24, color = INK }: { name: keyof typeof ICONS; size
 }
 
 /** Home screen drawn from published-style content. In edit mode every element is tappable and rotating text stays still. */
-export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMode = false, selected = null, onSelect, previewMarketId, onPreviewMarketChange, previewCountryCode }: {
+export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMode = false, selected = null, onSelect, previewMarketId, onPreviewMarketChange, previewCountryCode, previewState, onPreviewStateChange }: {
   copy?: HomeCopy;
   previewMarketId?: string;
+  previewState?: HomeVisualState;
+  onPreviewStateChange?: (state:HomeVisualState)=>void;
   previewCountryCode?: string;
   onPreviewMarketChange?: (id: string) => void;
   images?: Record<string, string>;
@@ -61,6 +65,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
   const [channelSelection,setChannelSelection]=useState<HomeChannelSelection>({channel:DEFAULT_HOME_CHANNEL});
   const tab=channelSelection.channel;
   const channelResource=useChannelContent(tab,{scope:'editor-preview',marketId:previewMarketId});
+  const visualState=previewState??selectHomeVisualState(channelResource);
   const setTab=(id:unknown)=>setChannelSelection(previous=>selectHomeChannel(previous,undefined,id));
   const [marketEntryOpen, setMarketEntryOpen] = useState(false);
   const [tickValue, setTick] = useState(0);
@@ -173,7 +178,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
             {teaser('featured', h('featured_label'), 'sparkle', '#FBEAF0', FEATURED_COLORS[tick % 3], [h('featured_caption_1'), h('featured_caption_2'), h('featured_caption_3')][tick % 3])}
             {teaser('flash', h('flash_label'), 'clock', '#FCEFD9', '#E8C888', [h('flash_caption_1'), h('flash_caption_2'), h('flash_caption_3')][tick % 3])}
           </View>
-        </Animated.View> : null}
+        </Animated.View> : <HomeNeutralTeaser p={progress} copy={copy}/> }
 
         {(editMode || eligible.banner) ? <View style={{ marginHorizontal: 6, marginTop: 6 }}>
           <View style={{ height: 150, padding: 10, paddingTop: 16, borderRadius: 16, backgroundColor: LAVENDER }}>
@@ -208,12 +213,11 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
               </View>
             ), 8)}
           </View>
-        </View> : null}
+        </View> : <HomeNeutralBanner copy={copy}/>}
 
-        {sel('channel_content_pending',<View accessibilityLiveRegion="polite" style={{paddingHorizontal:12,paddingTop:16,paddingBottom:16}}>
-          <Text accessibilityRole="header" style={{fontSize:14,fontWeight:'500',color:INK}}>{h(homeChannelLabelKey(channelResource.channel))}</Text>
-          <Text style={{fontSize:12,color:'#666',marginTop:6}}>{h(channelResource.status==='pending'?channelResource.copyKey:'channel_content_pending')}</Text>
-        </View>)}
+        <HomeStateSurface state={visualState} copy={copy} channelLabel={h(homeChannelLabelKey(channelResource.channel))} action={!editMode&&previewState&&['errorEmpty','errorWithData','stale'].includes(visualState)?{label:h('home_state_retry'),onPress:()=>onPreviewStateChange?.('initialLoading')}:!editMode&&previewState&&visualState==='unavailable'?{label:h('home_state_choose_market'),onPress:()=>setMarketEntryOpen(true)}:!editMode&&previewState&&visualState==='empty'&&tab!=='forYou'?{label:h('home_state_explore'),onPress:()=>{setTab('forYou');onPreviewStateChange?.('pending')}}:undefined}>
+          {previewState&&canShowHomeResults(visualState)?<View style={{paddingHorizontal:8,flexDirection:'row',gap:12}}>{['#FCEFD9','#F6E4E8'].map(color=><View key={color} style={{flex:1,borderRadius:12,height:190,backgroundColor:color}} accessible={false}/>)}</View>:undefined}
+        </HomeStateSurface>
       </ScrollView>
 
       {(popupOn && popupOpen) || editMode ? (
