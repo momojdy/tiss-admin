@@ -129,3 +129,8 @@ Mirrored additive migration `20261204192250_wantiss_customer_shopping_preference
 ### 2026-12-05 — Phase 1.5 founder decision correction
 
 Saved preference wins; a delisted saved market proposes listed Haïti as draft only, retaining saved intent until explicit successful confirmation. Failed saves retain the previous effective market and permit retry. Paired selection modules and regression expectations updated on main; new regression execution and native acceptance remain pending. No UI styling, market listing, vendor coverage, database records or deployment changed. Phase 1.6 simultaneous-device conflict policy requires founder approval. Authorized packages must be carried through verification and paired documentation, stopping only for genuine blockers or unresolved founder decisions.
+
+
+### Phase 1.6 — latest successful account save wins
+
+Founder approved option A. Consumer main now reconciles the account-owned preference and listed catalogue every five seconds and on foreground activation; failed reads retain acknowledged state and retry, in-flight saves and stale account responses are guarded. No new database migration or vendor coverage changes. Existing selector copy and error states remain unchanged. Added mocked lifecycle regression coverage and refreshed only authorized source fingerprints. Admin Phase 1.5 correction CI passed; latest consumer CI, real multi-device/native acceptance and full editor coverage remain pending. Polling is an implementation choice, not instantaneous push synchronization. No deployment. Do not claim full acceptance until remaining verification is complete.
