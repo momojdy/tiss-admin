@@ -50,7 +50,7 @@ export function MarketCountrySelector({
   const countries = data.status === 'ready' ? data.countries : EMPTY_COUNTRIES;
   const label = (key: keyof typeof DEFAULT_MARKET_COPY) => copy?.[key]?.trim() || DEFAULT_MARKET_COPY[key];
   const { height } = useWindowDimensions();
-  const visibleRows = height < 350 ? 1 : 3;
+  const visibleRows = height < 350 ? 1 : height < 480 ? 3 : 4;
   const wheelPadding = ((visibleRows - 1) / 2) * MARKET_ROW_HEIGHT;
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);

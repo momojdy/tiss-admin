@@ -114,7 +114,9 @@ test('compact centered wheel has stationary pink band, no visible circles and na
   const el=render({data,selectedMarketId:'test-market-b',onCountryPress:id=>calls.push(id)});
   const scroll=nodes(el).find(x=>x.type==='ScrollView');
   assert.equal(scroll.props.snapToInterval,48);
-  assert.equal(scroll.props.contentContainerStyle.paddingVertical,48);
+  assert.equal(scroll.props.contentContainerStyle.paddingVertical,72);
+  assert.ok(nodes(el).some(node=>Array.isArray(node.props?.style)&&node.props.style.some(style=>style?.height===192)));
+  assert.ok(nodes(el).some(node=>node.props?.pointerEvents==='none'&&node.props.style?.[1]?.top===72));
   assert.equal(scroll.props.contentOffset,undefined);
   assert.deepEqual(scrollPositions.at(-1),{y:48,animated:false});
   assert.ok(nodes(el).some(n=>n.props?.pointerEvents==='none'&&n.props.style?.[0]?.backgroundColor==='rgba(191,0,142,0.08)'));
