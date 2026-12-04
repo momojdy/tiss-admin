@@ -75,5 +75,25 @@ test('Close and native back delegate to onClose without a market write',()=>{
   nodes(el).find(x=>x.type==='Pressable'&&x.props.accessibilityRole==='button').props.onPress();
   el.props.onRequestClose();
   assert.equal(closed,2);
-  assert.doesNotMatch(source,/supabase|AsyncStorage|expo-location|user_settings|requestPermissions|onConfirm|from ['"].*countries/i);
+  assert.doesNotMatch(source,/supabase|AsyncStorage|expo-location|user_settings|requestPermissions|from ['"].*countries/i);
+});
+
+test('confirmation and cancellation are explicit and guarded by a valid visible selected row',()=>{
+  const calls=[];
+  const data={status:'ready',countries:options};
+  const props={data,selectedMarketId:'test-market-b',onCountryPress:id=>calls.push(id),onClose:()=>calls.push('cancel'),onConfirm:()=>calls.push('confirm')};
+  const getButton=(el,label)=>nodes(el).find(x=>x.type==='Pressable'&&x.props.accessibilityRole==='button'&&hasText(x,label));
+  const el=render(props);
+  rows(el)[0].props.onPress();
+  assert.deepEqual(calls,['test-market-a']);
+  getButton(el,'Cancel').props.onPress();
+  getButton(el,'Confirm').props.onPress();
+  el.props.onRequestClose();
+  assert.deepEqual(calls,['test-market-a','cancel','confirm','cancel']);
+  for (const overrides of [{visible:false},{selectedMarketId:'unknown'},{selectedMarketId:undefined},{data:{status:'loading'}},{data:{status:'error'}},{data:{status:'unavailable'}},{data:{status:'ready',countries:[]}}]) {
+    const button=getButton(render({...props,...overrides}),'Confirm');
+    assert.equal(button.props.disabled,true);
+    assert.equal(button.props.onPress,undefined);
+    assert.equal(button.props.accessibilityState.disabled,true);
+  }
 });

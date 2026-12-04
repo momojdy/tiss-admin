@@ -1,0 +1,83 @@
+// Phase 1.4: test the actual compiled selection state machine and lifecycle boundaries.
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const ts=require('typescript');
+const src=fs.readFileSync(path.join(__dirname,'..','src/features/admin/screens/content/MarketSelection.ts'),'utf8');
+const out=ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const mod={exports:{}};
+new Function('require','module','exports',out)(()=>{throw Error('Unexpected runtime dependency')},mod,mod.exports);
+const {DEFAULT_SHOPPING_COUNTRY,INITIAL_MARKET_SELECTION,openMarketSelection,applyMarketCatalogue,chooseMarket,selectedMarket,closeMarketSelection,confirmMarketSelection}=mod.exports;
+const Haiti={marketId:'test-haiti',countryCode:'HT',displayName:'Haïti'};
+const Canada={marketId:'test-canada',countryCode:'CA',displayName:'Canada'};
+const others=[{marketId:'test-do',countryCode:'DO',displayName:'Dominican Republic'},{marketId:'test-ph',countryCode:'PH',displayName:'Philippines'},{marketId:'test-us',countryCode:'US',displayName:'USA'}];
+const all=[Canada,...others,Haiti]; // default is by country code, not order
+const ready=(countries=all)=>({status:'ready',countries});
+function opened(state=INITIAL_MARKET_SELECTION,data=ready()){
+  const next=openMarketSelection(state);
+  return applyMarketCatalogue(next,next.generation,data);
+}
+test('approved default Haiti resolves from the listed server row, not array order or a fake ID',()=>{
+  assert.equal(DEFAULT_SHOPPING_COUNTRY,'HT');
+  const state=opened();
+  assert.equal(state.draftMarketId,Haiti.marketId);
+  assert.equal(state.confirmedMarketId,undefined);
+  assert.deepEqual(selectedMarket(state),Haiti);
+});
+test('without a listed Haiti there is no implicit alternative or fake option',()=>{
+  for(const data of [ready([Canada]),ready([]),{status:'error'},{status:'loading'},{status:'unavailable'}]){
+    const state=opened(INITIAL_MARKET_SELECTION,data);
+    assert.equal(selectedMarket(state),undefined);
+    assert.equal(confirmMarketSelection(state,state.generation),state);
+  }
+});
+test('every approved option can be drafted but only confirm commits it',()=>{
+  for(const country of all){
+    const initial=opened();
+    const draft=chooseMarket(initial,initial.generation,country.marketId);
+    assert.equal(draft.confirmedMarketId,undefined);
+    assert.deepEqual(selectedMarket(draft),country);
+    const confirmed=confirmMarketSelection(draft,draft.generation);
+    assert.equal(confirmed.open,false);
+    assert.equal(confirmed.draftMarketId,undefined);
+    assert.equal(confirmed.confirmedMarketId,country.marketId);
+    assert.equal(opened(confirmed).draftMarketId,country.marketId);
+  }
+});
+test('cancel and native back discard draft and keep last confirmed choice',()=>{
+  const initial=opened();
+  const confirmed=confirmMarketSelection(chooseMarket(initial,initial.generation,Canada.marketId),initial.generation);
+  const reopened=opened(confirmed);
+  const draft=chooseMarket(reopened,reopened.generation,Haiti.marketId);
+  const closed=closeMarketSelection(draft,draft.generation);
+  assert.equal(closed.confirmedMarketId,Canada.marketId);
+  assert.equal(closed.draftMarketId,undefined);
+  assert.equal(opened(closed).draftMarketId,Canada.marketId);
+});
+test('delisted previous selection never silently reverts to default',()=>{
+  const first=opened();
+  const confirmed=confirmMarketSelection(chooseMarket(first,first.generation,Canada.marketId),first.generation);
+  const state=opened(confirmed,ready([Haiti]));
+  assert.equal(state.confirmedMarketId,Canada.marketId);
+  assert.equal(state.draftMarketId,undefined);
+  assert.equal(confirmMarketSelection(state,state.generation),state);
+  const chosen=chooseMarket(state,state.generation,Haiti.marketId);
+  assert.equal(confirmMarketSelection(chosen,chosen.generation).confirmedMarketId,Haiti.marketId);
+});
+test('unknown IDs, duplicate confirms, closed entries and stale generations do nothing',()=>{
+  const initial=opened();
+  assert.equal(chooseMarket(initial,initial.generation,'unknown'),initial);
+  const confirmed=confirmMarketSelection(initial,initial.generation);
+  assert.equal(confirmMarketSelection(confirmed,initial.generation),confirmed);
+  assert.equal(chooseMarket(confirmed,initial.generation,Canada.marketId),confirmed);
+  const next=opened(confirmed);
+  for(const action of [s=>chooseMarket(s,initial.generation,Canada.marketId),s=>confirmMarketSelection(s,initial.generation),s=>closeMarketSelection(s,initial.generation),s=>applyMarketCatalogue(s,initial.generation,ready([Canada]))])assert.equal(action(next),next);
+});
+test('fresh mount starts independent of an earlier mounted entry',()=>{
+  const first=opened();
+  const confirmed=confirmMarketSelection(chooseMarket(first,first.generation,Canada.marketId),first.generation);
+  assert.equal(opened(confirmed).draftMarketId,Canada.marketId);
+  assert.equal(opened(INITIAL_MARKET_SELECTION).draftMarketId,Haiti.marketId);
+  assert.doesNotMatch(src,/supabase|AsyncStorage|user_settings|expo-location|localStorage|sessionStorage/);
+});

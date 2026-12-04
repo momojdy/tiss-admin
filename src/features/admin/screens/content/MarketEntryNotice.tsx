@@ -1,7 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-/** Presentation contract only. The approved market source arrives in Phase 1.3. */
+/** Listed-country projection supplied by the authoritative market catalogue. */
 export type MarketCountryOption = Readonly<{
   marketId: string;
   countryCode: string;
@@ -19,8 +19,9 @@ type Props = {
   onClose: () => void;
   data?: MarketCountryData;
   selectedMarketId?: string;
-  /** Intent only. Selection/confirmation belongs to Phase 1.4. */
+  /** Controlled draft intent; the caller owns confirmation and effective choice. */
   onCountryPress?: (marketId: string) => void;
+  onConfirm?: () => void;
 };
 
 const UNAVAILABLE: MarketCountryData = { status: 'unavailable' };
@@ -31,9 +32,10 @@ const UNAVAILABLE: MarketCountryData = { status: 'unavailable' };
  * The caller must supply approved options and any selection intent handler.
  */
 export function MarketCountrySelector({
-  visible, onClose, data = UNAVAILABLE, selectedMarketId, onCountryPress,
+  visible, onClose, data = UNAVAILABLE, selectedMarketId, onCountryPress, onConfirm,
 }: Props) {
   const countries = data.status === 'ready' ? data.countries : [];
+  const canConfirm = visible && !!onConfirm && countries.some(country => country.marketId === selectedMarketId);
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
@@ -73,9 +75,18 @@ export function MarketCountrySelector({
               })}
             </ScrollView>
           )}
-          <Pressable accessibilityRole="button" onPress={onClose} style={styles.close}>
-            <Text style={styles.closeText}>Close</Text>
-          </Pressable>
+          <View style={styles.actions}>
+            <Pressable accessibilityRole="button" onPress={onClose} style={styles.close}>
+              <Text style={styles.closeText}>{onConfirm ? 'Cancel' : 'Close'}</Text>
+            </Pressable>
+            {onConfirm ? (
+              <Pressable accessibilityRole="button" accessibilityState={{ disabled: !canConfirm }}
+                disabled={!canConfirm} onPress={canConfirm ? onConfirm : undefined}
+                style={[styles.confirm, !canConfirm && styles.confirmDisabled]}>
+                <Text style={styles.confirmText}>Confirm</Text>
+              </Pressable>
+            ) : null}
+          </View>
         </View>
       </View>
     </Modal>
@@ -97,6 +108,10 @@ const styles = StyleSheet.create({
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: '#B8B4BD', alignItems: 'center', justifyContent: 'center' },
   radioChecked: { borderColor: '#BF008E' },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#BF008E' },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12, alignItems: 'center' },
+  confirm: { minHeight: 44, minWidth: 88, paddingHorizontal: 16, borderRadius: 8, backgroundColor: '#BF008E', alignItems: 'center', justifyContent: 'center' },
+  confirmDisabled: { opacity: 0.4 },
+  confirmText: { fontSize: 15, fontWeight: '600', color: '#fff' },
   close: { alignSelf: 'flex-end', minHeight: 44, minWidth: 64, justifyContent: 'center', alignItems: 'center' },
   closeText: { fontSize: 15, fontWeight: '600', color: '#BF008E' },
 });
