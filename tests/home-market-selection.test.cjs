@@ -81,3 +81,82 @@ test('fresh mount starts independent of an earlier mounted entry',()=>{
   assert.equal(opened(INITIAL_MARKET_SELECTION).draftMarketId,Haiti.marketId);
   assert.doesNotMatch(src,/supabase|AsyncStorage|user_settings|expo-location|localStorage|sessionStorage/);
 });
+
+test('connected selector callbacks apply draft, confirm, cancel, external close and fresh reopen',()=>{
+  // Execute the real wrapper using a minimal synchronous hook harness. This is a
+  // contract test, not a React Native renderer or device screenshot.
+  const refs=[],states=[],callbacks=[],effects=[];
+  let ri=0,si=0,ci=0,ei=0,pending=[],rendered,visible=false,closes=0;
+  const react={
+    createElement:(type,props)=>({type,props}),
+    useRef(value){const index=ri++;return refs[index]??(refs[index]={current:value});},
+    useState(value){const index=si++;if(!(index in states))states[index]=value;return [states[index],next=>{states[index]=next}];},
+    useCallback(fn){const index=ci++;return callbacks[index]??(callbacks[index]=fn);},
+    useLayoutEffect(fn,deps){const index=ei++;const old=effects[index];if(!old||deps.some((v,i)=>v!==old.deps[i]))pending.push(()=>{old?.cleanup?.();effects[index]={deps,cleanup:fn()}});},
+  };
+  const reads=[];
+  const transport={
+    readMarketCountries:()=>{throw Error('stub should not make a network request')},
+    startMarketRead(_read,deliver){const request={deliver,cancelled:false};reads.push(request);deliver({status:'loading'});return ()=>{request.cancelled=true};},
+  };
+  const source=fs.readFileSync(path.join(__dirname,'..','src/features/admin/screens/content/ConnectedMarketEntry.tsx'),'utf8');
+  const output=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText;
+  const wrapper={exports:{}};
+  const selector=()=>null;
+  new Function('require','module','exports',output)(name=>{
+    if(name==='react')return react;
+    if(name==='../../lib/supabase')return {supabase:{}};
+    if(name==='./MarketEntryNotice')return {MarketCountrySelector:selector};
+    if(name==='./MarketCatalogue')return transport;
+    if(name==='./MarketSelection')return mod.exports;
+    throw Error('Unexpected '+name);
+  },wrapper,wrapper.exports);
+  const onClose=()=>{closes++;visible=false};
+  const render=()=>{ri=si=ci=ei=0;pending=[];rendered=wrapper.exports.ConnectedMarketEntry({visible,onClose});const work=pending;pending=[];work.forEach(fn=>fn());return rendered.props;};
+  const settle=()=>{render();return render();};
+  assert.equal(settle().visible,false);
+  assert.equal(reads.length,0);
+  visible=true;
+  assert.equal(settle().data.status,'loading');
+  assert.equal(reads.length,1);
+  reads[0].deliver(ready());
+  let props=settle();
+  assert.equal(props.selectedMarketId,Haiti.marketId);
+  props.onCountryPress(Canada.marketId);
+  props=settle();
+  assert.equal(props.selectedMarketId,Canada.marketId);
+  const oldConfirm=props.onConfirm;
+  props.onConfirm();oldConfirm();
+  assert.equal(closes,1);
+  assert.equal(settle().visible,false);
+  assert.equal(reads[0].cancelled,true);
+  visible=true;
+  settle();
+  reads[1].deliver(ready());
+  props=settle();
+  assert.equal(props.selectedMarketId,Canada.marketId);
+  oldConfirm();
+  assert.equal(closes,1);
+  props.onCountryPress(Haiti.marketId);
+  settle().onClose();
+  assert.equal(closes,2);
+  settle();
+  visible=true;
+  settle();
+  reads[2].deliver(ready());
+  assert.equal(settle().selectedMarketId,Canada.marketId);
+  settle().onCountryPress(Haiti.marketId);
+  // Admin switches into edit mode or host closes without pressing Cancel.
+  visible=false;
+  assert.equal(settle().visible,false);
+  assert.equal(reads[2].cancelled,true);
+  visible=true;
+  assert.equal(settle().data.status,'loading');
+  reads[2].deliver(ready([Haiti])); // stale callback despite cancellation
+  assert.equal(settle().data.status,'loading');
+  reads[3].deliver(ready());
+  assert.equal(settle().selectedMarketId,Canada.marketId);
+  visible=false;
+  settle();
+  assert.equal(reads[3].cancelled,true);
+});

@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { MarketCountrySelector } from './MarketEntryNotice';
 import { readMarketCountries, startMarketRead } from './MarketCatalogue';
@@ -14,12 +14,15 @@ import {
 export function ConnectedMarketEntry({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const current = useRef<MarketSelection>(INITIAL_MARKET_SELECTION);
   const [selection, setSelection] = useState<MarketSelection>(INITIAL_MARKET_SELECTION);
-  const update = (next: MarketSelection) => {
+  const update = useCallback((next: MarketSelection) => {
     current.current = next;
     setSelection(next);
-  };
+  }, []);
   useLayoutEffect(() => {
-    if (!visible) return;
+    if (!visible) {
+      update(current.current);
+      return;
+    }
     const opened = openMarketSelection(current.current);
     update(opened);
     const generation = opened.generation;
@@ -31,7 +34,7 @@ export function ConnectedMarketEntry({ visible, onClose }: { visible: boolean; o
       stop();
       current.current = closeMarketSelection(current.current, generation);
     };
-  }, [visible]);
+  }, [visible, update]);
 
   const generation = selection.generation;
   const dismiss = () => {
