@@ -246,7 +246,8 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         const remote = await fetchPublishedWantissContent('en');
         const { content, found } = buildHomeContent(remote.content as any, remote.assets);
         const expected = mergeHomeCopy(row.payload);
-        const same = found && Object.keys(expected).every((key) => content.copy[key] === expected[key]);
+        const publishedHome=remote.content.find(item=>item.content_key===HOME_CONTENT_KEY&&item.version===row.version);
+        const same = found && !!publishedHome && publishedHome.payload.channel_order===row.payload.channel_order && Object.keys(expected).every((key) => content.copy[key] === expected[key]);
         const missingImages = Object.keys(expected).filter((key) => key.endsWith('_asset_key') && expected[key] && !content.images[key]);
         if (same && !missingImages.length) message += ' Confirmed: the public endpoint serves this exact content. The app refreshes on Home entry, market change, foreground and its active refresh interval.';
         else if (!found) message += ' The public endpoint has not returned it yet. Press Reload in a minute to check.';
