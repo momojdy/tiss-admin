@@ -4,14 +4,16 @@ import { MarketCountrySelector } from './MarketEntryNotice';
 import { readMarketCountries, startMarketRead } from './MarketCatalogue';
 import {
   INITIAL_MARKET_SELECTION, openMarketSelection, applyMarketCatalogue,
-  chooseMarket, closeMarketSelection, confirmMarketSelection, type MarketSelection,
+  chooseMarket, closeMarketSelection, confirmMarketSelection, type MarketSelection, type LoginMarketContext,
 } from './MarketSelection';
 
 /**
- * Confirmed choice is local to this mounted Home/preview, never a global or saved preference.
+ * Consumer confirmation lives in the current login's memory; admin preview remains isolated.
  * A fresh listed catalogue is required on each opening. Phase 1.5 owns persistence.
  */
-export function ConnectedMarketEntry({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+export function ConnectedMarketEntry({ visible, onClose, loginMarket, onMarketConfirmed }: {
+  visible: boolean; onClose: () => void; loginMarket?: LoginMarketContext; onMarketConfirmed?: (marketId: string) => void;
+}) {
   const current = useRef<MarketSelection>(INITIAL_MARKET_SELECTION);
   const [selection, setSelection] = useState<MarketSelection>(INITIAL_MARKET_SELECTION);
   const update = useCallback((next: MarketSelection) => {
@@ -23,18 +25,19 @@ export function ConnectedMarketEntry({ visible, onClose }: { visible: boolean; o
       update(current.current);
       return;
     }
-    const opened = openMarketSelection(current.current);
+    const base = loginMarket ? { ...current.current, confirmedMarketId: loginMarket.confirmedMarketId } : current.current;
+    const opened = openMarketSelection(base);
     update(opened);
     const generation = opened.generation;
-    const stop = startMarketRead(signal => readMarketCountries(supabase, signal), data => {
-      const next = applyMarketCatalogue(current.current, generation, data);
+    const stop = loginMarket?.status === 'loading' ? () => {} : startMarketRead(signal => readMarketCountries(supabase, signal), data => {
+      const next = applyMarketCatalogue(current.current, generation, data, loginMarket?.detectedCountryCode);
       if (next !== current.current) update(next);
     });
     return () => {
       stop();
       current.current = closeMarketSelection(current.current, generation);
     };
-  }, [visible, update]);
+  }, [visible, update, loginMarket?.status, loginMarket?.detectedCountryCode, loginMarket?.confirmedMarketId]);
 
   const generation = selection.generation;
   const dismiss = () => {
@@ -49,8 +52,9 @@ export function ConnectedMarketEntry({ visible, onClose }: { visible: boolean; o
   };
   const confirm = () => {
     const next = confirmMarketSelection(current.current, generation);
-    if (next === current.current) return;
+    if (next === current.current || !next.confirmedMarketId) return;
     update(next);
+    onMarketConfirmed?.(next.confirmedMarketId);
     onClose();
   };
   return (

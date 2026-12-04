@@ -86,7 +86,8 @@ test('connected selector callbacks apply draft, confirm, cancel, external close 
   // Execute the real wrapper using a minimal synchronous hook harness. This is a
   // contract test, not a React Native renderer or device screenshot.
   const refs=[],states=[],callbacks=[],effects=[];
-  let ri=0,si=0,ci=0,ei=0,pending=[],rendered,visible=false,closes=0;
+  let ri=0,si=0,ci=0,ei=0,pending=[],rendered,visible=false,closes=0,loginMarket;
+  const confirmedIds=[];
   const react={
     createElement:(type,props)=>({type,props}),
     useRef(value){const index=ri++;return refs[index]??(refs[index]={current:value});},
@@ -112,7 +113,7 @@ test('connected selector callbacks apply draft, confirm, cancel, external close 
     throw Error('Unexpected '+name);
   },wrapper,wrapper.exports);
   const onClose=()=>{closes++;visible=false};
-  const render=()=>{ri=si=ci=ei=0;pending=[];rendered=wrapper.exports.ConnectedMarketEntry({visible,onClose});const work=pending;pending=[];work.forEach(fn=>fn());return rendered.props;};
+  const render=()=>{ri=si=ci=ei=0;pending=[];rendered=wrapper.exports.ConnectedMarketEntry({visible,onClose,loginMarket,onMarketConfirmed:id=>confirmedIds.push(id)});const work=pending;pending=[];work.forEach(fn=>fn());return rendered.props;};
   const settle=()=>{render();return render();};
   assert.equal(settle().visible,false);
   assert.equal(reads.length,0);
@@ -159,4 +160,20 @@ test('connected selector callbacks apply draft, confirm, cancel, external close 
   visible=false;
   settle();
   assert.equal(reads[3].cancelled,true);
+  loginMarket={status:'loading'};visible=true;assert.equal(settle().data.status,'loading');assert.equal(reads.length,4);
+  loginMarket={status:'ready',detectedCountryCode:'PH'};settle();assert.equal(reads.length,5);reads[4].deliver(ready());
+  assert.equal(settle().selectedMarketId,others[1].marketId);
+  settle().onConfirm();settle();assert.equal(confirmedIds.at(-1),others[1].marketId);
+});
+
+test('login country selects any of the five approved markets; other or missing location falls back to listed Haiti',()=>{
+  const {resolveDefaultMarket}=mod.exports;
+  for(const country of all) assert.deepEqual(resolveDefaultMarket(all,country.countryCode),country);
+  for(const code of [undefined,'FR','ZZ','ht']) assert.deepEqual(resolveDefaultMarket(all,code),Haiti);
+  assert.equal(resolveDefaultMarket([Canada],'FR'),undefined);
+  const state=openMarketSelection(INITIAL_MARKET_SELECTION);
+  assert.equal(applyMarketCatalogue(state,state.generation,ready(),'CA').draftMarketId,Canada.marketId);
+  const committed=confirmMarketSelection(applyMarketCatalogue(state,state.generation,ready(),'CA'),state.generation);
+  const openedAgain=openMarketSelection(committed);
+  assert.equal(applyMarketCatalogue(openedAgain,openedAgain.generation,ready(),'HT').draftMarketId,Canada.marketId);
 });

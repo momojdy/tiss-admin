@@ -25,6 +25,7 @@ test('catalogue adapter, paired wrapper and migration are synchronized',()=>{
   const consumer=file=>fs.readFileSync(path.join(consumerRoot,file),'utf8');
   assert.equal(read('src/features/admin/screens/content/MarketCatalogue.ts'),consumer('src/screens/Main/home/MarketCatalogue.ts'));
   assert.equal(read('src/features/admin/screens/content/MarketSelection.ts'),consumer('src/screens/Main/home/MarketSelection.ts'));
+  assert.equal(read('src/features/admin/screens/content/MarketWheel.ts'),consumer('src/screens/Main/home/MarketWheel.ts'));
   assert.equal(read('src/features/admin/screens/content/ConnectedMarketEntry.tsx').replace('../../lib/supabase','../../../lib/supabase'),consumer('src/screens/Main/home/ConnectedMarketEntry.tsx'));
   assert.equal(read('supabase/migrations/20261204182451_wantiss_shopping_market_catalogue.sql'),consumer('supabase/migrations/20261204182451_wantiss_shopping_market_catalogue.sql'));
   const preview=read('src/features/admin/screens/content/HomePagePreview.tsx');

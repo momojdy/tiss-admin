@@ -1,7 +1,21 @@
 import type { MarketCountryData, MarketCountryOption } from './MarketEntryNotice';
 
-/** Founder-approved default, resolved ONLY against the live listed catalogue. */
+/** Founder-approved fallback, resolved ONLY against the live listed catalogue. */
 export const DEFAULT_SHOPPING_COUNTRY = 'HT';
+export type LoginMarketContext = Readonly<{
+  status: 'loading' | 'ready';
+  detectedCountryCode?: string;
+  /** Resolved effective ID at login; not an account preference. */
+  marketId?: string;
+  confirmedMarketId?: string;
+}>;
+
+/** Location is a hint, not admission. Never choose a country absent from the listed catalogue. */
+export function resolveDefaultMarket(countries: readonly MarketCountryOption[], detectedCountryCode?: string): MarketCountryOption | undefined {
+  return countries.find(country => country.countryCode === detectedCountryCode) ??
+    countries.find(country => country.countryCode === DEFAULT_SHOPPING_COUNTRY);
+}
+
 export type MarketSelection = Readonly<{
   open: boolean;
   generation: number;
@@ -21,13 +35,13 @@ export function isCurrentMarketEntry(state: MarketSelection, generation: number)
   return state.open && state.generation === generation;
 }
 
-export function applyMarketCatalogue(state: MarketSelection, generation: number, data: MarketCountryData): MarketSelection {
+export function applyMarketCatalogue(state: MarketSelection, generation: number, data: MarketCountryData, detectedCountryCode?: string): MarketSelection {
   if (!isCurrentMarketEntry(state, generation)) return state;
   // A previous confirmed ID must never be silently replaced by the default if delisted.
   const candidate = data.status === 'ready'
-    ? data.countries.find(country => state.confirmedMarketId
-      ? country.marketId === state.confirmedMarketId
-      : country.countryCode === DEFAULT_SHOPPING_COUNTRY)
+    ? (state.confirmedMarketId
+      ? data.countries.find(country => country.marketId === state.confirmedMarketId)
+      : resolveDefaultMarket(data.countries, detectedCountryCode))
     : undefined;
   return { ...state, data, draftMarketId: candidate?.marketId };
 }

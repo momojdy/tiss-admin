@@ -8,14 +8,19 @@ const ts = require('typescript');
 const root = path.resolve(__dirname,'..');
 const sourcePath = path.join(root, 'src/features/admin/screens/content/MarketEntryNotice.tsx');
 const source = fs.readFileSync(sourcePath,'utf8');
-const react = { createElement: (type, props, ...children) => ({type, props:props||{}, children}) };
+const react = { createElement: (type, props, ...children) => ({type, props:props||{}, children}), useRef: value=>({current:value}), useLayoutEffect: fn=>fn() };
 const rn = Object.fromEntries(['ActivityIndicator','Modal','Pressable','ScrollView','Text','View'].map(name => [name,name]));
 rn.StyleSheet = {create: x=>x, hairlineWidth: 1};
+rn.useWindowDimensions=()=>({height:800,width:390});
+const wheelMod={exports:{}};
+new Function('module','exports',ts.transpileModule(fs.readFileSync(path.join(path.dirname(sourcePath),'MarketWheel.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(wheelMod,wheelMod.exports);
+const wheel=wheelMod.exports;
 const mod = {exports:{}};
 const output = ts.transpileModule(source,{fileName:sourcePath,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React,esModuleInterop:true}}).outputText;
 new Function('require','module','exports',output)(name=>{
   if (name==='react') return react;
   if (name==='react-native') return rn;
+  if (name==='./MarketWheel') return wheel;
   throw Error('Unexpected dependency '+name);
 },mod,mod.exports);
 const {MarketCountrySelector,MarketEntryNotice}=mod.exports;
@@ -96,4 +101,26 @@ test('confirmation and cancellation are explicit and guarded by a valid visible 
     assert.equal(button.props.onPress,undefined);
     assert.equal(button.props.accessibilityState.disabled,true);
   }
+});
+
+test('centered wheel uses pink selection, fixed snap geometry and scrolls to draft without visible radio circles',()=>{
+  const calls=[];
+  const data={status:'ready',countries:options};
+  const el=render({data,selectedMarketId:'test-market-b',onCountryPress:id=>calls.push(id)});
+  const scroll=nodes(el).find(x=>x.type==='ScrollView');
+  assert.equal(scroll.props.snapToInterval,48);
+  assert.equal(scroll.props.contentContainerStyle.paddingVertical,96);
+  assert.equal(scroll.props.contentOffset.y,48);
+  assert.equal(rows(el)[1].props.style[1].backgroundColor,'rgba(191,0,142,0.08)');
+  assert.match(source,/backgroundColor: 'rgba\(255,255,255,0\.92\)'/);
+  assert.doesNotMatch(source,/radioDot|radioChecked|styles\.radio\b/);
+  scroll.props.onScrollBeginDrag();
+  scroll.props.onScroll({nativeEvent:{contentOffset:{y:0}}});
+  assert.deepEqual(calls,['test-market-a']);
+  rows(el)[1].props.onPress();
+  assert.deepEqual(calls,['test-market-a','test-market-b']);
+  assert.equal(wheel.marketWheelIndex(-999,5),0);
+  assert.equal(wheel.marketWheelIndex(72,5),2);
+  assert.equal(wheel.marketWheelIndex(999,5),4);
+  assert.equal(wheel.marketWheelIndex(NaN,5),-1);
 });

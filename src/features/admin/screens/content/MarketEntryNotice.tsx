@@ -1,5 +1,6 @@
-import React from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useLayoutEffect, useRef } from 'react';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type NativeSyntheticEvent, type NativeScrollEvent } from 'react-native';
+import { MARKET_ROW_HEIGHT, marketWheelIndex } from './MarketWheel';
 
 /** Listed-country projection supplied by the authoritative market catalogue. */
 export type MarketCountryOption = Readonly<{
@@ -36,6 +37,53 @@ export function MarketCountrySelector({
 }: Props) {
   const countries = data.status === 'ready' ? data.countries : [];
   const canConfirm = visible && !!onConfirm && countries.some(country => country.marketId === selectedMarketId);
+  const { height } = useWindowDimensions();
+  const visibleRows = height < 520 ? 3 : 5;
+  const wheelPadding = ((visibleRows - 1) / 2) * MARKET_ROW_HEIGHT;
+  const scroll = useRef<ScrollView>(null);
+  const lastId = useRef<string | undefined>(selectedMarketId);
+  const pendingOffset = useRef<number | undefined>(undefined);
+  const programmaticUntil = useRef(0);
+  const selectedIndex = countries.findIndex(country => country.marketId === selectedMarketId);
+
+  // Position a newly loaded list without choosing an arbitrary first country.
+  // Never re-align on every draft update, which would fight a user's scroll.
+  useLayoutEffect(() => {
+    if (!visible || data.status !== 'ready') return;
+    const offset = Math.max(0, data.countries.findIndex(country => country.marketId === selectedMarketId)) * MARKET_ROW_HEIGHT;
+    lastId.current = selectedMarketId;
+    pendingOffset.current = offset;
+    programmaticUntil.current = Date.now() + 350;
+    scroll.current?.scrollTo({ y: offset, animated: false });
+  }, [visible, data, visibleRows]);
+
+  const align = (index: number) => {
+    const country = countries[index];
+    if (!country || !onCountryPress) return;
+    const offset = index * MARKET_ROW_HEIGHT;
+    pendingOffset.current = offset;
+    programmaticUntil.current = Date.now() + 350;
+    lastId.current = country.marketId;
+    onCountryPress(country.marketId);
+    scroll.current?.scrollTo({ y: offset, animated: false });
+  };
+  const readScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (!visible || !onCountryPress) return;
+    const offset = event.nativeEvent.contentOffset.y;
+    if (pendingOffset.current !== undefined) {
+      if (Math.abs(offset - pendingOffset.current) < 1) {
+        pendingOffset.current = undefined;
+        return;
+      }
+      if (Date.now() < programmaticUntil.current) return;
+      pendingOffset.current = undefined;
+    }
+    const country = countries[marketWheelIndex(offset, countries.length)];
+    if (country && country.marketId !== lastId.current) {
+      lastId.current = country.marketId;
+      onCountryPress(country.marketId);
+    }
+  };
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
@@ -53,27 +101,48 @@ export function MarketCountrySelector({
           ) : countries.length === 0 ? (
             <Text style={styles.message}>No shopping countries available.</Text>
           ) : (
-            <ScrollView style={styles.list} showsVerticalScrollIndicator>
-              {countries.map(country => {
-                const checked = country.marketId === selectedMarketId;
-                return (
-                  <Pressable
-                    key={country.marketId}
-                    accessibilityRole="radio"
-                    accessibilityLabel={country.displayName}
-                    accessibilityState={{ checked, disabled: !onCountryPress }}
-                    disabled={!onCountryPress}
-                    onPress={onCountryPress ? () => onCountryPress(country.marketId) : undefined}
-                    style={styles.countryRow}
-                  >
-                    <Text style={styles.countryName}>{country.displayName}</Text>
-                    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.radio, checked && styles.radioChecked]}>
-                      {checked ? <View style={styles.radioDot} /> : null}
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
+            <View style={[styles.wheel, { height: visibleRows * MARKET_ROW_HEIGHT }]}>
+              <ScrollView
+                ref={scroll}
+                style={styles.list}
+                contentContainerStyle={{ paddingVertical: wheelPadding }}
+                contentOffset={{ x: 0, y: Math.max(0, selectedIndex) * MARKET_ROW_HEIGHT }}
+                onContentSizeChange={() => {
+                  if (pendingOffset.current !== undefined) scroll.current?.scrollTo({ y: pendingOffset.current, animated: false });
+                }}
+                showsVerticalScrollIndicator={false}
+                snapToInterval={MARKET_ROW_HEIGHT}
+                snapToAlignment="start"
+                decelerationRate="fast"
+                bounces={false}
+                overScrollMode="never"
+                scrollEventThrottle={16}
+                onScrollBeginDrag={() => { pendingOffset.current = undefined; }}
+                onScroll={readScroll}
+                onScrollEndDrag={readScroll}
+                onMomentumScrollEnd={readScroll}
+              >
+                {countries.map((country, index) => {
+                  const checked = country.marketId === selectedMarketId;
+                  const distance = selectedIndex < 0 ? 0 : Math.abs(index - selectedIndex);
+                  return (
+                    <Pressable
+                      key={country.marketId}
+                      accessibilityRole="radio"
+                      accessibilityLabel={country.displayName}
+                      accessibilityState={{ checked, disabled: !onCountryPress }}
+                      disabled={!onCountryPress}
+                      onPress={onCountryPress ? () => align(index) : undefined}
+                      style={[styles.countryRow, checked && styles.countrySelected]}
+                    >
+                      <Text numberOfLines={1} style={[styles.countryName, checked ? styles.countryNameSelected : distance >= 2 ? styles.countryNameOuter : styles.countryNameNear]}>
+                        {country.displayName}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </View>
           )}
           <View style={styles.actions}>
             <Pressable accessibilityRole="button" onPress={onClose} style={styles.close}>
@@ -98,16 +167,18 @@ export const MarketEntryNotice = MarketCountrySelector;
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'center', alignItems: 'center', padding: 24 },
-  panel: { backgroundColor: '#fff', borderRadius: 16, padding: 20, width: '100%', maxWidth: 340, maxHeight: '85%' },
+  panel: { backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 16, padding: 20, width: '100%', maxWidth: 340, maxHeight: '85%' },
   title: { fontSize: 17, fontWeight: '600', color: '#222', marginBottom: 8 },
   message: { fontSize: 14, color: '#555', marginBottom: 20 },
   loading: { alignItems: 'center', paddingTop: 8, gap: 8 },
-  list: { flexGrow: 0, flexShrink: 1, marginBottom: 12 },
-  countryRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#E6E2E5' },
-  countryName: { flex: 1, flexShrink: 1, fontSize: 15, color: '#222' },
-  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: '#B8B4BD', alignItems: 'center', justifyContent: 'center' },
-  radioChecked: { borderColor: '#BF008E' },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#BF008E' },
+  wheel: { marginBottom: 12, overflow: 'hidden' },
+  list: { flex: 1 },
+  countryRow: { height: MARKET_ROW_HEIGHT, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8, borderRadius: 8 },
+  countrySelected: { backgroundColor: 'rgba(191,0,142,0.08)' },
+  countryName: { fontSize: 15, color: '#222', textAlign: 'center' },
+  countryNameSelected: { color: '#222', fontWeight: '600' },
+  countryNameNear: { opacity: 0.82 },
+  countryNameOuter: { opacity: 0.58 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12, alignItems: 'center' },
   confirm: { minHeight: 44, minWidth: 88, paddingHorizontal: 16, borderRadius: 8, backgroundColor: '#BF008E', alignItems: 'center', justifyContent: 'center' },
   confirmDisabled: { opacity: 0.4 },
