@@ -38,6 +38,7 @@ const base: HomeCopy = {
   market_retry: "Retry",
   tab_favs: 'Favs', tab_for_you: 'For you', tab_flash: 'Flash', tab_locals: 'Locals', tab_new_arrivals: 'New Arrivals', tab_live: 'Live',
   categories_label: 'Categories...',
+  channel_content_pending: 'Channel content is not available yet.',
   slogan_1: 'Buy Happiness', slogan_2: 'Wantiss', slogan_3: 'Sell Joy',
   search_button: 'search',
   featured_label: 'featured picks', featured_caption_1: 'from $9', featured_caption_2: 'from $15', featured_caption_3: 'from $6',

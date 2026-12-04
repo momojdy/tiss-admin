@@ -35,6 +35,7 @@ const SINGLE: Record<string, TargetConfig> = {
   tab_new_arrivals: { title: 'Tab · New Arrivals', fields: [f('tab_new_arrivals', 'Tab label (first word goes on the top line)')], images: [] },
   tab_live: { title: 'Tab · Live', fields: [f('tab_live', 'Tab label')], images: [] },
   categories_label: { title: 'Categories link', fields: [f('categories_label', 'Link text')], images: [] },
+  channel_content_pending: { title: 'Channel content unavailable', fields: [f('channel_content_pending', 'Message')], images: [] },
   slogans: { title: 'Search bar slogans', fields: [f('slogan_1', 'Slogan 1'), f('slogan_2', 'Slogan 2'), f('slogan_3', 'Slogan 3')], images: [] },
   search_button: { title: 'Search button', fields: [f('search_button', 'Button text')], images: [] },
   featured: { title: 'Featured picks card', fields: [f('featured_label', 'Card title'), f('featured_caption_1', 'Caption 1'), f('featured_caption_2', 'Caption 2'), f('featured_caption_3', 'Caption 3')], images: [] },
@@ -64,7 +65,7 @@ function targetConfig(id: string): TargetConfig | null {
 
 const SECTIONS: { title: string; ids: string[] }[] = [
   { title: 'Shopping country', ids: ['market_selector'] },
-  { title: 'Tabs and search', ids: ['tab_favs', 'tab_for_you', 'tab_flash', 'tab_locals', 'tab_new_arrivals', 'tab_live', 'categories_label', 'slogans', 'search_button'] },
+  { title: 'Tabs and search', ids: ['tab_favs', 'tab_for_you', 'tab_flash', 'tab_locals', 'tab_new_arrivals', 'tab_live', 'categories_label', 'channel_content_pending', 'slogans', 'search_button'] },
   { title: 'Categories', ids: HOME_CATEGORIES.map((label) => 'cat:' + homeCategorySlug(label)) },
   { title: 'Featured and flash cards', ids: ['featured', 'flash'] },
   { title: 'Promo banner', ids: ['voucher', 'banner1', 'banner2', 'banner3', 'notice'] },

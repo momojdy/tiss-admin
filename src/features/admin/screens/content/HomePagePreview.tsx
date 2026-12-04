@@ -3,6 +3,7 @@ import { Animated, Image, Pressable, ScrollView, Text, View } from 'react-native
 import Svg, { Path } from 'react-native-svg';
 import { CategoryCarousel, TEASER_H } from './HomeCategoryCarousel';
 import { ConnectedMarketEntry as MarketEntryNotice } from './ConnectedMarketEntry';
+import { HOME_CHANNELS, DEFAULT_HOME_CHANNEL, selectHomeChannel, homeChannelLabelKey, type HomeChannelSelection } from '../../lib/homeChannelSelection';
 import { DEFAULT_HOME_COPY, homeCategorySlug, homeMarketEligibility, type HomeCopy } from '../../lib/wantissHomeContent';
 
 // Copy of the customer Home screen (tiss_tiss_beta: src/screens/Main/mainHomeScreen.tsx) at its 390 point design width.
@@ -17,13 +18,9 @@ const SELECT = MAGENTA;
 const BASE = 'https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/';
 const LOGO = BASE + 'WantisslogoOuterless.PNG';
 
-const TABS = [
-  { label: 'Favs', field: 'tab_favs', width: 60 }, { label: 'For you', field: 'tab_for_you', width: 65 }, { label: 'Flash', field: 'tab_flash', width: 70 },
-  { label: 'Locals', field: 'tab_locals', width: 60 }, { label: 'New Arrivals', field: 'tab_new_arrivals', width: 80 }, { label: 'Live', field: 'tab_live', width: 70 },
-];
+const TABS = HOME_CHANNELS.filter(item=>item.id!=='categories');
 const FEATURED_COLORS = ['#E8C7D8', '#D8B7E0', '#C9A8DE'];
 const CARD_COLORS = ['#D8CFC0', '#C9CEDD', '#D9D9D9'];
-const MASONRY = [[{ h: 190, c: '#FCEFD9' }, { h: 250, c: '#F6E4E8' }, { h: 200, c: '#F3F3F3' }], [{ h: 250, c: '#F6E4E8' }, { h: 190, c: '#FCEFD9' }, { h: 240, c: '#F6E4E8' }]];
 
 const ICONS: Record<string, string> = {
   pin: 'M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21zM12 8.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
@@ -60,7 +57,9 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
   selected?: string | null;
   onSelect?: (target: string) => void;
 }) {
-  const [tab, setTab] = useState('For you');
+  const [channelSelection,setChannelSelection]=useState<HomeChannelSelection>({channel:DEFAULT_HOME_CHANNEL});
+  const tab=channelSelection.channel;
+  const setTab=(id:unknown)=>setChannelSelection(previous=>selectHomeChannel(previous,undefined,id));
   const [marketEntryOpen, setMarketEntryOpen] = useState(false);
   const [tickValue, setTick] = useState(0);
   const [popupOpen, setPopupOpen] = useState(true);
@@ -69,7 +68,6 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
   useEffect(() => { if (editMode) return; const id = setInterval(() => setTick((v) => v + 1), 3000); return () => clearInterval(id); }, [editMode]);
   useEffect(() => { if (editMode) setMarketEntryOpen(false); }, [editMode]);
   const tick = editMode ? 0 : tickValue;
-  const colW = (390 - 16 - 12) / 2;
   const h = (key: string) => copy[key] || DEFAULT_HOME_COPY[key] || '';
 
   /** Makes an element tappable in edit mode and outlines it when selected. */
@@ -122,31 +120,31 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
         <Pressable onPress={() => editMode ? onSelect?.("market_selector") : setMarketEntryOpen(true)} accessibilityRole="button" accessibilityLabel={copy.market_title} style={{ paddingLeft: 12, paddingBottom: 15, paddingRight: 8 }}><Icon name="pin" size={26} color={MAGENTA} /></Pressable>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ alignItems: 'flex-end', height: 100 }}>
           {TABS.map((item) => {
-            const active = tab === item.label;
-            const inner = item.label === 'Live' ? (
+            const active = tab === item.id;
+            const inner = item.id === 'live' ? (
               <View style={{ flex: 1, paddingHorizontal: 6, paddingVertical: 6, justifyContent: 'space-between' }}>
                 <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: '500', color: INK, alignSelf: 'flex-start' }}>{h('tab_live')}</Text>
                 <View style={{ width: 45, height: 18, borderRadius: 4, backgroundColor: GOLD, alignSelf: 'flex-end', alignItems: 'center', justifyContent: 'center' }}><Svg width={12} height={12} viewBox="0 0 24 24"><Path d="M8 5v14l11-7z" fill="#fff" /></Svg></View>
               </View>
-            ) : item.label === 'New Arrivals' ? (
+            ) : item.id === 'newArrivals' ? (
               <View style={{ flex: 1, paddingHorizontal: 6, paddingVertical: 6, justifyContent: 'space-between' }}>
                 <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '500', color: INK, alignSelf: 'flex-start' }}>{newWords[0]}</Text>
                 <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '500', color: INK, alignSelf: 'flex-end' }}>{newWords.slice(1).join(' ')}</Text>
               </View>
             ) : (
               <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-                <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '500', color: INK }}>{h(item.field)}</Text>
-                {item.label === 'Flash' ? <View style={{ marginLeft: 3, marginTop: 2 }}><Icon name="bolt" size={20} color={MAGENTA} /></View> : null}
+                <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '500', color: INK }}>{h(item.labelKey)}</Text>
+                {item.id === 'flash' ? <View style={{ marginLeft: 3, marginTop: 2 }}><Icon name="bolt" size={20} color={MAGENTA} /></View> : null}
               </View>
             );
             return (
-              <Pressable key={item.label} onPress={() => (editMode ? onSelect?.(item.field) : setTab(item.label))} style={{ width: item.width, height: 50, marginRight: 8, borderTopLeftRadius: 30, borderTopRightRadius: 50, backgroundColor: active ? '#fff' : 'transparent' }}>
+              <Pressable key={item.id} accessibilityRole="tab" accessibilityLabel={h(item.labelKey)} accessibilityState={{selected:active}} onPress={() => (editMode ? onSelect?.(item.labelKey) : setTab(item.id))} style={{ width: item.width, height: 50, marginRight: 8, borderTopLeftRadius: 30, borderTopRightRadius: 50, backgroundColor: active ? '#fff' : 'transparent' }}>
                 {inner}
-                {editMode && selected === item.field ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderWidth: 2, borderStyle: 'dashed', borderColor: SELECT, borderTopLeftRadius: 30, borderTopRightRadius: 50 }} /> : null}
+                {editMode && selected === item.labelKey ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderWidth: 2, borderStyle: 'dashed', borderColor: SELECT, borderTopLeftRadius: 30, borderTopRightRadius: 50 }} /> : null}
               </Pressable>
             );
           })}
-          <View style={{ paddingLeft: 8, paddingBottom: 16 }}>{sel('categories_label', <Text style={{ fontSize: 16, fontWeight: '500', color: INK }}>{h('categories_label')}</Text>, 8)}</View>
+          <View style={{ paddingLeft: 8, paddingBottom: 16 }}>{editMode ? sel('categories_label', <Text style={{ fontSize: 16, fontWeight: '500', color: INK }}>{h('categories_label')}</Text>, 8) : <Pressable accessibilityRole="tab" accessibilityLabel={h('categories_label')} accessibilityState={{selected:tab==='categories'}} onPress={()=>setTab('categories')}><Text style={{fontSize:16,fontWeight:'500',color:tab==='categories'?MAGENTA:INK}}>{h('categories_label')}</Text></Pressable>}</View>
           <View style={{ width: 12 }} />
         </ScrollView>
       </View>
@@ -210,13 +208,10 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
           </View>
         </View> : null}
 
-        <View style={{ paddingHorizontal: 8, paddingTop: 8, flexDirection: 'row' }}>
-          {MASONRY.map((column, ci) => (
-            <View key={ci} style={{ width: colW, marginRight: ci === 0 ? 12 : 0 }}>
-              {column.map((card, k) => <View key={k} style={{ height: card.h, backgroundColor: card.c, borderRadius: 12, marginBottom: 12 }} />)}
-            </View>
-          ))}
-        </View>
+        {sel('channel_content_pending',<View accessibilityLiveRegion="polite" style={{paddingHorizontal:12,paddingTop:16,paddingBottom:16}}>
+          <Text accessibilityRole="header" style={{fontSize:14,fontWeight:'500',color:INK}}>{h(homeChannelLabelKey(tab))}</Text>
+          <Text style={{fontSize:12,color:'#666',marginTop:6}}>{h('channel_content_pending')}</Text>
+        </View>)}
       </ScrollView>
 
       {(popupOn && popupOpen) || editMode ? (
