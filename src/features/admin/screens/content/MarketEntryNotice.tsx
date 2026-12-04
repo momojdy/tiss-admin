@@ -56,6 +56,7 @@ export function MarketCountrySelector({
   const offset = useRef(0);
   const lastId = useRef(selectedMarketId);
   const initialOffset = useRef<number | undefined>(undefined);
+  const initialUntil = useRef(0);
   const target = useRef<number | undefined>(undefined);
   const dragging = useRef(false);
   const momentum = useRef(false);
@@ -82,6 +83,7 @@ export function MarketCountrySelector({
     lastId.current = selectedMarketId;
     offset.current = y;
     initialOffset.current = y;
+    initialUntil.current = Date.now() + 150;
     scroll.current?.scrollTo({ y, animated: false });
     return clearIdle;
   }, [visible, data, visibleRows]);
@@ -123,8 +125,9 @@ export function MarketCountrySelector({
     const y = event.nativeEvent.contentOffset.y;
     if (!Number.isFinite(y)) return;
     if (initialOffset.current !== undefined) {
-      if (Math.abs(y - initialOffset.current) < 1) { offset.current = y; initialOffset.current = undefined; }
-      return;
+      if (Math.abs(y - initialOffset.current) < 1) { offset.current = y; initialOffset.current = undefined; return; }
+      if (Date.now() < initialUntil.current) return;
+      initialOffset.current = undefined;
     }
     offset.current = y;
     motion(true);
@@ -165,7 +168,7 @@ export function MarketCountrySelector({
                 style={styles.list}
                 contentContainerStyle={{ paddingVertical: wheelPadding }}
                 onContentSizeChange={() => {
-                  if (initialOffset.current !== undefined) scroll.current?.scrollTo({ y: initialOffset.current, animated: false });
+                  if (initialOffset.current !== undefined && !dragging.current && !momentum.current && !moving.current) scroll.current?.scrollTo({ y: initialOffset.current, animated: false });
                 }}
                 showsVerticalScrollIndicator={false}
                 snapToInterval={MARKET_ROW_HEIGHT}

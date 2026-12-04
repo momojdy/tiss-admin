@@ -32,8 +32,7 @@ export function ShoppingMarketManager({ canPublish }: { canPublish: boolean }) {
     setData(next);
     if (expectedId.current && next.status === 'ready') {
       const added = next.countries.find(country => country.marketId === expectedId.current);
-      expectedId.current = undefined;
-      if (added) { setNotice(added.displayName + ' is now listed. The consumer selector reads the same live catalogue.'); setError(''); }
+      if (added) { expectedId.current = undefined; setNotice(added.displayName + ' is now listed. The consumer selector reads the same live catalogue.'); setError(''); }
       else setError('The addition was acknowledged but not found in the list. Reload before retrying.');
     } else if (expectedId.current && next.status === 'error') {
       setError('The addition was acknowledged, but the live list could not be verified. Reload.');

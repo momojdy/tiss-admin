@@ -154,3 +154,28 @@ test('draft CMS copy renders all selector states and action labels',()=>{
   }
   assert.ok(hasText(render({copy}),'Close override'));
 });
+
+test('confirm cannot commit during native drag or momentum even through a previously rendered callback',()=>{
+  let confirmed=0;
+  const el=render({data:{status:'ready',countries:options},selectedMarketId:'test-market-a',onCountryPress(){},onConfirm(){confirmed++}});
+  const scroll=nodes(el).find(x=>x.type==='ScrollView');
+  const confirm=nodes(el).find(x=>x.type==='Pressable'&&hasText(x,'Confirm')).props.onPress;
+  scroll.props.onScrollBeginDrag();
+  scroll.props.onScroll({nativeEvent:{contentOffset:{y:48}}});
+  confirm();assert.equal(confirmed,0);
+  scroll.props.onScrollEndDrag({nativeEvent:{contentOffset:{y:48}}});
+  scroll.props.onMomentumScrollBegin();confirm();assert.equal(confirmed,0);
+  scroll.props.onMomentumScrollEnd({nativeEvent:{contentOffset:{y:48}}});
+  confirm();assert.equal(confirmed,1);
+});
+test('initial zero scroll with no platform event cannot trap later web wheel scrolling',()=>{
+  const original=Date.now;let clock=1000;Date.now=()=>clock;
+  try {
+    const calls=[];
+    const el=render({data:{status:'ready',countries:options},selectedMarketId:'test-market-a',onCountryPress:id=>calls.push(id)});
+    const scroll=nodes(el).find(x=>x.type==='ScrollView');
+    clock+=300;
+    scroll.props.onScroll({nativeEvent:{contentOffset:{y:48}}});flushTimers();
+    assert.deepEqual(calls,['test-market-b']);
+  } finally {Date.now=original;}
+});
