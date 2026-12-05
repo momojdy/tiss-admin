@@ -38,7 +38,7 @@ export function HomeNeutralTeaser({p,copy}:{p:Animated.Value;copy:Record<string,
   </Animated.View>;
 }
 export function HomeNeutralBanner({copy}:{copy:Record<string,string>}){
-  return <View style={{marginHorizontal:6,marginTop:6,minHeight:150,padding:10,paddingTop:16,borderRadius:16,backgroundColor:'#A789B1'}}>
+  return <View testID="home-promo-banner" style={{marginHorizontal:6,marginTop:6,minHeight:150,padding:10,paddingTop:16,borderRadius:16,backgroundColor:'#A789B1'}}>
     <View style={{flexDirection:'row',gap:6}}>
       <View style={{flex:1,height:90,padding:6,borderRadius:10,backgroundColor:'#fff',alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:14,fontWeight:'600',color:'#80556F',textAlign:'center'}}>{label(copy,'home_neutral_voucher')}</Text><Text style={{fontSize:10,color:ink,textAlign:'center',marginTop:4}}>{label(copy,'home_neutral_banner_text')}</Text></View>
       {['#D8CFC0','#C9CEDD','#D9D9D9'].map((color,i)=><View key={i} {...hidden} style={{flex:1,height:90,borderRadius:10,backgroundColor:'#fff',overflow:'hidden'}}><View style={{flex:1,backgroundColor:color}}/><View style={{height:18}}/></View>)}

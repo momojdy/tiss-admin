@@ -6,6 +6,7 @@ import { HomeCategoryIcon } from '../../lib/HomeCategoryIcon';
 import type { CategoryBrand } from '../../lib/homeCarouselContract';
 import { ConnectedMarketEntry as MarketEntryNotice } from './ConnectedMarketEntry';
 import { HomeChannelScrollView } from '../../lib/HomeChannelScrollView';
+import { HomeCarouselStage } from '../../lib/HomeCarouselStage';
 import { homeScrollScope } from '../../lib/homeScrollMemory';
 import { HomeStateSurface, HomeNeutralBanner, HomeNeutralTeaser } from '../../lib/HomeStateSurface';
 import { selectHomeVisualState, canShowHomeResults, type HomeVisualState } from '../../lib/homeStatePresentation';
@@ -197,19 +198,18 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
       </View>
 
       <HomeChannelScrollView scope={homeScrollScope(editMode?'editor-edit':'editor-preview',previewMarketId)} channel={tab} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 105 }}>
-        <View style={{ marginTop: 6 }}>
-          <CategoryCarousel p={progress} onDragActive={setScrollLocked} renderItem={(item,allowPress) => sel('cat:' + homeCategorySlug(item.label), category(item), 12,allowPress)} />
-        </View>
-
-        {(editMode || (showLivePromo&&eligible.teaser)) ? <Animated.View style={{ height: progress.interpolate({ inputRange: [0, 1], outputRange: [TEASER_H, 0] }), opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), overflow: 'hidden' }}>
+        <HomeCarouselStage
+          carousel={<CategoryCarousel p={progress} onDragActive={setScrollLocked} renderItem={(item,allowPress) => sel('cat:' + homeCategorySlug(item.label), category(item), 12,allowPress)} />}
+          teaser={(editMode || (showLivePromo&&eligible.teaser)) ? <Animated.View style={{ height: progress.interpolate({ inputRange: [0, 1], outputRange: [TEASER_H, 0] }), opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), overflow: 'hidden' }}>
           <View style={{ height: TEASER_H, flexDirection: 'row' }}>
             {teaser('featured', h('featured_label'), 'sparkle', '#FBEAF0', FEATURED_COLORS[tick % 3], [h('featured_caption_1'), h('featured_caption_2'), h('featured_caption_3')][tick % 3])}
             {teaser('flash', h('flash_label'), 'clock', '#FCEFD9', '#E8C888', [h('flash_caption_1'), h('flash_caption_2'), h('flash_caption_3')][tick % 3])}
           </View>
         </Animated.View> : <HomeNeutralTeaser p={progress} copy={copy}/> }
+    />
 
         {(editMode || (showLivePromo&&eligible.banner)) ? <View style={{ marginHorizontal: 6, marginTop: 6 }}>
-          <View style={{ height: 150, padding: 10, paddingTop: 16, borderRadius: 16, backgroundColor: LAVENDER }}>
+          <View testID="home-promo-banner" style={{ height: 150, padding: 10, paddingTop: 16, borderRadius: 16, backgroundColor: LAVENDER }}>
             <View style={{ flexDirection: 'row' }}>
               <View style={{ flex: 1, marginRight: 6 }}>
                 {sel('voucher', (
