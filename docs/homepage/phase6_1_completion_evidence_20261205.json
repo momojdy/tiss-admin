@@ -82,8 +82,8 @@
     },
     "remaining": [
       "Staff preview stability after the latency correction",
-      "Controlled vendor source lifecycle workflow",
-      "CMS draft/preview/readback and approved locale scope",
+      "Reloaded Admin native-text error retest",
+      "CMS draft/preview/readback and approved publication/locale scope",
       "Remaining native verification",
       "Actual pilot expiry observation"
     ],
@@ -91,6 +91,25 @@
       "status": "passed",
       "evidenceSource": "Founder-supplied genuine Tiss Admin screenshot displaying Pilot worker: healthy",
       "date": "2026-12-05"
+    },
+    "vendorAvailabilityCycle": {
+      "date": "2026-12-05",
+      "source": "Founder vendor-session action plus primary read-only observations",
+      "withdrawalObservedAt": "2026-12-05T17:46:31.992283Z",
+      "unavailable": true,
+      "withdrawnProductCandidateRows": 0,
+      "withdrawalScreenshotClient": "Admin phone preview; not buyer app",
+      "restorationObservedAt": "2026-12-05T17:49:44.453489Z",
+      "restoredAvailable": true,
+      "restoredProductCandidateCurrent": true,
+      "restoredPilotCandidates": 2,
+      "restoredBuyerVisibleByFounderReport": true,
+      "restoredBuyerDetailReopenSeparatelyConfirmed": false,
+      "stockUnchanged": 19,
+      "otherProductFieldsUnchanged": true,
+      "pendingRefs": 0,
+      "pendingScopes": 0,
+      "operatorSourceWrites": false
     }
   },
   "localExpoDoctor": {
@@ -278,5 +297,26 @@
     "newLayoutVisualAcceptancePending": true,
     "runtimeLogicOrBackendChanges": false,
     "deployment": false
+  },
+  "nativeNavigationTextCorrection": {
+    "date": "2026-12-05",
+    "connectedLabelCases": 4,
+    "beforeFailing": 4,
+    "afterPassing": 4,
+    "editorRecoveryPassing": 7,
+    "navigationPassing": 4,
+    "adminTypecheck": "pass",
+    "deviceRetestPending": true,
+    "callbacksAndBusinessLogicChanged": false
+  },
+  "cmsBaselineReview": {
+    "preparedLocallyOnly": true,
+    "fieldCount": 145,
+    "visibleDefaultDifferences": 0,
+    "publicAssetReferences": 0,
+    "promoMarketScopesEmpty": true,
+    "locale": "en",
+    "publicationScope": "Shared English homepage; not restricted to discovery pilot",
+    "savedOrPublished": false
   }
 }

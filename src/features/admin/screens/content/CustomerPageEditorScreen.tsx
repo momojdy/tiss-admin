@@ -335,7 +335,7 @@ export function CustomerPageEditorScreen() {
   return (
     <View>
       <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 4 }}>
-        <OutlineBtn onPress={() => go('content', { cs: 'Editor' })}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><AppIcon name="arrow-left" size={12} />Content Studio</View></OutlineBtn>
+        <OutlineBtn onPress={() => go('content', { cs: 'Editor' })}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><AppIcon name="arrow-left" size={12} /><Txt size={10.1}>Content Studio</Txt></View></OutlineBtn>
         <OutlineBtn onPress={() => { void reload(); }} disabled={loading}>Refresh</OutlineBtn>
         <OutlineBtn onPress={startBlankDraft} disabled={!can(...REQ.content)}>Start blank draft</OutlineBtn>
       </View>

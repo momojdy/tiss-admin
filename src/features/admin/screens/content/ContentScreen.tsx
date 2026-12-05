@@ -298,7 +298,7 @@ export function ContentScreen() {
       {error ? <Card><Txt size={12} color={c.or}>{error}</Txt><View style={{ marginTop: 8 }}><OutlineBtn onPress={() => { void reload(); }} disabled={loading}>Retry loading</OutlineBtn></View></Card> : null}
       {loading ? <Card><Txt size={11} mut>Loading CMS content and media…</Txt><View style={{ gap: 7, marginTop: 10 }}>{[0, 1, 2].map((key) => <View key={key} style={{ height: 12, borderRadius: 6, backgroundColor: c.inset, opacity: 0.8 }} />)}</View></Card> : null}
       {activeSection === 'Overview' ? <View style={{ alignItems: 'flex-start', marginBottom: 9 }}>
-        <OutlineBtn onPress={() => go('editor')}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>Open page editor<AppIcon name="chevron-right" size={12} /></View></OutlineBtn>
+        <OutlineBtn onPress={() => go('editor')}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Txt size={10.1}>Open page editor</Txt><AppIcon name="chevron-right" size={12} /></View></OutlineBtn>
       </View> : null}
       <SelectMenu label="Section" options={contentSections} value={activeSection} onChange={changeSection} />
 
@@ -374,7 +374,7 @@ export function ContentScreen() {
       {activeSection === 'Media' ? (
         <>
           <Section title={'Media library placements · ' + displayMedia.length}>
-            <ListRows empty={loading ? 'Loading media placements…' : prototypeSnapshot ? 'Not connected yet' : 'Nothing here yet'} rows={displayMedia.map((media, index) => ({ key: 'media-' + index, main: media[0], sub: media[1].length ? 'Used in ' + media[1].length + ' placement(s)' : 'Unused', right: <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>Stage edit<AppIcon name="chevron-right" size={12} /></View>, onPress: () => stageContentDraft('media', String(index), { media_key: media[0], used_in: media[1] }) }))} />
+            <ListRows empty={loading ? 'Loading media placements…' : prototypeSnapshot ? 'Not connected yet' : 'Nothing here yet'} rows={displayMedia.map((media, index) => ({ key: 'media-' + index, main: media[0], sub: media[1].length ? 'Used in ' + media[1].length + ' placement(s)' : 'Unused', right: <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Txt size={10.1}>Stage edit</Txt><AppIcon name="chevron-right" size={12} /></View>, onPress: () => stageContentDraft('media', String(index), { media_key: media[0], used_in: media[1] }) }))} />
           </Section>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             <OutlineBtn primary onPress={() => { void pickAsset(); }} disabled={busy}>Upload asset</OutlineBtn>

@@ -36,7 +36,7 @@ export function ServiceHubScreen() {
   return (
     <View>
       <Row style={{ marginBottom: 4 }}>
-        <Pill onPress={() => go('ecosystem')}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><AppIcon name="arrow-left" size={12} />Back</View></Pill>
+        <Pill onPress={() => go('ecosystem')}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><AppIcon name="arrow-left" size={12} /><Txt size={9.5}>Back</Txt></View></Pill>
         <Txt size={10.6} mut>{'Ecosystem / ' + serviceName}</Txt>
       </Row>
       <Heading title={serviceName + '\nService hub'} sub={service[1] !== 'Active service' ? service[1] : undefined} kpis={[
