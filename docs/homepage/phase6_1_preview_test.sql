@@ -146,3 +146,42 @@ do $test$begin
  then raise exception 'preview fixture residue';end if;
 end$test$;
 select 'PASS 6.1-preview-10 rollback leaves preview tables empty and discovery closed';
+
+-- Invalid policy variants must fail even when a buyer/source grant exists.
+-- Separate rollback-only transaction: no dependency on positive feed TTL.
+begin;
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"80000000-0000-4000-8000-000000000001","session_id":"81000000-0000-4000-8000-000000000001"}',true);
+do $matrix$
+declare v record;rid uuid;rev integer:=200;mk constant uuid:='30000000-0000-4000-8000-000000000001';
+begin
+ for v in select * from (values
+ ('no-expiry','internal_preview','normal',true,false,1,now()-interval '1 hour',null::timestamptz,'fixture','fixture'),
+ ('expired','internal_preview','normal',true,false,1,now()-interval '2 hours',now()-interval '1 hour','fixture','fixture'),
+ ('future','internal_preview','normal',true,false,1,now()+interval '1 hour',now()+interval '2 hours','fixture','fixture'),
+ ('no-approval','internal_preview','normal',true,false,1,now(),now()+interval '1 hour',null,'fixture'),
+ ('no-evidence','internal_preview','normal',true,false,1,now(),now()+interval '1 hour','fixture',null),
+ ('search-enabled','internal_preview','normal',true,true,1,now(),now()+interval '1 hour','fixture','fixture'),
+ ('discovery-disabled','internal_preview','normal',false,false,1,now(),now()+interval '1 hour','fixture','fixture'),
+ ('wrong-contract','internal_preview','normal',true,false,2,now(),now()+interval '1 hour','fixture','fixture'),
+ ('maintenance','internal_preview','maintenance',true,false,1,now(),now()+interval '1 hour','fixture','fixture'),
+ ('emergency-stop','internal_preview','emergency_stop',true,false,1,now(),now()+interval '1 hour','fixture','fixture'),
+ ('limited-release','limited_release','normal',true,false,1,now(),now()+interval '1 hour','fixture','fixture')
+ ) x(name,lifecycle,operational_state,discover,search,contract_version,starts,ends,approval,evidence)
+ loop
+  rev:=rev+1;rid:=gen_random_uuid();
+  insert into wantiss_discovery_private.feature_release_revisions(revision,feature,market_id,revision_number,lifecycle,operational_state,allow_discover,allow_search,allow_media,contract_version,effective_from,effective_until,approval_ref,evidence_ref,reason)
+  values(rid,'goodies',mk,rev,v.lifecycle,v.operational_state,v.discover,v.search,true,v.contract_version,v.starts,v.ends,v.approval,v.evidence,'invalid fixture matrix');
+  insert into wantiss_discovery_private.feature_release_current values('goodies',mk,rid)
+  on conflict(feature,market_id) do update set revision=excluded.revision;
+  insert into wantiss_discovery_private.goodies_preview_sources values(rid,'20000000-0000-4000-8000-000000000001');
+  insert into wantiss_discovery_private.goodies_preview_audience(revision,account_id,session_id,expires_at)
+  values(rid,'80000000-0000-4000-8000-000000000001','81000000-0000-4000-8000-000000000001',now()+interval '30 minutes');
+  if exists(select 1 from wantiss_discovery_private.goodies_preview_policy(mk))
+  or exists(select 1 from wantiss_discovery_private.goodies_preview_buyer_grant(mk))
+  or exists(select 1 from wantiss_discovery_private.discovery_consumer_decision('goodies',mk,'discover') where allowed)
+  or wantiss_discovery_private.discovery_projection_revision('goodies',mk) is not null
+  then raise exception 'invalid preview policy admitted: %',v.name;end if;
+ end loop;
+end$matrix$;
+select 'PASS 6.1-preview-11 all eleven invalid policy variants deny projection and buyer even with fixture grants';
+rollback;
