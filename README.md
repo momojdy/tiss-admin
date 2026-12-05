@@ -478,3 +478,20 @@ Founder approved Option A and visible unavailable tiles. [Implementation and acc
 ### 2026-12-05 — Phase 4.1 regression checkpoint
 
 **Implemented; scoped regression verified; final acceptance OPEN.** Main implementation consumer 281fee390 / Admin 829614f6; compatibility corrections 72f5f18b / 5c2bc763. Six local lifecycle tests passed; first consumer homepage/host suite 188/188, corrected homepage/host and Admin parity, both TypeScript checks, Goodies CMS coverage/FAQ/review/permissions/settlement checks passed; isolated settlement concurrency and edge-functions jobs passed. Separate Admin validation succeeded including Android/iOS exports. Remaining broader CI/build and actual authenticated device/CMS acceptance not certified at this checkpoint. [Exact evidence and limitations](docs/homepage/PHASE_4_1_GOODIES_SHORTCUT_IMPLEMENTATION.md#verification-checkpoint--2026-12-05). PH-only restricted preview and original expiry verified unchanged, no backend writes, CMS publication, vendor/commercial changes or deployment. Phase 4 acceptance remains 0/25 pending complete evidence. Stop before 4.2.
+
+
+### Phase 6.1 — editor/media/operations implementation checkpoint (2026-12-05)
+
+[Full change, integration/state matrix and acceptance evidence](docs/homepage/PHASE_6_1_COMPLETION_20261205.md). **Remaining implementation delivered; genuine-client acceptance and the media choice are pending. Phase 6.1 remains OPEN.** Core consumer `146cb84` / admin `c35669a`; primary migrations `20261205134729` and `20261205135639` applied and mirrored exactly. Content Editor now renders shared real Goodies cards from a separate staff-session/permission-checked endpoint with current draft labels and bounded expiry/cancellation. Existing Goodies Admin receives read-only worker health and accessible failure/staleness/scope alerts. No buyer impersonation, commercial-data publication or new role privileges.
+
+- [x] Real source food/product/merchant projection, original route and consumer release/audience guards retained.
+- [x] Consumer/Admin shared decoder and actual-card editor preview connected; five async/composition regressions.
+- [x] Vendor publication/moderation/update/delete authority and existing auth/mode behavior preserved.
+- [x] Genuine existing JPEG reverified and privately registered: 534,607 bytes, 1200×1200, exact source/storage metadata and byte receipt.
+- [x] Staff operational monitoring with six SQL fault groups and four view tests; no external recipients invented.
+- [x] Exact same-session/source/deadline media-successor and scheduler re-pin operation prepared/tested, not run on primary.
+- [ ] Founder media decision, enrolled Expo Go positive card/detail result and genuine vendor/staff/CMS acceptance evidence.
+
+Both SQL pipelines 296 PASS markers each (includes repeated compatibility/parity stages); merged consumer 218 and admin 211 checks passed, separate auth 36 passed; both TypeScript and scoped lint passed. All 82 deployed discovery/preview function bodies match mirrored SQL. Primary READ ONLY completion verifier passed: exact PH scope, two real current candidates, measured image, 15 public +15 no-session denials, 16 RLS tables, nine triggers, 16 gateway signatures, private ACL and foreign worker checks. Exports and current Expo Doctor diagnostic limits are detailed in the report; do not substitute earlier CI for fresh evidence.
+
+Same previously approved PH pilot, enrolled session/source and December 6 12:36:38 UTC expiry; public/search denied, media capability still off pending choice. 488 migrations, two candidates, one measurement, clean queue/leases; 67 successful scheduled ticks/zero failed at checkpoint. No source/order/payment changes, public CMS publication, app/Edge deployment, second Supabase project or development branch. Preserved concurrent Goodies-shortcut changes and reran affected checks. Phase 6 engineering integration coverage remains 1/20; next boundary is actual 6.1 controlled acceptance, not automatic 3.2/6.2.

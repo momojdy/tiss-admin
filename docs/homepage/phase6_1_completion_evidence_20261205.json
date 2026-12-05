@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-05",
+  "scope": "Phase 6.1 existing restricted PH pilot; real-account/media acceptance pending",
+  "primaryProject": "ycbirmgppwavorwudlrv",
+  "migrations": [
+    "20261205134729_wantiss_goodies_staff_editor_preview",
+    "20261205135639_wantiss_goodies_preview_operations"
+  ],
+  "coreCommits": {
+    "consumer": "146cb84",
+    "admin": "c35669a"
+  },
+  "lifetimeGuardCommits": {
+    "consumer": "82efab1",
+    "admin": "b1975ee"
+  },
+  "sqlPipelinePassMarkers": {
+    "consumer": 296,
+    "admin": 296,
+    "includesRepeatedCompatibilityAndParityChecks": true
+  },
+  "nodeSuites": {
+    "consumer": 218,
+    "admin": 211,
+    "separateAuth": 36,
+    "editorHookAndComposition": 5,
+    "operationsView": 4,
+    "countsOverlap": true
+  },
+  "typecheck": {
+    "consumer": "pass",
+    "admin": "pass"
+  },
+  "exports": {
+    "consumerWeb": "pass",
+    "adminAndroid": "pass",
+    "adminIos": "pass"
+  },
+  "liveFunctionParity": {
+    "matched": 82,
+    "total": 82
+  },
+  "primaryReadOnlyVerifier": "PASS exact PH pilot, two current candidates, 15 public and 15 no-session capability denials, 16 RLS tables, 9 triggers, 16 gateway signatures, unauthenticated RPC and foreign worker denial, registered measured image, editor/operations denial, healthy scheduler and empty queue",
+  "measuredSourceImage": {
+    "width": 1200,
+    "height": 1200,
+    "size": 534607,
+    "mime": "image/jpeg",
+    "authoritativeEtagAndBytesVerified": true,
+    "registeredMeasurements": 1
+  },
+  "policy": {
+    "lifecycle": "internal_preview",
+    "media": false,
+    "search": false,
+    "publicAllowedCapabilities": 0,
+    "unchangedExpiry": "2026-12-06T12:36:38.058201Z"
+  },
+  "acceptance": {
+    "expoGoClientSelected": true,
+    "positiveClientResultReceived": false,
+    "mediaDecisionReceived": false,
+    "mediaSuccessorApplied": false,
+    "appOrEdgeDeployment": false
+  },
+  "localExpoDoctor": {
+    "checksPassed": 18,
+    "checksTotal": 20,
+    "remaining": "Remote schema/React Native Directory services unavailable; not reported as a fresh 20/20 pass"
+  }
+}
