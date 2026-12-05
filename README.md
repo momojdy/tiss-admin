@@ -335,3 +335,8 @@ Audit baseline: consumer [81756f5](https://github.com/momojdy/tiss_tiss_beta/com
 
 
 **Phase 5.6 installed / scoped backend verification:** migration `20261205070100_wantiss_discovery_withdrawal_sync.sql` applied to existing Wantiss Supabase, ledger 476, exact tested SQL mirrored. Four additional delete hooks, immediate candidate/mapping removal on direct withdrawal, merchant-scope barrier and bounded cleanup, authoritative missing/withdrawn classification and guarded negative acknowledgement. 22 private functions, 8 discovery triggers, 8 RLS tables, no client grants. Both isolated PostgreSQL suites passed 33 previous +22 new SQL +3 new cross-session checks each (58); live rollback verifier, consumer scoped CI and admin validation passed; broader Expo Doctor remains outstanding. 2 dirty refs, 1 scope, no candidates, claims or enabled providers. [Technical report](docs/homepage/PHASE_5_6_WITHDRAWAL_SYNC.md). Phase 5 addressed 6/17 (35.3%); next 5.7 only; 3.2 blocked. No live source deletions, worker activation, UI change or release.
+
+
+### Phase 5.7 — Merchant eligibility (candidate checkpoint)
+
+[Technical report](docs/homepage/PHASE_5_7_MERCHANT_ELIGIBILITY.md). Existing Goodies merchant admission authority reused, membership invalidation and time-aware restriction gate authored; isolated validation/application pending. No verified-only policy, source mutation, provider release or UI change. 3.2 remains blocked.
