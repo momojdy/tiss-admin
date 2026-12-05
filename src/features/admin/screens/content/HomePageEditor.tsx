@@ -41,7 +41,7 @@ const SINGLE: Record<string, TargetConfig> = {
   tab_live: { title: 'Tab · Live', fields: [f('tab_live', 'Tab label')], images: [] },
   categories_label: { title: 'Categories link', fields: [f('categories_label', 'Link text')], images: [] },
   channel_content_pending: { title: 'Homepage states and decorative sections', fields: HOME_STATE_FIELDS.map(key=>f(key,key.replace(/^home_/, '').replace(/_/g,' '),key.endsWith('_message')||key==='channel_content_pending')), images: [] },
-  slogans: { title: 'Search bar slogans', fields: [f('slogan_1', 'Slogan 1'), f('slogan_2', 'Slogan 2'), f('slogan_3', 'Slogan 3')], images: [] },
+  slogans: { title: 'Search bar slogans', fields: [f('slogan_2', 'Slogan 1'), f('slogan_1', 'Slogan 2'), f('slogan_3', 'Slogan 3')], images: [] },
   feature_shortcut_notice: { title: 'Feature shortcut notices', fields: [f('feature_shortcut_loading','Checking access message'),f('feature_shortcut_unavailable','Unavailable message',true),f('feature_shortcut_close','Close button'),f('feature_shortcut_preview_existing','Existing-route preview message',true),f('feature_shortcut_preview_development','Legacy development-only preview message',true)], images: [] },
   search_button: { title: 'Search button', fields: [f('search_button', 'Button text'), f('search_input_label', 'Search accessibility label'), f('search_unavailable', 'Search unavailable message')], images: [] },
   featured: { title: 'Featured picks card', fields: [f('featured_label', 'Card title'), f('featured_caption_1', 'Caption 1'), f('featured_caption_2', 'Caption 2'), f('featured_caption_3', 'Caption 3')], images: [] },
