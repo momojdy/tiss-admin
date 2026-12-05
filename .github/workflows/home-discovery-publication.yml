@@ -96,6 +96,15 @@ jobs:
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase6_1_preview_worker_test.sql
           # Repeat the existing release-path suite against the preview-aware candidate.
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase6_1_test.sql
+          # The recorded live installation is exactly the tested candidates in order.
+          python3 - <<'PY'
+          from pathlib import Path
+          names = ("phase6_1_preview_candidate.sql", "phase6_1_preview_worker_candidate.sql", "phase6_1_dual_mode_candidate.sql")
+          expected = "\n\n".join(Path("docs/homepage", name).read_text().rstrip() for name in names) + "\n"
+          actual = Path("supabase/migrations/20261205110707_wantiss_goodies_inactive_restricted_preview.sql").read_text()
+          assert actual == expected, "Installed migration differs from tested candidates"
+          print("PASS exact tracked inactive preview migration parity")
+          PY
           shopt -s nullglob
           migrations=(supabase/migrations/*_wantiss_discovery_publication_capture.sql)
           if (( ${#migrations[@]} )); then
