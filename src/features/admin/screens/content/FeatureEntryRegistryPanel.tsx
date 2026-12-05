@@ -5,6 +5,7 @@ import { FEATURE_ENTRY_RPC,decodeFeatureEntryRegistry,type FeatureEntryRegistry 
 import { Section } from '../../ui/Card';
 import { Txt } from '../../ui/Txt';
 import { OutlineBtn } from '../../ui/Controls';
+import { RESTRICTED_CONFIG, RESTRICTED_FEATURES } from '../../lib/restrictedFeatureContract';
 
 /** Authenticated read-only policy inspection; never a buyer or release simulation grant. */
 export function FeatureEntryRegistryPanel(){
@@ -28,13 +29,14 @@ export function FeatureEntryRegistryPanel(){
     return()=>{live=false;controller.abort();clearTimeout(timer);};
   },[revision]);
   return <Section title="Feature entry policies (read-only)">
-    <Txt size={10.5} mut>Server compatibility registry. Feature entry is independent of shopping country. Existing source restrictions and development guards still apply. This does not authorize discovery, merchant activation, payments or new releases.</Txt>
-    <Txt size={11}>{status==='loading'?'Checking server registry…':status==='error'?'Registry unavailable. No policy inferred.':registry?Object.keys(registry).length+' canonical feature policies · v1':'Registry unavailable.'}</Txt>
+    <Txt size={10.5} mut>Server compatibility registry. Feature entry is independent of shopping country. Existing source restrictions still apply. Restricted shells permit normal-build browsing of unavailable states, not commercial access. This does not authorize discovery, merchant activation, payments or new releases.</Txt>
+    <Txt size={11}>{status==='loading'?'Checking server registry…':status==='error'?'Registry unavailable. No policy inferred.':registry?Object.keys(registry).length+' canonical feature policies · v2':'Registry unavailable.'}</Txt>
     <View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>
       <OutlineBtn disabled={status==='loading'} onPress={()=>setRevision(v=>v+1)}>Refresh registry</OutlineBtn>
       {registry?<OutlineBtn onPress={()=>setExpanded(v=>!v)}>{expanded?'Hide policies':'View policies'}</OutlineBtn>:null}
     </View>
     {registry&&expanded?Object.entries(registry).map(([id,policy])=><View key={id} style={{flexDirection:'row',justifyContent:'space-between',gap:8,paddingVertical:4}}><Txt size={11}>{id}</Txt><Txt size={10.5} mut>{policy.replace(/_/g,' ')}</Txt></View>):null}
+    {registry&&expanded?RESTRICTED_FEATURES.map(id=>registry[id]==='restricted_shell'?<View key={id} style={{paddingVertical:6,gap:3}}><Txt size={11}>{RESTRICTED_CONFIG[id].name} · Restricted entry</Txt><Txt size={10.5} mut>{RESTRICTED_CONFIG[id].unavailable}</Txt></View>:null):null}
     <Txt size={10} mut>Interactive phone preview remains a simulation. A new production capability requires separate founder approval.</Txt>
   </Section>;
 }

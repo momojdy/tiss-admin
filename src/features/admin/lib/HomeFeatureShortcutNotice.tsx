@@ -6,7 +6,7 @@ import { DEFAULT_HOME_COPY, type HomeCopy } from './wantissHomeContent';
 /** Same compact notice treatment as 4.1; no permission or release actions. */
 export function HomeFeatureShortcutNotice({entry,copy,onClose,preview=false,loading=false}:{entry:HomeFeatureShortcut;copy:HomeCopy;onClose:()=>void;preview?:boolean;loading?:boolean}){
   const h=(key:string)=>copy[key]||DEFAULT_HOME_COPY[key]||'';
-  const message=loading?'feature_shortcut_loading':preview&&entry.boundary==='existing'?'feature_shortcut_preview_existing':preview&&entry.boundary==='development'?'feature_shortcut_preview_development':'feature_shortcut_unavailable';
+  const message=loading?'feature_shortcut_loading':preview&&entry.boundary==='existing'?'feature_shortcut_preview_existing':preview&&entry.boundary==='restricted'?'feature_shortcut_preview_restricted':'feature_shortcut_unavailable';
   return <View style={styles.overlay} accessibilityViewIsModal>
     <View style={styles.card} testID="home-feature-shortcut-notice">
       <Text style={styles.title}>{h('cat_'+entry.slug)||entry.label}</Text>

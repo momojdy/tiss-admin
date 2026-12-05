@@ -82,6 +82,7 @@ const base: HomeCopy = {
   feature_shortcut_close: 'Close',
   feature_shortcut_preview_existing: 'The existing feature homepage would open. This preview does not authorize a release.',
   feature_shortcut_preview_development: 'This feature opens only in a development build. It is unavailable in release builds.',
+  feature_shortcut_preview_restricted: 'The feature opens with restricted capabilities. Live listings and transactions are not available.',
   goodies_shortcut_loading: 'Checking Goodies access…',
   goodies_shortcut_unavailable: 'Goodies is unavailable right now.',
   goodies_shortcut_error: 'We couldn’t verify Goodies access. Please try again.',

@@ -3,17 +3,17 @@
  * Canonical identity is independent of CMS display copy, shopping market and vendor activation.
  */
 import type { ChannelFeature } from './homeChannelContract';
-export type ShortcutBoundary = 'existing' | 'development' | 'missing';
+export type ShortcutBoundary = 'existing' | 'restricted' | 'missing';
 type Definition = Readonly<{feature:ChannelFeature;label:string;slug:string;boundary:ShortcutBoundary;package:number}>;
 export const HOME_FEATURE_SHORTCUTS = [
   {feature:'woulib',label:'Woulib',slug:'woulib',boundary:'existing',package:2},
-  {feature:'services',label:'Services',slug:'services',boundary:'development',package:3},
+  {feature:'services',label:'Services',slug:'services',boundary:'restricted',package:3},
   {feature:'globiz',label:'Globiz',slug:'globiz',boundary:'missing',package:4},
   {feature:'konsoliss',label:'Konsoliss',slug:'konsoliss',boundary:'existing',package:5},
   {feature:'stayz',label:'Stays',slug:'stays',boundary:'existing',package:6},
   {feature:'flyz',label:'Flyz',slug:'flyz',boundary:'existing',package:7},
-  {feature:'habita',label:'Habita',slug:'habita',boundary:'development',package:8},
-  {feature:'rideza',label:'Rideza',slug:'rideza',boundary:'development',package:9},
+  {feature:'habita',label:'Habita',slug:'habita',boundary:'restricted',package:8},
+  {feature:'rideza',label:'Rideza',slug:'rideza',boundary:'restricted',package:9},
   {feature:'frenzies',label:'Frenzies',slug:'frenzies',boundary:'existing',package:10},
   {feature:'artsLits',label:'Arts & Lits',slug:'arts_lits',boundary:'existing',package:11},
   {feature:'streamz',label:'Streamz',slug:'streamz',boundary:'missing',package:12},
@@ -22,7 +22,7 @@ export const HOME_FEATURE_SHORTCUTS = [
   {feature:'prezo',label:'Prezo',slug:'prezo',boundary:'existing',package:15},
   {feature:'topup',label:'Top Up',slug:'top_up',boundary:'missing',package:16},
   {feature:'dealz',label:'Deals',slug:'deals',boundary:'missing',package:17},
-  {feature:'bidz',label:'Bidz',slug:'bidz',boundary:'development',package:18},
+  {feature:'bidz',label:'Bidz',slug:'bidz',boundary:'restricted',package:18},
   {feature:'lutz',label:'Lutz',slug:'lutz',boundary:'missing',package:19},
 ] as const satisfies readonly Definition[];
 export type HomeFeatureShortcut = typeof HOME_FEATURE_SHORTCUTS[number];
@@ -34,8 +34,8 @@ export function shortcutByLabel(label: unknown): HomeFeatureShortcut | undefined
 export function shortcutBySlug(slug: unknown): HomeFeatureShortcut | undefined {
   return HOME_FEATURE_SHORTCUTS.find(entry=>entry.slug===slug);
 }
-export function shortcutMayOpen(entry:HomeFeatureShortcut, development:boolean, callback:unknown):boolean {
-  return entry.boundary!=='missing' && (entry.boundary!=='development'||development===true) && typeof callback==='function';
+export function shortcutMayOpen(entry:HomeFeatureShortcut, _development:boolean, callback:unknown):boolean {
+  return entry.boundary!=='missing' && typeof callback==='function';
 }
 export function dispatchHomeFeatureShortcut(label:unknown,development:boolean,callbacks:HomeShortcutCallbacks,onUnavailable:(entry:HomeFeatureShortcut)=>void,requestEntry?:(entry:HomeFeatureShortcut,onOpen:()=>void)=>void):'ignored'|'opened'|'unavailable'|'pending' {
   const entry=shortcutByLabel(label);
