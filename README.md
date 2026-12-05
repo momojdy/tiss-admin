@@ -327,3 +327,8 @@ Audit baseline: consumer [81756f5](https://github.com/momojdy/tiss_tiss_beta/com
 
 
 **Phase 5.5 installed / scoped backend verification:** migration `20261205064313_wantiss_discovery_update_sync.sql` applied to existing Wantiss Supabase; ledger 475, exact tested SQL mirrored. Product/store/activation/business update invalidation; 14 private functions, 4 discovery triggers; 8 RLS tables, no client grants. Bounded worker claim/retry/current-source CAS and merchant-scope keyset expansion installed, no production worker or provider activation. Both PostgreSQL suites passed 13 previous +17 new +3 concurrency checks each; live rollback verifier and actual source revision readback passed; admin CI succeeded, consumer Home/TypeScript passed, final builds still pending observation. Zero candidates, two dirty refs and one scope; no active leases. [Report](docs/homepage/PHASE_5_5_UPDATE_SYNC.md). Phase 5 addressed 5/17 (29.4%); next 5.6 only; 3.2 blocked. No UI changes or commercial release.
+
+
+### Phase 5.6 — Delisting and deletion synchronization (candidate checkpoint)
+
+[Technical report](docs/homepage/PHASE_5_6_WITHDRAWAL_SYNC.md). Transactional withdrawal/delete hooks, scope barriers and guarded negative acknowledgement prepared; isolated validation and application pending. No provider release or source data changes. 3.2 remains blocked.

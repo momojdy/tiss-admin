@@ -5,6 +5,8 @@ on:
     paths:
       - 'docs/homepage/phase5_4_*.sql'
       - 'docs/homepage/phase5_5_*'
+      - 'docs/homepage/phase5_6_*'
+      - 'supabase/migrations/*_wantiss_discovery_withdrawal_sync.sql'
       - 'supabase/migrations/*_wantiss_discovery_update_sync.sql'
       - 'supabase/migrations/*_wantiss_discovery_publication_capture.sql'
       - '.github/workflows/home-discovery-publication.yml'
@@ -36,6 +38,9 @@ jobs:
           docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_5_update_candidate.sql
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_5_update_test.sql
           bash docs/homepage/phase5_5_concurrency.sh "$name"
+          docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_6_fixture.sql
+          docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_6_withdrawal_candidate.sql
+          docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_6_withdrawal_test.sql
           shopt -s nullglob
           migrations=(supabase/migrations/*_wantiss_discovery_publication_capture.sql)
           if (( ${#migrations[@]} )); then
@@ -46,4 +51,9 @@ jobs:
           if (( ${#updates[@]} )); then
             test "${#updates[@]}" -eq 1
             cmp docs/homepage/phase5_5_update_candidate.sql "${updates[0]}"
+          fi
+          withdrawals=(supabase/migrations/*_wantiss_discovery_withdrawal_sync.sql)
+          if (( ${#withdrawals[@]} )); then
+            test "${#withdrawals[@]}" -eq 1
+            cmp docs/homepage/phase5_6_withdrawal_candidate.sql "${withdrawals[0]}"
           fi

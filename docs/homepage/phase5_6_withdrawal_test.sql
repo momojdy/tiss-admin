@@ -1,0 +1,157 @@
+\set ON_ERROR_STOP on
+begin;
+-- Fixture-only synthetic projection: exercise real FK mappings and current guard.
+create function pg_temp.project_fixture(p_kind text,p_id uuid) returns void language plpgsql as $$
+declare r record;v_token uuid;
+begin
+ select * into strict r from wantiss_discovery_private.goodies_ref_revision(p_kind,p_id);
+ select token into strict v_token from wantiss_discovery_private.ref_work where feature='goodies' and kind=p_kind and source_id=p_id::text;
+ delete from wantiss_discovery_private.candidates where feature='goodies' and kind=p_kind and source_id=p_id::text;
+ update wantiss_discovery_private.ref_work set dirty=false,claim_token=null,lease_until=null,completed_at=clock_timestamp() where feature='goodies' and kind=p_kind and source_id=p_id::text;
+ insert into wantiss_discovery_private.candidates(feature,kind,source_id,ref_token,adapter_version,source_revision,source_updated_at,search_title,merchant_source_id)
+ values('goodies',p_kind,p_id::text,v_token,1,r.source_revision,clock_timestamp(),'Synthetic only',r.business_id::text);
+ insert into wantiss_discovery_private.candidate_markets values('goodies',p_kind,p_id::text,'30000000-0000-4000-8000-000000000001');
+ insert into wantiss_discovery_private.candidate_categories values('goodies',p_kind,p_id::text,'fixture-category');
+ insert into wantiss_discovery_private.candidate_scopes values('goodies',p_kind,p_id::text,'goodiesMerchant',r.business_id::text,r.scope_token);
+end$$;
+do $$begin
+ if exists(select 1 from wantiss_discovery_private.claim_goodies_refs(50,30)) or wantiss_discovery_private.finish_goodies_withdrawal('product','10000000-0000-4000-8000-000000000001',gen_random_uuid(),gen_random_uuid()) then raise exception 'disabled gate failed';end if;
+end$$;
+select 'PASS 1 disabled provider cannot finalize';
+update wantiss_discovery_private.source_adapters set enabled=true;
+select pg_temp.project_fixture('product','10000000-0000-4000-8000-000000000001');
+select pg_temp.project_fixture('merchant','20000000-0000-4000-8000-000000000001');
+do $$begin
+ if not wantiss_discovery_private.goodies_candidate_is_current('product','10000000-0000-4000-8000-000000000001') or not wantiss_discovery_private.goodies_candidate_is_current('merchant','20000000-0000-4000-8000-000000000001') then raise exception 'fixture current guard failed';end if;
+end$$;
+select 'PASS 2 synthetic current structural candidate guard';
+create temp table original_ref as select token from wantiss_discovery_private.ref_work where kind='product';
+set local role authenticated;
+update public.goodies_products set is_available=false where id='10000000-0000-4000-8000-000000000001';
+reset role;
+do $$begin
+ if exists(select 1 from wantiss_discovery_private.candidates where kind='product') or exists(select 1 from wantiss_discovery_private.candidate_markets where kind='product') or exists(select 1 from wantiss_discovery_private.candidate_categories where kind='product') or exists(select 1 from wantiss_discovery_private.candidate_scopes where kind='product') or not exists(select 1 from wantiss_discovery_private.ref_work where kind='product' and dirty and token<>(select token from original_ref)) then raise exception 'delist scrub or invalidation failed';end if;
+end$$;
+select 'PASS 3 explicit unavailable update scrubs candidate and all mappings';
+create temp table claimed as select * from wantiss_discovery_private.claim_goodies_refs(50,120);
+do $$declare x record;begin select * into strict x from claimed where kind='product';
+ if not wantiss_discovery_private.finish_goodies_withdrawal(x.kind,x.source_id::uuid,x.token,x.claim_token) then raise exception 'negative completion rejected';end if;
+ if wantiss_discovery_private.finish_goodies_withdrawal(x.kind,x.source_id::uuid,x.token,x.claim_token) or not exists(select 1 from wantiss_discovery_private.ref_work where kind='product' and not dirty and completed_at is not null and claim_token is null) then raise exception 'negative acknowledgement invalid';end if;
+end$$;
+select 'PASS 4 definitive withdrawal acknowledged once, minimal work retained';
+update public.goodies_products set is_available=true where id='10000000-0000-4000-8000-000000000001';
+do $$declare x record;begin select * into strict x from claimed where kind='product';
+ if wantiss_discovery_private.finish_goodies_withdrawal(x.kind,x.source_id::uuid,x.token,x.claim_token) or not exists(select 1 from wantiss_discovery_private.ref_work where kind='product' and dirty and token<>x.token) then raise exception 'republish stale claim accepted';end if;
+end$$;
+select 'PASS 5 republish fresh generation prevents prior completion';
+truncate claimed;insert into claimed select * from wantiss_discovery_private.claim_goodies_refs(50,120);
+do $$declare x record;begin select * into strict x from claimed where kind='product';
+ if wantiss_discovery_private.finish_goodies_withdrawal(x.kind,x.source_id::uuid,x.token,x.claim_token) then raise exception 'eligible source falsely acknowledged absent';end if;
+ if not wantiss_discovery_private.retry_goodies_ref(x.kind,x.source_id::uuid,x.token,x.claim_token,'SOURCE_ERROR',1) then raise exception 'error retry rejected';end if;
+ if not exists(select 1 from wantiss_discovery_private.ref_work where kind='product' and dirty and last_error_code='SOURCE_ERROR') then raise exception 'source error cleared work';end if;
+end$$;
+select 'PASS 6 positive source cannot be removed by worker claim; source error stays dirty';
+select pg_temp.project_fixture('product','10000000-0000-4000-8000-000000000001');
+update public.goodies_products set review_status='rejected',is_available=false where id='10000000-0000-4000-8000-000000000001';
+do $$begin if exists(select 1 from wantiss_discovery_private.candidates where kind='product') then raise exception 'rejection did not scrub';end if;end$$;
+select 'PASS 7 admin rejection scrubs candidate';
+update public.goodies_products set review_status='approved',is_available=true where id='10000000-0000-4000-8000-000000000001';
+select pg_temp.project_fixture('product','10000000-0000-4000-8000-000000000001');
+create temp table pre_delete as select token from wantiss_discovery_private.ref_work where kind='product';
+savepoint delete_rollback;
+set local role authenticated;
+delete from public.goodies_products where id='10000000-0000-4000-8000-000000000001';
+reset role;
+do $$begin if exists(select 1 from wantiss_discovery_private.candidates where kind='product') or exists(select 1 from wantiss_discovery_private.candidate_markets where kind='product') or not exists(select 1 from wantiss_discovery_private.ref_work where kind='product' and dirty and token<>(select token from pre_delete)) then raise exception 'hard delete cleanup';end if;end$$;
+rollback to delete_rollback;
+do $$begin if not wantiss_discovery_private.goodies_candidate_is_current('product','10000000-0000-4000-8000-000000000001') or (select token from wantiss_discovery_private.ref_work where kind='product')<>(select token from pre_delete) then raise exception 'rollback lost source/candidate';end if;end$$;
+select 'PASS 8 actual source hard delete and rollback restore candidate and mappings';
+delete from public.goodies_products where id='10000000-0000-4000-8000-000000000002';
+do $$begin if exists(select 1 from wantiss_discovery_private.ref_work where source_id='10000000-0000-4000-8000-000000000002') then raise exception 'unpublished draft deletion captured';end if;end$$;
+select 'PASS 9 never-published draft delete creates no work';
+select wantiss_discovery_private.enqueue_goodies_publication('product','10000000-0000-4000-8000-000000000001');
+truncate claimed;insert into claimed select * from wantiss_discovery_private.claim_goodies_refs(50,120);
+create temp table old_snapshot as select w.*,r.business_id,r.scope_token,r.source_revision from claimed w cross join lateral wantiss_discovery_private.goodies_ref_revision(w.kind,w.source_id::uuid) r where w.kind='product';
+delete from public.goodies_products where id='10000000-0000-4000-8000-000000000001';
+do $$declare x record;begin select * into strict x from old_snapshot;
+ if wantiss_discovery_private.lock_current_goodies_claim(x.kind,x.source_id::uuid,x.token,x.claim_token,x.business_id,x.scope_token,x.source_revision) or wantiss_discovery_private.finish_goodies_withdrawal(x.kind,x.source_id::uuid,x.token,x.claim_token) then raise exception 'stale publication after delete';end if;
+end$$;
+select 'PASS 10 delete defeats old positive and negative worker';
+truncate claimed;insert into claimed select * from wantiss_discovery_private.claim_goodies_refs(50,120);
+do $$declare x record;begin select * into strict x from claimed where kind='product';
+ if not wantiss_discovery_private.finish_goodies_withdrawal(x.kind,x.source_id::uuid,x.token,x.claim_token) then raise exception 'missing source not acknowledged';end if;
+end$$;
+insert into public.goodies_products(id,business_id) values('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001');
+update public.goodies_products set review_status='approved',is_available=true where id='10000000-0000-4000-8000-000000000001';
+do $$declare x record;begin select * into strict x from claimed where kind='product';
+ if wantiss_discovery_private.finish_goodies_withdrawal(x.kind,x.source_id::uuid,x.token,x.claim_token) or not exists(select 1 from wantiss_discovery_private.ref_work where kind='product' and dirty and token<>x.token) then raise exception 'recreation reused generation';end if;
+end$$;
+select 'PASS 11 missing source acknowledgement and same-ID recreation';
+select pg_temp.project_fixture('product','10000000-0000-4000-8000-000000000001');
+select pg_temp.project_fixture('merchant','20000000-0000-4000-8000-000000000001');
+update public.goodies_store_schedules set is_live=false where business_id='20000000-0000-4000-8000-000000000001';
+do $$begin if exists(select 1 from wantiss_discovery_private.candidates where kind='merchant') or wantiss_discovery_private.goodies_candidate_is_current('product','10000000-0000-4000-8000-000000000001') or not exists(select 1 from wantiss_discovery_private.candidates where kind='product') then raise exception 'parent barrier failed';end if;end$$;
+select 'PASS 12 store withdrawal immediately blocks child candidate, no synchronous fanout';
+create temp table scope_claims as select * from wantiss_discovery_private.claim_goodies_scopes(50,120);
+do $$declare x record;y record;begin select * into strict x from scope_claims where scope_id='20000000-0000-4000-8000-000000000001';
+ select * into strict y from wantiss_discovery_private.expand_goodies_scope(x.scope_id::uuid,x.token,x.claim_token,1);
+ if y.processed<>1 or not y.finished then raise exception 'scope expansion failed';end if;
+end$$;
+truncate claimed;insert into claimed select * from wantiss_discovery_private.claim_goodies_refs(50,120);
+do $$declare x record;begin for x in select * from claimed loop
+ if not wantiss_discovery_private.finish_goodies_withdrawal(x.kind,x.source_id::uuid,x.token,x.claim_token) then raise exception 'scope removal failed';end if;
+end loop;
+ if exists(select 1 from wantiss_discovery_private.candidates) then raise exception 'scope cleanup residual candidate';end if;
+end$$;
+select 'PASS 13 bounded scope expansion and negative completion remove child candidate';
+update public.goodies_store_schedules set is_live=true where business_id='20000000-0000-4000-8000-000000000001';
+select pg_temp.project_fixture('product','10000000-0000-4000-8000-000000000001');
+select pg_temp.project_fixture('merchant','20000000-0000-4000-8000-000000000001');
+delete from public.business_features where feature='goodies' and business_id='20000000-0000-4000-8000-000000000001';
+do $$begin if exists(select 1 from wantiss_discovery_private.candidates where kind='merchant') or wantiss_discovery_private.goodies_candidate_is_current('product','10000000-0000-4000-8000-000000000001') then raise exception 'activation deletion barrier';end if;end$$;
+select 'PASS 14 actual feature deactivation DELETE blocks merchant and product';
+insert into public.business_features(business_id,feature,status) values('20000000-0000-4000-8000-000000000001','goodies','active');
+select pg_temp.project_fixture('product','10000000-0000-4000-8000-000000000001');
+select pg_temp.project_fixture('merchant','20000000-0000-4000-8000-000000000001');
+delete from public.goodies_store_schedules where business_id='20000000-0000-4000-8000-000000000001';
+do $$begin if exists(select 1 from wantiss_discovery_private.candidates where kind='merchant') or wantiss_discovery_private.goodies_candidate_is_current('product','10000000-0000-4000-8000-000000000001') then raise exception 'store delete barrier';end if;end$$;
+select 'PASS 15 store hard delete blocks child immediately';
+insert into public.goodies_store_schedules(business_id,is_live) values('20000000-0000-4000-8000-000000000001',true);
+select pg_temp.project_fixture('product','10000000-0000-4000-8000-000000000001');
+select pg_temp.project_fixture('merchant','20000000-0000-4000-8000-000000000001');
+savepoint parent_cascade;
+set local role authenticated;
+delete from public.businesses where id='20000000-0000-4000-8000-000000000001';
+reset role;
+do $$begin
+ if exists(select 1 from public.goodies_products where business_id='20000000-0000-4000-8000-000000000001') or exists(select 1 from public.goodies_store_schedules where business_id='20000000-0000-4000-8000-000000000001') or exists(select 1 from public.business_features where business_id='20000000-0000-4000-8000-000000000001') or exists(select 1 from wantiss_discovery_private.candidates) or (select count(*) from wantiss_discovery_private.ref_work where dirty)<>2 then raise exception 'cascade cleanup';end if;
+end$$;
+rollback to parent_cascade;
+do $$begin if not wantiss_discovery_private.goodies_candidate_is_current('product','10000000-0000-4000-8000-000000000001') or not wantiss_discovery_private.goodies_candidate_is_current('merchant','20000000-0000-4000-8000-000000000001') then raise exception 'cascade rollback';end if;end$$;
+select 'PASS 16 business FK cascades and atomic rollback';
+-- Product identity change removes old candidate; new id cannot inherit old token.
+update public.goodies_products set id='10000000-0000-4000-8000-000000000004' where id='10000000-0000-4000-8000-000000000001';
+do $$begin if exists(select 1 from wantiss_discovery_private.candidates where kind='product') or (select count(*) from wantiss_discovery_private.ref_work where kind='product' and dirty)<>2 then raise exception 'identity change';end if;end$$;
+select 'PASS 17 source identity change scrubs old ref and queues new ref';
+-- Failure must not be mistaken for absence. An expired claim cannot acknowledge.
+truncate claimed;insert into claimed select * from wantiss_discovery_private.claim_goodies_refs(50,120);
+update wantiss_discovery_private.ref_work set lease_until=clock_timestamp()-interval '1 second' where source_id='10000000-0000-4000-8000-000000000001';
+do $$declare x record;begin select * into strict x from claimed where source_id='10000000-0000-4000-8000-000000000001';
+ if wantiss_discovery_private.finish_goodies_withdrawal(x.kind,x.source_id::uuid,x.token,x.claim_token) then raise exception 'expired lease accepted';end if;
+end$$;
+select 'PASS 18 expired withdrawal claim rejected';
+-- Verify real SQL denial and exact trigger relation check.
+do $$declare r text;begin foreach r in array array['anon','authenticated','service_role'] loop
+ if exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='wantiss_discovery_private' and has_function_privilege(r,p.oid,'EXECUTE')) then raise exception 'function grant %',r;end if;
+ execute format('set local role %I',r);
+ begin perform wantiss_discovery_private.finish_goodies_withdrawal('product',gen_random_uuid(),gen_random_uuid(),gen_random_uuid());raise exception 'unexpected access';exception when insufficient_privilege then null;end;
+ reset role;
+ end loop;end$$;
+create temp table fake_delete(id uuid,review_status text,is_available boolean);
+insert into fake_delete values(gen_random_uuid(),'approved',true);
+create trigger fake_hook after delete on fake_delete for each row execute function wantiss_discovery_private.capture_goodies_product_delete();
+do $$begin begin delete from fake_delete;raise exception 'fake trigger accepted';exception when insufficient_privilege then null;end;end$$;
+select 'PASS 19 direct client denial and fake trigger context rejected';
+rollback;
+do $$begin if exists(select 1 from wantiss_discovery_private.source_adapters where enabled) or exists(select 1 from wantiss_discovery_private.candidates) or (select count(*) from wantiss_discovery_private.ref_work)<>2 then raise exception 'fixture residue';end if;end$$;
+select 'PASS 20 fixture rollback restores gated baseline';
