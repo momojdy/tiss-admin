@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type ComponentRef } from 'react';
 import { PanResponder, Platform, type Animated, type View } from 'react-native';
 import { attachHomeWebCarouselGesture, createHomeCarouselGesture } from './homeGesturePolicy';
 /** Stable responder with fresh callbacks and viewport width; cleanup also runs on channel-body remount. */
@@ -8,7 +8,7 @@ export function useHomeCarouselGesture(p:Animated.Value,width:number,read:()=>nu
    read:()=>latest.current.read(),write:value=>p.setValue(value),stop:()=>p.stopAnimation(),
    lock:active=>latest.current.onDragActive(active),settle:target=>latest.current.settle(target),width:()=>latest.current.width,
  }),[p]);
- const surfaceRef=useRef<View|null>(null);
+ const surfaceRef=useRef<ComponentRef<typeof View>|null>(null);
  useLayoutEffect(()=>{if(Platform.OS!=='web'||!surfaceRef.current)return;return attachHomeWebCarouselGesture(surfaceRef.current as unknown as HTMLElement,controller);},[controller]);
  useEffect(()=>()=>controller.cancel(),[controller]);
  const resetFrame=useRef<ReturnType<typeof requestAnimationFrame>|null>(null);
