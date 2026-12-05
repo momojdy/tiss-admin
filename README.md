@@ -383,3 +383,8 @@ Audit baseline: consumer [81756f5](https://github.com/momojdy/tiss_tiss_beta/com
 
 
 **Phase 5.12–5.17 installed / scoped backend verification:** migration `20261205083655_wantiss_discovery_feed_completion.sql` applied to existing Wantiss Supabase; ledger 482, exact tested SQL mirrored. Authenticated context/feed gateways, source-backed atomic projection, identity keyset/cursor isolation, duplicate prevention, seven indexes, bounded reconciliation/prune and health, private RLS/grants/security verification. 54 private discovery functions plus four narrow gateway functions, 11 discovery triggers, 11 RLS tables, no direct client grants on discovery schema. Both PostgreSQL suites 165/165 (149 previous +16 new); live SQL verifier and scoped Consumer/Admin CI passed; broader Expo Doctor failure remains. Initial reconciliation name collision and added fixture quoting error corrected before full successful rerun; no provider release, source mutations, app deployment or payments. [Technical report](docs/homepage/PHASE_5_12_17_DISCOVERY_COMPLETION.md). Phase 5 addressed 17/17 (100% engineering coverage, not production acceptance); next 6.1 Goodies vertical slice only; 3.2 blocked. Scheduler, production HTTP/client positive flow, media/route mapping, other adapters, representative load, operational cleanup and founder-approved release governance remain outstanding. Keep provider gates disabled until authorized acceptance.
+
+
+### Phase 6.1 — Goodies integration candidate
+
+[Technical report](docs/homepage/PHASE_6_1_GOODIES_DISCOVERY.md). Source-backed merchant/category/media and route validation, staff status, isolated verification pending. Providers remain gated; 3.2 blocked.
