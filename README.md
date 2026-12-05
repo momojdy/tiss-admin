@@ -515,3 +515,7 @@ Scoped carousel/CMS batch main consumer 3fa012f6 / Admin 61274d4d; corrected fix
 Final scoped CI readback: consumer 201/201 Home/host + 63/63 Konsoliss, Admin 169/169 Home/parity + 86/86 additional tests, both corrected build workflows SUCCESS; native/live CMS and new entry-policy gates remain open. No deployment.
 
 **Phase 6.1 image freshness / CI readback:** verified version-keyed image requests against actual Storage bytes; canonical source URL unchanged. New cache-version regression, consumer Home 105 and admin Home 99 plus both TypeScript checks pass. First pushed consumer/admin SQL, scoped builds, Expo and Admin validation completed successfully; exact run links and commit boundaries are in the [completion report](docs/homepage/PHASE_6_1_COMPLETION_20261205.md). Real enrolled-client acceptance remains pending.
+
+### 2026-12-05 — Phase 4.24 approved independent feature-entry registry
+
+[Authoritative compatibility entry registry report](docs/homepage/PHASE_4_24_FEATURE_ENTRY_REGISTRY.md). Founder approved Option A; migration 20261205145954 applied to existing Supabase, read-only versioned 20-ID registry, no new market/release/commerce grants. Consumer checks authoritative registry before connected shortcut navigation, preserves DEV and Goodies account RPC; Admin read-only policy inspection, existing source and vendor/history/support restrictions unchanged. CI and device acceptance open at checkpoint. No application/Edge deployment; no Phase 4.20 or unrelated work.

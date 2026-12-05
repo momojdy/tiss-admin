@@ -37,12 +37,12 @@ export function shortcutBySlug(slug: unknown): HomeFeatureShortcut | undefined {
 export function shortcutMayOpen(entry:HomeFeatureShortcut, development:boolean, callback:unknown):boolean {
   return entry.boundary!=='missing' && (entry.boundary!=='development'||development===true) && typeof callback==='function';
 }
-export function dispatchHomeFeatureShortcut(label:unknown,development:boolean,callbacks:HomeShortcutCallbacks,onUnavailable:(entry:HomeFeatureShortcut)=>void):'ignored'|'opened'|'unavailable' {
+export function dispatchHomeFeatureShortcut(label:unknown,development:boolean,callbacks:HomeShortcutCallbacks,onUnavailable:(entry:HomeFeatureShortcut)=>void,requestEntry?:(entry:HomeFeatureShortcut,onOpen:()=>void)=>void):'ignored'|'opened'|'unavailable'|'pending' {
   const entry=shortcutByLabel(label);
   if(!entry)return 'ignored';
   const callback=callbacks[entry.feature];
   if(shortcutMayOpen(entry,development,callback)){
-    try{callback!();return 'opened';}catch{/* Keep Home available if host routing throws. */}
+    try{if(requestEntry){requestEntry(entry,callback!);return 'pending';}callback!();return 'opened';}catch{/* Keep Home available if host routing throws. */}
   }
   onUnavailable(entry);
   return 'unavailable';

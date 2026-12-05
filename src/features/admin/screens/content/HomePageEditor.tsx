@@ -20,6 +20,7 @@ import { MarketPersistencePreview, type MarketPersistenceScenario } from './Mark
 import { readMarketCountries, startMarketRead } from './MarketCatalogue';
 import { ShoppingMarketManager } from './ShoppingMarketManager';
 import { PhoneFrame } from './PhoneFrame';
+import { FeatureEntryRegistryPanel } from './FeatureEntryRegistryPanel';
 
 type CmsRow = { id: string; content_key:string; locale:string; version: number; status: 'draft' | 'published' | 'archived'; payload: Record<string, unknown> };
 type AssetRow = { id: string; asset_key: string; status: 'draft' | 'published' | 'archived'; storage_path: string; content_type: string };
@@ -41,7 +42,7 @@ const SINGLE: Record<string, TargetConfig> = {
   categories_label: { title: 'Categories link', fields: [f('categories_label', 'Link text')], images: [] },
   channel_content_pending: { title: 'Homepage states and decorative sections', fields: HOME_STATE_FIELDS.map(key=>f(key,key.replace(/^home_/, '').replace(/_/g,' '),key.endsWith('_message')||key==='channel_content_pending')), images: [] },
   slogans: { title: 'Search bar slogans', fields: [f('slogan_1', 'Slogan 1'), f('slogan_2', 'Slogan 2'), f('slogan_3', 'Slogan 3')], images: [] },
-  feature_shortcut_notice: { title: 'Feature shortcut notices', fields: [f('feature_shortcut_unavailable','Unavailable message',true),f('feature_shortcut_close','Close button'),f('feature_shortcut_preview_existing','Existing-route preview message',true),f('feature_shortcut_preview_development','Development-only preview message',true)], images: [] },
+  feature_shortcut_notice: { title: 'Feature shortcut notices', fields: [f('feature_shortcut_loading','Checking access message'),f('feature_shortcut_unavailable','Unavailable message',true),f('feature_shortcut_close','Close button'),f('feature_shortcut_preview_existing','Existing-route preview message',true),f('feature_shortcut_preview_development','Development-only preview message',true)], images: [] },
   search_button: { title: 'Search button', fields: [f('search_button', 'Button text'), f('search_input_label', 'Search accessibility label'), f('search_unavailable', 'Search unavailable message')], images: [] },
   featured: { title: 'Featured picks card', fields: [f('featured_label', 'Card title'), f('featured_caption_1', 'Caption 1'), f('featured_caption_2', 'Caption 2'), f('featured_caption_3', 'Caption 3')], images: [] },
   flash: { title: 'Flash deals card', fields: [f('flash_label', 'Card title'), f('flash_caption_1', 'Caption 1'), f('flash_caption_2', 'Caption 2'), f('flash_caption_3', 'Caption 3')], images: [] },
@@ -413,6 +414,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
           </View>;
         })}
       </Section>
+      <FeatureEntryRegistryPanel />
       <ShoppingMarketManager canPublish={canPublish} onCatalogueChanged={()=>reloadCatalogue(v=>v+1)} />
       <Section title="Draft and publishing">
         <Txt size={10.5} mut>{loading ? 'Loading current CMS version…' : !ready ? 'Content unavailable. Reload.' : row ? 'Current version: ' + row.version + ' · ' + row.status : 'Nothing published yet: the app uses its built-in Home. Saving creates the first draft.'}</Txt>
