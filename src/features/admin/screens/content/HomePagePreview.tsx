@@ -9,6 +9,8 @@ import { HomeStateSurface, HomeNeutralBanner, HomeNeutralTeaser } from '../../li
 import { selectHomeVisualState, canShowHomeResults, type HomeVisualState } from '../../lib/homeStatePresentation';
 import { useChannelContent } from '../../lib/useChannelContent';
 import { HomeSearchInput } from '../../lib/HomeSearchInput';
+import { GoodiesShortcutNotice } from '../../lib/GoodiesShortcutNotice';
+import type { GoodiesShortcutState } from '../../lib/goodiesShortcutPolicy';
 import { visibleHomeChannels, effectiveHomeChannel, DEFAULT_HOME_CHANNEL, selectHomeChannel, homeChannelLabelKey, type HomeChannelSelection } from '../../lib/homeChannelSelection';
 import { DEFAULT_HOME_COPY, homeCategorySlug, homeMarketEligibility, type HomeCopy } from '../../lib/wantissHomeContent';
 
@@ -53,10 +55,11 @@ function Icon({ name, size = 24, color = INK }: { name: keyof typeof ICONS; size
 }
 
 /** Home screen drawn from published-style content. In edit mode every element is tappable and rotating text stays still. */
-export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMode = false, selected = null, onSelect, previewMarketId, onPreviewMarketChange, previewState, onPreviewStateChange }: {
+export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMode = false, selected = null, onSelect, previewMarketId, onPreviewMarketChange, previewState, onPreviewStateChange, goodiesShortcutPreview = 'allowed' }: {
   copy?: HomeCopy;
   previewMarketId?: string;
   previewState?: HomeVisualState;
+  goodiesShortcutPreview?: Exclude<GoodiesShortcutState,'idle'>;
   onPreviewStateChange?: (state:HomeVisualState)=>void;
   onPreviewMarketChange?: (id: string) => void;
   images?: Record<string, string>;
@@ -73,18 +76,19 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
   const visualState=previewState??selectHomeVisualState(channelResource,{marketStatus:'ready',marketId:previewMarketId});
   const setTab=(id:unknown)=>setChannelSelection(previous=>selectHomeChannel(previous,undefined,id,order));
   const [marketEntryOpen, setMarketEntryOpen] = useState(false);
+  const [shortcutOpen,setShortcutOpen]=useState(false);
   const [tickValue, setTick] = useState(0);
   const [popupOpen, setPopupOpen] = useState(true);
   const progress = useRef(new Animated.Value(0)).current;
   const [scrollLocked, setScrollLocked] = useState(false);
   useEffect(() => { if (editMode) return; const id = setInterval(() => setTick((v) => v + 1), 3000); return () => clearInterval(id); }, [editMode]);
-  useEffect(() => { if (editMode) setMarketEntryOpen(false); }, [editMode]);
+  useEffect(() => { if (editMode) {setMarketEntryOpen(false);setShortcutOpen(false);} }, [editMode]);
   const tick = editMode ? 0 : tickValue;
   const h = (key: string) => copy[key] || DEFAULT_HOME_COPY[key] || '';
 
   /** Makes an element tappable in edit mode and outlines it when selected. */
   const sel = (target: string, node: ReactNode, radius = 10, allowPress=()=>true) => {
-    if (!editMode) return node;
+    if (!editMode) return target==='cat:goodies' ? <Pressable accessibilityRole="button" accessibilityLabel={h('cat_goodies')} testID="preview-goodies-shortcut" onPress={()=>{if(allowPress())setShortcutOpen(true);}}>{node}</Pressable> : node;
     return (
       <Pressable onPress={() => {if(allowPress())onSelect?.(target)}} accessibilityRole="button" accessibilityLabel={'Edit ' + target}>
         {node}
@@ -265,6 +269,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
           ))}
         </View>
       </View>
+      <GoodiesShortcutNotice preview state={!editMode&&shortcutOpen?goodiesShortcutPreview:'idle'} copy={copy} onClose={()=>setShortcutOpen(false)} onRetry={()=>setShortcutOpen(false)} onHistory={()=>setShortcutOpen(false)}/>
     </View>
   );
 }

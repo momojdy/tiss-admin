@@ -1,0 +1,11 @@
+# Phase 4.1 — approved independent Goodies entry implementation
+
+Founder approved Option A: existing authenticated buyer entry is independent of homepage shopping market, subject to original source rules; no new release authorization. Keep unavailable icons visible and explain unavailability. No new market approvals. Scope 4.1 only, main, no deploy.
+
+Consumer: original carousel, logo, copy and destination preserved. Home checks the existing get_my_goodies_access_status RPC (one exact active row only) for the current authenticated owner, checks session continuity before/after, prevents duplicate attempts, bounds request to 8 seconds, cancels on dismissal/owner change/unmount; restricted accounts receive concise notice with existing order-history route, failed/unknown/offline access remains closed with retry. Original checkout, catalogue, delivery and separate discovery intent untouched. Direct embedded root hydration adds unbranded spinner and Back, without changing shared-store/discovery loading or successful Home visuals. Home preflight is not server-side release authorization or a replacement for source data/action checks. Other entry surfaces and source-level refresh behavior remain separate existing workflows.
+
+Admin counterpart: shared notice, status decoder, copy keys and fixtures; interactive Home preview to simulate allowed/loading/unavailable/restricted/error without buyer RPC or real buyer navigation. Existing edit selection, icon and label editing preserved; new text fields in Goodies editor category. Vendor audited; no change required to merchant admission, coverage, publication, orders or settlement.
+
+Supabase: existing account-owned access RPC inspected; authenticated EXECUTE true, anon false; no migration, policy change, new grants or data writes. Preflight PH internal_preview, one audience, two enabled adapters, discovery true, search/media false, expiry 2026-12-06 12:36:38 UTC. No extension or release. Phase 6.1 separate. No deployment.
+
+Verification: shared Node fixtures, targeted bootstrap regression and extraction fingerprint included in consumer CI. Full local checkout blocked by DNS; CI and native/live acceptance pending at implementation checkpoint. Do not mark complete until verified; no 4.2.
