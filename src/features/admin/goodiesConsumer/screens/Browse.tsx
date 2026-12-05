@@ -120,7 +120,7 @@ function Countdown() {
 }
 
 /** Account-independent first frame of Home. No previous account data or active shopping actions. */
-function HomeHydrating({onExit}: {onExit?: () => void}) {
+export function HomeHydrating({onExit}: {onExit?: () => void}) {
   const th = useTheme(), ins = useSafeAreaInsets();
   return <View>
     <View style={{height:100,justifyContent:'flex-end',paddingTop:ins.top,paddingBottom:10,paddingHorizontal:16}}>
@@ -141,10 +141,7 @@ function HomeHydrating({onExit}: {onExit?: () => void}) {
   </View>;
 }
 
-export function Home({onExit,hydrating=false}: {onExit?: () => void; hydrating?:boolean}) {
-  return hydrating ? <HomeHydrating onExit={onExit}/> : <HomeContent onExit={onExit}/>;
-}
-function HomeContent({onExit}: {onExit?: () => void}) {
+export function Home({onExit}: {onExit?: () => void}) {
   const th = useTheme(), ins = useSafeAreaInsets(), address = addr();
   const [contentReady, setContentReady] = useState(hasContent());
   const [, setContentVersion] = useState(0);

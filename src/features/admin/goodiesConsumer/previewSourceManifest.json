@@ -6,7 +6,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/GoodiesApp.tsx",
-          "sha256": "93c9c37b9f669bff3bd651b48cb6b49c79bf71a26a2fc6e71dd2e1f33c302095"
+          "sha256": "e737ac9bbebff0cbdf994d683397368d4795563da978f4bb1608348f6b167b61"
         }
       ]
     },
@@ -321,7 +321,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/screens/Browse.tsx",
-          "sha256": "85164c07742050ac8330136490037ffe2ae96bd60298f0deaf03175685292f25"
+          "sha256": "82e8a0e1363464762194bfcb17723945ff6a52e30db63c08d8bed02462f3e2d9"
         }
       ]
     },
