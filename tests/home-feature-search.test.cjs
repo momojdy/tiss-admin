@@ -22,7 +22,10 @@ test('known names/aliases share existing brand identities; no fictitious logo fo
 test('all 19 searchable brand assets match the actual local homepage carousel registry',()=>{
  const file=consumer?'src/screens/Main/home/MainDragCarousel.tsx':'src/features/admin/screens/content/HomeCategoryCarousel.tsx';
  const source=fs.readFileSync(path.join(root,file),'utf8');
- const rows=consumer?Array.from(source.matchAll(/(?:^|[,{])\s*(?:'([^']+)'|([A-Za-z]+)):BASE\+'([^']+)'/g),m=>[m[1]||m[2],m[3]]):Array.from(source.matchAll(/\{\s*label:\s*'([^']+)',\s*file:\s*'([^']+)'\s*\}/g),m=>[m[1],m[2]]);
+ const carousel=load('homeCarouselContract.ts',()=>assert.fail('unexpected dependency'));
+ assert.match(source,/carouselEntries\(/);
+ assert.equal(carousel.CAROUSEL_BASE,baseUrl);
+ const rows=carousel.CATEGORY_BRANDS.map(item=>[item.label,item.file]);
  assert.equal(rows.length,20);let seen=new Set();
  for(const [label,file] of rows){if(label==='More')continue;const result=match(label,allowed).find(x=>x.title===label);assert.ok(result,label);assert.equal(result.logoUrl,baseUrl+file);assert.ok(!seen.has(result.feature));seen.add(result.feature);}
  assert.equal(seen.size,19);

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { CategoryCarousel, TEASER_H } from './HomeCategoryCarousel';
+import { HomeCategoryIcon } from '../../lib/HomeCategoryIcon';
+import type { CategoryBrand } from '../../lib/homeCarouselContract';
 import { ConnectedMarketEntry as MarketEntryNotice } from './ConnectedMarketEntry';
 import { HomeChannelScrollView } from '../../lib/HomeChannelScrollView';
 import { homeScrollScope } from '../../lib/homeScrollMemory';
@@ -110,14 +112,11 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
     );
   };
 
-  const category = (item: { label: string; file: string }) => {
+  const category = (item: CategoryBrand) => {
     const slug = homeCategorySlug(item.label);
-    const uri = images['cat_' + slug + '_asset_key'] || BASE + item.file;
     return (
       <View style={{ width: 78, height: 78, alignItems: 'center', paddingTop: 5 }}>
-        <View style={{ width: 52, height: 52, borderRadius: 26, overflow: 'hidden' }}>
-          <Image source={{ uri }} style={{ width: 52, height: 52, borderRadius: 26 }} resizeMode="cover" />
-        </View>
+        <HomeCategoryIcon item={item} override={images['cat_' + slug + '_asset_key']}/>
         <Text numberOfLines={1} style={{ marginTop: 5, fontSize: 11, fontWeight: '600', color: '#3A3A3A', textAlign: 'center', width: '100%' }}>{h('cat_' + slug) || item.label}</Text>
       </View>
     );

@@ -48,6 +48,7 @@ test('6.1 actual phone preview uses shared real cards and current draft labels; 
   if(name==='../../lib/HomeChannelScrollView')return {HomeChannelScrollView:'Scroll'};if(name==='../../lib/HomeSearchInput')return {HomeSearchInput:'Search'};
   if(name==='../../lib/GoodiesShortcutNotice')return {GoodiesShortcutNotice:'ShortcutNotice'};
   if(name==='../../lib/HomeFeatureShortcutNotice')return {HomeFeatureShortcutNotice:'FeatureNotice'};
+  if(name==='../../lib/HomeCategoryIcon')return {HomeCategoryIcon:'CategoryIcon'};
   if(name==='../../lib/homeFeatureShortcuts')return actual('homeFeatureShortcuts');
   throw Error(name);
  };
