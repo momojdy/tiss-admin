@@ -76,7 +76,8 @@ begin
  select * into strict v_release from wantiss_discovery_private.discovery_release_decision('goodies',p_market,'discover');
  if not v_av.eligible or not v_merch.eligible or not v_release.allowed then return null;end if;
  v_until:=least(p_until,coalesce(v_merch.next_recheck_at,'infinity'::timestamptz),coalesce(v_release.policy_expires_at,'infinity'::timestamptz));
- if v_until<=pg_catalog.now() then return null;end if;
+ select wantiss_discovery_private.goodies_schedule_deadline(s.hours,s.scheduled_order_timezone,pg_catalog.now(),v_until) into v_until from public.goodies_store_schedules s where s.business_id=p.business_id;
+ if v_until is null or v_until<=pg_catalog.now() then return null;end if;
  select s.store_id,pg_catalog.btrim(coalesce(nullif(pg_catalog.btrim(s.store_name),''),b.name)) display_name,s.category into v_store from public.goodies_store_schedules s join public.businesses b on b.id=s.business_id where s.business_id=p.business_id and s.is_live;
  if not found or v_store.store_id is null or char_length(v_store.store_id) not between 1 and 256 or v_store.store_id ~ '[[:cntrl:]]' or v_store.store_id<>pg_catalog.btrim(v_store.store_id) or char_length(v_store.display_name) not between 1 and 256 or v_store.display_name ~ '[[:cntrl:]]' then return null;end if;
  v_category:=case when v_store.category in ('restaurants','produce','beverages','bakery','meat','groceries','haitian','care','drugstore') then pg_catalog.jsonb_build_array('goodies:'||v_store.category) else '[]'::jsonb end;

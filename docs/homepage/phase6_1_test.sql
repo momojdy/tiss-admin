@@ -21,7 +21,7 @@ do $$declare j jsonb;begin
  if jsonb_array_length(j->'entries')<>2 or j->'entries'->1->'listing'->'merchant'->>'publicId' is distinct from 'fixture-original-store' or j->'entries'->1->'listing'->'categoryIds'->>0 is distinct from 'goodies:restaurants' or j->'entries'->1->>'entryId' is distinct from '["goodies","product","10000000-0000-4000-8000-000000000001"]' or jsonb_array_length(j->'entries'->1->'listing'->'media')<>0 then raise exception 'feed metadata %',j;end if;
 end$$;
 select 'PASS 6.1-2 true source merchant, category and canonical identity; missing dimensions omit media';
-insert into wantiss_discovery_private.goodies_media_dimensions(object_id,object_version,etag,width,height) values('90000000-0000-4000-8000-000000000001','fixture-v1','fixture-etag',640,480);
+insert into wantiss_discovery_private.goodies_media_dimensions(object_id,object_version,etag,width,height,verified_at) values('90000000-0000-4000-8000-000000000001','fixture-v1','fixture-etag',640,480,now());
 do $$declare e jsonb;begin
  e:=wantiss_discovery_private.goodies_feed_entry('product','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',now()+interval '5 seconds');
  if e->'listing'->'media'->0->>'width' is distinct from '640' or e->'listing'->'media'->0->>'height' is distinct from '480' then raise exception 'verified image missing';end if;
