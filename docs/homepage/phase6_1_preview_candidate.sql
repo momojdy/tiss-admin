@@ -142,7 +142,7 @@ $$;
 create or replace function wantiss_discovery_private.feed_context(p_market uuid)
 returns table(account_id uuid,session_id uuid,market_id uuid,context_revision text,valid_until timestamptz,error_code text)
 language plpgsql stable security invoker set search_path='' as $$
-declare v_user uuid;v_session uuid;v_pref uuid;v_pref_time timestamptz;v_session_end timestamptz;v_boundary timestamptz;v_policy jsonb;v_error text;v_revision text;v_until timestamptz;v_preview uuid;v_preview_until timestamptz;
+declare v_user uuid;v_session uuid;v_pref uuid;v_pref_time timestamptz;v_session_end timestamptz;v_boundary timestamptz;v_policy jsonb;v_error text;v_revision text;v_until timestamptz;v_preview uuid;v_preview_until timestamptz;v_preview_sources jsonb;
 begin
  begin
   v_user:=auth.uid();
@@ -171,7 +171,11 @@ begin
  v_until:=least(pg_catalog.now()+interval '5 seconds',coalesce(v_session_end,'infinity'::timestamptz),coalesce(v_boundary,'infinity'::timestamptz));
  select g.grant_id,g.valid_until into v_preview,v_preview_until from wantiss_discovery_private.goodies_preview_buyer_grant(p_market) g;
  if found then
-  v_revision:=pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(pg_catalog.jsonb_build_array(v_revision,v_preview,v_preview_until)::text,'UTF8')),'hex');
+  -- Source enrollment changes invalidate preview contexts and cursors too.
+  select pg_catalog.jsonb_agg(s.business_id order by s.business_id) into v_preview_sources
+  from wantiss_discovery_private.goodies_preview_policy(p_market) p
+  join wantiss_discovery_private.goodies_preview_sources s on s.revision=p.revision;
+  v_revision:=pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(pg_catalog.jsonb_build_array(v_revision,v_preview,v_preview_until,v_preview_sources)::text,'UTF8')),'hex');
   v_until:=least(v_until,v_preview_until);
  end if;
  return query select v_user,v_session,p_market,v_revision,v_until,null::text;
