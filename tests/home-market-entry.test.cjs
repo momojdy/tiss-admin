@@ -112,3 +112,6 @@ test('Phase 2.8 shared gesture policy, responder and body exactly mirror consume
 
 require('./home-search-input.test.cjs');
 test('Phase 3.1 interactive preview shares actual search controls and copy; edit mode retains editor selection',()=>{const consumer=process.env.HOME_CONSUMER_ROOT;assert.equal(read('src/features/admin/lib/HomeSearchInput.tsx'),fs.readFileSync(path.join(consumer,'src/lib/HomeSearchInput.tsx'),'utf8'));assert.equal(read('tests/home-search-input.test.cjs'),fs.readFileSync(path.join(consumer,'tests/home-search-input.test.cjs'),'utf8'));const p=read('src/features/admin/screens/content/HomePagePreview.tsx'),e=read('src/features/admin/screens/content/HomePageEditor.tsx');assert.match(p,/editMode \? \(/);assert.match(p,/HomeSearchInput key=\{JSON\.stringify/);assert.ok(e.includes("f('search_unavailable'"));assert.ok(e.includes("f('search_input_label'"));});
+
+require('./home-listing-contract.test.cjs');
+test('Phase 5.1 discovery listing projection and executable fixture suite mirror consumer exactly',()=>{const consumer=process.env.HOME_CONSUMER_ROOT;assert.equal(read('src/features/admin/lib/homeListingContract.ts'),fs.readFileSync(path.join(consumer,'src/lib/homeListingContract.ts'),'utf8'));assert.equal(read('tests/home-listing-contract.test.cjs'),fs.readFileSync(path.join(consumer,'tests/home-listing-contract.test.cjs'),'utf8'));});
