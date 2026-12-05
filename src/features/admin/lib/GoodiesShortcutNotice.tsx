@@ -16,7 +16,7 @@ export function GoodiesShortcutNotice({ state, copy, onClose, onRetry, onHistory
       {state === 'loading' ? <ActivityIndicator size="small" color="#BF008E" /> : null}
       <Text accessibilityLiveRegion="polite" style={styles.message}>{h(key)}</Text>
       {state === 'error' && onRetry ? <Pressable accessibilityRole="button" testID="goodies-shortcut-retry" onPress={onRetry} style={styles.button}><Text style={styles.action}>{h('goodies_shortcut_retry')}</Text></Pressable> : null}
-      {state === 'restricted' && onHistory ? <Pressable accessibilityRole="button" testID="goodies-shortcut-history" onPress={onHistory} style={styles.button}><Text style={styles.action}>{h('goodies_shortcut_history')}</Text></Pressable> : null}
+      {(state === 'restricted' || state === 'error' || state === 'unavailable') && onHistory ? <Pressable accessibilityRole="button" testID="goodies-shortcut-history" onPress={onHistory} style={styles.button}><Text style={styles.action}>{h('goodies_shortcut_history')}</Text></Pressable> : null}
       <Pressable accessibilityRole="button" testID="goodies-shortcut-close" onPress={onClose} style={styles.button}><Text style={styles.action}>{h('goodies_shortcut_close')}</Text></Pressable>
     </View>
   </View>;

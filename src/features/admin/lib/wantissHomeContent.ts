@@ -77,6 +77,7 @@ const base: HomeCopy = {
   home_state_unavailable_title: "Not available here yet",
   home_state_permissionDenied_title: "Choose how to explore",
   slogan_1: 'Buy Happiness', slogan_2: 'Wantiss', slogan_3: 'Sell Joy',
+  feature_shortcut_loading: 'Checking feature access…',
   feature_shortcut_unavailable: 'This feature is unavailable right now.',
   feature_shortcut_close: 'Close',
   feature_shortcut_preview_existing: 'The existing feature homepage would open. This preview does not authorize a release.',

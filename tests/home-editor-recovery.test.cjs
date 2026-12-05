@@ -19,6 +19,7 @@ function harness(){
   if(name==='./MarketCatalogue')return{readMarketCountries(){},startMarketRead(_read,deliver){deliver({status:'ready',countries:[]});return()=>{}}};
   if(name==='./MarketEntryNotice')return{MarketCountrySelector:'Selector'};if(name==='./MarketPersistencePreview')return{MarketPersistencePreview:'Persistence'};
   if(name==='./ShoppingMarketManager')return{ShoppingMarketManager:'Manager'};if(name==='./PhoneFrame')return{PhoneFrame:'Phone'};if(name==='./HomePagePreview')return{HomePagePreview:'Preview'};
+  if(name==='./FeatureEntryRegistryPanel')return {FeatureEntryRegistryPanel:'FeatureEntryRegistryPanel'};
   if(name.startsWith('../../lib/')){const file='lib/'+name.slice('../../lib/'.length)+'.ts';if(!modules.has(file))modules.set(file,compile(file,load,{setTimeout:(fn)=>{const id=++timerId;timers.set(id,fn);return id},clearTimeout:id=>timers.delete(id)}));return modules.get(file)}
   throw Error(name);
  };

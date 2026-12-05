@@ -115,5 +115,14 @@
     "adminSuccessfulRuns": [
       47532989476
     ]
+  },
+  "finalPreservedMain": {
+    "consumer": "1b4645d",
+    "admin": "be10e08",
+    "consumerHomeAuthFileResults": 24,
+    "consumerRegistryFileResults": 1,
+    "adminHomeRegistryParityFileResults": 25,
+    "bothTypechecks": "pass",
+    "countsAreFileLevel": true
   }
 }
