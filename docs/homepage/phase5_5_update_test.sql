@@ -91,11 +91,11 @@ truncate sc;insert into sc select * from wantiss_discovery_private.claim_goodies
 update public.businesses set name='Superseding scope' where id='20000000-0000-4000-8000-000000000001';
 do $$declare c record;begin select * into c from sc;if exists(select 1 from wantiss_discovery_private.expand_goodies_scope(c.scope_id::uuid,c.token,c.claim_token,1)) or wantiss_discovery_private.retry_goodies_scope(c.scope_id::uuid,c.token,c.claim_token,'WORKER_ERROR',1) then raise exception 'superseded scope accepted';end if;end$$;
 select 'PASS 14 superseded scope cannot expand or retry';
-savepoint source_rollback;
 create temp table rollback_token as select token from wantiss_discovery_private.ref_work where kind='product' and source_id='10000000-0000-4000-8000-000000000001';
+savepoint source_rollback;
 update public.goodies_products set stock=7 where id='10000000-0000-4000-8000-000000000001';
 rollback to source_rollback;
-do $$begin if (select stock from public.goodies_products where id='10000000-0000-4000-8000-000000000001')<>8 then raise exception 'source rollback';end if;end$$;
+do $$begin if (select stock from public.goodies_products where id='10000000-0000-4000-8000-000000000001')<>8 or (select token from wantiss_discovery_private.ref_work where kind='product' and source_id='10000000-0000-4000-8000-000000000001')<>(select token from rollback_token) then raise exception 'source/queue rollback';end if;end$$;
 select 'PASS 15 source rollback';
 do $$declare r text;begin foreach r in array array['anon','authenticated','service_role'] loop
  if exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='wantiss_discovery_private' and has_function_privilege(r,p.oid,'EXECUTE')) then raise exception 'function grant %',r;end if;
