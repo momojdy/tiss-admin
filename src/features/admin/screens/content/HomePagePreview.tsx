@@ -8,6 +8,7 @@ import { homeScrollScope } from '../../lib/homeScrollMemory';
 import { HomeStateSurface, HomeNeutralBanner, HomeNeutralTeaser } from '../../lib/HomeStateSurface';
 import { selectHomeVisualState, canShowHomeResults, type HomeVisualState } from '../../lib/homeStatePresentation';
 import { useChannelContent } from '../../lib/useChannelContent';
+import { HomeSearchInput } from '../../lib/HomeSearchInput';
 import { visibleHomeChannels, effectiveHomeChannel, DEFAULT_HOME_CHANNEL, selectHomeChannel, homeChannelLabelKey, type HomeChannelSelection } from '../../lib/homeChannelSelection';
 import { DEFAULT_HOME_COPY, homeCategorySlug, homeMarketEligibility, type HomeCopy } from '../../lib/wantissHomeContent';
 
@@ -162,6 +163,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
       </View>
 
       <View style={{ paddingHorizontal: 12, marginTop: 8 }}>
+        {editMode ? (
         <View style={{ height: 47, borderRadius: 10, borderWidth: 1.75, borderColor: GOLD, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly', paddingLeft: 2, paddingRight: 1.5, overflow: 'hidden' }}>
           <View style={{ paddingLeft: 3 }}><Icon name="scan" size={30} color={MAGENTA} /></View>
           <View style={{ paddingHorizontal: 5 }}><View style={{ width: 1.8, height: 30, backgroundColor: 'rgba(204,204,204,0.8)' }} /></View>
@@ -171,6 +173,11 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
           <View style={{ paddingTop: 4, paddingRight: 4 }}><Icon name="camera" size={25} color="rgba(136,136,142,0.635)" /></View>
           {sel('search_button', <View style={{ height: 30, width: 56, marginRight: 1.5, borderRadius: 8, backgroundColor: MAGENTA, alignItems: 'center', justifyContent: 'center' }}><Text numberOfLines={1} style={{ color: '#fff', fontSize: 12 }}>{h('search_button')}</Text></View>, 8)}
         </View>
+        ) : <HomeSearchInput key={JSON.stringify(['editor-preview',previewMarketId])} copy={{...DEFAULT_HOME_COPY,...copy}}
+          slogan={<View style={{height:47,justifyContent:'center',paddingLeft:3}}><Text numberOfLines={1} style={{fontSize:14,fontStyle:'italic',color:'#000'}}>{slogans[tick%3]}</Text></View>}
+          scan={<Icon name="scan" size={30} color={MAGENTA}/>}
+          camera={<Icon name="camera" size={25} color="rgba(136,136,142,0.635)"/>}/>}
+
       </View>
 
       <HomeChannelScrollView scope={homeScrollScope(editMode?'editor-edit':'editor-preview',previewMarketId)} channel={tab} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 105 }}>

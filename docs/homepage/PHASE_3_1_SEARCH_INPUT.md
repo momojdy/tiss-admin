@@ -1,0 +1,9 @@
+# Phase 3.1 — Search input and keyboard behavior
+
+Scope: existing Wantiss Home search field and submit button, interactive Admin preview and CMS copy. No live provider, suggestions/history, analytics, scanner, camera, search results screen, vendor listing changes or financial changes. Real retrieval is dependent on Phase 5.
+
+Both workspaces share HomeSearchInput.tsx: single-line controlled draft, native Search return key, same submit boundary for keyboard/button, blank/whitespace focuses the input without a false result, nonblank submission blurs and retains draft while honestly displaying editable unavailable copy. Feedback clears on edit. Slogans remain in the original idle empty field; focus hides decorative slogans. Flexible input slot shrinks only where necessary; fixed search-button dimensions, icons, gold border and magenta styling preserved. Consumer draft is remounted on account/market change; admin preview has local draft and edit mode continues selecting CMS targets. No query transport/storage/telemetry. Vendor location and listing management unaffected. Live database read-only preflight: five listed markets, existing CMS table, zero Home versions; no schema change or publication needed.
+
+State coverage: idle/empty, focused, typed, blank submission, unavailable nonblank submission and editing recovery implemented. Real loading/results/no-results/error/pagination/history/permission states are outside 3.1 and must be tested with their owning packages. Native keyboard/IME behavior and actual browser geometry remain acceptance checks.
+
+Regression: added five executable mocked component tests in each repository and host wiring/parity assertions in existing CI suites; intentional SearchBar/root extraction fingerprints updated. CI results pending at implementation checkpoint; do not certify unexecuted tests. No deployment, dependencies, migrations or new branches. Stop after 3.1; 3.2 depends on Phase 5, so do not fabricate a backend. 

@@ -75,6 +75,8 @@ const base: HomeCopy = {
   home_state_permissionDenied_title: "Choose how to explore",
   slogan_1: 'Buy Happiness', slogan_2: 'Wantiss', slogan_3: 'Sell Joy',
   search_button: 'search',
+  search_input_label: 'Search Wantiss',
+  search_unavailable: 'Search is not available yet.',
   featured_label: 'featured picks', featured_caption_1: 'from $9', featured_caption_2: 'from $15', featured_caption_3: 'from $6',
   flash_label: 'flash deals', flash_caption_1: 'up to $10 off', flash_caption_2: 'up to $20 off', flash_caption_3: 'up to $5 off',
   voucher_amount: '$7', voucher_text: 'grocery voucher',

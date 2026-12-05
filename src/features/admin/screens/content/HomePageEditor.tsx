@@ -40,7 +40,7 @@ const SINGLE: Record<string, TargetConfig> = {
   categories_label: { title: 'Categories link', fields: [f('categories_label', 'Link text')], images: [] },
   channel_content_pending: { title: 'Homepage states and decorative sections', fields: HOME_STATE_FIELDS.map(key=>f(key,key.replace(/^home_/, '').replace(/_/g,' '),key.endsWith('_message')||key==='channel_content_pending')), images: [] },
   slogans: { title: 'Search bar slogans', fields: [f('slogan_1', 'Slogan 1'), f('slogan_2', 'Slogan 2'), f('slogan_3', 'Slogan 3')], images: [] },
-  search_button: { title: 'Search button', fields: [f('search_button', 'Button text')], images: [] },
+  search_button: { title: 'Search button', fields: [f('search_button', 'Button text'), f('search_input_label', 'Search accessibility label'), f('search_unavailable', 'Search unavailable message')], images: [] },
   featured: { title: 'Featured picks card', fields: [f('featured_label', 'Card title'), f('featured_caption_1', 'Caption 1'), f('featured_caption_2', 'Caption 2'), f('featured_caption_3', 'Caption 3')], images: [] },
   flash: { title: 'Flash deals card', fields: [f('flash_label', 'Card title'), f('flash_caption_1', 'Caption 1'), f('flash_caption_2', 'Caption 2'), f('flash_caption_3', 'Caption 3')], images: [] },
   voucher: { title: 'Voucher card', fields: [f('voucher_amount', 'Amount'), f('voucher_text', 'Text')], images: [] },
