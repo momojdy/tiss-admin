@@ -42,6 +42,11 @@ begin
  if (p_mode is null and p_expected is not null) or (p_mode is not null and (p_expected is null or p_mode not in ('inactive','buyer','business','courier'))) then return jsonb_build_object('code','INVALID_REQUEST');end if;
  select * into v_mode from wantiss_discovery_private.goodies_preview_session_mode m where m.session_id=v_session and m.account_id=v_user for update;
  if not found then return jsonb_build_object('code','NOT_ENROLLED');end if;
+ -- A session may have expired while waiting for the mode-row lock.
+ if not exists(select 1 from auth.sessions s join auth.users u on u.id=s.user_id where s.id=v_session and s.user_id=v_user
+ and (s.not_after is null or s.not_after>pg_catalog.clock_timestamp()) and u.deleted_at is null
+ and not coalesce(u.is_anonymous,false) and (u.banned_until is null or u.banned_until<=pg_catalog.clock_timestamp()))
+ then return jsonb_build_object('code','AUTH_REQUIRED');end if;
  if p_mode is null then return jsonb_build_object('code','OK','mode',case when v_mode.expires_at>pg_catalog.clock_timestamp() then v_mode.mode else 'inactive' end,'generation',v_mode.generation);end if;
  if v_mode.generation is distinct from p_expected then return jsonb_build_object('code','CONTEXT_CHANGED');end if;
  if p_mode='buyer' and (
@@ -146,5 +151,6 @@ returns uuid language sql stable security invoker set search_path='' as $$
  and (s.not_after is null or s.not_after>pg_catalog.clock_timestamp())
  and u.deleted_at is null and not coalesce(u.is_anonymous,false)
  and (u.banned_until is null or u.banned_until<=pg_catalog.clock_timestamp())
- and wantiss_discovery_private.goodies_preview_mode_ok(u.id,s.id))
+ and wantiss_discovery_private.goodies_preview_mode_ok(u.id,s.id)
+ and not exists(select 1 from wantiss_discovery_private.goodies_preview_session_mode m where m.session_id=s.id and m.expires_at<=pg_catalog.clock_timestamp()))
 $$;
