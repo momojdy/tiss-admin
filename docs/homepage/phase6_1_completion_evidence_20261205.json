@@ -4,7 +4,8 @@
   "primaryProject": "ycbirmgppwavorwudlrv",
   "migrations": [
     "20261205134729_wantiss_goodies_staff_editor_preview",
-    "20261205135639_wantiss_goodies_preview_operations"
+    "20261205135639_wantiss_goodies_preview_operations",
+    "20261205150346_wantiss_goodies_operations_observation_time"
   ],
   "coreCommits": {
     "consumer": "146cb84",
@@ -90,5 +91,29 @@
   "readOnlyExpectedMediaChecksPassed": [
     "off",
     "on"
-  ]
+  ],
+  "finalTimingCorrection": {
+    "reproducedBeforeFix": true,
+    "bothSqlPipelinesPassMarkers": 296,
+    "liveFunctionsMatched": 82,
+    "readOnlyPrimaryVerifier": "pass with media on",
+    "observedAt": "2026-12-05T15:05:11.077655Z",
+    "primaryMigrationCount": 490,
+    "successfulTicks": 126,
+    "failedTicks": 0,
+    "otherMigrationPresent": "wantiss_feature_entry_registry_v1",
+    "consumerHomeTests": 105,
+    "adminHomeTests": 100
+  },
+  "applicationCiBeforeSqlTimingFollowup": {
+    "consumerCommit": "402782724496eb699b1a2fcc81ec730d347e8593",
+    "consumerSuccessfulRuns": [
+      47532981304,
+      47532981296
+    ],
+    "adminCommit": "0d8cb2bf3971f69434cdc57e3c695e4faa0cdd69",
+    "adminSuccessfulRuns": [
+      47532989476
+    ]
+  }
 }

@@ -21,10 +21,11 @@ Applied primary migrations, exact files mirrored in both main branches:
 
 - `20261205134729_wantiss_goodies_staff_editor_preview.sql`
 - `20261205135639_wantiss_goodies_preview_operations.sql`
+- `20261205150346_wantiss_goodies_operations_observation_time.sql`
 
 Core commits: consumer [146cb84](https://github.com/momojdy/tiss_tiss_beta/commit/146cb84), admin [c35669a](https://github.com/momojdy/tiss-admin/commit/c35669a). Lifetime guard commits: consumer `82efab1`, admin `b1975ee`. Applied migration files were not edited afterward.
 
-The shared card now keys native/browser image requests by the verified object version without changing canonical source metadata. A real versioned Storage GET returned the exact registered bytes/ETag; the regression failed before the fix and passed afterward. Consumer contract/card tests (10), admin contract/parity/card tests (11), consumer Home (105) and admin Home (99) plus both TypeScript checks passed after this final rendering change.
+The shared card now keys native/browser image requests by the verified object version without changing canonical source metadata. A real versioned Storage GET returned the exact registered bytes/ETag; the regression failed before the fix and passed afterward. Consumer contract/card tests (10), admin contract/parity/card tests (11), consumer Home (105) and admin Home (100) plus both TypeScript checks passed after this final rendering change.
 
 The final shared decoder also rejects a page whose validity outlives any contained listing. The new regression failed before the fix and passed afterward; correctly bounded pages remain accepted.
 
@@ -35,7 +36,7 @@ The final shared decoder also rejects a page whose validity outlives any contain
 | Consumer | Existing genuine For You feed/detail handoff retained; common contract adds strict staff-preview and operations decoding. No new customer screen, copy, market or checkout behavior. Existing Buyer/Business/Courier mode boundaries retained. |
 | Tiss Admin | Real-card phone preview, live staff read endpoint, editable shared discovery labels and operational health/alert row. Existing CMS edit/publish permissions remain authoritative; no test publication to ordinary customers. |
 | Vendor | Existing `goodies_vendor_save_product`, availability, moderation and source delete lifecycle remain authoritative. Trigger/CAS/withdrawal behavior and vendor regressions retained; no live price, stock or content edits by this task. |
-| Supabase | Existing primary only; two tracked migrations and one guarded private measurement. Same approved PH pilot/session/source/expiry, current source projections and scheduled job. No new roles, account enrollment, market or public release. |
+| Supabase | Existing primary only; three tracked migrations and one guarded private measurement. Same approved PH pilot/session/source/expiry, current source projections and scheduled job. No new roles, account enrollment, market or public release. |
 | Other feature adapters | The remaining 19 discovery feature integrations remain excluded. This does not implement or accept Phase 6.2–6.20. |
 
 ## Actual verification
@@ -72,3 +73,8 @@ Initial pushed implementation CI completed successfully: [consumer SQL](https://
 Primary checkpoint: **488 migrations, 16 private RLS tables, two current candidates, one registered 1200×1200 measurement, clean ref/scope queues and leases**. Existing job recorded **93 successful runs / zero failed** at 14:32:16 UTC, including four successful ticks after the media revision. Current revision 2 remains `internal_preview`, `allow_media=true`, `allow_search=false`, unchanged expiry, and zero public allowed capabilities. Homepage CMS versions remain zero.
 
 **Phase 6 status:** Goodies is the one implemented adapter family (1/20 engineering integration coverage). Phase 6.1 acceptance remains **OPEN**, not 100% production-certified. The founder's existing Expo Go positive image/card/detail result and genuine client acceptance evidence are pending; the media decision is approved and applied. Finish those real-account checks and record the approved scope honestly; do not infer positive signed-in HTTP/device/vendor/staff/CMS behavior from operator SQL or fixtures. No deployment or new phase is authorized by this checkpoint.
+
+
+Final timing correction — 15:05 UTC: a regression reproduced a completed cron event appearing newer than the transaction-start `serverTime`. The append-only correction uses the observation clock for health timestamps and expiry; existing policy, source, worker and grants remain unchanged. Both full PostgreSQL pipelines passed again (296 PASS markers each), including the previously failing event-order assertion. All 82 deployed discovery/preview bodies match the final mirrored migration sequence. The primary READ ONLY verifier passed again with expected media `on`. Primary now records 490 migrations (including the independently installed feature-entry registry), 126 successful scheduled ticks and zero failed at 15:05:11 UTC. Earlier snapshot counts above are historical observations.
+
+The final image/carousel-compatible application commits also passed CI: consumer `4027827` [build](https://github.com/momojdy/tiss_tiss_beta/actions/runs/47532981304) and [Expo validation](https://github.com/momojdy/tiss_tiss_beta/actions/runs/47532981296); admin `0d8cb2b` [validation](https://github.com/momojdy/tiss-admin/actions/runs/47532989476). These precede only this SQL timing/test/documentation follow-up. The latest affected local Home suites passed 105 consumer / 100 admin, plus both TypeScript checks. Genuine Expo Go image/detail and authorized staff/vendor/CMS workflow evidence remains pending; no actual-client acceptance is inferred from these checks.

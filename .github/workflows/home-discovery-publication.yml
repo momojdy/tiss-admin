@@ -17,6 +17,7 @@ on:
       - 'docs/homepage/phase6_1_*'
       - 'supabase/migrations/*_wantiss_goodies_staff_editor_preview.sql'
       - 'supabase/migrations/*_wantiss_goodies_preview_operations.sql'
+      - 'supabase/migrations/*_wantiss_goodies_operations_observation_time.sql'
       - 'supabase/migrations/*_wantiss_goodies_discovery_integration.sql'
       - 'supabase/migrations/*_wantiss_discovery_feed_completion.sql'
       - 'supabase/migrations/*_wantiss_discovery_release.sql'
@@ -107,6 +108,7 @@ jobs:
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase6_1_test.sql
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase6_1_preview_test.sql
           docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < supabase/migrations/20261205135639_wantiss_goodies_preview_operations.sql
+          docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < supabase/migrations/20261205150346_wantiss_goodies_operations_observation_time.sql
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase6_1_operations_test.sql
           python3 docs/homepage/phase6_1_media_enable_test.py | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres
           # The recorded live installation is exactly the tested candidates in order.
