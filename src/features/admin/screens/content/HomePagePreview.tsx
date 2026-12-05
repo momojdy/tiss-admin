@@ -14,6 +14,7 @@ import { useChannelContent } from '../../lib/useChannelContent';
 import { useGoodiesEditorPreview } from '../../lib/useGoodiesEditorPreview';
 import { GoodiesDiscoveryCards } from '../../lib/GoodiesDiscoveryCards';
 import { HomeSearchInput } from '../../lib/HomeSearchInput';
+import { useHomeSloganStyle } from '../../lib/useHomeSloganStyle';
 import { GoodiesShortcutNotice } from '../../lib/GoodiesShortcutNotice';
 import { shortcutBySlug, type HomeFeatureShortcut } from '../../lib/homeFeatureShortcuts';
 import { HomeFeatureShortcutNotice } from '../../lib/HomeFeatureShortcutNotice';
@@ -74,6 +75,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
   selected?: string | null;
   onSelect?: (target: string) => void;
 }) {
+  const sloganStyle=useHomeSloganStyle();
   const [channelSelection,setChannelSelection]=useState<HomeChannelSelection>({channel:DEFAULT_HOME_CHANNEL});
   const order=copy.channel_order;
   const tab=effectiveHomeChannel(channelSelection,undefined,order);
@@ -185,13 +187,13 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
           <View style={{ paddingLeft: 3 }}><Icon name="scan" size={30} color={MAGENTA} /></View>
           <View style={{ paddingHorizontal: 5 }}><View style={{ width: 1.8, height: 30, backgroundColor: 'rgba(204,204,204,0.8)' }} /></View>
           <View style={{ width: 211.6, height: 47, justifyContent: 'center', paddingLeft: 3 }}>
-            {sel('slogans', <Text numberOfLines={1} style={{ fontSize: 14, fontStyle: 'italic', color: '#000' }}>{slogans[tick % 3]}</Text>, 6)}
+            {sel('slogans', <Text numberOfLines={1} style={sloganStyle}>{slogans[tick % 3]}</Text>, 6)}
           </View>
           <View style={{ paddingTop: 4, paddingRight: 4 }}><Icon name="camera" size={25} color="rgba(136,136,142,0.635)" /></View>
           {sel('search_button', <View style={{ height: 30, width: 56, marginRight: 1.5, borderRadius: 8, backgroundColor: MAGENTA, alignItems: 'center', justifyContent: 'center' }}><Text numberOfLines={1} style={{ color: '#fff', fontSize: 12 }}>{h('search_button')}</Text></View>, 8)}
         </View>
         ) : <HomeSearchInput key={JSON.stringify(['editor-preview',previewMarketId])} copy={{...DEFAULT_HOME_COPY,...copy}}
-          slogan={<View style={{height:47,justifyContent:'center',paddingLeft:3}}><Text numberOfLines={1} style={{fontSize:14,fontStyle:'italic',color:'#000'}}>{slogans[tick%3]}</Text></View>}
+          slogan={<View style={{height:47,justifyContent:'center',paddingLeft:3}}><Text numberOfLines={1} style={sloganStyle}>{slogans[tick%3]}</Text></View>}
           scan={<Icon name="scan" size={30} color={MAGENTA}/>}
           camera={<Icon name="camera" size={25} color="rgba(136,136,142,0.635)"/>}/>}
 

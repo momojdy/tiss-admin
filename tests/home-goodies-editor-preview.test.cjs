@@ -64,6 +64,7 @@ test('6.1 actual phone preview uses shared real cards and current draft labels; 
   if(name==='./HomeCategoryCarousel')return {CategoryCarousel:'Carousel',TEASER_H:110};if(name==='./ConnectedMarketEntry')return {ConnectedMarketEntry:'Market'};
   if(name==='../../lib/HomeCarouselStage')return {HomeCarouselStage:Stage};
   if(name==='../../lib/HomeChannelScrollView')return {HomeChannelScrollView:'Scroll'};if(name==='../../lib/HomeSearchInput')return {HomeSearchInput:'Search'};
+  if(name==='../../lib/useHomeSloganStyle')return {useHomeSloganStyle:()=>({fontFamily:'Montserrat_400Regular_Italic',fontSize:15,fontWeight:'400'})};
   if(name==='../../lib/GoodiesShortcutNotice')return {GoodiesShortcutNotice:'ShortcutNotice'};
   if(name==='../../lib/HomeFeatureShortcutNotice')return {HomeFeatureShortcutNotice:'FeatureNotice'};
   if(name==='../../lib/HomeCategoryIcon')return {HomeCategoryIcon:'CategoryIcon'};
