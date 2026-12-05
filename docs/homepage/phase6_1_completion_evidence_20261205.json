@@ -143,5 +143,34 @@
     "adminHomeRegistryParityFileResults": 25,
     "bothTypechecks": "pass",
     "countsAreFileLevel": true
+  },
+  "staffVendorCmsContinuation": {
+    "date": "2026-12-05",
+    "baseConsumerMain": "23e5cd8",
+    "baseAdminMain": "b0bf0df",
+    "existingStaffAndVendorClientsAvailableByFounderReport": true,
+    "staffClientResultReceived": false,
+    "vendorLifecycleClientResultReceived": false,
+    "consumerTargetedFileResults": 5,
+    "adminTargetedFileResults": 4,
+    "sqlPassMarkers": 296,
+    "includesRepeatedCompatibilityAndParityChecks": true,
+    "primaryReadOnlyMediaOnVerifier": "pass",
+    "criticalIssueChecks": {
+      "security": "complete",
+      "performance": "complete",
+      "health": "complete",
+      "criticalFindings": 0
+    },
+    "sourceBaseline": {
+      "observedAt": "2026-12-05T16:23:45.023718Z",
+      "stock": 19,
+      "isAvailable": true,
+      "productCandidateCurrent": true,
+      "enrolledMode": "buyer"
+    },
+    "homeCmsVersionsAt1624Utc": 0,
+    "runtimeOrPrimaryChanges": false,
+    "next": "Await actual staff preview and Goodies worker-health observation before vendor lifecycle test"
   }
 }
