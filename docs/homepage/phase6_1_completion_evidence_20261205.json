@@ -1,6 +1,6 @@
 {
   "date": "2026-12-05",
-  "scope": "Phase 6.1 existing restricted PH pilot; real-account/media acceptance pending",
+  "scope": "Phase 6.1 existing restricted PH pilot; media approved/enabled; real-account acceptance pending",
   "primaryProject": "ycbirmgppwavorwudlrv",
   "migrations": [
     "20261205134729_wantiss_goodies_staff_editor_preview",
@@ -20,8 +20,8 @@
     "includesRepeatedCompatibilityAndParityChecks": true
   },
   "nodeSuites": {
-    "consumer": 218,
-    "admin": 211,
+    "consumer": 223,
+    "admin": 212,
     "separateAuth": 36,
     "editorHookAndComposition": 5,
     "operationsView": 4,
@@ -51,21 +51,44 @@
   },
   "policy": {
     "lifecycle": "internal_preview",
-    "media": false,
+    "media": true,
     "search": false,
     "publicAllowedCapabilities": 0,
-    "unchangedExpiry": "2026-12-06T12:36:38.058201Z"
+    "unchangedExpiry": "2026-12-06T12:36:38.058201Z",
+    "revisionNumber": 2
   },
   "acceptance": {
     "expoGoClientSelected": true,
     "positiveClientResultReceived": false,
-    "mediaDecisionReceived": false,
-    "mediaSuccessorApplied": false,
-    "appOrEdgeDeployment": false
+    "mediaDecisionReceived": true,
+    "mediaSuccessorApplied": true,
+    "appOrEdgeDeployment": false,
+    "unchangedSourceCount": 1,
+    "unchangedAudienceCount": 1,
+    "scheduleRepinned": true
   },
   "localExpoDoctor": {
     "checksPassed": 18,
     "checksTotal": 20,
     "remaining": "Remote schema/React Native Directory services unavailable; not reported as a fresh 20/20 pass"
-  }
+  },
+  "preservedRemoteHeads": {
+    "consumer": "c9e2295",
+    "admin": "69cb5c8"
+  },
+  "primarySnapshot": {
+    "observedAt": "2026-12-05T14:32:16.238Z",
+    "successfulTicks": 93,
+    "failedTicks": 0,
+    "ticksAfterMediaRevision": 4,
+    "currentCandidates": 2,
+    "registeredMeasurements": 1,
+    "approvedSourceMediaProjections": 1,
+    "dirtyRefs": 0,
+    "dirtyScopes": 0
+  },
+  "readOnlyExpectedMediaChecksPassed": [
+    "off",
+    "on"
+  ]
 }
