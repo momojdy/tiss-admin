@@ -1,5 +1,7 @@
 \set ON_ERROR_STOP on
 begin;
+-- The disposable Auth stub omits this real Supabase column.
+alter table auth.users add column if not exists email_confirmed_at timestamptz;
 insert into wantiss_discovery_private.goodies_preview_session_proof(challenge_hash,account_id,expires_at)
 values(encode(sha256(convert_to('62000000-0000-4000-8000-000000000001','UTF8')),'hex'),'80000000-0000-4000-8000-000000000001',now()+interval '10 minutes');
 select set_config('request.jwt.claims','{}',true);
