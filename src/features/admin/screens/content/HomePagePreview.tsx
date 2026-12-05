@@ -138,7 +138,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
     </View>
   );
 
-  const slogans = [h('slogan_2'), h('slogan_1'), h('slogan_3')] as const;
+  const slogans = [h('slogan_2'), h('slogan_3'), h('slogan_1')] as const;
   const notices = [h('notice_1'), h('notice_2'), h('notice_3')];
   const popupMessages = [h('popup_message_1'), h('popup_message_2'), h('popup_message_3')];
   const eligible = homeMarketEligibility(copy, previewMarketId);
