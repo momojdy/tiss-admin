@@ -8,6 +8,7 @@ function harness(value='attention',permission=true){
  const operations=value===null?null:{v:1,state:value,failedRuns:value==='attention'?1:0,dirtyRefs:0,dirtyScopes:0,staleCandidates:value==='attention'?1:0,scopeViolations:0,lastSuccessAt:at,serverTime:at,validUntil:until};
  const modules=new Map();const compile=(file,req,extra={})=>{const m={exports:{}};new Function('require','module','exports',...Object.keys(extra),ts.transpileModule(fs.readFileSync(path.join(base,file),'utf8'),{fileName:file,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText)(req,m,m.exports,...Object.values(extra));return m.exports;};
  const req=name=>{
+  if(name==='../../ui/Txt')return {Txt:'Text'};if(name==='../../theme/ThemeContext')return {useTheme:()=>({c:{ink:'#161a17',mut:'#7b7d76',or:'#d1481d'}})};
   if(name==='react')return react;if(name==='react/jsx-runtime')return {jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})};
   if(name==='react-native')return {ActivityIndicator:'Spinner',Text:'Text',View:'View',Pressable:'Pressable',AppState:{currentState:'active'}};
   if(name==='../../state/access')return {session:owner,hasServerPermission:()=>permission};
@@ -27,7 +28,7 @@ test('6.1 staff status distinguishes deliberate pause and closure and hides expi
  for(const state of ['healthy','paused','closed']){const h=harness(state);assert.match(text(await h.settle()),new RegExp('Pilot worker: '+state));h.expire();assert.match(text(h.render()),/Pilot worker: unavailable/);h.unmount()}
 });
 test('6.1 malformed operations response preserves catalogue status and never claims worker health',async()=>{
- const h=harness(null),view=await h.settle();assert.match(text(view),/Indexed candidates: 2/);assert.match(text(view),/Pilot worker: unavailable/);h.unmount();
+ const h=harness(null),view=await h.settle();assert.match(text(view),/Candidates2/);assert.match(text(view),/Pilot worker: unavailable/);h.unmount();
 });
 test('6.1 staff status sends no operations or catalogue read without existing permission',async()=>{
  const h=harness('healthy',false);assert.equal(await h.settle(),null);assert.equal(h.calls.length,0);h.unmount();

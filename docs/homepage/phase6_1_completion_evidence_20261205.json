@@ -5,7 +5,8 @@
   "migrations": [
     "20261205134729_wantiss_goodies_staff_editor_preview",
     "20261205135639_wantiss_goodies_preview_operations",
-    "20261205150346_wantiss_goodies_operations_observation_time"
+    "20261205150346_wantiss_goodies_operations_observation_time",
+    "20261205170428_wantiss_goodies_worker_history_window"
   ],
   "coreCommits": {
     "consumer": "146cb84",
@@ -201,5 +202,49 @@
     "appDeployment": false,
     "workerPath": "Ecosystem > Goodies > Modules > Overview > Goodies Admin > Overview > Homepage discovery > Pilot worker",
     "next": "Reload corrected Admin main; verify stable preview and actual Pilot worker state"
+  },
+  "adminLayoutAndMonitorCorrection": {
+    "date": "2026-12-05",
+    "layoutRequestedByFounder": true,
+    "realStaffScreenshotState": "Pilot worker unavailable",
+    "rootCause": "Three observed SQLSTATE 57014 timeouts in unindexed shared cron history scan",
+    "sharedHistoryTableSize": "152 MB",
+    "attemptedManagedTableIndex": "rejected and rolled back; no index or migration entry",
+    "appliedMigration": "20261205170428_wantiss_goodies_worker_history_window",
+    "maxRecentHistoryRows": 32768,
+    "incompleteHistoryState": "attention",
+    "queryPlanIndex": "job_run_details_pkey backward",
+    "boundedQueryMeasuredMs": 1863.996,
+    "deployedBodyMd5": "61e3e0cd3ed3b5abe624c777eeda0981",
+    "sqlPassMarkers": 297,
+    "includesRepeatedChecks": true,
+    "primaryReadOnlyMediaOnVerifier": "pass",
+    "criticalChecksComplete": true,
+    "criticalFindings": 0,
+    "isolatedVisualCases": 6,
+    "phoneWidths": [
+      320,
+      390,
+      430
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "headingWeight": 400,
+    "horizontalOverflow": false,
+    "visualStateIsSeededFixture": true,
+    "genuineReloadedWorkerHealthAccepted": false,
+    "businessHandlerBodiesUnchanged": 15,
+    "adminHomeParity": 105,
+    "adminStatus": 4,
+    "adminRecovery": 30,
+    "adminNavigation": 4,
+    "countsOverlap": true,
+    "bothTypechecks": "pass",
+    "configuredConsumerLint": "pass",
+    "appOrEdgeDeployment": false,
+    "pairedGoodiesCmsTests": 23,
+    "pairedGoodiesCmsSkipped": 0
   }
 }

@@ -27,9 +27,9 @@ reset role;
 -- Disposable PostgreSQL health/alert delivery scenarios; no real cron jobs.
 create schema cron;
 create table cron.job(jobid bigint primary key,jobname text,schedule text,active boolean,command text);
-create table cron.job_run_details(jobid bigint,status text,start_time timestamptz,end_time timestamptz);
+create table cron.job_run_details(runid bigint generated always as identity primary key,jobid bigint,status text,start_time timestamptz,end_time timestamptz);
 insert into cron.job values(18,'wantiss-goodies-6-1-ph-restricted-acceptance','* * * * *',true,'revision ''70000000-0000-4000-8000-000000000101''');
-insert into cron.job_run_details values(18,'succeeded',now()-interval '1 second',clock_timestamp());
+insert into cron.job_run_details(jobid,status,start_time,end_time) values(18,'succeeded',now()-interval '1 second',clock_timestamp());
 insert into wantiss_discovery_private.goodies_preview_session_mode(session_id,account_id,mode,expires_at)
 values('81000000-0000-4000-8000-000000000001','80000000-0000-4000-8000-000000000001','buyer',now()+interval '20 minutes');
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"80000000-0000-4000-8000-000000000002","session_id":"81000000-0000-4000-8000-000000000002"}',true);
@@ -41,8 +41,21 @@ do $$declare j jsonb;begin
 end$$;
 reset role;
 select 'PASS 6.1-ops-1 actual staff gateway reports scoped healthy scheduled pilot';
+savepoint bounded_history;
+reset role;
+-- Dense shared history must not allow a partial window to claim full pilot health.
+insert into cron.job_run_details(jobid,status,start_time,end_time)
+select 999,'succeeded',now(),now() from generate_series(1,32768);
+select set_config('request.jwt.claims','{"role":"authenticated","sub":"80000000-0000-4000-8000-000000000002","session_id":"81000000-0000-4000-8000-000000000002"}',true);
+set local role authenticated;
+do $$begin if public.wantiss_goodies_preview_operations_v1()->>'state' is distinct from 'attention' then raise exception 'Incomplete history claimed healthy';end if;end$$;
+reset role;
+rollback to bounded_history;
+release savepoint bounded_history;
+select 'PASS 6.1-ops-7 incomplete bounded history cannot claim healthy';
+
 savepoint failed_run;
-insert into cron.job_run_details values(18,'failed',now(),now());
+insert into cron.job_run_details(jobid,status,start_time,end_time) values(18,'failed',now(),now());
 do $$begin
  if public.wantiss_goodies_preview_operations_v1()->>'state' is distinct from 'attention' or public.wantiss_goodies_preview_operations_v1()->>'failedRuns' is distinct from '1' then raise exception 'failed tick not surfaced';end if;
 end$$;
