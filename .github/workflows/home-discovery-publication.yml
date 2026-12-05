@@ -41,6 +41,7 @@ jobs:
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_6_fixture.sql
           docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_6_withdrawal_candidate.sql
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_6_withdrawal_test.sql
+          bash docs/homepage/phase5_6_concurrency.sh "$name"
           shopt -s nullglob
           migrations=(supabase/migrations/*_wantiss_discovery_publication_capture.sql)
           if (( ${#migrations[@]} )); then

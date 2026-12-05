@@ -152,6 +152,29 @@ insert into fake_delete values(gen_random_uuid(),'approved',true);
 create trigger fake_hook after delete on fake_delete for each row execute function wantiss_discovery_private.capture_goodies_product_delete();
 do $$begin begin delete from fake_delete;raise exception 'fake trigger accepted';exception when insufficient_privilege then null;end;end$$;
 select 'PASS 19 direct client denial and fake trigger context rejected';
+-- Restricted RLS can hide a real row; never interpret hidden as missing.
+create role fixture_limited nologin;
+grant usage on schema public,wantiss_discovery_private to fixture_limited;
+grant select on public.goodies_products,public.businesses,public.business_features,public.goodies_store_schedules,wantiss_discovery_private.scope_revision to fixture_limited;
+grant execute on function wantiss_discovery_private.goodies_withdrawal_state(text,uuid) to fixture_limited;
+alter table public.goodies_products enable row level security;
+set local role fixture_limited;
+do $begin
+ begin perform * from wantiss_discovery_private.goodies_withdrawal_state('product','10000000-0000-4000-8000-000000000004');raise exception 'restricted source visibility was mistaken for absence';exception when insufficient_privilege then null;end;
+end$;
+reset role;
+alter table public.goodies_products disable row level security;
+select 'PASS 20 RLS-hidden real source cannot be classified as deleted';
+-- Source read error must propagate without acknowledging or deleting work.
+update wantiss_discovery_private.ref_work set lease_until=clock_timestamp()+interval '120 seconds' where source_id='10000000-0000-4000-8000-000000000001';
+savepoint source_error;
+alter table public.goodies_products rename to fixture_products_unavailable;
+do $declare x record;begin select * into strict x from claimed where source_id='10000000-0000-4000-8000-000000000001';
+ begin perform wantiss_discovery_private.finish_goodies_withdrawal(x.kind,x.source_id::uuid,x.token,x.claim_token);raise exception 'source read error swallowed';exception when undefined_table then null;end;
+ if not exists(select 1 from wantiss_discovery_private.ref_work where source_id=x.source_id and dirty and token=x.token and claim_token=x.claim_token) then raise exception 'source error cleared work';end if;
+end$;
+rollback to source_error;
+select 'PASS 21 source read failure propagates and preserves dirty claim';
 rollback;
 do $$begin if exists(select 1 from wantiss_discovery_private.source_adapters where enabled) or exists(select 1 from wantiss_discovery_private.candidates) or (select count(*) from wantiss_discovery_private.ref_work)<>2 then raise exception 'fixture residue';end if;end$$;
-select 'PASS 20 fixture rollback restores gated baseline';
+select 'PASS 22 fixture rollback restores gated baseline';

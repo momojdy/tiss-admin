@@ -30,6 +30,13 @@ language plpgsql stable security invoker set search_path='' as $$
 declare v_business uuid; v_approved boolean; v_live boolean; v_reason text; v_scope uuid;
 begin
  if p_kind is null or p_kind not in ('product','merchant') or p_id is null then raise exception 'Invalid withdrawal identity' using errcode='22023';end if;
+ -- Restricted RLS visibility cannot establish authoritative absence.
+ if pg_catalog.row_security_active('public.goodies_products'::pg_catalog.regclass)
+ or pg_catalog.row_security_active('public.businesses'::pg_catalog.regclass)
+ or pg_catalog.row_security_active('public.goodies_store_schedules'::pg_catalog.regclass)
+ or pg_catalog.row_security_active('public.business_features'::pg_catalog.regclass) then
+   raise exception 'Authoritative source visibility required for withdrawal' using errcode='42501';
+ end if;
  if p_kind='product' then
    select p.business_id,p.review_status='approved' and p.is_available into v_business,v_approved from public.goodies_products p where p.id=p_id;
    if not found then return query select null::uuid,null::uuid,'SOURCE_MISSING'::text;return;end if;
