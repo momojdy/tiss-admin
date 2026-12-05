@@ -479,6 +479,14 @@ Founder approved Option A and visible unavailable tiles. [Implementation and acc
 
 **Implemented; scoped regression verified; final acceptance OPEN.** Main implementation consumer 281fee390 / Admin 829614f6; compatibility corrections 72f5f18b / 5c2bc763. Six local lifecycle tests passed; first consumer homepage/host suite 188/188, corrected homepage/host and Admin parity, both TypeScript checks, Goodies CMS coverage/FAQ/review/permissions/settlement checks passed; isolated settlement concurrency and edge-functions jobs passed. Separate Admin validation succeeded including Android/iOS exports. Remaining broader CI/build and actual authenticated device/CMS acceptance not certified at this checkpoint. [Exact evidence and limitations](docs/homepage/PHASE_4_1_GOODIES_SHORTCUT_IMPLEMENTATION.md#verification-checkpoint--2026-12-05). PH-only restricted preview and original expiry verified unchanged, no backend writes, CMS publication, vendor/commercial changes or deployment. Phase 4 acceptance remains 0/25 pending complete evidence. Stop before 4.2.
 
+### 2026-12-05 — Phase 4.2–4.19 coordinated shortcut batch
+
+[Per-feature boundaries and technical report](docs/homepage/PHASE_4_2_19_SHORTCUT_BATCH.md). 18 shortcut packages addressed at entry level: nine existing callbacks preserved, four DEV guards retained, five missing destinations visibly unavailable. Shared canonical resolver, compact CMS-editable notice and Admin interactive simulation; vendor catalogue reviewed, unchanged. No new release, market, database/CMS/commercial mutation or deployment; restricted Goodies 6.1 and 4.1 preflight preserved. Shared tests and actual dispatch regression registered; CI/native and owning-feature acceptance outstanding. Five missing routes remain blocked on owning feature contracts/approval. Do not equate a shortcut implementation with production readiness. Stop before 4.20.
+
+### 2026-12-05 — Phase 4.2–4.19 verification checkpoint
+
+Shared shortcut implementation and Admin simulation verified: 378 isolated assertions, consumer homepage 193/193, Admin homepage parity 151/151, both scoped build workflows passed. Consumer correction 2a3c66b0 repairs Rideza source regression assertion for canonical dispatch and pre-existing Services smoke-test regex; corrected scoped checks passed, remaining browser checks pending at observation. [Full report and CI evidence](docs/homepage/PHASE_4_2_19_SHORTCUT_BATCH.md#regression-checkpoint--2026-12-05). No feature UI redesign, Supabase writes, market/release changes, deployment or 4.20 advancement. All 18 tiles addressed at shortcut level; 5 absent destination contracts remain blocked, 4 DEV guards preserved, 9 existing routes preserved. Formal acceptance remains open. PH-only Goodies 6.1 policy verified unchanged.
+
 
 ### Phase 6.1 — editor/media/operations implementation checkpoint (2026-12-05)
 

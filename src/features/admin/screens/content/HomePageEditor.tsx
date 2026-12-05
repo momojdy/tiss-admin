@@ -41,6 +41,7 @@ const SINGLE: Record<string, TargetConfig> = {
   categories_label: { title: 'Categories link', fields: [f('categories_label', 'Link text')], images: [] },
   channel_content_pending: { title: 'Homepage states and decorative sections', fields: HOME_STATE_FIELDS.map(key=>f(key,key.replace(/^home_/, '').replace(/_/g,' '),key.endsWith('_message')||key==='channel_content_pending')), images: [] },
   slogans: { title: 'Search bar slogans', fields: [f('slogan_1', 'Slogan 1'), f('slogan_2', 'Slogan 2'), f('slogan_3', 'Slogan 3')], images: [] },
+  feature_shortcut_notice: { title: 'Feature shortcut notices', fields: [f('feature_shortcut_unavailable','Unavailable message',true),f('feature_shortcut_close','Close button'),f('feature_shortcut_preview_existing','Existing-route preview message',true),f('feature_shortcut_preview_development','Development-only preview message',true)], images: [] },
   search_button: { title: 'Search button', fields: [f('search_button', 'Button text'), f('search_input_label', 'Search accessibility label'), f('search_unavailable', 'Search unavailable message')], images: [] },
   featured: { title: 'Featured picks card', fields: [f('featured_label', 'Card title'), f('featured_caption_1', 'Caption 1'), f('featured_caption_2', 'Caption 2'), f('featured_caption_3', 'Caption 3')], images: [] },
   flash: { title: 'Flash deals card', fields: [f('flash_label', 'Card title'), f('flash_caption_1', 'Caption 1'), f('flash_caption_2', 'Caption 2'), f('flash_caption_3', 'Caption 3')], images: [] },
@@ -70,7 +71,7 @@ function targetConfig(id: string): TargetConfig | null {
 const SECTIONS: { title: string; ids: string[] }[] = [
   { title: 'Shopping country', ids: ['market_selector'] },
   { title: 'Tabs and search', ids: ['tab_favs', 'tab_for_you', 'tab_flash', 'tab_locals', 'tab_new_arrivals', 'tab_live', 'categories_label', 'channel_content_pending', 'slogans', 'search_button'] },
-  { title: 'Categories', ids: HOME_CATEGORIES.map((label) => 'cat:' + homeCategorySlug(label)) },
+  { title: 'Categories', ids: [...HOME_CATEGORIES.map((label) => 'cat:' + homeCategorySlug(label)), 'feature_shortcut_notice'] },
   { title: 'Featured and flash cards', ids: ['featured', 'flash'] },
   { title: 'Promo banner', ids: ['voucher', 'banner1', 'banner2', 'banner3', 'notice'] },
   { title: 'Promo popup', ids: ['popup'] },

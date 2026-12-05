@@ -12,6 +12,8 @@ import { useGoodiesEditorPreview } from '../../lib/useGoodiesEditorPreview';
 import { GoodiesDiscoveryCards } from '../../lib/GoodiesDiscoveryCards';
 import { HomeSearchInput } from '../../lib/HomeSearchInput';
 import { GoodiesShortcutNotice } from '../../lib/GoodiesShortcutNotice';
+import { shortcutBySlug, type HomeFeatureShortcut } from '../../lib/homeFeatureShortcuts';
+import { HomeFeatureShortcutNotice } from '../../lib/HomeFeatureShortcutNotice';
 import type { GoodiesShortcutState } from '../../lib/goodiesShortcutPolicy';
 import { visibleHomeChannels, effectiveHomeChannel, DEFAULT_HOME_CHANNEL, selectHomeChannel, homeChannelLabelKey, type HomeChannelSelection } from '../../lib/homeChannelSelection';
 import { DEFAULT_HOME_COPY, homeCategorySlug, homeMarketEligibility, type HomeCopy } from '../../lib/wantissHomeContent';
@@ -81,6 +83,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
   const setTab=(id:unknown)=>setChannelSelection(previous=>selectHomeChannel(previous,undefined,id,order));
   const [marketEntryOpen, setMarketEntryOpen] = useState(false);
   const [shortcutOpen,setShortcutOpen]=useState(false);
+  const [featurePreview,setFeaturePreview]=useState<HomeFeatureShortcut|null>(null);
   const [tickValue, setTick] = useState(0);
   const [popupOpen, setPopupOpen] = useState(true);
   const progress = useRef(new Animated.Value(0)).current;
@@ -88,12 +91,17 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
   useEffect(() => { if (editMode) return; const id = setInterval(() => setTick((v) => v + 1), 3000); return () => clearInterval(id); }, [editMode]);
   useEffect(() => { if (editMode) setMarketEntryOpen(false); }, [editMode]);
   useEffect(() => { if (editMode) setShortcutOpen(false); }, [editMode]);
+  useEffect(() => { if (editMode) setFeaturePreview(null); }, [editMode]);
   const tick = editMode ? 0 : tickValue;
   const h = (key: string) => copy[key] || DEFAULT_HOME_COPY[key] || '';
 
   /** Makes an element tappable in edit mode and outlines it when selected. */
   const sel = (target: string, node: ReactNode, radius = 10, allowPress=()=>true) => {
-    if (!editMode) return target==='cat:goodies' ? <Pressable accessibilityRole="button" accessibilityLabel={h('cat_goodies')} testID="preview-goodies-shortcut" onPress={()=>{if(allowPress())setShortcutOpen(true);}}>{node}</Pressable> : node;
+    if (!editMode) {
+      if(target==='cat:goodies')return <Pressable accessibilityRole="button" accessibilityLabel={h('cat_goodies')} testID="preview-goodies-shortcut" onPress={()=>{if(allowPress())setShortcutOpen(true);}}>{node}</Pressable>;
+      const feature=target.startsWith('cat:')?shortcutBySlug(target.slice(4)):undefined;
+      return feature?<Pressable accessibilityRole="button" accessibilityLabel={h('cat_'+feature.slug)} testID={'preview-shortcut-'+feature.feature} onPress={()=>{if(allowPress())setFeaturePreview(feature);}}>{node}</Pressable>:node;
+    }
     return (
       <Pressable onPress={() => {if(allowPress())onSelect?.(target)}} accessibilityRole="button" accessibilityLabel={'Edit ' + target}>
         {node}
@@ -274,6 +282,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
           ))}
         </View>
       </View>
+      {!editMode&&featurePreview?<HomeFeatureShortcutNotice preview entry={featurePreview} copy={copy} onClose={()=>setFeaturePreview(null)}/>:null}
       <GoodiesShortcutNotice preview state={!editMode&&shortcutOpen?goodiesShortcutPreview:'idle'} copy={copy} onClose={()=>setShortcutOpen(false)} onRetry={()=>setShortcutOpen(false)} onHistory={()=>setShortcutOpen(false)}/>
     </View>
   );
