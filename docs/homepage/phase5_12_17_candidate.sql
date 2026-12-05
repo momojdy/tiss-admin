@@ -223,6 +223,11 @@ begin
    v_valid:=least(v_valid,(v_entry->'listing'->>'validUntil')::timestamptz);
   end if;
  end loop;
+ select * into strict c from wantiss_discovery_private.feed_context(p_market);
+ if c.error_code is not null then return wantiss_discovery_private.feed_error(c.error_code);end if;
+ if c.context_revision<>p_request->>'contextRevision' then return wantiss_discovery_private.feed_error('CONTEXT_CHANGED');end if;
+ if not exists(select 1 from wantiss_discovery_private.source_adapters a where a.feature='goodies' and a.enabled) or not exists(select 1 from wantiss_discovery_private.discovery_release_decision('goodies',p_market,'discover') where allowed) then return wantiss_discovery_private.feed_error('UNAVAILABLE');end if;
+ v_valid:=least(v_valid,c.valid_until);
  if v_valid<=pg_catalog.clock_timestamp() then return wantiss_discovery_private.feed_error('TEMPORARY_FAILURE',true);end if;
  if v_more then
   delete from wantiss_discovery_private.feed_cursors t where t.session_id=c.session_id and t.expires_at<=pg_catalog.now();
@@ -247,10 +252,11 @@ grant execute on function private.wantiss_discovery_context_v1(uuid),private.wan
 create function wantiss_discovery_private.reconcile_goodies_batch(p_direction text,p_kind text,p_after uuid,p_limit integer)
 returns table(scanned integer,requeued integer,withdrawn integer,next_after uuid,finished boolean)
 language plpgsql security invoker set search_path='' as $$
-declare v_id uuid;v_last uuid;v_count integer:=0;v_queue integer:=0;v_drop integer:=0;v_more boolean:=false;s record;w record;v_candidate boolean;
+declare v_id uuid;v_last uuid;v_count integer:=0;v_queue integer:=0;v_drop integer:=0;v_more boolean:=false;v_state record;v_work record;v_candidate boolean;v_inserted integer;
 begin
  if p_direction is null or p_direction not in ('source','ref') or p_kind is null or p_kind not in ('product','merchant') or p_limit is null or p_limit not between 1 and 50 then raise exception 'Invalid reconciliation bounds' using errcode='22023';end if;
- if not exists(select 1 from wantiss_discovery_private.source_adapters where feature='goodies' and kind=p_kind and enabled) then return query select 0,0,0,null::uuid,true;return;end if;
+ perform 1 from wantiss_discovery_private.source_adapters where feature='goodies' and kind=p_kind and enabled for share;
+ if not found then return query select 0,0,0,null::uuid,true;return;end if;
  if pg_catalog.row_security_active('public.goodies_products'::pg_catalog.regclass) or pg_catalog.row_security_active('public.goodies_store_schedules'::pg_catalog.regclass) then raise exception 'Authoritative reconciliation visibility required' using errcode='42501';end if;
  -- One reconciliation transaction per kind; source writes still win through
  -- generation checks. Do not lock source rows while holding work rows.
@@ -266,16 +272,24 @@ begin
  loop
   if v_count=p_limit then v_more:=true;exit;end if;
   v_count:=v_count+1;v_last:=v_id;
-  select * into strict s from wantiss_discovery_private.goodies_withdrawal_state(p_kind,v_id);
+  select * into strict v_state from wantiss_discovery_private.goodies_withdrawal_state(p_kind,v_id);
   -- Scope repair before ref lock preserves established lock order.
-  if s.reason is null and s.scope_token is null then perform wantiss_discovery_private.enqueue_goodies_merchant_scope(s.business_id);end if;
-  select * into w from wantiss_discovery_private.ref_work t where t.feature='goodies' and t.kind=p_kind and t.source_id=v_id::text for update skip locked;
+  if v_state.reason is null and v_state.scope_token is null then perform wantiss_discovery_private.enqueue_goodies_merchant_scope(v_state.business_id);end if;
+  select * into v_work from wantiss_discovery_private.ref_work t where t.feature='goodies' and t.kind=p_kind and t.source_id=v_id::text for update skip locked;
   if not found and exists(select 1 from wantiss_discovery_private.ref_work t where t.feature='goodies' and t.kind=p_kind and t.source_id=v_id::text) then continue;end if;
-  if w.claim_token is not null and w.lease_until>pg_catalog.clock_timestamp() then continue;end if;
+  if v_work.claim_token is not null and v_work.lease_until>pg_catalog.clock_timestamp() then continue;end if;
+  -- Re-read authoritative state after acquiring the ref lock; an intervening
+  -- source commit must not be treated as obsolete withdrawal.
+  select * into strict v_state from wantiss_discovery_private.goodies_withdrawal_state(p_kind,v_id);
   v_candidate:=exists(select 1 from wantiss_discovery_private.candidates t where t.feature='goodies' and t.kind=p_kind and t.source_id=v_id::text);
-  if s.reason is not null then
+  if v_state.reason is not null then
    if v_candidate then perform wantiss_discovery_private.withdraw_goodies_ref(p_kind,v_id);v_drop:=v_drop+1;end if;
-  elsif w.token is null or (not w.dirty and not wantiss_discovery_private.goodies_candidate_is_current(p_kind,v_id)) then
+  elsif v_work.token is null then
+   -- If another writer creates the ref between our read and insert, leave its
+   -- generation/lease intact. Never steal a newly created claim.
+   insert into wantiss_discovery_private.ref_work(feature,kind,source_id) values('goodies',p_kind,v_id::text) on conflict(feature,kind,source_id) do nothing;
+   get diagnostics v_inserted=row_count;v_queue:=v_queue+v_inserted;
+  elsif not v_work.dirty and not wantiss_discovery_private.goodies_candidate_is_current(p_kind,v_id) then
    perform wantiss_discovery_private.enqueue_goodies_publication(p_kind,v_id);v_queue:=v_queue+1;
   end if;
  end loop;

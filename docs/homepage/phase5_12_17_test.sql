@@ -105,6 +105,16 @@ do $$declare r record;begin select * into strict r from wantiss_discovery_privat
  if r.withdrawn<>1 or exists(select 1 from wantiss_discovery_private.candidates where kind='product') then raise exception 'withdrawal reconciliation %',r;end if;
 end$$;
 select 'PASS 161 ref reconciliation removes structurally withdrawn stale candidate';
+-- Existing active leases must not be superseded by reconciliation.
+update public.goodies_products set is_available=true where id='10000000-0000-4000-8000-000000000001';
+create temp table held_claim as select * from wantiss_discovery_private.claim_goodies_refs(50,120) where kind='product' and source_id='10000000-0000-4000-8000-000000000001';
+do $declare before_row record;after_row record;r record;begin
+ select * into strict before_row from held_claim;
+ select * into strict r from wantiss_discovery_private.reconcile_goodies_batch('source','product',null,50);
+ select * into strict after_row from wantiss_discovery_private.ref_work where feature='goodies' and kind='product' and source_id=before_row.source_id;
+ if before_row.token is distinct from after_row.token or before_row.claim_token is distinct from after_row.claim_token or before_row.lease_until is distinct from after_row.lease_until then raise exception 'reconciliation stole active claim';end if;
+end$;
+select 'PASS 165 active lease survives reconciliation';
 do $$declare r text;begin
  foreach r in array array['anon','authenticated','service_role'] loop
  if has_schema_privilege(r,'wantiss_discovery_private','USAGE') or has_table_privilege(r,'wantiss_discovery_private.feed_cursors','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN') or has_function_privilege(r,'wantiss_discovery_private.finish_goodies_projection(text,uuid,uuid,uuid)','EXECUTE') then raise exception 'private exposure %',r;end if;
