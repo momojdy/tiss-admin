@@ -53,7 +53,7 @@ export function CategoryCarousel({ p, renderItem, onDragActive }: { p: Animated.
 
   return (
     <Animated.View testID="home-category-carousel" style={{ width: WIDTH, height, overflow: 'hidden' }}>
-      <View {...gesture.panHandlers} onTouchStart={gesture.touchStart} style={{ position: 'absolute', left: 0, top: 0, width: WIDTH, height: flags.zoneFull ? EXPANDED_CONTENT_H : ROW_H }}>
+      <View ref={gesture.surfaceRef} {...gesture.panHandlers} onTouchStart={gesture.touchStart} style={{ position: 'absolute', left: 0, top: 0, width: WIDTH, height: flags.zoneFull ? EXPANDED_CONTENT_H : ROW_H }}>
         {entries.map((entry) => {
           const translateX = p.interpolate({ inputRange: [0, 1], outputRange: [entry.x0, entry.x1] });
           const translateY = p.interpolate({ inputRange: [0, 1], outputRange: [0, entry.y1] });
