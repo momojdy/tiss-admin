@@ -36,6 +36,7 @@ with input as (
  select (select count(*) from identities where label='vendor' and id is not null) vendor_identity_count,
  (select count(*) from identities where label='staff' and id is not null) staff_identity_count,
  (select count(*) from identities where identity_eligible and buyer_registered and not other_mode_registered and not customer_restricted) buyer_only_eligible_designations,
+ (select count(*) from identities where label='vendor' and identity_eligible and buyer_registered and other_mode_registered and not customer_restricted) dual_mode_vendor_buyer_designations,
  (select count(*) from merchant) merchant_matches,
  (select count(*) from merchant m join public.wantiss_shopping_markets mk on mk.market_id=m.market_id cross join input i where m.region_eligible and m.merchant_eligible and mk.is_listed and mk.country_code=i.market_code) eligible_designated_merchant_matches,
  (select coalesce(sum(m.available_standard_products),0) from merchant m join public.wantiss_shopping_markets mk on mk.market_id=m.market_id cross join input i where m.region_eligible and m.merchant_eligible and mk.is_listed and mk.country_code=i.market_code) available_standard_products,
@@ -54,7 +55,8 @@ select jsonb_build_object('summary',to_jsonb(s),
  when s.enabled_adapters<>0 or s.release_pointers<>0 or s.candidates<>0 or s.closed_market_capabilities<>s.listed_markets*3 then 'STOP_GATE_NOT_CLOSED'
  when s.vendor_identity_count<>1 or s.staff_identity_count<>1 or s.merchant_matches<>1 then 'STOP_AMBIGUOUS_IDENTITY_OR_MERCHANT'
  when s.eligible_designated_merchant_matches<>1 or s.vendor_authorized_merchant_matches<>1 or s.staff_view_eligible_designations<>1 then 'STOP_ROLE_OR_MARKET_ELIGIBILITY'
- when s.buyer_only_eligible_designations=0 then 'STOP_BUYER_ONLY_IDENTITY_REQUIRED'
  when s.available_standard_products=0 then 'STOP_NO_AVAILABLE_STANDARD_PRODUCT'
+ when s.buyer_only_eligible_designations=0 and s.dual_mode_vendor_buyer_designations=0 then 'STOP_ELIGIBLE_BUYER_IDENTITY_REQUIRED'
+ when s.buyer_only_eligible_designations=0 then 'PRECHECK_DUAL_MODE_SESSION_ENROLLMENT_REQUIRED'
  else 'PRECHECK_ONLY_SESSION_INSTALLATION_AND_ACTIVATION_STILL_REQUIRED' end) as preflight
 from summary s;
