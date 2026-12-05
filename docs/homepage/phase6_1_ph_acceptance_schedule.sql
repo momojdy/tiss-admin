@@ -40,6 +40,8 @@ begin
   -- these pilot adapters if the same sole release is still current, never
   -- disable a later or unrelated approved policy.
   if v_same and clock_timestamp()>=deadline then
+   -- Match the worker's adapter-before-release lock ordering.
+   perform 1 from wantiss_discovery_private.source_adapters where feature='goodies' and kind in ('merchant','product') order by kind for update;
    perform 1 from wantiss_discovery_private.feature_release_current where feature='goodies' and market_id=mk and revision=rev for update;
    if found and (select count(*) from wantiss_discovery_private.feature_release_current)=1 then
     update wantiss_discovery_private.source_adapters set enabled=false where feature='goodies' and kind in ('merchant','product') and adapter_version=1 and enabled;
@@ -56,6 +58,15 @@ begin
  then raise exception 'Restricted scope/public gate changed';end if;
  -- Business mode, sign-out or revoked buyer access closes the worker.
  if wantiss_discovery_private.goodies_preview_worker_ready(mk,biz) is distinct from rev then return;end if;
+ -- Reconciliation and the worker share this transaction. Acquire their
+ -- common advisory/adapter/scope locks before either takes a ref-row lock.
+ if not pg_try_advisory_xact_lock(hashtextextended('goodies-preview:'||biz::text,651001)) then return;end if;
+ perform 1 from wantiss_discovery_private.source_adapters where feature='goodies' and kind in ('merchant','product') and enabled order by kind for share;
+ if not exists(select 1 from wantiss_discovery_private.scope_revision where scope_type='goodiesMerchant' and scope_id=biz::text) then
+  perform wantiss_discovery_private.enqueue_goodies_merchant_scope(biz);
+ end if;
+ perform 1 from wantiss_discovery_private.scope_revision where scope_type='goodiesMerchant' and scope_id=biz::text for share;
+ if not found or wantiss_discovery_private.goodies_preview_worker_ready(mk,biz) is distinct from rev then return;end if;
  -- This small pilot refuses larger source sets rather than starving pages.
  if (select count(*) from (select 1 from public.goodies_products where business_id=biz limit 11) s)>10 then raise exception 'Pilot source size exceeds bound';end if;
  foreach k in array array['merchant','product'] loop
