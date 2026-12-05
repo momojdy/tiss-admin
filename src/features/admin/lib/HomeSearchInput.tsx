@@ -1,4 +1,4 @@
-import React, { useRef, useState, type ReactNode } from 'react';
+import React, { useRef, useState, type ReactNode, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 type Props = {
@@ -14,7 +14,7 @@ type Props = {
 
 /** Phase 3.1 only: local input and submit boundary. No search provider, history or analytics. */
 export function HomeSearchInput({copy,slogan,scan,camera,barStyle,inputStyle,buttonStyle,buttonTextStyle}:Props) {
-  const input=useRef<TextInput>(null);
+  const input=useRef<ComponentRef<typeof TextInput>>(null);
   const latest=useRef('');
   const [query,setQuery]=useState('');
   const [focused,setFocused]=useState(false);
