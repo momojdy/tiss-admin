@@ -1,3 +1,4 @@
+import {GoodiesDiscoveryStatus} from './GoodiesDiscoveryStatus';
 import {GoodiesPromotionsAdmin} from './GoodiesPromotionsAdmin';
 import {GoodiesSettlementAdmin} from './GoodiesSettlementAdmin';
 import {GoodiesSharedBillRefunds} from './GoodiesSharedBillRefunds';
@@ -321,6 +322,7 @@ export function GoodiesAdminScreen() {
     {module==='Promotions'?<GoodiesPromotionsAdmin/>:null}
     {module==='Orders'||module==='Settlement'?<GoodiesSharedBillRefunds/>:null}
     {module==='Overview'&&!loading&&!loadError?<>
+      <GoodiesDiscoveryStatus/>
       <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
         {Object.entries({Stores:dashboard.stats.stores??0,'Live stores':dashboard.stats.live_stores??0,Products:dashboard.stats.products??0,'Awaiting review':dashboard.stats.pending_products??0,Orders:dashboard.stats.orders??0,'Open orders':dashboard.stats.open_orders??0}).map(([k,v])=><View key={k} style={{...cardStyle,width:'48%',marginBottom:0}}><Text style={labelStyle}>{k}</Text><Text style={{fontSize:24,fontWeight:'800',color:'#1B2619'}}>{String(v)}</Text></View>)}
       </View>

@@ -118,3 +118,5 @@ test('Phase 5.1 discovery listing projection and executable fixture suite mirror
 
 require('./home-feature-search.test.cjs');
 test('Founder feature name search matcher and tests mirror consumer exactly',()=>{const consumer=process.env.HOME_CONSUMER_ROOT;assert.equal(read('src/features/admin/lib/homeFeatureSearch.ts'),fs.readFileSync(path.join(consumer,'src/lib/homeFeatureSearch.ts'),'utf8'));assert.equal(read('tests/home-feature-search.test.cjs'),fs.readFileSync(path.join(consumer,'tests/home-feature-search.test.cjs'),'utf8'));});
+
+require('./home-goodies-discovery.test.cjs');

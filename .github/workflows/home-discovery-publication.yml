@@ -14,6 +14,8 @@ on:
       - 'docs/homepage/phase5_12_17_*'
       - 'docs/homepage/phase5_audit_*'
       - 'supabase/migrations/*_wantiss_discovery_contract_and_validity_audit.sql'
+      - 'docs/homepage/phase6_1_*'
+      - 'supabase/migrations/*_wantiss_goodies_discovery_integration.sql'
       - 'supabase/migrations/*_wantiss_discovery_feed_completion.sql'
       - 'supabase/migrations/*_wantiss_discovery_release.sql'
       - 'supabase/migrations/*_wantiss_discovery_pricing.sql'
@@ -80,6 +82,9 @@ jobs:
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_12_17_test.sql
           docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < supabase/migrations/20261205085438_wantiss_discovery_contract_and_validity_audit.sql
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_audit_contract_validity_test.sql
+          docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase6_1_fixture.sql
+          docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase6_1_candidate.sql
+          docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase6_1_test.sql
           shopt -s nullglob
           migrations=(supabase/migrations/*_wantiss_discovery_publication_capture.sql)
           if (( ${#migrations[@]} )); then
@@ -125,4 +130,9 @@ jobs:
           if (( ${#completion[@]} )); then
             test "${#completion[@]}" -eq 1
             cmp docs/homepage/phase5_12_17_candidate.sql "${completion[0]}"
+          fi
+          goodies_integration=(supabase/migrations/*_wantiss_goodies_discovery_integration.sql)
+          if (( ${#goodies_integration[@]} )); then
+            test "${#goodies_integration[@]}" -eq 1
+            cmp docs/homepage/phase6_1_candidate.sql "${goodies_integration[0]}"
           fi
