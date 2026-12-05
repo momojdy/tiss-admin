@@ -81,12 +81,17 @@
       "phase61FullyAccepted": false
     },
     "remaining": [
-      "Actual authorized staff editor and monitoring workflow",
+      "Staff preview stability after the latency correction",
       "Controlled vendor source lifecycle workflow",
       "CMS draft/preview/readback and approved locale scope",
       "Remaining native verification",
       "Actual pilot expiry observation"
-    ]
+    ],
+    "staffWorkerHealth": {
+      "status": "passed",
+      "evidenceSource": "Founder-supplied genuine Tiss Admin screenshot displaying Pilot worker: healthy",
+      "date": "2026-12-05"
+    }
   },
   "localExpoDoctor": {
     "checksPassed": 18,
@@ -234,7 +239,7 @@
     "headingWeight": 400,
     "horizontalOverflow": false,
     "visualStateIsSeededFixture": true,
-    "genuineReloadedWorkerHealthAccepted": false,
+    "genuineReloadedWorkerHealthAccepted": true,
     "businessHandlerBodiesUnchanged": 15,
     "adminHomeParity": 105,
     "adminStatus": 4,
@@ -246,5 +251,32 @@
     "appOrEdgeDeployment": false,
     "pairedGoodiesCmsTests": 23,
     "pairedGoodiesCmsSkipped": 0
+  },
+  "adminHierarchyRefinement": {
+    "date": "2026-12-05",
+    "requestedByFounder": true,
+    "sharedOverviewPanels": 1,
+    "individualMetricCards": 0,
+    "workerAccentReflectsActualState": true,
+    "lightweightTypographyPreserved": true,
+    "statusTests": 4,
+    "recoveryTests": 30,
+    "navigationTests": 4,
+    "adminTypecheck": "pass",
+    "isolatedVisualCases": 6,
+    "widths": [
+      320,
+      390,
+      430
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "pageOverflow": false,
+    "unexpectedActions": 0,
+    "newLayoutVisualAcceptancePending": true,
+    "runtimeLogicOrBackendChanges": false,
+    "deployment": false
   }
 }

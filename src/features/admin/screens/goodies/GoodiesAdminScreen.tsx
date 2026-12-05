@@ -13,6 +13,7 @@ import {useTheme} from '../../theme/ThemeContext';
 import {fonts} from '../../theme/tokens';
 import {Txt as Text} from '../../ui/Txt';
 import {Heading} from '../../ui/Heading';
+import {Card} from '../../ui/Card';
 import {OutlineBtn,Pill} from '../../ui/Controls';
 import {GoodiesAssetLibrary} from './GoodiesAssetLibrary';
 import {resolveGoodiesDeliveryProof} from '../../lib/goodiesDeliveryProof';
@@ -327,13 +328,16 @@ export function GoodiesAdminScreen() {
     {module==='Promotions'?<GoodiesPromotionsAdmin/>:null}
     {module==='Orders'||module==='Settlement'?<GoodiesSharedBillRefunds/>:null}
     {module==='Overview'&&!loading&&!loadError?<>
+      <Card style={{padding:16,marginBottom:12}}>
       <GoodiesDiscoveryStatus/>
-      <View testID="goodies-overview-summary" style={{borderTopWidth:1,borderBottomWidth:1,borderColor:c.bd,paddingVertical:12,marginBottom:12}}>
+      <View testID="goodies-overview-summary" style={{borderTopWidth:1,borderColor:c.bd,paddingTop:16,marginTop:16}}>
+        <Text size={12} weight={500} style={{marginBottom:12}}>Marketplace</Text>
         <View style={{flexDirection:'row',flexWrap:'wrap',rowGap:12}}>
-          {Object.entries({Stores:dashboard.stats.stores??0,'Live stores':dashboard.stats.live_stores??0,Products:dashboard.stats.products??0,'Awaiting review':dashboard.stats.pending_products??0,Orders:dashboard.stats.orders??0,'Open orders':dashboard.stats.open_orders??0}).map(([k,v])=><View key={k} style={{width:'33.333%',paddingRight:8}}><Text style={labelStyle}>{k}</Text><Text size={17} weight={500}>{String(v)}</Text></View>)}
+          {Object.entries({Stores:dashboard.stats.stores??0,'Live stores':dashboard.stats.live_stores??0,Products:dashboard.stats.products??0,'Awaiting review':dashboard.stats.pending_products??0,Orders:dashboard.stats.orders??0,'Open orders':dashboard.stats.open_orders??0}).map(([k,v])=><View key={k} style={{width:'33.333%',paddingRight:8}}><Text style={labelStyle}>{k}</Text><Text size={20} weight={400}>{String(v)}</Text></View>)}
         </View>
-        <View style={{flexDirection:'row',justifyContent:'space-between',gap:10,borderTopWidth:1,borderTopColor:c.bd,paddingTop:10,marginTop:12}}><Text mut>Gross order value</Text><Text weight={500}>{money(dashboard.stats.gross_total)}</Text></View>
+        <View style={{flexDirection:'row',justifyContent:'space-between',gap:10,backgroundColor:c.inset,borderRadius:12,padding:10,marginTop:16}}><Text mut>Gross order value</Text><Text weight={500}>{money(dashboard.stats.gross_total)}</Text></View>
       </View>
+      </Card>
       <Pressable onPress={()=>go('editor',{editorFeature:'Goodies'})} style={btn(c.ink)}><Text style={{color:c.on,fontFamily:fonts[500]}}>Open Goodies Content Editor</Text></Pressable>
     </>:null}
     {module==='Merchants'&&!loading&&!loadError?<>

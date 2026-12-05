@@ -23,12 +23,13 @@ export function GoodiesDiscoveryStatus(){
  const d=current?.data,operations=current?.operations;
  const freshOperations=operations&&Date.parse(operations.validUntil)>Date.now()?operations:undefined;
  const attention=freshOperations?.state==='attention';
- return <View testID="goodies-discovery-status" style={{paddingVertical:12,marginBottom:6,gap:10}}>
+ const healthColor=attention?c.or:freshOperations?.state==='healthy'?c.gr:c.mut;
+ return <View testID="goodies-discovery-status" style={{gap:12}}>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12}}>
    <Text size={12} weight={500}>Homepage discovery</Text>
    <Pressable accessibilityRole="button" accessibilityLabel="Refresh discovery status" onPress={()=>retry(n=>n+1)} hitSlop={8} style={{paddingVertical:6,paddingHorizontal:9}}><Text size={10.6}>Refresh</Text></Pressable>
   </View>
-  {current&&!current.error?<Text size={11.5} accessibilityRole={attention?'alert':undefined} color={attention?c.or:c.ink}>Pilot worker: {attention?'needs attention':freshOperations?.state??'unavailable'}{attention?' · '+freshOperations.failedRuns+' failed runs · '+freshOperations.staleCandidates+' stale candidates':''}</Text>:null}
+  {current&&!current.error?<View style={{flexDirection:'row',alignItems:'center',gap:8,borderLeftWidth:2,borderLeftColor:healthColor,paddingLeft:10,paddingVertical:4}}><View accessible={false} style={{width:6,height:6,borderRadius:3,backgroundColor:healthColor}}/><Text size={11.5} accessibilityRole={attention?'alert':undefined} color={attention?c.or:c.ink} style={{flex:1}}>Pilot worker: {attention?'needs attention':freshOperations?.state??'unavailable'}{attention?' · '+freshOperations.failedRuns+' failed runs · '+freshOperations.staleCandidates+' stale candidates':''}</Text></View>:null}
   {!current?<ActivityIndicator color={c.mut}/>:current.error?<Text size={11.5} color={c.or}>Discovery status could not be loaded.</Text>:d?<>
    <View style={{flexDirection:'row',flexWrap:'wrap',rowGap:8}}>
     {Object.entries({Adapters:d.enabledAdapters+'/2',Queued:d.queuedRefs,Candidates:d.candidates,'Verified photos':d.verifiedMedia}).map(([label,value])=><View key={label} style={{width:'50%',flexDirection:'row',gap:6}}><Text size={10.6} mut>{label}</Text><Text size={10.6}>{value}</Text></View>)}
