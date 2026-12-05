@@ -13,3 +13,19 @@ test('6.1 original destination is server-resolved and strictly bound, no client 
 test('6.1 actual transport obtains context, uses bound market, validates page',async()=>{const calls=[];const rpc=async(name,args)=>{calls.push({name,args});return {error:null,data:name.endsWith('context_v1')?{v:1,...context}:page}};const signal=new AbortController().signal;const ctx=await d.readGoodiesContext(rpc,market,signal);assert.ok(await d.readGoodiesPage(rpc,ctx,signal));assert.deepEqual(calls[1].args.p_request,req);assert.equal(calls[1].args.p_market,market);});
 test('6.1 read-only staff aggregate contract rejects malformed counts and duplicate market',()=>{const status={v:1,enabledAdapters:0,queuedRefs:2,candidates:0,verifiedMedia:0,markets:[{countryCode:'PH',marketId:market,allowed:false,reason:'RELEASE_NOT_APPROVED'}]};assert.ok(d.parseGoodiesAdminStatus(status));assert.equal(d.parseGoodiesAdminStatus({...status,candidates:-1}),null);assert.equal(d.parseGoodiesAdminStatus({...status,markets:[...status.markets,...status.markets]}),null);});
 if(process.env.HOME_CONSUMER_ROOT){test('6.1 shared transport and cards identical in both repositories',()=>{for(const file of ['homeGoodiesDiscovery.ts','GoodiesDiscoveryCards.tsx'])assert.equal(fs.readFileSync(path.join(base,file),'utf8'),fs.readFileSync(path.join(process.env.HOME_CONSUMER_ROOT,'src/lib',file),'utf8'));});}
+
+test('6.1 staff editor uses its own bounded projection gateway and rejects wrong market or continuation',async()=>{
+ const closed={...page,nextCursor:null,hasMore:false};let call;
+ const rpc=async(name,args)=>{call={name,args};return {data:closed,error:null}};
+ assert.ok(await d.readGoodiesEditorPage(rpc,market,new AbortController().signal));
+ assert.deepEqual(call,{name:'wantiss_goodies_discovery_editor_v1',args:{p_market:market}});
+ await assert.rejects(d.readGoodiesEditorPage(rpc,other,new AbortController().signal));
+ await assert.rejects(d.readGoodiesEditorPage(async()=>({data:page,error:null}),market,new AbortController().signal));
+ await assert.rejects(d.readGoodiesEditorPage(async()=>({data:{code:'FORBIDDEN',retryable:false,requestId:'fixture'},error:null}),market,new AbortController().signal));
+});
+
+test('6.1 pilot operations decoder distinguishes faults, pause, closure and malformed counters',()=>{
+ const raw={v:1,state:'healthy',failedRuns:0,dirtyRefs:0,dirtyScopes:0,staleCandidates:0,scopeViolations:0,lastSuccessAt:serverTime,serverTime,validUntil};
+ for(const state of ['healthy','attention','paused','closed'])assert.ok(d.parseGoodiesPreviewOperations({...raw,state}));
+ for(const patch of [{state:'unknown'},{failedRuns:-1},{dirtyRefs:Infinity},{lastSuccessAt:validUntil},{validUntil:serverTime},{privateLog:'secret'}])assert.equal(d.parseGoodiesPreviewOperations({...raw,...patch}),null);
+});

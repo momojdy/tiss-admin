@@ -8,6 +8,8 @@ import { homeScrollScope } from '../../lib/homeScrollMemory';
 import { HomeStateSurface, HomeNeutralBanner, HomeNeutralTeaser } from '../../lib/HomeStateSurface';
 import { selectHomeVisualState, canShowHomeResults, type HomeVisualState } from '../../lib/homeStatePresentation';
 import { useChannelContent } from '../../lib/useChannelContent';
+import { useGoodiesEditorPreview } from '../../lib/useGoodiesEditorPreview';
+import { GoodiesDiscoveryCards } from '../../lib/GoodiesDiscoveryCards';
 import { HomeSearchInput } from '../../lib/HomeSearchInput';
 import { visibleHomeChannels, effectiveHomeChannel, DEFAULT_HOME_CHANNEL, selectHomeChannel, homeChannelLabelKey, type HomeChannelSelection } from '../../lib/homeChannelSelection';
 import { DEFAULT_HOME_COPY, homeCategorySlug, homeMarketEligibility, type HomeCopy } from '../../lib/wantissHomeContent';
@@ -69,7 +71,9 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
   const tab=effectiveHomeChannel(channelSelection,undefined,order);
   useEffect(()=>{setChannelSelection(previous=>selectHomeChannel(previous,undefined,tab,order));},[tab,order]);
   const channelController=useChannelContent(tab,{scope:editMode?'editor-edit':'editor-preview',marketId:previewMarketId,navigationRevision:order});
-  const channelResource=channelController.resource;
+  const discovery=useGoodiesEditorPreview(previewMarketId,tab==='forYou');
+  const channelResource=tab==='forYou'?discovery.resource:channelController.resource;
+  const discoveryPage='page' in discovery.resource?discovery.resource.page:undefined;
   const visualState=previewState??selectHomeVisualState(channelResource,{marketStatus:'ready',marketId:previewMarketId});
   const setTab=(id:unknown)=>setChannelSelection(previous=>selectHomeChannel(previous,undefined,id,order));
   const [marketEntryOpen, setMarketEntryOpen] = useState(false);
@@ -227,8 +231,8 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
           </View>
         </View> : <HomeNeutralBanner copy={copy}/>}
 
-        <HomeStateSurface state={visualState} copy={copy} channelLabel={h(homeChannelLabelKey(channelResource.channel))} action={!editMode&&previewState&&['errorEmpty','errorWithData','stale','partial'].includes(visualState)?{label:h('home_state_retry'),onPress:()=>onPreviewStateChange?.(['errorWithData','partial'].includes(visualState)?'refreshing':'initialLoading')}:!editMode&&previewState&&['unavailable','permissionDenied'].includes(visualState)?{label:h('home_state_choose_market'),onPress:()=>setMarketEntryOpen(true)}:!editMode&&previewState&&visualState==='empty'&&tab!=='forYou'&&visibleHomeChannels(order).some(item=>item.id==='forYou')?{label:h('home_state_explore'),onPress:()=>{setTab('forYou');onPreviewStateChange?.('pending')}}:undefined}>
-          {previewState&&canShowHomeResults(visualState)?<View style={{paddingHorizontal:8,flexDirection:'row',gap:12}}>{['#FCEFD9','#F6E4E8'].map(color=><View key={color} style={{flex:1,borderRadius:12,height:190,backgroundColor:color}} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none"/>)}</View>:undefined}
+        <HomeStateSurface state={visualState} copy={copy} channelLabel={h(homeChannelLabelKey(channelResource.channel))} action={!editMode&&!previewState&&tab==='forYou'&&['errorEmpty','stale'].includes(visualState)?{label:h('home_state_retry'),onPress:discovery.refresh}:!editMode&&previewState&&['errorEmpty','errorWithData','stale','partial'].includes(visualState)?{label:h('home_state_retry'),onPress:()=>onPreviewStateChange?.(['errorWithData','partial'].includes(visualState)?'refreshing':'initialLoading')}:!editMode&&previewState&&['unavailable','permissionDenied'].includes(visualState)?{label:h('home_state_choose_market'),onPress:()=>setMarketEntryOpen(true)}:!editMode&&previewState&&visualState==='empty'&&tab!=='forYou'&&visibleHomeChannels(order).some(item=>item.id==='forYou')?{label:h('home_state_explore'),onPress:()=>{setTab('forYou');onPreviewStateChange?.('pending')}}:undefined}>
+          {tab==='forYou'&&discoveryPage&&canShowHomeResults(visualState)?sel('channel_content_pending',<GoodiesDiscoveryCards entries={discoveryPage.entries} copy={copy} onRefresh={discovery.refresh} busy={discovery.busy}/>):undefined}
         </HomeStateSurface>
       </HomeChannelScrollView>
 
