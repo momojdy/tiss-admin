@@ -21,7 +21,7 @@ function mount(){
   return {render,counts:()=>({focus,blur})};
 }
 test('search input exposes native search keyboard, focus and accessible submit; slogans only show when idle and empty',()=>{
- const m=mount();let r=m.render();assert.equal(r.field.props.returnKeyType,'search');assert.equal(r.field.props.submitBehavior,'submit');assert.equal(r.field.props.multiline,false);assert.equal(r.field.props.accessibilityLabel,'Search Wantiss');assert.ok(r.slogan);r.field.props.onFocus();assert.equal(m.render().slogan,undefined);r.field.props.onBlur();assert.ok(m.render().slogan);assert.equal(r.button.props.accessibilityRole,'button');
+ const m=mount();let r=m.render();assert.equal(r.field.props.returnKeyType,'search');assert.equal(r.field.props.submitBehavior,'submit');assert.equal(r.field.props.blurOnSubmit,false);assert.equal(r.field.props.multiline,false);assert.equal(r.field.props.accessibilityLabel,'Search Wantiss');assert.ok(r.slogan);r.field.props.onFocus();assert.equal(m.render().slogan,undefined);r.field.props.onBlur();assert.ok(m.render().slogan);assert.equal(r.button.props.accessibilityRole,'button');
 });
 test('blank and whitespace submissions focus input without displaying false search results',()=>{
  const m=mount();let r=m.render();r.button.props.onPress();assert.deepEqual(m.counts(),{focus:1,blur:0});r=m.render();r.field.props.onChangeText('   ');r.field.props.onSubmitEditing({nativeEvent:{text:'   '}});assert.deepEqual(m.counts(),{focus:2,blur:0});assert.equal(m.render().status,undefined);

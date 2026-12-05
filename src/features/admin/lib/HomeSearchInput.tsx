@@ -42,7 +42,7 @@ export function HomeSearchInput({copy,slogan,scan,camera,barStyle,inputStyle,but
         {!focused&&query.length===0?<View style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{slogan}</View>:null}
         <TextInput ref={input} testID="home-search-input" accessibilityLabel={copy.search_input_label}
           value={query} onChangeText={change} onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)}
-          onSubmitEditing={event=>submit(event.nativeEvent.text)} returnKeyType="search" submitBehavior="submit"
+          onSubmitEditing={event=>submit(event.nativeEvent.text)} returnKeyType="search" submitBehavior="submit" blurOnSubmit={false}
           multiline={false} autoCorrect={false} selectionColor="#BF008E" underlineColorAndroid="transparent"
           style={[styles.input,inputStyle]}/>
       </View>
