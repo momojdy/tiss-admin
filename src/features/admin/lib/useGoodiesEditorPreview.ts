@@ -8,7 +8,7 @@ import {readGoodiesEditorPage,discoveryFailure} from './homeGoodiesDiscovery';
 import type {ListingEntry} from './homeListingContract';
 
 type Resource=ChannelResource<ListingEntry>;
-type Snapshot={key:string;resource:Resource;cache?:ChannelCacheEntry<ListingEntry>};
+type Snapshot={key:string;resource:Resource;cache?:ChannelCacheEntry<ListingEntry>;requestMs?:number};
 /** Real, current, staff-authorized projection; never persisted or published by the editor. */
 export function useGoodiesEditorPreview(marketId:string|undefined,enabled:boolean){
  const owner=session.userId,allowed=hasServerPermission('goodies.ops','view');
@@ -32,7 +32,8 @@ export function useGoodiesEditorPreview(marketId:string|undefined,enabled:boolea
     const resource:Extract<Resource,{page:unknown}>={channel:'forYou',contextRevision:page.contextRevision,status:page.entries.length?'partial':'empty',page};
     const cache=makeChannelCacheEntry(resource,started);
     if(!cache)throw discoveryFailure();
-    if(current())setSnapshot({key,resource,cache});
+    const requestMs=Math.max(cache.received.wall-started.wall,cache.received.mono-started.mono,0);
+    if(current())setSnapshot({key,resource,cache,requestMs});
    }catch(error){
     if(!live||session.userId!==owner)return;
     const failure=parseChannelError(error)??discoveryFailure();
@@ -45,7 +46,10 @@ export function useGoodiesEditorPreview(marketId:string|undefined,enabled:boolea
  useEffect(()=>{
   if(!current?.cache)return;
   const remaining=channelRemaining(current.cache);
-  const renew=setTimeout(()=>refresh(n=>n+1),Math.max(25,Math.ceil(remaining-250)));
+  // Renew before half the authority window, reserving extra time for slow reads.
+  // Keep the old cards only while their original server/monotonic deadline holds.
+  const renewAfter=Math.max(25,Math.floor(Math.min(remaining/2,remaining-2*(current.requestMs??0)-250)));
+  const renew=setTimeout(()=>refresh(n=>n+1),renewAfter);
   const expire=setTimeout(()=>wake(n=>n+1),Math.max(1,Math.ceil(remaining)));
   return()=>{clearTimeout(renew);clearTimeout(expire);};
  },[current?.cache]);

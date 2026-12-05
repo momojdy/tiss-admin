@@ -172,5 +172,34 @@
     "homeCmsVersionsAt1624Utc": 0,
     "runtimeOrPrimaryChanges": false,
     "next": "Await actual staff preview and Goodies worker-health observation before vendor lifecycle test"
+  },
+  "staffPreviewFlickerCorrection": {
+    "date": "2026-12-05",
+    "evidence": "Founder-supplied Admin screenshot and repeated-disappearance report",
+    "staffProductAndPhotoVisible": true,
+    "staffStabilityAccepted": false,
+    "workerHealthObservedByFounder": false,
+    "failureReproducedBeforeFixMs": 700,
+    "successfulRepeatedResponseLatenciesMs": [
+      700,
+      1200,
+      1800,
+      2000,
+      1200,
+      700
+    ],
+    "editorHookAndCompositionTests": 7,
+    "adminHomeParityTests": 105,
+    "navigationTests": 4,
+    "operationsViewTests": 4,
+    "consumerBuyerHookTests": 4,
+    "countsOverlap": true,
+    "bothTypechecks": "pass",
+    "consumerConfiguredLint": "pass",
+    "originalAuthorityAndExpiryUnchanged": true,
+    "sourceOrSupabaseWrites": false,
+    "appDeployment": false,
+    "workerPath": "Ecosystem > Goodies > Modules > Overview > Goodies Admin > Overview > Homepage discovery > Pilot worker",
+    "next": "Reload corrected Admin main; verify stable preview and actual Pilot worker state"
   }
 }

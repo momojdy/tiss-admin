@@ -15,11 +15,28 @@ function harness(){
  };
  const hook=compile('lib/useGoodiesEditorPreview.ts',req,{setTimeout:(fn,ms)=>{const n=++timerId;timers.set(n,{at:clock+ms,fn});return n},clearTimeout:n=>timers.delete(n)}).useGoodiesEditorPreview;
  const render=()=>{index=0;queued=[];const out=hook(marketId,enabled);queued.forEach(fn=>fn());return out};
- return {render,calls,settle:async()=>{render();await tick();return render()},defer(p){next=p},advance(ms){clock+=ms;const due=[...timers].filter(([,v])=>v.at<=clock);for(const [n,t] of due){timers.delete(n);t.fn()}},background(){listeners.forEach(fn=>fn('background'))},revoke(){allowed=false},owner(id){owner.userId=id},market(id){marketId=id},disable(){enabled=false},unmount(){effects.forEach(e=>e?.cleanup?.())}};
+ return {render,calls,now:()=>clock,nextTimerIn:()=>Math.min(...[...timers.values()].map(t=>t.at-clock)),settle:async()=>{render();await tick();return render()},defer(p){next=p},advance(ms){clock+=ms;const due=[...timers].filter(([,v])=>v.at<=clock);for(const [n,t] of due){timers.delete(n);t.fn()}},background(){listeners.forEach(fn=>fn('background'))},revoke(){allowed=false},owner(id){owner.userId=id},market(id){marketId=id},disable(){enabled=false},unmount(){effects.forEach(e=>e?.cleanup?.())}};
 }
 test('6.1 editor hook reads its own server projection and keeps expiry fail-closed during a stalled refresh',async()=>{
  const h=harness();const ready=await h.settle();assert.equal(ready.resource.status,'partial');assert.equal(ready.resource.page.entries.length,1);assert.equal(h.calls[0].name,'wantiss_goodies_discovery_editor_v1');
  h.defer(new Promise(()=>{}));h.advance(4800);assert.ok('page' in h.render().resource);h.advance(250);assert.equal('page' in h.render().resource,false);h.unmount();
+});
+test('6.1 editor renews early enough to keep valid cards visible through repeated mobile response latency',async()=>{
+ const h=harness();await h.settle();
+ for(const latency of [700,1200,1800,2000,1200,700]){
+  let resolve;h.defer(new Promise(r=>resolve=r));h.advance(h.nextTimerIn());
+  const before=h.calls.length;assert.ok('page' in h.render().resource);assert.equal(h.calls.length,before+1);
+  const started=h.now();h.advance(latency);
+  assert.ok('page' in h.render().resource,'existing authorized cards must remain visible while a normal renewal is pending');
+  resolve({data:page(started),error:null});await tick();
+  const renewed=h.render();assert.equal(renewed.resource.status,'partial');assert.equal(renewed.resource.page.entries.length,1);
+ }
+ h.unmount();
+});
+test('6.1 renewal replaces withdrawn content instead of retaining an old card until its former expiry',async()=>{
+ const h=harness();await h.settle();
+ h.defer(Promise.resolve({data:{...page(h.now()),entries:[]},error:null}));h.advance(h.nextTimerIn());
+ const updated=await h.settle();assert.equal(updated.resource.status,'empty');assert.equal(updated.resource.page.entries.length,0);h.unmount();
 });
 test('6.1 editor hook aborts old market reads and ignores a non-cooperative late reply',async()=>{
  const h=harness();let resolve;h.defer(new Promise(r=>resolve=r));h.render();h.market('30000000-0000-4000-8000-000000000002');h.render();assert.equal(h.calls[0].signal.aborted,true);
