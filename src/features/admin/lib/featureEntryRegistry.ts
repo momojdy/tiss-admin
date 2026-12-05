@@ -3,8 +3,8 @@
  * An absent, malformed, widened or unauthenticated registry cannot authorize a new Home shortcut entry.
  */
 import type { ChannelFeature } from './homeChannelContract';
-export const FEATURE_ENTRY_RPC='wantiss_feature_entry_registry_v2';
-export type FeatureEntryPolicy='legacy_source'|'legacy_goodies'|'restricted_shell'|'unavailable';
+export const FEATURE_ENTRY_RPC='wantiss_feature_entry_registry_v3';
+export type FeatureEntryPolicy='legacy_source'|'legacy_goodies'|'unavailable';
 export const FEATURE_ENTRY_BASELINE={
   woulib:'legacy_source',
   konsoliss:'legacy_source',
@@ -16,10 +16,10 @@ export const FEATURE_ENTRY_BASELINE={
   glowz:'legacy_source',
   prezo:'legacy_source',
   goodies:'legacy_goodies',
-  services:'restricted_shell',
-  habita:'restricted_shell',
-  rideza:'restricted_shell',
-  bidz:'restricted_shell',
+  services:'legacy_source',
+  habita:'legacy_source',
+  rideza:'legacy_source',
+  bidz:'legacy_source',
   globiz:'unavailable',
   streamz:'unavailable',
   topup:'unavailable',
@@ -34,7 +34,7 @@ const object=(v:unknown):Record<string,unknown>|null=>v!==null&&typeof v==='obje
 const exact=(o:Record<string,unknown>,keys:string[])=>Object.keys(o).length===keys.length&&keys.every(k=>own(o,k));
 export function decodeFeatureEntryRegistry(value:unknown):FeatureEntryRegistry|null{
   const o=object(value);
-  if(!o||!exact(o,['v','policy','new_release','market_grant','entries'])||o.v!==2||o.policy!=='legacy_compatibility'||o.new_release!==false||o.market_grant!==false||!Array.isArray(o.entries)||o.entries.length!==ids.length)return null;
+  if(!o||!exact(o,['v','policy','new_release','market_grant','entries'])||o.v!==3||o.policy!=='legacy_compatibility'||o.new_release!==false||o.market_grant!==false||!Array.isArray(o.entries)||o.entries.length!==ids.length)return null;
   const out:Partial<Record<ChannelFeature,FeatureEntryPolicy>>=Object.create(null);
   for(const raw of o.entries){
     const row=object(raw);
@@ -51,7 +51,7 @@ export function decodeFeatureEntryRegistry(value:unknown):FeatureEntryRegistry|n
 export function allowsFeatureEntry(registry:FeatureEntryRegistry|null,feature:unknown,_development:boolean):boolean{
   if(!registry||typeof feature!=='string'||!own(FEATURE_ENTRY_BASELINE,feature)||!own(registry,feature))return false;
   const id=feature as ChannelFeature,policy=registry[id];
-  return policy===FEATURE_ENTRY_BASELINE[id]&&(policy==='legacy_source'||policy==='legacy_goodies'||policy==='restricted_shell');
+  return policy===FEATURE_ENTRY_BASELINE[id]&&(policy==='legacy_source'||policy==='legacy_goodies');
 }
 export type RegistrySession={userId:string;token:string};
 export async function checkFeatureEntry(owner:string,feature:ChannelFeature,development:boolean,readSession:()=>Promise<RegistrySession|null>,readRegistry:(signal:AbortSignal)=>Promise<{data:unknown;error:unknown}>,signal:AbortSignal):Promise<boolean>{

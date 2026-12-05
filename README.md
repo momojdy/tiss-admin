@@ -560,3 +560,7 @@ Consumer Home no longer renders checking-access modals; existing permission chec
 ### 2026-12-06 — Restore original homepage slogan font
 
 Founder explicitly selected Montserrat Regular Italic 400, size 15 for Wantiss / Sell Joy / Buy Happiness, matching the dedicated 2026-09-24 homepage typography. Shared useHomeSloganStyle loads the actual bundled Montserrat_400Regular_Italic font; temporary System italic fallback during font load/error without blocking navigation. Consumer already includes font dependency; admin pinned the same 0.4.2 asset and lock entry. Both editor preview modes use the shared hook. Search input/button, order, animation, layout, vendor/market/release behavior unchanged. Native visual acceptance pending. No deployment.
+
+### Phase 4.24 — founder correction: unified original feature homepages
+
+[Technical report](docs/homepage/PHASE_4_24_ORIGINAL_FEATURE_HOMES.md). Services, Habita, Rideza and Bidz now have identical entry status to existing connected features. V3 read-only registry applied; V1/V2 retained. Admin displays connected status and documents source readiness separately, original feature previews stay simulations. Retired duplicate restricted descriptor; no vendor, market, commerce or discovery permission changes. CI and device acceptance pending at implementation. No application/Edge deployment; More deferred.
