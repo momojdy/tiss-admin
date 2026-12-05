@@ -15,6 +15,7 @@ import { useGoodiesEditorPreview } from '../../lib/useGoodiesEditorPreview';
 import { GoodiesDiscoveryCards } from '../../lib/GoodiesDiscoveryCards';
 import { HomeSearchInput } from '../../lib/HomeSearchInput';
 import { useHomeSloganStyle } from '../../lib/useHomeSloganStyle';
+import { HomeSloganCarousel } from '../../lib/HomeSloganCarousel';
 import { GoodiesShortcutNotice } from '../../lib/GoodiesShortcutNotice';
 import { shortcutBySlug, type HomeFeatureShortcut } from '../../lib/homeFeatureShortcuts';
 import { HomeFeatureShortcutNotice } from '../../lib/HomeFeatureShortcutNotice';
@@ -137,7 +138,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
     </View>
   );
 
-  const slogans = [h('slogan_1'), h('slogan_2'), h('slogan_3')];
+  const slogans = [h('slogan_1'), h('slogan_2'), h('slogan_3')] as const;
   const notices = [h('notice_1'), h('notice_2'), h('notice_3')];
   const popupMessages = [h('popup_message_1'), h('popup_message_2'), h('popup_message_3')];
   const eligible = homeMarketEligibility(copy, previewMarketId);
@@ -193,7 +194,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
           {sel('search_button', <View style={{ height: 30, width: 56, marginRight: 1.5, borderRadius: 8, backgroundColor: MAGENTA, alignItems: 'center', justifyContent: 'center' }}><Text numberOfLines={1} style={{ color: '#fff', fontSize: 12 }}>{h('search_button')}</Text></View>, 8)}
         </View>
         ) : <HomeSearchInput key={JSON.stringify(['editor-preview',previewMarketId])} copy={{...DEFAULT_HOME_COPY,...copy}}
-          slogan={<View style={{height:47,justifyContent:'center',paddingLeft:3}}><Text numberOfLines={1} style={sloganStyle}>{slogans[tick%3]}</Text></View>}
+          slogan={<HomeSloganCarousel slogans={slogans} sloganStyle={sloganStyle}/>}
           scan={<Icon name="scan" size={30} color={MAGENTA}/>}
           camera={<Icon name="camera" size={25} color="rgba(136,136,142,0.635)"/>}/>}
 
