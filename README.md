@@ -343,3 +343,8 @@ Audit baseline: consumer [81756f5](https://github.com/momojdy/tiss_tiss_beta/com
 
 
 **Phase 5.7 installed / scoped backend verification:** migration `20261205071828_wantiss_discovery_merchant_eligibility.sql` applied to existing Wantiss Supabase; ledger 477, exact tested SQL mirrored. Existing Goodies merchant admission reused, live store/activation gate, timed owner/admin restriction checks and merchant membership invalidation. Preserve nonrestricted pending/setup/action/verified vendor admission and separate admin verified-only reactivation rule; no payout or generic business-live gate invented. 24 private functions, 9 discovery triggers, 8 RLS tables, zero client grants. Both PostgreSQL suites passed 58 previous +17 new SQL +2 time-transition checks each (77); live read-only verifier, Consumer scoped CI and Admin validation passed, existing broader Expo Doctor issue remains. No provider, candidate, live worker, source mutation or UI release. [Technical report](docs/homepage/PHASE_5_7_MERCHANT_ELIGIBILITY.md). Phase 5 addressed 7/17 (41.2%); next 5.8 only; 3.2 blocked. Future retrieval must honor restriction validity boundary.
+
+
+### Phase 5.8 — Regional eligibility (candidate checkpoint)
+
+[Technical report](docs/homepage/PHASE_5_8_REGIONAL_ELIGIBILITY.md). Source-bound Goodies region and exact market UUID guard authored; isolated validation and application pending. No provider activation, new markets, source or UI changes. 3.2 blocked.

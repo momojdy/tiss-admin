@@ -1,0 +1,126 @@
+\set ON_ERROR_STOP on
+begin;
+create function pg_temp.assert_region(p_market uuid,p_reason text) returns void language plpgsql as $$
+declare r record;
+begin select * into strict r from wantiss_discovery_private.goodies_regional_eligibility('20000000-0000-4000-8000-000000000001');
+ if r.eligible is distinct from (p_market is not null) or r.market_id is distinct from p_market or r.reason is distinct from p_reason then raise exception 'Region gate mismatch: %',r;end if;
+end$$;
+do $$declare x record;begin
+ for x in select * from (values('HT','HT'),(' Haïti ','HT'),('HAÏTI','HT'),('Haiti','HT'),('Dominican Republic','DO'),('ph','PH'),('Philippines','PH'),('USA','US'),('United States','US'),('United States of America','US'),('Canada','CA')) v(input,code) loop
+ if wantiss_discovery_private.goodies_country_code(x.input) is distinct from x.code then raise exception 'alias %',x.input;end if;end loop;
+ for x in select * from (values(null::text),(''),('Philippine'),('Philippines, Manila'),('US/CA'),('Haiti or Canada'),(E'PH\n'),('unknown'),(repeat('x',121))) v(input) loop
+ if wantiss_discovery_private.goodies_country_code(x.input) is not null then raise exception 'unknown alias %',x.input;end if;end loop;
+end$$;
+select 'PASS 1 exact canonical codes and reviewed aliases, malformed/ambiguous rejected';
+select pg_temp.assert_region('30000000-0000-4000-8000-000000000001',null);
+do $$declare m record;begin
+ for m in select * from public.wantiss_shopping_markets loop
+ update public.businesses set country=m.country_code where id='20000000-0000-4000-8000-000000000001';
+ update public.goodies_store_schedules set country=m.display_name where business_id='20000000-0000-4000-8000-000000000001';
+ perform pg_temp.assert_region(m.market_id,null);
+ end loop;
+end$$;
+select 'PASS 2 all five listed UUID markets map from matching source countries';
+update public.businesses set country='PH' where id='20000000-0000-4000-8000-000000000001';
+update public.goodies_store_schedules set country='Canada' where business_id='20000000-0000-4000-8000-000000000001';
+select pg_temp.assert_region(null,'COUNTRY_CONFLICT');
+update public.goodies_store_schedules set country=null where business_id='20000000-0000-4000-8000-000000000001';
+select pg_temp.assert_region(null,'COUNTRY_UNRESOLVED');
+update public.goodies_store_schedules set country='Philippine' where business_id='20000000-0000-4000-8000-000000000001';
+select pg_temp.assert_region(null,'COUNTRY_UNRESOLVED');
+update public.goodies_store_schedules set country='Philippines' where business_id='20000000-0000-4000-8000-000000000001';
+select 'PASS 3 conflict, absent and unknown source country fail closed; no default Haiti';
+update public.wantiss_shopping_markets set display_name='Renamed market' where country_code='PH';
+select pg_temp.assert_region('30000000-0000-4000-8000-000000000001',null);
+update public.goodies_store_schedules set country='Renamed market' where business_id='20000000-0000-4000-8000-000000000001';
+select pg_temp.assert_region(null,'COUNTRY_UNRESOLVED');
+update public.goodies_store_schedules set country='PH' where business_id='20000000-0000-4000-8000-000000000001';
+select 'PASS 4 display label does not grant or change source mapping';
+update public.wantiss_shopping_markets set is_listed=false where country_code='PH';
+select pg_temp.assert_region(null,'MARKET_UNLISTED');
+update public.wantiss_shopping_markets set is_listed=true where country_code='PH';
+select pg_temp.assert_region('30000000-0000-4000-8000-000000000001',null);
+select 'PASS 5 catalogue delist/relist evaluated directly';
+update public.businesses set country='JP' where id='20000000-0000-4000-8000-000000000001';
+update public.goodies_store_schedules set country='JP' where business_id='20000000-0000-4000-8000-000000000001';
+select pg_temp.assert_region(null,'MARKET_UNLISTED');
+insert into public.wantiss_shopping_markets(market_id,country_code,display_name) values('30000000-0000-4000-8000-000000000006','JP','Synthetic future market');
+select pg_temp.assert_region('30000000-0000-4000-8000-000000000006',null);
+delete from public.wantiss_shopping_markets where country_code='JP';
+select pg_temp.assert_region(null,'MARKET_UNLISTED');
+update public.businesses set country='PH' where id='20000000-0000-4000-8000-000000000001';
+update public.goodies_store_schedules set country='Philippines' where business_id='20000000-0000-4000-8000-000000000001';
+select 'PASS 6 explicit future catalogue code supported, no implicit listing or release';
+do $$begin
+ if wantiss_discovery_private.goodies_ref_market('product','10000000-0000-4000-8000-000000000001') is distinct from '30000000-0000-4000-8000-000000000001'::uuid or wantiss_discovery_private.goodies_ref_market('merchant','20000000-0000-4000-8000-000000000001') is distinct from '30000000-0000-4000-8000-000000000001'::uuid or wantiss_discovery_private.goodies_ref_market('product',gen_random_uuid()) is not null or wantiss_discovery_private.goodies_ref_market('invalid',gen_random_uuid()) is not null then raise exception 'source reference mapping';end if;
+end$$;
+select 'PASS 7 both kinds derive owning source, unknown identity rejected';
+update wantiss_discovery_private.source_adapters set enabled=true;
+create temp table claims as select * from wantiss_discovery_private.claim_goodies_refs(50,120);
+create temp table rev as select * from wantiss_discovery_private.goodies_ref_revision('product','10000000-0000-4000-8000-000000000001');
+do $$declare w record;r record;begin select * into strict w from claims where kind='product';select * into strict r from rev;
+ if not wantiss_discovery_private.lock_current_goodies_market_claim(w.kind,w.source_id::uuid,w.token,w.claim_token,r.business_id,r.scope_token,r.source_revision,'30000000-0000-4000-8000-000000000001') or wantiss_discovery_private.lock_current_goodies_market_claim(w.kind,w.source_id::uuid,w.token,w.claim_token,r.business_id,r.scope_token,r.source_revision,'30000000-0000-4000-8000-000000000002') then raise exception 'market claim boundary';end if;
+end$$;
+select 'PASS 8 positive claim matches authoritative UUID, wrong UUID denied';
+update public.wantiss_shopping_markets set is_listed=false where country_code='PH';
+do $$declare w record;r record;begin select * into strict w from claims where kind='product';select * into strict r from rev;
+ if wantiss_discovery_private.lock_current_goodies_claim(w.kind,w.source_id::uuid,w.token,w.claim_token,r.business_id,r.scope_token,r.source_revision) or wantiss_discovery_private.finish_goodies_withdrawal(w.kind,w.source_id::uuid,w.token,w.claim_token) then raise exception 'delisted market admitted or treated as source deletion';end if;
+ if not wantiss_discovery_private.retry_goodies_ref(w.kind,w.source_id::uuid,w.token,w.claim_token,'REGION_BLOCKED',1) then raise exception 'region retry';end if;
+end$$;
+update public.wantiss_shopping_markets set is_listed=true where country_code='PH';
+select 'PASS 9 region block rejects claim, remains retryable not deleted';
+-- Synthetic only: create current candidates but enforce exact single mapping.
+do $$declare r record;w record;begin
+ select * into strict r from wantiss_discovery_private.goodies_ref_revision('product','10000000-0000-4000-8000-000000000001');
+ update wantiss_discovery_private.ref_work set dirty=false,claim_token=null,lease_until=null,completed_at=clock_timestamp() where kind='product' returning * into w;
+ insert into wantiss_discovery_private.candidates(feature,kind,source_id,ref_token,adapter_version,source_revision,source_updated_at,search_title,merchant_source_id) values('goodies','product',w.source_id,w.token,1,r.source_revision,clock_timestamp(),'Synthetic',r.business_id::text);
+ insert into wantiss_discovery_private.candidate_scopes values('goodies','product',w.source_id,'goodiesMerchant',r.business_id::text,r.scope_token);
+ if wantiss_discovery_private.goodies_candidate_is_current('product',w.source_id::uuid) then raise exception 'missing mapping allowed';end if;
+ insert into wantiss_discovery_private.candidate_markets values('goodies','product',w.source_id,'30000000-0000-4000-8000-000000000002');
+ if wantiss_discovery_private.goodies_candidate_is_current('product',w.source_id::uuid) then raise exception 'wrong mapping allowed';end if;
+ insert into wantiss_discovery_private.candidate_markets values('goodies','product',w.source_id,'30000000-0000-4000-8000-000000000001');
+ if wantiss_discovery_private.goodies_candidate_is_current('product',w.source_id::uuid) then raise exception 'overbroad mapping allowed';end if;
+ delete from wantiss_discovery_private.candidate_markets where market_id='30000000-0000-4000-8000-000000000002';
+ if not wantiss_discovery_private.goodies_candidate_for_market('product',w.source_id::uuid,'30000000-0000-4000-8000-000000000001') or wantiss_discovery_private.goodies_candidate_for_market('product',w.source_id::uuid,'30000000-0000-4000-8000-000000000002') or wantiss_discovery_private.goodies_candidate_for_market('product',w.source_id::uuid,null) then raise exception 'market read gate';end if;
+end$$;
+select 'PASS 10 missing/wrong/multiple mappings rejected; exact selected UUID only';
+update public.wantiss_shopping_markets set is_listed=false where country_code='PH';
+do $$begin if wantiss_discovery_private.goodies_candidate_for_market('product','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001') then raise exception 'delisted candidate';end if;end$$;
+update public.wantiss_shopping_markets set is_listed=true where country_code='PH';
+do $$begin if not wantiss_discovery_private.goodies_candidate_for_market('product','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001') then raise exception 'current relisted candidate';end if;end$$;
+select 'PASS 11 live delist suppresses candidate, relist restores only current mapping';
+savepoint market_delete;
+delete from public.wantiss_shopping_markets where country_code='PH';
+do $$begin if exists(select 1 from wantiss_discovery_private.candidate_markets) or wantiss_discovery_private.goodies_candidate_is_current('product','10000000-0000-4000-8000-000000000001') then raise exception 'market delete cascade';end if;end$$;
+rollback to market_delete;
+do $$begin if not wantiss_discovery_private.goodies_candidate_is_current('product','10000000-0000-4000-8000-000000000001') then raise exception 'market rollback';end if;end$$;
+select 'PASS 12 market FK cascade and atomic rollback';
+savepoint source_move;
+update public.businesses set country='CA' where id='20000000-0000-4000-8000-000000000001';
+update public.goodies_store_schedules set country='Canada' where business_id='20000000-0000-4000-8000-000000000001';
+select pg_temp.assert_region('30000000-0000-4000-8000-000000000005',null);
+do $$begin if wantiss_discovery_private.goodies_candidate_for_market('product','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001') or wantiss_discovery_private.goodies_candidate_for_market('product','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000005') then raise exception 'stale mapping after source move';end if;end$$;
+rollback to source_move;
+select 'PASS 13 merchant move invalidates old generation, no automatic new projection';
+update public.businesses set verification='restricted' where id='20000000-0000-4000-8000-000000000001';
+select pg_temp.assert_region('30000000-0000-4000-8000-000000000001',null);
+do $$begin if wantiss_discovery_private.goodies_candidate_is_current('product','10000000-0000-4000-8000-000000000001') then raise exception 'region overrides merchant gate';end if;end$$;
+select 'PASS 14 regional eligibility cannot override merchant restriction';
+create role fixture_region_limited nologin;
+grant usage on schema public,wantiss_discovery_private to fixture_region_limited;
+grant select on public.businesses,public.goodies_store_schedules,public.wantiss_shopping_markets to fixture_region_limited;
+grant execute on function wantiss_discovery_private.goodies_regional_eligibility(uuid) to fixture_region_limited;
+alter table public.wantiss_shopping_markets enable row level security;
+set local role fixture_region_limited;
+do $$begin begin perform * from wantiss_discovery_private.goodies_regional_eligibility('20000000-0000-4000-8000-000000000001');raise exception 'RLS filtered market accepted';exception when insufficient_privilege then null;end;end$$;
+reset role;
+alter table public.wantiss_shopping_markets disable row level security;
+select 'PASS 15 restricted catalogue visibility fails closed';
+do $$declare r text;begin foreach r in array array['anon','authenticated','service_role'] loop
+ if exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='wantiss_discovery_private' and has_function_privilege(r,p.oid,'EXECUTE')) then raise exception 'unexpected grant %',r;end if;
+ execute format('set local role %I',r);begin perform * from wantiss_discovery_private.goodies_regional_eligibility(gen_random_uuid());raise exception 'unexpected access';exception when insufficient_privilege then null;end;reset role;
+end loop;end$$;
+select 'PASS 16 direct client role denial';
+rollback;
+do $$begin if exists(select 1 from wantiss_discovery_private.source_adapters where enabled) or exists(select 1 from wantiss_discovery_private.candidates) or (select count(*) from public.wantiss_shopping_markets)<>5 then raise exception 'fixture residue';end if;end$$;
+select 'PASS 17 fixture rollback restores gated baseline';
