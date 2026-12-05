@@ -51,10 +51,10 @@
   "existingPrimaryVerifierGroups": 8,
   "isolatedPostgres": {
     "version": "17.6",
-    "passGroups": 183,
+    "passGroups": 184,
     "originalGroups": 165,
     "auditGroups": 6,
-    "preservedGoodiesGroups": 12
+    "preservedGoodiesGroups": 13
   },
   "functionBodyParity": {
     "checked": 64,
@@ -116,7 +116,19 @@
   },
   "releaseEnabled": false,
   "preservedRemoteBaselines": {
-    "consumer": "56cbf33",
-    "admin": "37c0ecd"
+    "consumer": "9855829",
+    "admin": "d776d9b"
+  },
+  "finalPrimaryState": {
+    "enabledAdapters": 0,
+    "candidates": 0,
+    "currentPolicies": 0,
+    "cursors": 0,
+    "dirtyRefs": 2,
+    "dirtyScopes": 1,
+    "expiredRefLeases": 0,
+    "expiredScopeLeases": 0,
+    "syntheticAuditUsers": 0,
+    "syntheticAuditSessions": 0
   }
 }

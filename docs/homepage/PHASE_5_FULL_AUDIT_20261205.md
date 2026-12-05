@@ -4,7 +4,7 @@
 
 All 17 work packages are present and verified at the documented **foundation / gated Goodies scope**. This is 17/17 (100%) package coverage, not production acceptance for all features. Four defects were reproduced and corrected: unbound listing identity, validity extending beyond a known store-hours boundary, disagreement over Unicode title length, and listing lifetime exceeding nested authority expiry. The already-applied feed-completion migration was also missing from both repository histories at the start of this audit; its exact SQL is now mirrored without reapplying it.
 
-Read the master plan and numbered Phase 5 requirements against the actual consumer, Tiss Admin, vendor paths and primary Supabase `ycbirmgppwavorwudlrv`. Initial main baselines were consumer `3262e6e` and admin `417d26a`. Concurrent Goodies 6.1 work through consumer `56cbf33` / admin `37c0ecd` was merged and preserved, then the affected checks were repeated against the combined source. No new visual design, business policy, supported market, dependency or helper copy was introduced by this audit.
+Read the master plan and numbered Phase 5 requirements against the actual consumer, Tiss Admin, vendor paths and primary Supabase `ycbirmgppwavorwudlrv`. Initial main baselines were consumer `3262e6e` and admin `417d26a`. Concurrent Goodies 6.1 work through consumer `9855829` / admin `d776d9b` was merged and preserved, then the affected checks were repeated against the combined source. No new visual design, business policy, supported market, dependency or helper copy was introduced by this audit.
 
 ## Corrections and evidence
 
@@ -58,7 +58,7 @@ Each checked row means verified within its stated scope; it does not admit anoth
 
 | Check | Observed result |
 |---|---|
-| PostgreSQL 17.6 isolated fixture / independent-session pipeline | **183 PASS groups**, zero failures: original 165 + six audit groups + 12 preserved 6.1 compatibility groups. Actual PostgreSQL execution, not an abstract model. Identical fixtures/migrations wired into both CI workflows. |
+| PostgreSQL 17.6 isolated fixture / independent-session pipeline | **184 PASS groups**, zero failures: original 165 + six audit groups + 13 preserved 6.1 compatibility groups. Actual PostgreSQL execution, not an abstract model. Identical fixtures/migrations wired into both CI workflows. |
 | Primary rollback verifier | **34/34 checks**, rerun after merging 6.1. Reproducible `supabase/operations/verify_phase5_foundation_audit.sql`; aborts if its known gated baseline has changed. Uses actual SQL authenticated role and transaction-local synthetic sessions, not an issued customer JWT. |
 | Existing primary 5.4–5.11 verifiers | Eight verifier groups passed after the correction; no owning-source DML. |
 | Primary payload → actual current consumer decoder | Two real source projections accepted, canonical identity checked; each tampered identity rejected. All policy/projection/session fixtures rolled back. Raw source payloads are not committed. |
