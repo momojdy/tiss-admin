@@ -82,7 +82,8 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
   const progress = useRef(new Animated.Value(0)).current;
   const [scrollLocked, setScrollLocked] = useState(false);
   useEffect(() => { if (editMode) return; const id = setInterval(() => setTick((v) => v + 1), 3000); return () => clearInterval(id); }, [editMode]);
-  useEffect(() => { if (editMode) {setMarketEntryOpen(false);setShortcutOpen(false);} }, [editMode]);
+  useEffect(() => { if (editMode) setMarketEntryOpen(false); }, [editMode]);
+  useEffect(() => { if (editMode) setShortcutOpen(false); }, [editMode]);
   const tick = editMode ? 0 : tickValue;
   const h = (key: string) => copy[key] || DEFAULT_HOME_COPY[key] || '';
 

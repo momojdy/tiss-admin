@@ -22,7 +22,7 @@ export function GoodiesShortcutNotice({ state, copy, onClose, onRetry, onHistory
   </View>;
 }
 const styles = StyleSheet.create({
-  overlay: { ...StyleSheet.absoluteFillObject, zIndex: 2000, backgroundColor: 'rgba(0,0,0,0.22)', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 2000, backgroundColor: 'rgba(0,0,0,0.22)', alignItems: 'center', justifyContent: 'center', padding: 16 },
   card: { width: '100%', maxWidth: 300, borderRadius: 14, backgroundColor: '#fff', padding: 18, gap: 10 },
   title: { fontSize: 17, fontWeight: '600', color: '#252125' },
   preview: { fontSize: 11, color: '#6A626A' },
