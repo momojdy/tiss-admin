@@ -106,11 +106,12 @@ select 'PASS 6.1-preview-6 mixed-mode, expired session, anonymous and banned acc
 savepoint source_check;
 delete from wantiss_discovery_private.goodies_preview_sources where revision='70000000-0000-4000-8000-000000000101';
 do $test$begin
+ if public.wantiss_discovery_context_v1('30000000-0000-4000-8000-000000000001')->>'contextRevision' is not distinct from current_setting('wantiss_test.preview_context') then raise exception 'source change did not invalidate context';end if;
  if wantiss_discovery_private.goodies_feed_entry('product','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',now()+interval '5 seconds') is not null or wantiss_discovery_private.goodies_verified_media('product','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001')<>'[]'::jsonb then raise exception 'withdrawn test source admitted';end if;
 end$test$;
 rollback to source_check;
 release savepoint source_check;
-select 'PASS 6.1-preview-7 removing designated merchant blocks existing candidate and media';
+select 'PASS 6.1-preview-7 removing designated merchant invalidates context and blocks existing candidate and media';
 -- Revocation/expiry must invalidate the context and not permit a stale route.
 update wantiss_discovery_private.goodies_preview_audience set expires_at=now()-interval '1 second' where revision='70000000-0000-4000-8000-000000000101';
 set local role authenticated;
