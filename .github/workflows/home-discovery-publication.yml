@@ -12,6 +12,8 @@ on:
       - 'docs/homepage/phase5_10_*'
       - 'docs/homepage/phase5_11_*'
       - 'docs/homepage/phase5_12_17_*'
+      - 'docs/homepage/phase5_audit_*'
+      - 'supabase/migrations/*_wantiss_discovery_contract_and_validity_audit.sql'
       - 'supabase/migrations/*_wantiss_discovery_feed_completion.sql'
       - 'supabase/migrations/*_wantiss_discovery_release.sql'
       - 'supabase/migrations/*_wantiss_discovery_pricing.sql'
@@ -76,6 +78,8 @@ jobs:
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_12_17_fixture.sql
           docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_12_17_candidate.sql
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_12_17_test.sql
+          docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < supabase/migrations/20261205085438_wantiss_discovery_contract_and_validity_audit.sql
+          docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_audit_contract_validity_test.sql
           shopt -s nullglob
           migrations=(supabase/migrations/*_wantiss_discovery_publication_capture.sql)
           if (( ${#migrations[@]} )); then

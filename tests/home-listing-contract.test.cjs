@@ -62,11 +62,32 @@ test('optional public merchant, rating, activity and offer reference retain dist
  reject(p,listing,[{merchant:{...merchant,privateEmail:'private'}},{ratings},{ratings:{subject:'listing',value:5.1,count:1}},{ratings:{subject:'listing',value:4,count:0}},{activity:{...activity,count:-1}},{activity:{...activity,asOf:future}},{offerRef:{...ref,feature:'unknown'}}]);
 });
 test('real Phase 2.2 envelope accepts only validated listing entries; rejects category mixing, malformed body and wrong context',()=>{
- const entry={type:'listing',entryId:'entry-1',listing},request={v:1,channel:'forYou',contextRevision:'server-context',limit:20};
+ const entry={type:'listing',entryId:c.listingRefKey(ref),listing},request={v:1,channel:'forYou',contextRevision:'server-context',limit:20};
  const page={v:1,channel:request.channel,requestId:'r',contextRevision:request.contextRevision,generation:'g',serverTime:context.serverTime,validUntil:future,entries:[entry],nextCursor:null,hasMore:false,coverage:'complete'};
  const decode=x=>c.parseListingEntry(x,context);assert.deepEqual(channel.parseChannelPage(page,request,decode).entries,[entry]);
  assert.equal(channel.parseChannelPage({...page,entries:[{...entry,listing:{...listing,marketIds:[other]}}]},request,decode),null);
  assert.equal(channel.parseChannelPage({...page,entries:[entry,entry]},request,decode),null);
  for(const patch of [{type:'sponsored'},{type:'editorial'},{type:'category'},{entryId:''},{listing:undefined},{private:'x'}])assert.equal(decode({...entry,...patch}),null);
  assert.equal(channel.parseChannelPage({...page,contextRevision:'other'},request,decode),null);
+});
+
+test('listing entry identity is the canonical source tuple, including opaque IDs at the reference limit',()=>{
+ const canonical={type:'listing',entryId:c.listingRefKey(ref),listing};
+ assert.ok(c.parseListingEntry(canonical,context));
+ assert.equal(c.parseListingEntry({...canonical,entryId:'unrelated-to-source'},context),null);
+ assert.equal(c.parseListingEntry({...canonical,entryId:JSON.stringify([ref.feature,ref.kind,'another'])},context),null);
+ assert.equal(c.parseListingEntry({...canonical,entryId:JSON.stringify([ref.feature,ref.kind,ref.sourceId],null,1)},context),null);
+ const longRef={...ref,sourceId:'"'.repeat(256)},longListing={...listing,ref:longRef,target:{type:'listing',ref:longRef}};
+ const entry={type:'listing',entryId:c.listingRefKey(longRef),listing:longListing};
+ const req={v:1,channel:'forYou',contextRevision:'server-context',limit:1},page={v:1,channel:'forYou',contextRevision:req.contextRevision,requestId:'r',generation:'g',serverTime:context.serverTime,validUntil:future,entries:[entry],nextCursor:null,hasMore:false,coverage:'complete'};
+ assert.ok(channel.parseChannelPage(page,req,x=>c.parseListingEntry(x,context)));
+});
+test('Unicode title length agrees with PostgreSQL code points and listing lifetime cannot exceed nested expiry',()=>{
+ assert.ok(c.parseDiscoveryListing({...listing,title:'🌎'.repeat(512)},context));
+ assert.equal(c.parseDiscoveryListing({...listing,title:'🌎'.repeat(513)},context),null);
+ const soon='2026-12-05T05:00:01Z';
+ for(const changed of [{price:{...price,validUntil:soon}},{media:[{...media,access:'authorized',expiresAt:soon}]},{price:{...price,conversion:{amount:{...money,currency:'USD'},rateRef:'rate',asOf:observed,expiresAt:soon}}},{deadline:soon}]){
+  assert.equal(c.parseDiscoveryListing({...listing,...changed},context),null);
+  assert.ok(c.parseDiscoveryListing({...listing,...changed,validUntil:soon},context));
+ }
 });

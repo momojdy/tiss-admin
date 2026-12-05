@@ -1,5 +1,5 @@
 /** Phase 5.1: v1 consumer-safe listing projection, not a source adapter, entitlement or live feed. */
-import { CHANNEL_FEATURES, type ChannelFeature } from './homeChannelContract';
+import { CHANNEL_FEATURES, CHANNEL_MAX_ENTRY_ID_LENGTH, type ChannelFeature } from './homeChannelContract';
 
 export const LISTING_VERSION=1 as const;
 export const LISTING_KINDS=['product','merchant','service','property','rental','flight','event','auction','preorder','shippingOffer','voucher','tournament','raffle','media','liveStream','topupOffer','rideOffer'] as const;
@@ -33,7 +33,7 @@ type Obj=Record<string,unknown>;
 const obj=(v:unknown):Obj|undefined=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null)?v as Obj:undefined;
 const fields=(o:Obj,keys:readonly string[])=>Object.keys(o).every(k=>keys.includes(k));
 const token=(v:unknown,max=256):v is string=>typeof v==='string'&&v.length>0&&v.length<=max&&v.trim()===v&&!/[\u0000-\u001f\u007f-\u009f]/.test(v);
-const text=(v:unknown,max:number):v is string=>typeof v==='string'&&v.length<=max&&v.trim().length>0&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/.test(v);
+const text=(v:unknown,max:number):v is string=>typeof v==='string'&&Array.from(v).length<=max&&v.trim().length>0&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/.test(v);
 const one=<T extends string>(v:unknown,values:readonly T[]):v is T=>values.some(x=>x===v);
 const optional=(v:unknown,check:(value:unknown)=>boolean)=>v===undefined||check(v);
 const integer=(v:unknown,min:number,max:number):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=min&&v<=max;
@@ -98,6 +98,9 @@ export function parseDiscoveryListing(input:unknown,context:ListingDecodeContext
   let merchant:DiscoveryListing['merchant'];
   if(o.merchant!==undefined){const m=obj(o.merchant);if(!m||!fields(m,['publicId','displayName','verified'])||!token(m.publicId)||!text(m.displayName,256)||!optional(m.verified,v=>typeof v==='boolean'))return null;merchant={publicId:m.publicId,displayName:m.displayName,...(typeof m.verified==='boolean'?{verified:m.verified}:{})};}
   const price=o.price===undefined?undefined:parseListingPrice(o.price,context.serverTime);if(price===null)return null;
+  // A cached listing must expire with the earliest projected price, media or offer boundary.
+  const until=time(o.validUntil);
+  if(media.some(item=>item.expiresAt!==undefined&&until>time(item.expiresAt))||(price?.validUntil!==undefined&&until>time(price.validUntil))||(price?.conversion&&until>time(price.conversion.expiresAt))||(typeof o.deadline==='string'&&until>time(o.deadline)))return null;
   let ratings:DiscoveryListing['ratings'];
   if(o.ratings!==undefined){const r=obj(o.ratings);if(!r||!fields(r,['subject','value','count'])||!one(r.subject,['listing','merchant'] as const)||typeof r.value!=='number'||!Number.isFinite(r.value)||r.value<0||r.value>5||!integer(r.count,1,Number.MAX_SAFE_INTEGER)||(r.subject==='merchant'&&!merchant))return null;ratings={subject:r.subject,value:r.value,count:r.count};}
   let activity:DiscoveryListing['activity'];
@@ -107,6 +110,6 @@ export function parseDiscoveryListing(input:unknown,context:ListingDecodeContext
 }
 /** Supply as a validated decoder to the existing Phase 2.2 channel envelope. Editorial, sponsored and category entries have separate owning contracts. */
 export function parseListingEntry(input:unknown,context:ListingDecodeContext):ListingEntry|null{
-  const o=obj(input);if(!o||!fields(o,['type','entryId','listing'])||o.type!=='listing'||!token(o.entryId))return null;
-  const listing=parseDiscoveryListing(o.listing,context);return listing?{type:'listing',entryId:o.entryId,listing}:null;
+  const o=obj(input);if(!o||!fields(o,['type','entryId','listing'])||o.type!=='listing'||!token(o.entryId,CHANNEL_MAX_ENTRY_ID_LENGTH))return null;
+  const listing=parseDiscoveryListing(o.listing,context);return listing&&o.entryId===listingRefKey(listing.ref)?{type:'listing',entryId:o.entryId,listing}:null;
 }

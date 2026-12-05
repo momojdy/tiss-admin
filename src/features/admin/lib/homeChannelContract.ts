@@ -3,6 +3,8 @@ import { HOME_CHANNELS, type HomeChannelId } from './homeChannelSelection';
 
 export const CHANNEL_VERSION = 1 as const;
 export const CHANNEL_MAX_PAGE_SIZE = 40;
+/** Canonical JSON tuple identities include escaped source IDs; other tokens remain bounded to 256. */
+export const CHANNEL_MAX_ENTRY_ID_LENGTH = 2048;
 export const CHANNEL_FEATURES = ['goodies','woulib','services','globiz','konsoliss','stayz','flyz','habita','rideza','frenzies','artsLits','streamz','gatherz','glowz','prezo','topup','dealz','bidz','lutz','sourcingPlus'] as const;
 export type ChannelFeature = typeof CHANNEL_FEATURES[number];
 export type ChannelFilters = Readonly<{categoryIds?:readonly string[];features?:readonly ChannelFeature[]}>;
@@ -57,7 +59,7 @@ export function parseChannelPage<E extends ChannelEntryIdentity>(input:unknown,r
   const entries:E[]=[],ids=new Set<string>();
   for(const raw of o.entries){
     const item=object(raw);
-    if(!item||!token(item.entryId)||!(item.type==='listing'||item.type==='editorial'||item.type==='sponsored'||item.type==='category')||(req.channel==='categories')!==(item.type==='category')||ids.has(item.entryId))return null;
+    if(!item||!token(item.entryId,CHANNEL_MAX_ENTRY_ID_LENGTH)||!(item.type==='listing'||item.type==='editorial'||item.type==='sponsored'||item.type==='category')||(req.channel==='categories')!==(item.type==='category')||ids.has(item.entryId))return null;
     let decoded:E|null;
     try{decoded=decodeEntry(raw);}catch{return null;}
     if(!decoded||decoded.entryId!==item.entryId||decoded.type!==item.type)return null;
