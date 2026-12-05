@@ -28,6 +28,14 @@ begin
  v_release:=wantiss_discovery_private.goodies_preview_worker_ready(p_market,p_business);
  if v_release is null then return pg_catalog.jsonb_build_object('status','CLOSED');end if;
  if not pg_catalog.pg_try_advisory_xact_lock(pg_catalog.hashtextextended('goodies-preview:'||p_business::text,651001)) then return pg_catalog.jsonb_build_object('status','BUSY');end if;
+ -- Preserve the source engine's adapter -> scope revision -> work-row lock
+ -- ordering before claiming work in this single bounded transaction.
+ perform 1 from wantiss_discovery_private.source_adapters where feature='goodies' and kind in ('merchant','product') and enabled order by kind for share;
+ if not exists(select 1 from wantiss_discovery_private.scope_revision where scope_type='goodiesMerchant' and scope_id=p_business::text) then
+  perform wantiss_discovery_private.enqueue_goodies_merchant_scope(p_business);
+ end if;
+ perform 1 from wantiss_discovery_private.scope_revision where scope_type='goodiesMerchant' and scope_id=p_business::text for share;
+ if not found or wantiss_discovery_private.goodies_preview_worker_ready(p_market,p_business) is distinct from v_release then return pg_catalog.jsonb_build_object('status','CLOSED');end if;
  -- Claim at most one designated merchant scope; never consume a public or
  -- another merchant's queue entry. Existing expansion validates generation,
  -- token, lease and enabled adapters. All ordinary source triggers remain.
@@ -102,6 +110,8 @@ begin
   v_count:=v_count+1;v_last:=v_id;
   select * into w from wantiss_discovery_private.ref_work x where x.feature='goodies' and x.kind=p_kind and x.source_id=v_id::text for update skip locked;
   if not found then
+   -- A skipped lock is not a missing source reference.
+   if exists(select 1 from wantiss_discovery_private.ref_work x where x.feature='goodies' and x.kind=p_kind and x.source_id=v_id::text) then continue;end if;
    insert into wantiss_discovery_private.ref_work(feature,kind,source_id) values('goodies',p_kind,v_id::text) on conflict(feature,kind,source_id) do nothing;
    get diagnostics v_added=row_count;v_requeued:=v_requeued+v_added;
   elsif not w.dirty and (w.lease_until is null or w.lease_until<=pg_catalog.clock_timestamp()) and not wantiss_discovery_private.goodies_candidate_is_current(p_kind,v_id) then
