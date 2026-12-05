@@ -1,6 +1,6 @@
 {
   "date": "2026-12-05",
-  "scope": "Phase 6.1 existing restricted PH pilot; media approved/enabled; real-account acceptance pending",
+  "scope": "Phase 6.1 existing restricted PH pilot; media approved/enabled; founder-reported buyer product/photo/detail acceptance passed; remaining staff/vendor/CMS/native/expiry acceptance pending",
   "primaryProject": "ycbirmgppwavorwudlrv",
   "migrations": [
     "20261205134729_wantiss_goodies_staff_editor_preview",
@@ -60,13 +60,32 @@
   },
   "acceptance": {
     "expoGoClientSelected": true,
-    "positiveClientResultReceived": false,
+    "positiveClientResultReceived": true,
     "mediaDecisionReceived": true,
     "mediaSuccessorApplied": true,
     "appOrEdgeDeployment": false,
     "unchangedSourceCount": 1,
     "unchangedAudienceCount": 1,
-    "scheduleRepinned": true
+    "scheduleRepinned": true,
+    "buyerClientConfirmation": {
+      "recordedAt": "2026-12-05T16:12:34Z",
+      "evidenceSource": "Direct founder report in this task",
+      "client": "Previously selected already-enrolled Expo Go session",
+      "productVisible": true,
+      "photoLoads": true,
+      "correctProductDetailsOpenOnTap": true,
+      "operatorObservedDevice": false,
+      "clientBuildFingerprintCaptured": false,
+      "scope": "Existing Kape Aitor Goodies restaurant product in approved PH pilot",
+      "phase61FullyAccepted": false
+    },
+    "remaining": [
+      "Actual authorized staff editor and monitoring workflow",
+      "Controlled vendor source lifecycle workflow",
+      "CMS draft/preview/readback and approved locale scope",
+      "Remaining native verification",
+      "Actual pilot expiry observation"
+    ]
   },
   "localExpoDoctor": {
     "checksPassed": 18,
