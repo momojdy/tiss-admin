@@ -9,6 +9,8 @@ on:
       - 'docs/homepage/phase5_7_*'
       - 'docs/homepage/phase5_8_*'
       - 'docs/homepage/phase5_9_*'
+      - 'docs/homepage/phase5_10_*'
+      - 'supabase/migrations/*_wantiss_discovery_pricing.sql'
       - 'supabase/migrations/*_wantiss_discovery_availability.sql'
       - 'supabase/migrations/*_wantiss_discovery_regional_eligibility.sql'
       - 'supabase/migrations/*_wantiss_discovery_merchant_eligibility.sql'
@@ -60,6 +62,10 @@ jobs:
           docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_9_availability_candidate.sql
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_9_availability_test.sql
           bash docs/homepage/phase5_9_concurrency.sh "$name"
+          docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_10_fixture.sql
+          docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_10_pricing_candidate.sql
+          docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_10_pricing_test.sql
+          bash docs/homepage/phase5_10_concurrency.sh "$name"
           shopt -s nullglob
           migrations=(supabase/migrations/*_wantiss_discovery_publication_capture.sql)
           if (( ${#migrations[@]} )); then
@@ -90,4 +96,9 @@ jobs:
           if (( ${#availability[@]} )); then
             test "${#availability[@]}" -eq 1
             cmp docs/homepage/phase5_9_availability_candidate.sql "${availability[0]}"
+          fi
+          pricing=(supabase/migrations/*_wantiss_discovery_pricing.sql)
+          if (( ${#pricing[@]} )); then
+            test "${#pricing[@]}" -eq 1
+            cmp docs/homepage/phase5_10_pricing_candidate.sql "${pricing[0]}"
           fi
