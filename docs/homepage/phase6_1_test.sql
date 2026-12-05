@@ -41,11 +41,60 @@ do $$declare e jsonb;r jsonb;k text;i uuid;rev text;begin
  end loop;
 end$$;
 select 'PASS 6.1-4 source product and merchant route resolve original Goodies store key';
+-- Disposable fixture only: vendor edit triggers moderation; a staff-approved
+-- source update must be projected again before the consumer can open it.
+set local role authenticated;
+update public.goodies_products set price=91.27 where id='10000000-0000-4000-8000-000000000001';
+reset role;
+do $$declare e jsonb;begin
+ select result->'entries'->1->'listing' into strict e from page;
+ if not exists(select 1 from public.goodies_products where id='10000000-0000-4000-8000-000000000001' and review_status='pending' and not is_available) then raise exception 'fixture vendor moderation did not run';end if;
+ if wantiss_discovery_private.goodies_feed_entry('product','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',now()+interval '5 seconds') is not null then raise exception 'pending vendor edit leaked';end if;
+ if public.wantiss_goodies_discovery_route_v1('30000000-0000-4000-8000-000000000001',(select revision from ctx),'product','10000000-0000-4000-8000-000000000001',e->>'sourceRevision')->>'code' is distinct from 'UNAVAILABLE' then raise exception 'old route admitted during moderation';end if;
+end$$;
+select 'PASS 6.1-9 vendor price edit withdraws listing pending fixture moderation';
+update public.goodies_products set review_status='approved',is_available=true where id='10000000-0000-4000-8000-000000000001';
+do $$declare w record;e jsonb;old jsonb;found_product boolean:=false;begin
+ for w in select * from wantiss_discovery_private.claim_goodies_refs(50,120) where kind='product' and source_id='10000000-0000-4000-8000-000000000001' loop
+  found_product:=true;
+  if not wantiss_discovery_private.finish_goodies_projection(w.kind,w.source_id::uuid,w.token,w.claim_token) then raise exception 'updated product projection failed';end if;
+ end loop;
+ if not found_product then raise exception 'updated product was not captured';end if;
+ select result->'entries'->1->'listing' into strict old from page;
+ e:=wantiss_discovery_private.goodies_feed_entry('product','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',now()+interval '5 seconds')->'listing';
+ if e->'price'->'amount' is distinct from '{"minor":"9127","currency":"USD","exponent":2}'::jsonb or e->>'sourceRevision' is null or e->>'sourceRevision' is not distinct from old->>'sourceRevision' then raise exception 'source price/revision not refreshed';end if;
+ if public.wantiss_goodies_discovery_route_v1('30000000-0000-4000-8000-000000000001',(select revision from ctx),'product','10000000-0000-4000-8000-000000000001',old->>'sourceRevision')->>'code' is distinct from 'UNAVAILABLE' then raise exception 'superseded price revision admitted';end if;
+ if public.wantiss_goodies_discovery_route_v1('30000000-0000-4000-8000-000000000001',(select revision from ctx),'product','10000000-0000-4000-8000-000000000001',e->>'sourceRevision')->>'storeId' is distinct from 'fixture-original-store' then raise exception 'fresh price route rejected';end if;
+end$$;
+update page set result=public.wantiss_discovery_feed_v1('30000000-0000-4000-8000-000000000001',jsonb_build_object('v',1,'channel','forYou','contextRevision',(select revision from ctx),'limit',20));
+do $$begin
+ if not exists(select 1 from page cross join lateral jsonb_array_elements(result->'entries') x where x->'listing'->'ref'->>'kind'='product' and x->'listing'->'price'->'amount'->>'minor'='9127') then raise exception 'refreshed consumer feed missing approved price';end if;
+end$$;
+select 'PASS 6.1-10 moderation approval, worker re-projection, exact refreshed price and stale-route rejection';
+savepoint merchant_restriction;
+update public.businesses set verification='restricted' where id='20000000-0000-4000-8000-000000000001';
+do $$begin
+ if wantiss_discovery_private.goodies_feed_entry('product','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',now()+interval '5 seconds') is not null
+ or wantiss_discovery_private.goodies_feed_entry('merchant','20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',now()+interval '5 seconds') is not null then raise exception 'restricted merchant leaked';end if;
+end$$;
+rollback to merchant_restriction;
+release savepoint merchant_restriction;
+select 'PASS 6.1-11 merchant restriction blocks both product and merchant discovery';
 update public.goodies_products set stock=0 where id='10000000-0000-4000-8000-000000000001';
 do $$declare e jsonb;begin select result->'entries'->1->'listing' into e from page;
  if public.wantiss_goodies_discovery_route_v1('30000000-0000-4000-8000-000000000001',(select revision from ctx),'product','10000000-0000-4000-8000-000000000001',e->>'sourceRevision')->>'code' is distinct from 'UNAVAILABLE' then raise exception 'stale route admitted';end if;
 end$$;
 select 'PASS 6.1-5 source withdrawal between feed and tap rejects stale destination';
+-- A fresh zero-stock lookup must also fail; deletion removes derived candidate.
+do $$begin
+ if wantiss_discovery_private.goodies_feed_entry('product','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',now()+interval '5 seconds') is not null then raise exception 'zero stock visible';end if;
+end$$;
+delete from public.goodies_products where id='10000000-0000-4000-8000-000000000001';
+do $$begin
+ if exists(select 1 from wantiss_discovery_private.candidates where feature='goodies' and kind='product' and source_id='10000000-0000-4000-8000-000000000001') then raise exception 'deleted product candidate retained';end if;
+ if wantiss_discovery_private.goodies_feed_entry('product','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',now()+interval '5 seconds') is not null then raise exception 'deleted product visible';end if;
+end$$;
+select 'PASS 6.1-12 zero stock and source deletion cannot be shown';
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"80000000-0000-4000-8000-000000000002","session_id":"81000000-0000-4000-8000-000000000002"}',true);
 set local role authenticated;
 do $$declare j jsonb;begin j:=public.wantiss_goodies_discovery_admin_v1();
