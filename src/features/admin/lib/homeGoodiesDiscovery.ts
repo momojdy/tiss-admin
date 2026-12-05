@@ -29,12 +29,13 @@ export async function readGoodiesContext(rpc:DiscoveryRpc,marketId:string,signal
  if(!parsed)throw discoveryFailure('INVALID_REQUEST',false);return parsed;
 }
 export function decodeGoodiesPage(raw:unknown,marketId:string,request:ChannelRequest,generation?:string):ChannelPage<ListingEntry>|null{
- const o=obj(raw);if(!o||!utc(o.serverTime))return null;
- const serverTime=o.serverTime;
+ const o=obj(raw);if(!o||!utc(o.serverTime)||!utc(o.validUntil))return null;
+ const serverTime=o.serverTime,validUntil=o.validUntil;
  return parseChannelPage(raw,request,value=>{
   const entry=parseListingEntry(value,{marketId,serverTime});
   if(!entry)return null;
   const l=entry.listing,r=l.ref;
+  if(Date.parse(validUntil)>Date.parse(l.validUntil))return null;
   if(r.feature!=='goodies'||(r.kind!=='product'&&r.kind!=='merchant')||!uuid.test(r.sourceId)||!revision.test(l.sourceRevision)||entry.entryId!==listingRefKey(r)||l.marketIds.length!==1||!l.merchant||!token(l.merchant.publicId)||!['available','scheduleRequired'].includes(l.availability))return null;
   if(r.kind==='product'&&(!l.price||!['exact','free'].includes(l.price.kind)||l.price.indicative||l.price.unit!=='item'||l.price.amount?.currency!=='USD'||l.price.amount.exponent!==2||l.price.conversion||l.price.max)||r.kind==='merchant'&&l.price)return null;
   if(l.media.some(m=>m.type!=='image'||m.access!=='public'||!m.thumbnailUrl?.startsWith('https://ycbirmgppwavorwudlrv.supabase.co/storage/v1/object/public/listing-photos/')||m.previewUrl||m.posterUrl))return null;

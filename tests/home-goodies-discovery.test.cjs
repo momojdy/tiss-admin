@@ -29,3 +29,9 @@ test('6.1 pilot operations decoder distinguishes faults, pause, closure and malf
  for(const state of ['healthy','attention','paused','closed'])assert.ok(d.parseGoodiesPreviewOperations({...raw,state}));
  for(const patch of [{state:'unknown'},{failedRuns:-1},{dirtyRefs:Infinity},{lastSuccessAt:validUntil},{validUntil:serverTime},{privateLog:'secret'}])assert.equal(d.parseGoodiesPreviewOperations({...raw,...patch}),null);
 });
+
+test('6.1 a page cannot keep a listing visible beyond its own authority deadline',()=>{
+ const earlier='2026-12-05T08:00:01Z',short={...entry,listing:{...entry.listing,validUntil:earlier}};
+ assert.equal(d.decodeGoodiesPage({...page,entries:[short]},market,req),null);
+ assert.ok(d.decodeGoodiesPage({...page,validUntil:earlier,entries:[short]},market,req));
+});
