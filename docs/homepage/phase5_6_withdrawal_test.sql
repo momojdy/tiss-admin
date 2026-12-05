@@ -159,9 +159,9 @@ grant select on public.goodies_products,public.businesses,public.business_featur
 grant execute on function wantiss_discovery_private.goodies_withdrawal_state(text,uuid) to fixture_limited;
 alter table public.goodies_products enable row level security;
 set local role fixture_limited;
-do $begin
+do $$begin
  begin perform * from wantiss_discovery_private.goodies_withdrawal_state('product','10000000-0000-4000-8000-000000000004');raise exception 'restricted source visibility was mistaken for absence';exception when insufficient_privilege then null;end;
-end$;
+end$$;
 reset role;
 alter table public.goodies_products disable row level security;
 select 'PASS 20 RLS-hidden real source cannot be classified as deleted';
@@ -169,10 +169,10 @@ select 'PASS 20 RLS-hidden real source cannot be classified as deleted';
 update wantiss_discovery_private.ref_work set lease_until=clock_timestamp()+interval '120 seconds' where source_id='10000000-0000-4000-8000-000000000001';
 savepoint source_error;
 alter table public.goodies_products rename to fixture_products_unavailable;
-do $declare x record;begin select * into strict x from claimed where source_id='10000000-0000-4000-8000-000000000001';
+do $$declare x record;begin select * into strict x from claimed where source_id='10000000-0000-4000-8000-000000000001';
  begin perform wantiss_discovery_private.finish_goodies_withdrawal(x.kind,x.source_id::uuid,x.token,x.claim_token);raise exception 'source read error swallowed';exception when undefined_table then null;end;
  if not exists(select 1 from wantiss_discovery_private.ref_work where source_id=x.source_id and dirty and token=x.token and claim_token=x.claim_token) then raise exception 'source error cleared work';end if;
-end$;
+end$$;
 rollback to source_error;
 select 'PASS 21 source read failure propagates and preserves dirty claim';
 rollback;
