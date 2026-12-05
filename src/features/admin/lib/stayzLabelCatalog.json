@@ -1,0 +1,1280 @@
+[
+  {
+    "key": "stayz.BookingDetail.label.93061eff839d",
+    "page": "BookingDetail",
+    "kind": "label",
+    "defaultText": "Check-out"
+  },
+  {
+    "key": "stayz.BookingDetail.label.adc719587244",
+    "page": "BookingDetail",
+    "kind": "label",
+    "defaultText": "Check-in"
+  },
+  {
+    "key": "stayz.BookingDetail.text.4a632df83ba6",
+    "page": "BookingDetail",
+    "kind": "text",
+    "defaultText": "Message the property for check-in instructions."
+  },
+  {
+    "key": "stayz.BookingDetail.text.5e11796554f7",
+    "page": "BookingDetail",
+    "kind": "text",
+    "defaultText": "Your door code appears 2 hours before check-in."
+  },
+  {
+    "key": "stayz.BookingDetail.text.8b83d343f528",
+    "page": "BookingDetail",
+    "kind": "text",
+    "defaultText": "Door code"
+  },
+  {
+    "key": "stayz.BookingDetail.text.fdacf80d77c0",
+    "page": "BookingDetail",
+    "kind": "text",
+    "defaultText": "Subject to availability. Not guaranteed."
+  },
+  {
+    "key": "stayz.BookingDetail.title.136286bc5a89",
+    "page": "BookingDetail",
+    "kind": "title",
+    "defaultText": "Write a review"
+  },
+  {
+    "key": "stayz.BookingDetail.title.16bd00bda12a",
+    "page": "BookingDetail",
+    "kind": "title",
+    "defaultText": "Message the property"
+  },
+  {
+    "key": "stayz.BookingDetail.title.46bfe9d07893",
+    "page": "BookingDetail",
+    "kind": "title",
+    "defaultText": "Get directions"
+  },
+  {
+    "key": "stayz.BookingDetail.title.51d5a0527c80",
+    "page": "BookingDetail",
+    "kind": "title",
+    "defaultText": "Cancellation policy"
+  },
+  {
+    "key": "stayz.BookingDetail.title.7048f38b33f1",
+    "page": "BookingDetail",
+    "kind": "title",
+    "defaultText": "Payment"
+  },
+  {
+    "key": "stayz.BookingDetail.title.73023a399137",
+    "page": "BookingDetail",
+    "kind": "title",
+    "defaultText": "Your request"
+  },
+  {
+    "key": "stayz.BookingDetail.title.948e03e7054b",
+    "page": "BookingDetail",
+    "kind": "title",
+    "defaultText": "Booking"
+  },
+  {
+    "key": "stayz.BookingDetail.title.9b4b3fdd80a6",
+    "page": "BookingDetail",
+    "kind": "title",
+    "defaultText": "Request an extension"
+  },
+  {
+    "key": "stayz.BookingDetail.title.cb33063ef51e",
+    "page": "BookingDetail",
+    "kind": "title",
+    "defaultText": "Cancel booking"
+  },
+  {
+    "key": "stayz.BookingDetail.title.dab1cccf0c80",
+    "page": "BookingDetail",
+    "kind": "title",
+    "defaultText": "Request a change"
+  },
+  {
+    "key": "stayz.CancelBooking.text.350cda99ecd0",
+    "page": "CancelBooking",
+    "kind": "text",
+    "defaultText": "No-shows are not refunded. Leaving early is up to the property and is not refundable."
+  },
+  {
+    "key": "stayz.CancelBooking.text.ccea0a60dba2",
+    "page": "CancelBooking",
+    "kind": "text",
+    "defaultText": "Eligible refunds return to your Wantiss Wallet."
+  },
+  {
+    "key": "stayz.CancelBooking.title.11a6767d5674",
+    "page": "CancelBooking",
+    "kind": "title",
+    "defaultText": "Done"
+  },
+  {
+    "key": "stayz.CancelBooking.title.a21cf13de424",
+    "page": "CancelBooking",
+    "kind": "title",
+    "defaultText": "Keep booking"
+  },
+  {
+    "key": "stayz.CancelBooking.title.b56846bb5e23",
+    "page": "CancelBooking",
+    "kind": "title",
+    "defaultText": "Booking cancelled"
+  },
+  {
+    "key": "stayz.CancelBooking.title.cb33063ef51e",
+    "page": "CancelBooking",
+    "kind": "title",
+    "defaultText": "Cancel booking"
+  },
+  {
+    "key": "stayz.CancelBooking.title.e77684c94670",
+    "page": "CancelBooking",
+    "kind": "title",
+    "defaultText": "Cancel this booking"
+  },
+  {
+    "key": "stayz.ChangeRequest.text.83424b9a72c6",
+    "page": "ChangeRequest",
+    "kind": "text",
+    "defaultText": "Subject to availability. Your original booking remains until approval."
+  },
+  {
+    "key": "stayz.ChangeRequest.title.3a69f897298e",
+    "page": "ChangeRequest",
+    "kind": "title",
+    "defaultText": "Send request"
+  },
+  {
+    "key": "stayz.ChangeRequest.title.dab1cccf0c80",
+    "page": "ChangeRequest",
+    "kind": "title",
+    "defaultText": "Request a change"
+  },
+  {
+    "key": "stayz.Chat.body.adcd8250dede",
+    "page": "Chat",
+    "kind": "body",
+    "defaultText": "Ask the property about check-in, parking or anything else."
+  },
+  {
+    "key": "stayz.Chat.title.e5e09a778387",
+    "page": "Chat",
+    "kind": "title",
+    "defaultText": "Start the conversation"
+  },
+  {
+    "key": "stayz.Checkout.label.a697d39905a5",
+    "page": "Checkout",
+    "kind": "label",
+    "defaultText": "Promotion code"
+  },
+  {
+    "key": "stayz.Checkout.placeholder.300146f27264",
+    "page": "Checkout",
+    "kind": "placeholder",
+    "defaultText": "Late arrival, extra bed, quiet room…"
+  },
+  {
+    "key": "stayz.Checkout.text.73f67c39f078",
+    "page": "Checkout",
+    "kind": "text",
+    "defaultText": "Eligible refunds return to your Wantiss Wallet."
+  },
+  {
+    "key": "stayz.Checkout.text.88254acd063e",
+    "page": "Checkout",
+    "kind": "text",
+    "defaultText": "Unaccepted requests expire at check-in with a full Wallet refund."
+  },
+  {
+    "key": "stayz.Checkout.text.913d33c7fd39",
+    "page": "Checkout",
+    "kind": "text",
+    "defaultText": "Breakfast"
+  },
+  {
+    "key": "stayz.Checkout.text.fdacf80d77c0",
+    "page": "Checkout",
+    "kind": "text",
+    "defaultText": "Subject to availability. Not guaranteed."
+  },
+  {
+    "key": "stayz.Checkout.title.0baea7ea2a2d",
+    "page": "Checkout",
+    "kind": "title",
+    "defaultText": "Top up Wallet"
+  },
+  {
+    "key": "stayz.Checkout.title.25aa0f37b476",
+    "page": "Checkout",
+    "kind": "title",
+    "defaultText": "Review and pay"
+  },
+  {
+    "key": "stayz.Checkout.title.2ab913027278",
+    "page": "Checkout",
+    "kind": "title",
+    "defaultText": "Apply code"
+  },
+  {
+    "key": "stayz.Checkout.title.4e09a0295359",
+    "page": "Checkout",
+    "kind": "title",
+    "defaultText": "Special request (optional)"
+  },
+  {
+    "key": "stayz.Checkout.title.5269efa66aca",
+    "page": "Checkout",
+    "kind": "title",
+    "defaultText": "Wallet details"
+  },
+  {
+    "key": "stayz.Checkout.title.53c8fc0bacc0",
+    "page": "Checkout",
+    "kind": "title",
+    "defaultText": "Cancellation"
+  },
+  {
+    "key": "stayz.Checkout.title.66a98f7f1b24",
+    "page": "Checkout",
+    "kind": "title",
+    "defaultText": "Price details"
+  },
+  {
+    "key": "stayz.Checkout.title.87c3ca57a9b5",
+    "page": "Checkout",
+    "kind": "title",
+    "defaultText": "Remove code"
+  },
+  {
+    "key": "stayz.Checkout.title.b948ac04b854",
+    "page": "Checkout",
+    "kind": "title",
+    "defaultText": "Payment method"
+  },
+  {
+    "key": "stayz.Confirmation.text.5e11796554f7",
+    "page": "Confirmation",
+    "kind": "text",
+    "defaultText": "Your door code appears 2 hours before check-in."
+  },
+  {
+    "key": "stayz.Confirmation.title.bec81e96b737",
+    "page": "Confirmation",
+    "kind": "title",
+    "defaultText": "View booking"
+  },
+  {
+    "key": "stayz.Confirmation.title.cfb0f079967a",
+    "page": "Confirmation",
+    "kind": "title",
+    "defaultText": "Go to my stays"
+  },
+  {
+    "key": "stayz.Currency.text.dfabcf039aac",
+    "page": "Currency",
+    "kind": "text",
+    "defaultText": "Gourde and peso prices are estimates, including a 0.77% margin. You pay in USD."
+  },
+  {
+    "key": "stayz.Currency.title.3ac1a9ec4fa7",
+    "page": "Currency",
+    "kind": "title",
+    "defaultText": "Currency"
+  },
+  {
+    "key": "stayz.DatesSheet.title.11a6767d5674",
+    "page": "DatesSheet",
+    "kind": "title",
+    "defaultText": "Done"
+  },
+  {
+    "key": "stayz.ExtendStay.text.2fe80f0a9ba9",
+    "page": "ExtendStay",
+    "kind": "text",
+    "defaultText": "Charged to Wallet only if the property approves."
+  },
+  {
+    "key": "stayz.ExtendStay.title.0baea7ea2a2d",
+    "page": "ExtendStay",
+    "kind": "title",
+    "defaultText": "Top up Wallet"
+  },
+  {
+    "key": "stayz.ExtendStay.title.2e7dc6054fcf",
+    "page": "ExtendStay",
+    "kind": "title",
+    "defaultText": "Extend your stay"
+  },
+  {
+    "key": "stayz.Filters.label.66c9ab177708",
+    "page": "Filters",
+    "kind": "label",
+    "defaultText": "Maximum"
+  },
+  {
+    "key": "stayz.Filters.label.735beee2e390",
+    "page": "Filters",
+    "kind": "label",
+    "defaultText": "Minimum"
+  },
+  {
+    "key": "stayz.Filters.placeholder.5feceb66ffc8",
+    "page": "Filters",
+    "kind": "placeholder",
+    "defaultText": "0"
+  },
+  {
+    "key": "stayz.Filters.placeholder.f7fcff0d8fea",
+    "page": "Filters",
+    "kind": "placeholder",
+    "defaultText": "No limit"
+  },
+  {
+    "key": "stayz.Filters.text.3396ad04ee6b",
+    "page": "Filters",
+    "kind": "text",
+    "defaultText": "Only properties that allow free cancellation"
+  },
+  {
+    "key": "stayz.Filters.text.db9a5acfcce6",
+    "page": "Filters",
+    "kind": "text",
+    "defaultText": "Free cancellation"
+  },
+  {
+    "key": "stayz.Filters.title.3e671d3a0d15",
+    "page": "Filters",
+    "kind": "title",
+    "defaultText": "Amenities"
+  },
+  {
+    "key": "stayz.Filters.title.47d0c991aecd",
+    "page": "Filters",
+    "kind": "title",
+    "defaultText": "Property type"
+  },
+  {
+    "key": "stayz.Filters.title.546ebb8eb993",
+    "page": "Filters",
+    "kind": "title",
+    "defaultText": "Filters"
+  },
+  {
+    "key": "stayz.Filters.title.7a19104a2ad1",
+    "page": "Filters",
+    "kind": "title",
+    "defaultText": "Show stays"
+  },
+  {
+    "key": "stayz.Filters.title.daee7606b339",
+    "page": "Filters",
+    "kind": "title",
+    "defaultText": "Reset"
+  },
+  {
+    "key": "stayz.GuestsSheet.title.11a6767d5674",
+    "page": "GuestsSheet",
+    "kind": "title",
+    "defaultText": "Done"
+  },
+  {
+    "key": "stayz.Help.body.6b44df777388",
+    "page": "Help",
+    "kind": "body",
+    "defaultText": "Try different words or another category."
+  },
+  {
+    "key": "stayz.Help.label.289aff12b042",
+    "page": "Help",
+    "kind": "label",
+    "defaultText": "Question"
+  },
+  {
+    "key": "stayz.Help.label.66b16af60a50",
+    "page": "Help",
+    "kind": "label",
+    "defaultText": "General question"
+  },
+  {
+    "key": "stayz.Help.label.7b56e0d0b308",
+    "page": "Help",
+    "kind": "label",
+    "defaultText": "How can we help?"
+  },
+  {
+    "key": "stayz.Help.label.fe1b855674ab",
+    "page": "Help",
+    "kind": "label",
+    "defaultText": "Booking dispute"
+  },
+  {
+    "key": "stayz.Help.placeholder.3806efdd2870",
+    "page": "Help",
+    "kind": "placeholder",
+    "defaultText": "Search help"
+  },
+  {
+    "key": "stayz.Help.text.3eac0d923c78",
+    "page": "Help",
+    "kind": "text",
+    "defaultText": "Contact Stayz support"
+  },
+  {
+    "key": "stayz.Help.text.4c64a2a1c581",
+    "page": "Help",
+    "kind": "text",
+    "defaultText": "Your requests"
+  },
+  {
+    "key": "stayz.Help.text.599b31c66873",
+    "page": "Help",
+    "kind": "text",
+    "defaultText": "No support requests."
+  },
+  {
+    "key": "stayz.Help.text.9b47d734a990",
+    "page": "Help",
+    "kind": "text",
+    "defaultText": "Select the booking you want to dispute."
+  },
+  {
+    "key": "stayz.Help.title.3a69f897298e",
+    "page": "Help",
+    "kind": "title",
+    "defaultText": "Send request"
+  },
+  {
+    "key": "stayz.Help.title.814f4ed2d5bd",
+    "page": "Help",
+    "kind": "title",
+    "defaultText": "Contact support"
+  },
+  {
+    "key": "stayz.Help.title.94a06beca39d",
+    "page": "Help",
+    "kind": "title",
+    "defaultText": "No answers found"
+  },
+  {
+    "key": "stayz.Help.title.b79cac926e0b",
+    "page": "Help",
+    "kind": "title",
+    "defaultText": "Help"
+  },
+  {
+    "key": "stayz.Home.action.122206fa1ffe",
+    "page": "Home",
+    "kind": "action",
+    "defaultText": "Explore hourly stays"
+  },
+  {
+    "key": "stayz.Home.body.3d3db9a32a0e",
+    "page": "Home",
+    "kind": "body",
+    "defaultText": "Try another date or stay type."
+  },
+  {
+    "key": "stayz.Home.body.9170fd128d3c",
+    "page": "Home",
+    "kind": "body",
+    "defaultText": "Find a room for a few hours, with availability and times shown before you book."
+  },
+  {
+    "key": "stayz.Home.text.15abcb58d291",
+    "page": "Home",
+    "kind": "text",
+    "defaultText": "stayz"
+  },
+  {
+    "key": "stayz.Home.text.3f52e183f934",
+    "page": "Home",
+    "kind": "text",
+    "defaultText": "Your searches will appear here"
+  },
+  {
+    "key": "stayz.Home.text.535fca7cfa35",
+    "page": "Home",
+    "kind": "text",
+    "defaultText": "View stays"
+  },
+  {
+    "key": "stayz.Home.text.70b88decfed7",
+    "page": "Home",
+    "kind": "text",
+    "defaultText": "Choose a destination above to keep it handy for your next visit."
+  },
+  {
+    "key": "stayz.Home.text.83b12c2216ef",
+    "page": "Home",
+    "kind": "text",
+    "defaultText": "Clear"
+  },
+  {
+    "key": "stayz.Home.text.d7a8c446069a",
+    "page": "Home",
+    "kind": "text",
+    "defaultText": "See all"
+  },
+  {
+    "key": "stayz.Home.title.179808eb26a1",
+    "page": "Home",
+    "kind": "title",
+    "defaultText": "Popular destinations"
+  },
+  {
+    "key": "stayz.Home.title.1ef9139eef3c",
+    "page": "Home",
+    "kind": "title",
+    "defaultText": "Available by the hour"
+  },
+  {
+    "key": "stayz.Home.title.228c84b5a56e",
+    "page": "Home",
+    "kind": "title",
+    "defaultText": "Recent searches"
+  },
+  {
+    "key": "stayz.Home.title.7b9fe65cdc0f",
+    "page": "Home",
+    "kind": "title",
+    "defaultText": "No stays available"
+  },
+  {
+    "key": "stayz.Home.title.a79ca8e8edab",
+    "page": "Home",
+    "kind": "title",
+    "defaultText": "Flexible hourly stays"
+  },
+  {
+    "key": "stayz.Home.title.b0dc67a2ca77",
+    "page": "Home",
+    "kind": "title",
+    "defaultText": "Explore Haiti differently"
+  },
+  {
+    "key": "stayz.Home.title.b78c208c3dab",
+    "page": "Home",
+    "kind": "title",
+    "defaultText": "Find your kind of stay"
+  },
+  {
+    "key": "stayz.Home.title.c42f79fb9523",
+    "page": "Home",
+    "kind": "title",
+    "defaultText": "Available stays"
+  },
+  {
+    "key": "stayz.Home.title.e08bdf769bc0",
+    "page": "Home",
+    "kind": "title",
+    "defaultText": "More stays"
+  },
+  {
+    "key": "stayz.InsufficientBalance.title.0baea7ea2a2d",
+    "page": "InsufficientBalance",
+    "kind": "title",
+    "defaultText": "Top up Wallet"
+  },
+  {
+    "key": "stayz.InsufficientBalance.title.7048f38b33f1",
+    "page": "InsufficientBalance",
+    "kind": "title",
+    "defaultText": "Payment"
+  },
+  {
+    "key": "stayz.InsufficientBalance.title.79f2aac512bf",
+    "page": "InsufficientBalance",
+    "kind": "title",
+    "defaultText": "Not enough balance"
+  },
+  {
+    "key": "stayz.InsufficientBalance.title.a3a8adc7db9f",
+    "page": "InsufficientBalance",
+    "kind": "title",
+    "defaultText": "Back to checkout"
+  },
+  {
+    "key": "stayz.Map.web.text.1db03cfff540",
+    "page": "Map.web",
+    "kind": "text",
+    "defaultText": "Select a property to show its location."
+  },
+  {
+    "key": "stayz.Map.web.text.8db6f754f741",
+    "page": "Map.web",
+    "kind": "text",
+    "defaultText": "Show property location"
+  },
+  {
+    "key": "stayz.Map.web.text.e601be73fcff",
+    "page": "Map.web",
+    "kind": "text",
+    "defaultText": "Location unavailable"
+  },
+  {
+    "key": "stayz.Messages.body.1f0e4af99e75",
+    "page": "Messages",
+    "kind": "body",
+    "defaultText": "Message a property from its page or from your booking."
+  },
+  {
+    "key": "stayz.Messages.title.04d7b4833927",
+    "page": "Messages",
+    "kind": "title",
+    "defaultText": "Messages"
+  },
+  {
+    "key": "stayz.Messages.title.f42e0f66017d",
+    "page": "Messages",
+    "kind": "title",
+    "defaultText": "No messages yet"
+  },
+  {
+    "key": "stayz.MyStays.title.352b4708745d",
+    "page": "MyStays",
+    "kind": "title",
+    "defaultText": "My stays"
+  },
+  {
+    "key": "stayz.Notifications.body.e1e53c6697a8",
+    "page": "Notifications",
+    "kind": "body",
+    "defaultText": "Updates about your stays will appear here."
+  },
+  {
+    "key": "stayz.Notifications.text.dcfe382dafc5",
+    "page": "Notifications",
+    "kind": "text",
+    "defaultText": "Could not mark notifications as read."
+  },
+  {
+    "key": "stayz.Notifications.title.788011833a5a",
+    "page": "Notifications",
+    "kind": "title",
+    "defaultText": "Notifications"
+  },
+  {
+    "key": "stayz.Notifications.title.d8b8392e2c54",
+    "page": "Notifications",
+    "kind": "title",
+    "defaultText": "Try again"
+  },
+  {
+    "key": "stayz.Notifications.title.fbfc24039429",
+    "page": "Notifications",
+    "kind": "title",
+    "defaultText": "You are all caught up"
+  },
+  {
+    "key": "stayz.OsmMap.text.07eeda4dd41d",
+    "page": "OsmMap",
+    "kind": "text",
+    "defaultText": "Maps could not open. Try again."
+  },
+  {
+    "key": "stayz.OsmMap.text.727cd9c4837b",
+    "page": "OsmMap",
+    "kind": "text",
+    "defaultText": "The map could not load."
+  },
+  {
+    "key": "stayz.OsmMap.text.73379b334c12",
+    "page": "OsmMap",
+    "kind": "text",
+    "defaultText": "Choose a property location."
+  },
+  {
+    "key": "stayz.OsmMap.text.bdcbf77e9fde",
+    "page": "OsmMap",
+    "kind": "text",
+    "defaultText": "Show location"
+  },
+  {
+    "key": "stayz.OsmMap.text.e601be73fcff",
+    "page": "OsmMap",
+    "kind": "text",
+    "defaultText": "Location unavailable"
+  },
+  {
+    "key": "stayz.OsmMap.title.e2c015106db1",
+    "page": "OsmMap",
+    "kind": "title",
+    "defaultText": "Retry map"
+  },
+  {
+    "key": "stayz.PaymentMethods.title.b948ac04b854",
+    "page": "PaymentMethods",
+    "kind": "title",
+    "defaultText": "Payment method"
+  },
+  {
+    "key": "stayz.Photos.body.bcd92a4be8c5",
+    "page": "Photos",
+    "kind": "body",
+    "defaultText": "The property has not added photos."
+  },
+  {
+    "key": "stayz.Photos.title.af127f7c419b",
+    "page": "Photos",
+    "kind": "title",
+    "defaultText": "No photos yet"
+  },
+  {
+    "key": "stayz.PriceBreakdown.text.525a9979186a",
+    "page": "PriceBreakdown",
+    "kind": "text",
+    "defaultText": "Tax included"
+  },
+  {
+    "key": "stayz.PriceBreakdown.text.c9b3c38247f7",
+    "page": "PriceBreakdown",
+    "kind": "text",
+    "defaultText": "Total"
+  },
+  {
+    "key": "stayz.Processing.text.15cd550ce27e",
+    "page": "Processing",
+    "kind": "text",
+    "defaultText": "Processing your payment"
+  },
+  {
+    "key": "stayz.Processing.text.6460cab0555b",
+    "page": "Processing",
+    "kind": "text",
+    "defaultText": "Please do not close the app."
+  },
+  {
+    "key": "stayz.Processing.title.60c0a9972dc7",
+    "page": "Processing",
+    "kind": "title",
+    "defaultText": "Check my stays"
+  },
+  {
+    "key": "stayz.Processing.title.7048f38b33f1",
+    "page": "Processing",
+    "kind": "title",
+    "defaultText": "Payment"
+  },
+  {
+    "key": "stayz.Processing.title.a3a8adc7db9f",
+    "page": "Processing",
+    "kind": "title",
+    "defaultText": "Back to checkout"
+  },
+  {
+    "key": "stayz.Processing.title.fb48d37410fa",
+    "page": "Processing",
+    "kind": "title",
+    "defaultText": "Back to stay"
+  },
+  {
+    "key": "stayz.Profile.label.16d26116c2f4",
+    "page": "Profile",
+    "kind": "label",
+    "defaultText": "Payment methods"
+  },
+  {
+    "key": "stayz.Profile.label.3ac1a9ec4fa7",
+    "page": "Profile",
+    "kind": "label",
+    "defaultText": "Currency"
+  },
+  {
+    "key": "stayz.Profile.label.54651b395cf6",
+    "page": "Profile",
+    "kind": "label",
+    "defaultText": "Back to Wantiss"
+  },
+  {
+    "key": "stayz.Profile.label.9b7878aef90b",
+    "page": "Profile",
+    "kind": "label",
+    "defaultText": "Dark mode"
+  },
+  {
+    "key": "stayz.Profile.label.b79cac926e0b",
+    "page": "Profile",
+    "kind": "label",
+    "defaultText": "Help"
+  },
+  {
+    "key": "stayz.Profile.label.d1c9a01d57e9",
+    "page": "Profile",
+    "kind": "label",
+    "defaultText": "Wallet"
+  },
+  {
+    "key": "stayz.Profile.label.e3f2c60cdf18",
+    "page": "Profile",
+    "kind": "label",
+    "defaultText": "List your property"
+  },
+  {
+    "key": "stayz.Profile.label.fdf4e5b9d64f",
+    "page": "Profile",
+    "kind": "label",
+    "defaultText": "Stay notifications"
+  },
+  {
+    "key": "stayz.Profile.title.632e1c583941",
+    "page": "Profile",
+    "kind": "title",
+    "defaultText": "Payments"
+  },
+  {
+    "key": "stayz.Profile.title.66962f72a088",
+    "page": "Profile",
+    "kind": "title",
+    "defaultText": "Preferences"
+  },
+  {
+    "key": "stayz.Profile.title.d47d7cb0e4f8",
+    "page": "Profile",
+    "kind": "title",
+    "defaultText": "More"
+  },
+  {
+    "key": "stayz.Profile.title.d696a35bdd18",
+    "page": "Profile",
+    "kind": "title",
+    "defaultText": "Profile"
+  },
+  {
+    "key": "stayz.Property.label.0da00b600a2d",
+    "page": "Property",
+    "kind": "label",
+    "defaultText": "Deposit"
+  },
+  {
+    "key": "stayz.Property.label.152b8e467b19",
+    "page": "Property",
+    "kind": "label",
+    "defaultText": "House rules"
+  },
+  {
+    "key": "stayz.Property.label.38ae7c60697f",
+    "page": "Property",
+    "kind": "label",
+    "defaultText": "Check-in and check-out"
+  },
+  {
+    "key": "stayz.Property.label.53c8fc0bacc0",
+    "page": "Property",
+    "kind": "label",
+    "defaultText": "Cancellation"
+  },
+  {
+    "key": "stayz.Property.label.8936f81f270f",
+    "page": "Property",
+    "kind": "label",
+    "defaultText": "Stay extension"
+  },
+  {
+    "key": "stayz.Property.label.c9db9e34ea66",
+    "page": "Property",
+    "kind": "label",
+    "defaultText": "Open in Maps"
+  },
+  {
+    "key": "stayz.Property.sub.bf6ac43496fa",
+    "page": "Property",
+    "kind": "sub",
+    "defaultText": "Request more time during your stay. The property confirms if available."
+  },
+  {
+    "key": "stayz.Property.text.12113202fd43",
+    "page": "Property",
+    "kind": "text",
+    "defaultText": "Hourly check-in and check-out are strict. There is no early check-in or late check-out."
+  },
+  {
+    "key": "stayz.Property.text.218197693424",
+    "page": "Property",
+    "kind": "text",
+    "defaultText": "From"
+  },
+  {
+    "key": "stayz.Property.text.4026aeeea019",
+    "page": "Property",
+    "kind": "text",
+    "defaultText": "Property location has not been provided."
+  },
+  {
+    "key": "stayz.Property.text.4a7a2dcd52e6",
+    "page": "Property",
+    "kind": "text",
+    "defaultText": "Reviews appear after guests complete a stay."
+  },
+  {
+    "key": "stayz.Property.text.4fc52a3c4c55",
+    "page": "Property",
+    "kind": "text",
+    "defaultText": "Duration"
+  },
+  {
+    "key": "stayz.Property.text.5b389e0029c2",
+    "page": "Property",
+    "kind": "text",
+    "defaultText": "Time window"
+  },
+  {
+    "key": "stayz.Property.text.7829e4fe7f7e",
+    "page": "Property",
+    "kind": "text",
+    "defaultText": "Add breakfast"
+  },
+  {
+    "key": "stayz.Property.text.8b670b7eead7",
+    "page": "Property",
+    "kind": "text",
+    "defaultText": "No reviews yet"
+  },
+  {
+    "key": "stayz.Property.text.ae3a4283c176",
+    "page": "Property",
+    "kind": "text",
+    "defaultText": "A cleaning fee applies to this property type."
+  },
+  {
+    "key": "stayz.Property.text.babe9dda8503",
+    "page": "Property",
+    "kind": "text",
+    "defaultText": "Start time"
+  },
+  {
+    "key": "stayz.Property.text.bd32f6cedb5f",
+    "page": "Property",
+    "kind": "text",
+    "defaultText": "Rooms"
+  },
+  {
+    "key": "stayz.Property.text.c2c40501030c",
+    "page": "Property",
+    "kind": "text",
+    "defaultText": "No room types available."
+  },
+  {
+    "key": "stayz.Property.text.cf50858e501b",
+    "page": "Property",
+    "kind": "text",
+    "defaultText": "Estimated total"
+  },
+  {
+    "key": "stayz.Property.text.d7a8c446069a",
+    "page": "Property",
+    "kind": "text",
+    "defaultText": "See all"
+  },
+  {
+    "key": "stayz.Property.title.08fd1de4b04d",
+    "page": "Property",
+    "kind": "title",
+    "defaultText": "Stay"
+  },
+  {
+    "key": "stayz.Property.title.15b61974b270",
+    "page": "Property",
+    "kind": "title",
+    "defaultText": "Location"
+  },
+  {
+    "key": "stayz.Property.title.16bd00bda12a",
+    "page": "Property",
+    "kind": "title",
+    "defaultText": "Message the property"
+  },
+  {
+    "key": "stayz.Property.title.3e671d3a0d15",
+    "page": "Property",
+    "kind": "title",
+    "defaultText": "Amenities"
+  },
+  {
+    "key": "stayz.Property.title.5c578f64bcd8",
+    "page": "Property",
+    "kind": "title",
+    "defaultText": "Retry availability"
+  },
+  {
+    "key": "stayz.Property.title.7a80e462673b",
+    "page": "Property",
+    "kind": "title",
+    "defaultText": "Room type"
+  },
+  {
+    "key": "stayz.Property.title.84cb7871b741",
+    "page": "Property",
+    "kind": "title",
+    "defaultText": "Reviews"
+  },
+  {
+    "key": "stayz.Property.title.aab7685123cf",
+    "page": "Property",
+    "kind": "title",
+    "defaultText": "Good to know"
+  },
+  {
+    "key": "stayz.Property.title.ba20c4d22744",
+    "page": "Property",
+    "kind": "title",
+    "defaultText": "About this place"
+  },
+  {
+    "key": "stayz.QuickMenu.label.04d7b4833927",
+    "page": "QuickMenu",
+    "kind": "label",
+    "defaultText": "Messages"
+  },
+  {
+    "key": "stayz.QuickMenu.label.34d3b4ad73b2",
+    "page": "QuickMenu",
+    "kind": "label",
+    "defaultText": "Wantiss Home"
+  },
+  {
+    "key": "stayz.QuickMenu.label.352b4708745d",
+    "page": "QuickMenu",
+    "kind": "label",
+    "defaultText": "My stays"
+  },
+  {
+    "key": "stayz.QuickMenu.label.4c6e42ad0de6",
+    "page": "QuickMenu",
+    "kind": "label",
+    "defaultText": "Business Space"
+  },
+  {
+    "key": "stayz.QuickMenu.label.71d1ee581af2",
+    "page": "QuickMenu",
+    "kind": "label",
+    "defaultText": "Help and feedback"
+  },
+  {
+    "key": "stayz.QuickMenu.label.788011833a5a",
+    "page": "QuickMenu",
+    "kind": "label",
+    "defaultText": "Notifications"
+  },
+  {
+    "key": "stayz.QuickMenu.label.9b7878aef90b",
+    "page": "QuickMenu",
+    "kind": "label",
+    "defaultText": "Dark mode"
+  },
+  {
+    "key": "stayz.QuickMenu.label.b5c120b316c2",
+    "page": "QuickMenu",
+    "kind": "label",
+    "defaultText": "Saved"
+  },
+  {
+    "key": "stayz.QuickMenu.label.d1c9a01d57e9",
+    "page": "QuickMenu",
+    "kind": "label",
+    "defaultText": "Wallet"
+  },
+  {
+    "key": "stayz.QuickMenu.title.19766ed6ccb2",
+    "page": "QuickMenu",
+    "kind": "title",
+    "defaultText": "Cancel"
+  },
+  {
+    "key": "stayz.Results.body.2eeeab0ad936",
+    "page": "Results",
+    "kind": "body",
+    "defaultText": "Change your dates or clear some filters."
+  },
+  {
+    "key": "stayz.Results.label.db9a5acfcce6",
+    "page": "Results",
+    "kind": "label",
+    "defaultText": "Free cancellation"
+  },
+  {
+    "key": "stayz.Results.title.219c4a6c86a7",
+    "page": "Results",
+    "kind": "title",
+    "defaultText": "Results"
+  },
+  {
+    "key": "stayz.Results.title.e03dc1f5637f",
+    "page": "Results",
+    "kind": "title",
+    "defaultText": "No stays match"
+  },
+  {
+    "key": "stayz.ResultsMap.body.99262cf80d63",
+    "page": "ResultsMap",
+    "kind": "body",
+    "defaultText": "Switch to the list to see available stays."
+  },
+  {
+    "key": "stayz.ResultsMap.title.39f9aba3be47",
+    "page": "ResultsMap",
+    "kind": "title",
+    "defaultText": "No property locations"
+  },
+  {
+    "key": "stayz.Reviews.body.e331334cedda",
+    "page": "Reviews",
+    "kind": "body",
+    "defaultText": "Only guests who complete a stay can leave a review."
+  },
+  {
+    "key": "stayz.Reviews.title.84cb7871b741",
+    "page": "Reviews",
+    "kind": "title",
+    "defaultText": "Reviews"
+  },
+  {
+    "key": "stayz.Reviews.title.8b670b7eead7",
+    "page": "Reviews",
+    "kind": "title",
+    "defaultText": "No reviews yet"
+  },
+  {
+    "key": "stayz.Saved.action.63f62e1679f3",
+    "page": "Saved",
+    "kind": "action",
+    "defaultText": "Find a stay"
+  },
+  {
+    "key": "stayz.Saved.body.ba42534f0747",
+    "page": "Saved",
+    "kind": "body",
+    "defaultText": "Tap the heart on a stay to keep it here."
+  },
+  {
+    "key": "stayz.Saved.title.96e97dcf07ca",
+    "page": "Saved",
+    "kind": "title",
+    "defaultText": "Nothing saved yet"
+  },
+  {
+    "key": "stayz.Saved.title.b5c120b316c2",
+    "page": "Saved",
+    "kind": "title",
+    "defaultText": "Saved"
+  },
+  {
+    "key": "stayz.SearchPanel.text.4fc52a3c4c55",
+    "page": "SearchPanel",
+    "kind": "text",
+    "defaultText": "Duration"
+  },
+  {
+    "key": "stayz.SearchPanel.title.49c266baaaa7",
+    "page": "SearchPanel",
+    "kind": "title",
+    "defaultText": "Search"
+  },
+  {
+    "key": "stayz..text.d3a9f4a0baf2",
+    "page": "Shared",
+    "kind": "text",
+    "defaultText": "You are offline. Reconnect to update your stay."
+  },
+  {
+    "key": "stayz.Sheet.text.8db71ed28b0f",
+    "page": "Sheet",
+    "kind": "text",
+    "defaultText": "×"
+  },
+  {
+    "key": "stayz.States.body.481859b689b0",
+    "page": "States",
+    "kind": "body",
+    "defaultText": "Check your connection and try again."
+  },
+  {
+    "key": "stayz.States.title.4d5c943931a4",
+    "page": "States",
+    "kind": "title",
+    "defaultText": "You are offline"
+  },
+  {
+    "key": "stayz.States.title.ab827e3fe17d",
+    "page": "States",
+    "kind": "title",
+    "defaultText": "Something went wrong"
+  },
+  {
+    "key": "stayz.WhereSheet.label.cf8c8078d8db",
+    "page": "WhereSheet",
+    "kind": "label",
+    "defaultText": "Current location"
+  },
+  {
+    "key": "stayz.WhereSheet.placeholder.aae4d6d10ec5",
+    "page": "WhereSheet",
+    "kind": "placeholder",
+    "defaultText": "Search a city or area"
+  },
+  {
+    "key": "stayz.WhereSheet.text.c3ca094dfbd9",
+    "page": "WhereSheet",
+    "kind": "text",
+    "defaultText": "No places found."
+  },
+  {
+    "key": "stayz.WriteReview.label.f8dedb62392d",
+    "page": "WriteReview",
+    "kind": "label",
+    "defaultText": "Your review (optional)"
+  },
+  {
+    "key": "stayz.WriteReview.placeholder.52f1745aee0e",
+    "page": "WriteReview",
+    "kind": "placeholder",
+    "defaultText": "Tell other guests what you liked"
+  },
+  {
+    "key": "stayz.WriteReview.text.1249b7d0bb28",
+    "page": "WriteReview",
+    "kind": "text",
+    "defaultText": "How was your stay?"
+  },
+  {
+    "key": "stayz.WriteReview.text.8e5db58e85b3",
+    "page": "WriteReview",
+    "kind": "text",
+    "defaultText": "Review submitted."
+  },
+  {
+    "key": "stayz.WriteReview.text.c3812fc4acb8",
+    "page": "WriteReview",
+    "kind": "text",
+    "defaultText": "Remove"
+  },
+  {
+    "key": "stayz.WriteReview.text.f819423d7cd6",
+    "page": "WriteReview",
+    "kind": "text",
+    "defaultText": "Only completed, unreviewed stays can be reviewed."
+  },
+  {
+    "key": "stayz.WriteReview.title.136286bc5a89",
+    "page": "WriteReview",
+    "kind": "title",
+    "defaultText": "Write a review"
+  },
+  {
+    "key": "stayz.WriteReview.title.7b0a3d74494a",
+    "page": "WriteReview",
+    "kind": "title",
+    "defaultText": "Add photos"
+  },
+  {
+    "key": "stayz.WriteReview.title.cb81e6b1cd1a",
+    "page": "WriteReview",
+    "kind": "title",
+    "defaultText": "Submit review"
+  }
+]

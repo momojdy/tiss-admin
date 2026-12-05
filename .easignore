@@ -1,0 +1,22 @@
+.expo/
+
+node_modules/
+dist/
+
+# Local configuration and signing material
+.env
+.env.*
+!.env.example
+*.p8
+*.p12
+*.jks
+*.keystore
+*.pem
+**/*service-account*.json
+**/*serviceAccount*.json
+
+# Release archives exclude development artifacts
+.git/
+work/
+tests/
+docs/

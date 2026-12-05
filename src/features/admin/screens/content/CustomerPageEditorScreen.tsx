@@ -1,3 +1,5 @@
+import { StayzEditor } from './StayzEditor';
+import { canServerPermission } from '../../state/access';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { supabase } from '../../lib/supabase';
@@ -328,6 +330,7 @@ export function CustomerPageEditorScreen() {
     }
   };
 
+  const stayzEditor = pageGroup === 'Services' && pageChoice === 'Stayz';
   const homeEditor = pageGroup === 'Main' && pageChoice === 'Home page';
   const habitaEditor = pageGroup === 'Services' && pageChoice === 'Habita';
   const fieldStyle = { borderWidth: 1, borderColor: c.bd, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 8, marginTop: 5, marginBottom: 8, color: c.ink, backgroundColor: c.card, fontSize: 11 } as const;
@@ -387,7 +390,7 @@ export function CustomerPageEditorScreen() {
             };
             const key = keyByLabel[label] || label.toLowerCase();
             setPageKey(key);
-            if (label !== 'Authentication pages' && label !== 'Goodies' && label !== 'Konsoliss' && label !== 'Habita') {
+            if (!['Authentication pages','Goodies','Stayz','Konsoliss','Habita'].includes(label)) {
               const exists = Boolean((previewPayload?.pages || {})[key]);
               if (!exists) {
                 ui.editorFeature = key;
@@ -403,13 +406,14 @@ export function CustomerPageEditorScreen() {
       </Section>
       {error ? <Card><Txt size={11.5} color={c.or}>{error}</Txt></Card> : null}
 
+      {stayzEditor ? <StayzEditor canEdit={canServerPermission('content','edit')} canPublish={canServerPermission('content.publish','manage')} /> : null}
       {actualGoodiesPreview ? <GoodiesEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /> : null}
       {actualKonsolissPreview ? <Suspense fallback={<Card><Txt size={11}>Loading Konsoliss editor…</Txt></Card>}><KonsolissEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /></Suspense> : null}
       {actualAuthEditor ? <AuthPageEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /> : null}
       {homeEditor ? <HomePageEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /> : null}
       {habitaEditor ? <HabitaHomeEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /> : null}
 
-      {!actualGoodiesPreview && !actualKonsolissPreview && !actualAuthEditor && !homeEditor && !habitaEditor ? (
+      {!stayzEditor && !actualGoodiesPreview && !actualKonsolissPreview && !actualAuthEditor && !homeEditor && !habitaEditor ? (
       <Section title="Live customer phone preview" right={<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
         <View style={{ width: 172 }}>
           <SelectMenu
@@ -451,7 +455,7 @@ export function CustomerPageEditorScreen() {
       </Section>
       ) : null}
 
-      {!actualGoodiesPreview && !actualKonsolissPreview && !actualAuthEditor && !homeEditor && !habitaEditor && selected && viewMode === 'Draft' && editorMode === 'Edit' ? (
+      {!stayzEditor && !actualGoodiesPreview && !actualKonsolissPreview && !actualAuthEditor && !homeEditor && !habitaEditor && selected && viewMode === 'Draft' && editorMode === 'Edit' ? (
         <>
           <Section title="Page and element structure">
             {pageKeys.length ? (

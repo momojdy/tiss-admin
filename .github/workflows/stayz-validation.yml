@@ -1,0 +1,30 @@
+name: Stayz admin validation
+on:
+  pull_request:
+    paths:
+      - 'src/features/admin/screens/stayz/**'
+      - 'src/features/admin/screens/content/**'
+      - 'src/features/admin/screens/workspace/**'
+      - 'src/features/admin/lib/stayz*'
+      - 'src/features/admin/state/**'
+      - 'scripts/check-public-env.cjs'
+      - 'tests/public-env.test.cjs'
+      - 'app.config.js'
+      - 'package*.json'
+      - '.github/workflows/stayz-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: node --test tests/public-env.test.cjs

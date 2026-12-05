@@ -1,0 +1,2862 @@
+{
+  "scope": "Static source inventory; generated rows share template handlers. This does not certify device clicks, authenticated HTTP, or deployed services.",
+  "files": 100,
+  "controls": [
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzApp.tsx",
+      "line": 41,
+      "event": "onStateChange",
+      "element": "NavigationContainer",
+      "label": null,
+      "handler": "{state=>{if(resumeState)resumeState.navigation=state;}}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzApp.tsx",
+      "line": 70,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{onExitToWantiss}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzBookingDetailScreen.tsx",
+      "line": 48,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzBookingDetailScreen.tsx",
+      "line": 144,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Request an extension\"",
+      "handler": "{() => nav.navigate('ExtendStay', { id: b.id })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzBookingDetailScreen.tsx",
+      "line": 145,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Write a review\"",
+      "handler": "{() => nav.navigate('WriteReview', { id: b.id })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzBookingDetailScreen.tsx",
+      "line": 146,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Message the property\"",
+      "handler": "{message}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzBookingDetailScreen.tsx",
+      "line": 147,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Get directions\"",
+      "handler": "{() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${location.lat},${location.lng}`).catch(()=>Alert.alert('Maps unavailable','Try again or use the property address.'))}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzBookingDetailScreen.tsx",
+      "line": 148,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Request a change\"",
+      "handler": "{() => nav.navigate('ChangeRequest', { id: b.id })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzBookingDetailScreen.tsx",
+      "line": 149,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Cancel booking\"",
+      "handler": "{() => nav.navigate('CancelBooking', { id: b.id })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzButton.tsx",
+      "line": 32,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{off ? undefined : onPress}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCalendar.tsx",
+      "line": 60,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "\"Previous month\"",
+      "handler": "{() => shift(-1)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCalendar.tsx",
+      "line": 64,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "\"Next month\"",
+      "handler": "{() => shift(1)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCalendar.tsx",
+      "line": 83,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "{d}",
+      "handler": "{() => press(d)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCancelBookingScreen.tsx",
+      "line": 27,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCancelBookingScreen.tsx",
+      "line": 49,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Done\"",
+      "handler": "{() => nav.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'Tabs' }] }))}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCancelBookingScreen.tsx",
+      "line": 63,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Cancel this booking\"",
+      "handler": "{confirm}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCancelBookingScreen.tsx",
+      "line": 64,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Keep booking\"",
+      "handler": "{() => nav.goBack()}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzChangeRequestScreen.tsx",
+      "line": 31,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{()=>{booking.reload();listing.reload()}}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzChangeRequestScreen.tsx",
+      "line": 34,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Send request\"",
+      "handler": "{send}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzChangeRequestScreen.tsx",
+      "line": 37,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{blocked.reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzChangeRequestScreen.tsx",
+      "line": 38,
+      "event": "onChange",
+      "element": "StayzCalendar",
+      "label": null,
+      "handler": "{(first,last)=>{setStart(first);setEnd(last??first)}}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzChangeRequestScreen.tsx",
+      "line": 40,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{quote.reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzChatScreen.tsx",
+      "line": 73,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{load}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzChatScreen.tsx",
+      "line": 82,
+      "event": "onContentSizeChange",
+      "element": "FlatList",
+      "label": null,
+      "handler": "{() => list.current?.scrollToEnd({ animated: false })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzChatScreen.tsx",
+      "line": 96,
+      "event": "onChangeText",
+      "element": "TextInput",
+      "label": null,
+      "handler": "{value => { nonce.current = null; setText(value); }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzChatScreen.tsx",
+      "line": 97,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "\"Send\"",
+      "handler": "{send}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCheckoutScreen.tsx",
+      "line": 38,
+      "event": "onChangeText",
+      "element": "StayzTextField",
+      "label": "\"Promotion code\"",
+      "handler": "{setPromoInput}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCheckoutScreen.tsx",
+      "line": 38,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Apply code\"",
+      "handler": "{() => setDraft({promoCode:promoInput.trim().toUpperCase(),quoteId:undefined})}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCheckoutScreen.tsx",
+      "line": 38,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Remove code\"",
+      "handler": "{() => {setPromoInput('');setDraft({promoCode:undefined,quoteId:undefined});}}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCheckoutScreen.tsx",
+      "line": 57,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{listing.reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCheckoutScreen.tsx",
+      "line": 58,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{() => { methods.reload(); wallet.reload(); }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCheckoutScreen.tsx",
+      "line": 59,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{serverQuote.reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCheckoutScreen.tsx",
+      "line": 80,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "{low ? 'Top up Wallet' : `${l.instant ? 'Pay' : 'Send request and pay'} ${money(quote.total)}`}",
+      "handler": "{() => {\n              if (low) { nav.navigate('Insufficient', { needed: quote.total - (wallet.data ?? 0), listingId: l.id }); return; }\n              setDraft({ quoteId: quote.id });\n              nav.navigate('Processing', { id: l.id });\n            }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCheckoutScreen.tsx",
+      "line": 109,
+      "event": "onValueChange",
+      "element": "Switch",
+      "label": null,
+      "handler": "{v => setDraft({ breakfast: v })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCheckoutScreen.tsx",
+      "line": 114,
+      "event": "onChangeText",
+      "element": "StayzTextField",
+      "label": null,
+      "handler": "{t => setDraft({ special: t })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCheckoutScreen.tsx",
+      "line": 138,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "{method.detail ? `${method.label} ${method.detail}` : method.label}",
+      "handler": "{() => nav.navigate('PaymentMethods')}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCheckoutScreen.tsx",
+      "line": 145,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Top up Wallet\"",
+      "handler": "{host.onOpenWallet}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCheckoutScreen.tsx",
+      "line": 146,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Wallet details\"",
+      "handler": "{() => nav.navigate('PaymentMethods')}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzChip.tsx",
+      "line": 27,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{disabled ? undefined : onPress}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzConfirmationScreen.tsx",
+      "line": 28,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzConfirmationScreen.tsx",
+      "line": 36,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"View booking\"",
+      "handler": "{toDetail}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzConfirmationScreen.tsx",
+      "line": 37,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Go to my stays\"",
+      "handler": "{toStays}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCurrencyScreen.tsx",
+      "line": 27,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => {\n              setCurrency(c);\n              nav.goBack();\n            }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzDatesSheet.tsx",
+      "line": 32,
+      "event": "onClose",
+      "element": "StayzSheet",
+      "label": "{range ? 'Select dates' : 'Select a date'}",
+      "handler": "{onClose}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzDatesSheet.tsx",
+      "line": 33,
+      "event": "onChange",
+      "element": "StayzCalendar",
+      "label": null,
+      "handler": "{(s, e) => (setA(s), setB(e))}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzDatesSheet.tsx",
+      "line": 40,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Done\"",
+      "handler": "{() => {\n          setSearch({ date: a, endDate: range ? b : addDays(a, 1) });\n          onClose();\n        }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzExtendStayScreen.tsx",
+      "line": 26,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{booking.reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzExtendStayScreen.tsx",
+      "line": 29,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Top up Wallet\"",
+      "handler": "{host.onOpenWallet}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzExtendStayScreen.tsx",
+      "line": 29,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "{quote.data?`Request extension · ${money(quote.data.total)}`:'Request extension'}",
+      "handler": "{send}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzExtendStayScreen.tsx",
+      "line": 33,
+      "event": "onChange",
+      "element": "StayzStepper",
+      "label": null,
+      "handler": "{setUnits}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzExtendStayScreen.tsx",
+      "line": 34,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{wallet.reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzExtendStayScreen.tsx",
+      "line": 35,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{quote.reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzFiltersScreen.tsx",
+      "line": 47,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Reset\"",
+      "handler": "{() => {\n              setF(defaultFilters());\n              setMin('');\n              setMax('');\n            }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzFiltersScreen.tsx",
+      "line": 53,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Show stays\"",
+      "handler": "{apply}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzFiltersScreen.tsx",
+      "line": 59,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "{t}",
+      "handler": "{() => setF({ ...f, types: toggle(f.types, t as PropertyType) })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzFiltersScreen.tsx",
+      "line": 66,
+      "event": "onChangeText",
+      "element": "StayzTextField",
+      "label": "\"Minimum\"",
+      "handler": "{setMin}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzFiltersScreen.tsx",
+      "line": 69,
+      "event": "onChangeText",
+      "element": "StayzTextField",
+      "label": "\"Maximum\"",
+      "handler": "{setMax}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzFiltersScreen.tsx",
+      "line": 76,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "{a}",
+      "handler": "{() => setF({ ...f, amenities: toggle(f.amenities, a) })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzFiltersScreen.tsx",
+      "line": 87,
+      "event": "onValueChange",
+      "element": "Switch",
+      "label": null,
+      "handler": "{v => setF({ ...f, freeCancel: v })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzGuestsSheet.tsx",
+      "line": 24,
+      "event": "onChange",
+      "element": "StayzStepper",
+      "label": null,
+      "handler": "{v => setSearch({ [key]: v })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzGuestsSheet.tsx",
+      "line": 28,
+      "event": "onClose",
+      "element": "StayzSheet",
+      "label": "\"Guests\"",
+      "handler": "{onClose}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzGuestsSheet.tsx",
+      "line": 31,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Done\"",
+      "handler": "{onClose}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHelpScreen.tsx",
+      "line": 46,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Contact support\"",
+      "handler": "{() => setSupportOpen(!supportOpen)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHelpScreen.tsx",
+      "line": 49,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "\"Question\"",
+      "handler": "{()=>{key.current=null;setKind('question');}}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHelpScreen.tsx",
+      "line": 49,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "\"Booking dispute\"",
+      "handler": "{()=>{key.current=null;setKind('dispute');}}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHelpScreen.tsx",
+      "line": 51,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{bookings.reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHelpScreen.tsx",
+      "line": 52,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "\"General question\"",
+      "handler": "{() => {key.current=null;setBookingId(undefined);}}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHelpScreen.tsx",
+      "line": 53,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "{b.title+' · '+b.id.slice(-6)}",
+      "handler": "{() => {key.current=null;setBookingId(b.id);}}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHelpScreen.tsx",
+      "line": 55,
+      "event": "onChangeText",
+      "element": "StayzTextField",
+      "label": "\"How can we help?\"",
+      "handler": "{value => {key.current=null;setBody(value);}}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHelpScreen.tsx",
+      "line": 57,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Send request\"",
+      "handler": "{() => void sendSupport()}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHelpScreen.tsx",
+      "line": 59,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{support.reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHelpScreen.tsx",
+      "line": 61,
+      "event": "onChangeText",
+      "element": "StayzTextField",
+      "label": null,
+      "handler": "{setQ}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHelpScreen.tsx",
+      "line": 64,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "{c}",
+      "handler": "{() => setCat(c)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHelpScreen.tsx",
+      "line": 73,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => setOpen(on ? null : f.q)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 114,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "\"Back\"",
+      "handler": "{() => { if (nav.canGoBack()) nav.goBack(); else onExitToWantiss(); }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 122,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "\"Refresh current location\"",
+      "handler": "{() => { void locate(); }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 132,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "\"Notifications\"",
+      "handler": "{() => nav.navigate('Notifications')}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 141,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "\"Edit destination, dates, stay type and guests\"",
+      "handler": "{() => setSearchPopup(true)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 157,
+      "event": "onClose",
+      "element": "StayzSheet",
+      "label": "\"Plan your stay\"",
+      "handler": "{() => setSearchPopup(false)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 158,
+      "event": "onSubmit",
+      "element": "StayzSearchPanel",
+      "label": null,
+      "handler": "{() => {\n          setSearchPopup(false);\n          if (search.place) rememberPlace(search.place as (typeof DESTINATIONS)[number]);\n          nav.navigate('Results');\n        }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 170,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => { setFilters({ ...filters, types: [category.filterType as any] }); nav.navigate('Results'); }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 181,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => { setFilters({ ...filters, types: [category.filterType as any] }); nav.navigate('Results'); }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 198,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => openPlace(theme.place)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 211,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => setWhere(true)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 214,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => openPlace(place.place)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 225,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => { setMode('hourly'); nav.navigate('Results'); }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 227,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{hourly.reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 228,
+      "event": "onAction",
+      "element": "StayzStateView",
+      "label": "\"Flexible hourly stays\"",
+      "handler": "{() => { setMode('hourly'); nav.navigate('Results'); }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 231,
+      "event": "onPress",
+      "element": "StayzPropertyCard",
+      "label": null,
+      "handler": "{() => nav.navigate('Property', { id: l.id })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 238,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => { setMode('dayuse'); nav.navigate('Results'); }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 241,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => { setMode(offer.mode); nav.navigate('Results'); }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 253,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => setRecentPlaces([])}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 257,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => openPlace(place)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 278,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => nav.navigate('Results')}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 279,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{nearby.reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 283,
+      "event": "onPress",
+      "element": "StayzPropertyCard",
+      "label": null,
+      "handler": "{() => nav.navigate('Property', { id: l.id })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 290,
+      "event": "onClose",
+      "element": "StayzWhereSheet",
+      "label": null,
+      "handler": "{() => setWhere(false)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzInsufficientBalanceScreen.tsx",
+      "line": 22,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Top up Wallet\"",
+      "handler": "{host.onOpenWallet}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzInsufficientBalanceScreen.tsx",
+      "line": 23,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Back to checkout\"",
+      "handler": "{() => nav.goBack()}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzMap.web.tsx",
+      "line": 13,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "\"Show property location\"",
+      "handler": "{()=>{select(coordinate);onPress?.();}}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzMessagesScreen.tsx",
+      "line": 36,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzMessagesScreen.tsx",
+      "line": 41,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => nav.navigate('Chat', { id: t.id, title: t.title })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzMyStaysScreen.tsx",
+      "line": 29,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{onPress}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzMyStaysScreen.tsx",
+      "line": 67,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "{t}",
+      "handler": "{() => setTab(t)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzMyStaysScreen.tsx",
+      "line": 73,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzMyStaysScreen.tsx",
+      "line": 80,
+      "event": "onAction",
+      "element": "StayzStateView",
+      "label": "{tab === 'Upcoming' ? 'No upcoming stays' : tab === 'In stay' ? 'You are not checked in anywhere' : tab === 'Past' ? 'No past stays yet' : 'No cancelled stays'}",
+      "handler": "{() => nav.navigate('Tabs', { screen: 'Home' })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzMyStaysScreen.tsx",
+      "line": 83,
+      "event": "onPress",
+      "element": "StayzBookingCard",
+      "label": null,
+      "handler": "{() => nav.navigate('BookingDetail', { id: b.id })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzNotificationsScreen.tsx",
+      "line": 39,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Try again\"",
+      "handler": "{() => void markRead()}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzNotificationsScreen.tsx",
+      "line": 43,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzNotificationsScreen.tsx",
+      "line": 48,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => n.threadId ? nav.navigate('Chat', { id: n.threadId, title: n.title }) : n.bookingId && nav.navigate('BookingDetail', { id: n.bookingId })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzOsmMap.tsx",
+      "line": 23,
+      "event": "onLoadStart",
+      "element": "WebView",
+      "label": null,
+      "handler": "{()=>setFailed(false)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzOsmMap.tsx",
+      "line": 23,
+      "event": "onError",
+      "element": "WebView",
+      "label": null,
+      "handler": "{()=>setFailed(true)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzOsmMap.tsx",
+      "line": 23,
+      "event": "onHttpError",
+      "element": "WebView",
+      "label": null,
+      "handler": "{()=>setFailed(true)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzOsmMap.tsx",
+      "line": 25,
+      "event": "onShouldStartLoadWithRequest",
+      "element": "WebView",
+      "label": null,
+      "handler": "{request=>{try{const url=new URL(request.url);if(url.protocol==='https:'&&url.hostname==='www.openstreetmap.org')return true;if(url.protocol==='https:')void Linking.openURL(request.url).catch(()=>setLinkError(true));}catch{/* Reject unexpected navigation. */}return false;}}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzOsmMap.tsx",
+      "line": 26,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Retry map\"",
+      "handler": "{()=>{setFailed(false);web.current?.reload();}}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzOsmMap.tsx",
+      "line": 27,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "{marker.title??'Show property location'}",
+      "handler": "{()=>{setSelected(marker.id);marker.onPress?.();}}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPaymentMethodsScreen.tsx",
+      "line": 45,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{()=>{methods.reload();wallet.reload();}}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPaymentMethodsScreen.tsx",
+      "line": 54,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => {\n                setDraft({ methodId: m.id });\n                nav.goBack();\n              }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPhotoSlot.tsx",
+      "line": 50,
+      "event": "onLoad",
+      "element": "Image",
+      "label": null,
+      "handler": "{() => setLoaded(true)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPhotoSlot.tsx",
+      "line": 51,
+      "event": "onError",
+      "element": "Image",
+      "label": null,
+      "handler": "{() => setOk(false)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPhotosScreen.tsx",
+      "line": 17,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProcessingScreen.tsx",
+      "line": 80,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Check my stays\"",
+      "handler": "{() => nav.navigate('Tabs', { screen: 'Stays' })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProcessingScreen.tsx",
+      "line": 81,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Back to checkout\"",
+      "handler": "{() => nav.replace('Checkout', { id: route.params.id })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProcessingScreen.tsx",
+      "line": 82,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Back to stay\"",
+      "handler": "{() => nav.replace('Property', { id: route.params.id })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProfileScreen.tsx",
+      "line": 25,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"Currency\"",
+      "handler": "{() => nav.navigate('Currency')}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProfileScreen.tsx",
+      "line": 26,
+      "event": "onValueChange",
+      "element": "Switch",
+      "label": null,
+      "handler": "{setDark}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProfileScreen.tsx",
+      "line": 27,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"Stay notifications\"",
+      "handler": "{() => nav.navigate('Notifications')}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProfileScreen.tsx",
+      "line": 32,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"Wallet\"",
+      "handler": "{host.onOpenWallet}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProfileScreen.tsx",
+      "line": 33,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"Payment methods\"",
+      "handler": "{() => nav.navigate('PaymentMethods')}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProfileScreen.tsx",
+      "line": 38,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"Help\"",
+      "handler": "{() => nav.navigate('Help')}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProfileScreen.tsx",
+      "line": 39,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"List your property\"",
+      "handler": "{host.onListProperty}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProfileScreen.tsx",
+      "line": 40,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"Back to Wantiss\"",
+      "handler": "{host.onExitToWantiss}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyCard.tsx",
+      "line": 31,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{onPress}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyCard.tsx",
+      "line": 36,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "{on ? 'Remove from saved' : 'Save'}",
+      "handler": "{() => saved.toggle(l.id)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 92,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{listing.reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 132,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Retry availability\"",
+      "handler": "{() => { blocked.reload(); busy.reload(); roomQuote.reload(); }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 145,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "{l.instant ? 'Book now' : 'Request to book'}",
+      "handler": "{book}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 150,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "\"Open photos\"",
+      "handler": "{() => nav.navigate('Photos', { id: l.id })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 154,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "\"Back\"",
+      "handler": "{() => nav.goBack()}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 157,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "{saveOn ? 'Remove from saved' : 'Save'}",
+      "handler": "{() => saved.toggle(l.id)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 162,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => nav.navigate('Photos', { id: l.id })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 179,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => nav.navigate('Reviews', { id: l.id })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 202,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "{MODE_LABEL[m]}",
+      "handler": "{() => setMode(m)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 206,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "{range ? `${fmtDate(search.date)} → ${fmtDate(search.endDate)}` : fmtDate(search.date)}",
+      "handler": "{() => setDates(true)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 214,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "{`${h.hours}h · ${money(h.price)}`}",
+      "handler": "{() => setSearch({ hours: h.hours })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 222,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "{fmtTime(s.time)}",
+      "handler": "{() => setSearch({ time: s.time })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 236,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "{`${fmtTime(w.from)} – ${fmtTime(w.until)} · ${money(w.price)}`}",
+      "handler": "{() => setSearch({ windowIndex: i })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 246,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "{`${search.adults + search.children} guest${search.adults + search.children > 1 ? 's' : ''}`}",
+      "handler": "{() => setGuests(true)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 255,
+      "event": "onValueChange",
+      "element": "Switch",
+      "label": null,
+      "handler": "{setBreakfast}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 273,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "{`${room.name} · ${room.sleeps} guests per room · ${money(room.price)}/night`}",
+      "handler": "{()=>{setRoomId(room.id);setRoomCount(1);}}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 274,
+      "event": "onChange",
+      "element": "StayzStepper",
+      "label": null,
+      "handler": "{setRoomCount}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 295,
+      "event": "onPress",
+      "element": "MapView",
+      "label": null,
+      "handler": "{openMaps}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 299,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"Open in Maps\"",
+      "handler": "{openMaps}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 316,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => nav.navigate('Reviews', { id: l.id })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 340,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Message the property\"",
+      "handler": "{contact}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 343,
+      "event": "onClose",
+      "element": "StayzDatesSheet",
+      "label": null,
+      "handler": "{() => setDates(false)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 344,
+      "event": "onClose",
+      "element": "StayzGuestsSheet",
+      "label": null,
+      "handler": "{() => setGuests(false)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzQuickMenu.tsx",
+      "line": 19,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "\"Open Stayz quick menu\"",
+      "handler": "{()=>setOpen(true)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzQuickMenu.tsx",
+      "line": 22,
+      "event": "onClose",
+      "element": "StayzSheet",
+      "label": "\"Stayz\"",
+      "handler": "{()=>setOpen(false)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzQuickMenu.tsx",
+      "line": 23,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"Wantiss Home\"",
+      "handler": "{()=>activate(host.onExitToWantiss)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzQuickMenu.tsx",
+      "line": 24,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"Messages\"",
+      "handler": "{()=>activate(()=>nav.navigate('Tabs',{screen:'Messages'}))}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzQuickMenu.tsx",
+      "line": 25,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"Notifications\"",
+      "handler": "{()=>activate(()=>nav.navigate('Notifications'))}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzQuickMenu.tsx",
+      "line": 26,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"Wallet\"",
+      "handler": "{()=>activate(host.onOpenWallet)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzQuickMenu.tsx",
+      "line": 27,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"Saved\"",
+      "handler": "{()=>activate(()=>nav.navigate('Tabs',{screen:'Saved'}))}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzQuickMenu.tsx",
+      "line": 28,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"My stays\"",
+      "handler": "{()=>activate(()=>nav.navigate('Tabs',{screen:'Stays'}))}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzQuickMenu.tsx",
+      "line": 29,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"Help and feedback\"",
+      "handler": "{()=>activate(()=>nav.navigate('Help'))}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzQuickMenu.tsx",
+      "line": 30,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"Business Space\"",
+      "handler": "{()=>activate(host.onListProperty)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzQuickMenu.tsx",
+      "line": 31,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"Dark mode\"",
+      "handler": "{()=>activate(()=>settings.setDark(!settings.dark))}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzQuickMenu.tsx",
+      "line": 32,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Cancel\"",
+      "handler": "{()=>setOpen(false)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsMap.tsx",
+      "line": 55,
+      "event": "onPress",
+      "element": "MapView",
+      "label": null,
+      "handler": "{() => setSelected(null)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsMap.tsx",
+      "line": 60,
+      "event": "onPress",
+      "element": "Marker",
+      "label": null,
+      "handler": "{() => setSelected(l.id)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsMap.tsx",
+      "line": 71,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => onOpen(current.id)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsMap.tsx",
+      "line": 72,
+      "event": "onPress",
+      "element": "StayzPropertyCard",
+      "label": null,
+      "handler": "{() => onOpen(current.id)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsScreen.tsx",
+      "line": 56,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "{map ? 'Show list' : 'Show map'}",
+      "handler": "{() => setMap(m => !m)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsScreen.tsx",
+      "line": 65,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "\"Edit location, dates, stay type and guests\"",
+      "handler": "{() => setSearchPopup(true)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsScreen.tsx",
+      "line": 76,
+      "event": "onClose",
+      "element": "StayzSheet",
+      "label": "\"Plan your stay\"",
+      "handler": "{() => setSearchPopup(false)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsScreen.tsx",
+      "line": 77,
+      "event": "onSubmit",
+      "element": "StayzSearchPanel",
+      "label": null,
+      "handler": "{() => setSearchPopup(false)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsScreen.tsx",
+      "line": 80,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "{count ? `Filters · ${count}` : 'Filters'}",
+      "handler": "{() => nav.navigate('Filters')}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsScreen.tsx",
+      "line": 81,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "\"Free cancellation\"",
+      "handler": "{() => setFilters({ ...filters, freeCancel: !filters.freeCancel })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsScreen.tsx",
+      "line": 83,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "{s.label}",
+      "handler": "{() => setFilters({ ...filters, sort: s.key })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsScreen.tsx",
+      "line": 92,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsScreen.tsx",
+      "line": 94,
+      "event": "onAction",
+      "element": "StayzStateView",
+      "label": "\"No stays match\"",
+      "handler": "{() => (count ? setFilters(defaultFilters()) : nav.goBack())}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsScreen.tsx",
+      "line": 96,
+      "event": "onOpen",
+      "element": "StayzResultsMap",
+      "label": null,
+      "handler": "{id => nav.navigate('Property', { id })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsScreen.tsx",
+      "line": 103,
+      "event": "onPress",
+      "element": "StayzPropertyCard",
+      "label": null,
+      "handler": "{() => nav.navigate('Property', { id: l.id })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzReviewsScreen.tsx",
+      "line": 33,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{reviews.reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzRow.tsx",
+      "line": 49,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{onPress}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSavedScreen.tsx",
+      "line": 34,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{() => { void saved.reload(); reload(); }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSavedScreen.tsx",
+      "line": 36,
+      "event": "onAction",
+      "element": "StayzStateView",
+      "label": "\"Nothing saved yet\"",
+      "handler": "{() => nav.navigate('Tabs', { screen: 'Home' })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSavedScreen.tsx",
+      "line": 38,
+      "event": "onPress",
+      "element": "StayzPropertyCard",
+      "label": null,
+      "handler": "{() => nav.navigate('Property', { id: l.id })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzScreen.tsx",
+      "line": 36,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "\"Back\"",
+      "handler": "{() => { if (nav.canGoBack()) nav.goBack(); else nav.getParent()?.navigate('Tabs' as never, { screen: 'Home' } as never); }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSearchPanel.tsx",
+      "line": 39,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{onPress}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSearchPanel.tsx",
+      "line": 65,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{() => setMode(m.key)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSearchPanel.tsx",
+      "line": 86,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "{fmtTime(t)}",
+      "handler": "{() => { setSearch({ time: t }); setShowTimes(false); }}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSearchPanel.tsx",
+      "line": 95,
+      "event": "onPress",
+      "element": "StayzChip",
+      "label": "{`${h}h`}",
+      "handler": "{() => setSearch({ hours: h })}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSearchPanel.tsx",
+      "line": 106,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Search\"",
+      "handler": "{onSubmit}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSearchPanel.tsx",
+      "line": 107,
+      "event": "onClose",
+      "element": "StayzWhereSheet",
+      "label": null,
+      "handler": "{() => setWhere(false)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSearchPanel.tsx",
+      "line": 108,
+      "event": "onClose",
+      "element": "StayzDatesSheet",
+      "label": null,
+      "handler": "{() => setDates(false)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSearchPanel.tsx",
+      "line": 109,
+      "event": "onClose",
+      "element": "StayzGuestsSheet",
+      "label": null,
+      "handler": "{() => setGuests(false)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSheet.tsx",
+      "line": 23,
+      "event": "onRequestClose",
+      "element": "Modal",
+      "label": null,
+      "handler": "{onClose}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSheet.tsx",
+      "line": 25,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "\"Close\"",
+      "handler": "{onClose}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSheet.tsx",
+      "line": 33,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "\"Close\"",
+      "handler": "{onClose}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzStars.tsx",
+      "line": 16,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "{`${i} stars`}",
+      "handler": "{() => onChange(i)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzStates.tsx",
+      "line": 66,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "{action}",
+      "handler": "{onAction}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzStates.tsx",
+      "line": 72,
+      "event": "onAction",
+      "element": "StayzStateView",
+      "label": "\"Something went wrong\"",
+      "handler": "{onRetry}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzStates.tsx",
+      "line": 76,
+      "event": "onAction",
+      "element": "StayzStateView",
+      "label": "\"You are offline\"",
+      "handler": "{onRetry}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzStepper.tsx",
+      "line": 17,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "{name === 'add' ? 'Increase' : 'Decrease'}",
+      "handler": "{() => onChange(next)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzWhereSheet.tsx",
+      "line": 61,
+      "event": "onClose",
+      "element": "StayzSheet",
+      "label": "\"Where to?\"",
+      "handler": "{onClose}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzWhereSheet.tsx",
+      "line": 62,
+      "event": "onChangeText",
+      "element": "StayzTextField",
+      "label": null,
+      "handler": "{setQ}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzWhereSheet.tsx",
+      "line": 63,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "\"Current location\"",
+      "handler": "{useHere}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzWhereSheet.tsx",
+      "line": 66,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "{p.label}",
+      "handler": "{() => pick(p)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzWhereSheet.tsx",
+      "line": 69,
+      "event": "onPress",
+      "element": "StayzRow",
+      "label": "{p.label}",
+      "handler": "{() => pick(p)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzWriteReviewScreen.tsx",
+      "line": 32,
+      "event": "onRetry",
+      "element": "StayzErrorView",
+      "label": null,
+      "handler": "{reload}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzWriteReviewScreen.tsx",
+      "line": 80,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Submit review\"",
+      "handler": "{submit}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzWriteReviewScreen.tsx",
+      "line": 84,
+      "event": "onChange",
+      "element": "StayzStars",
+      "label": null,
+      "handler": "{setRating}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzWriteReviewScreen.tsx",
+      "line": 86,
+      "event": "onChangeText",
+      "element": "StayzTextField",
+      "label": "\"Your review (optional)\"",
+      "handler": "{setText}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzWriteReviewScreen.tsx",
+      "line": 89,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "{`Remove photo ${index + 1}`}",
+      "handler": "{() => setPhotos(previous => previous.filter((_, i) => i !== index))}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzWriteReviewScreen.tsx",
+      "line": 94,
+      "event": "onPress",
+      "element": "StayzButton",
+      "label": "\"Add photos\"",
+      "handler": "{pickPhotos}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/features/stayz/StayzGuestScreen.tsx",
+      "line": 17,
+      "event": "onExitToWantiss",
+      "element": "StayzApp",
+      "label": null,
+      "handler": "{onBack}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/features/stayz/StayzGuestScreen.tsx",
+      "line": 18,
+      "event": "onOpenWallet",
+      "element": "StayzApp",
+      "label": null,
+      "handler": "{onOpenWallet}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/features/stayz/StayzGuestScreen.tsx",
+      "line": 19,
+      "event": "onListProperty",
+      "element": "StayzApp",
+      "label": null,
+      "handler": "{onListProperty}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzAdminScreen.tsx",
+      "line": 55,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>go('ecosystem')}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzAdminScreen.tsx",
+      "line": 55,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{refresh}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzAdminScreen.tsx",
+      "line": 57,
+      "event": "onChange",
+      "element": "SelectMenu",
+      "label": "\"Stayz section\"",
+      "handler": "{value=>{ui.wmod=value;setModule(value)}}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzAdminScreen.tsx",
+      "line": 58,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>void load()}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzAdminScreen.tsx",
+      "line": 67,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>Alert.alert('Approve this property?','Confirm the location, photos and property details have been reviewed.',[{text:'Keep in review',style:'cancel'},{text:'Approve',onPress:()=>void decide(p.id,true)}])}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzAdminScreen.tsx",
+      "line": 67,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>void decide(p.id,false)}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzAdminScreen.tsx",
+      "line": 70,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "{'Open booking '+b.title}",
+      "handler": "{()=>setExpanded(expanded===b.id?'':b.id)}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzAdminScreen.tsx",
+      "line": 74,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>void load(data.bookings[data.bookings.length-1])}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzMaintenanceAlerts.tsx",
+      "line": 25,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>void load()}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzMaintenanceAlerts.tsx",
+      "line": 26,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>void load()}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzOperations.tsx",
+      "line": 47,
+      "event": "onChangeText",
+      "element": "TextInput",
+      "label": "{label}",
+      "handler": "{value=>setValues(previous=>({...previous,[key]:value}))}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzOperations.tsx",
+      "line": 49,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>void load()}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzOperations.tsx",
+      "line": 51,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>{setTicket(t.id);setReply(t.reply??'')}}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzOperations.tsx",
+      "line": 51,
+      "event": "onChangeText",
+      "element": "TextInput",
+      "label": "\"Support reply\"",
+      "handler": "{setReply}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzOperations.tsx",
+      "line": 51,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>void sendReply(false)}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzOperations.tsx",
+      "line": 51,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>void sendReply(true)}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzOperations.tsx",
+      "line": 51,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>void load(tickets[tickets.length-1].created_at,tickets[tickets.length-1].id)}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzOperations.tsx",
+      "line": 52,
+      "event": "onChange",
+      "element": "SelectMenu",
+      "label": "\"Period\"",
+      "handler": "{setDays}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzOperations.tsx",
+      "line": 55,
+      "event": "onChangeText",
+      "element": "TextInput",
+      "label": "\"Find property\"",
+      "handler": "{setQuery}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzOperations.tsx",
+      "line": 55,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>{setSelected('');setAppliedQuery(query.trim())}}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzOperations.tsx",
+      "line": 56,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>choose(p)}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzOperations.tsx",
+      "line": 56,
+      "event": "onSaved",
+      "element": "StayzRoomEditor",
+      "label": null,
+      "handler": "{()=>void load()}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzOperations.tsx",
+      "line": 56,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>void save()}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzOperations.tsx",
+      "line": 57,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>void load(data.properties[data.properties.length-1].id)}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzPromotions.tsx",
+      "line": 25,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>void load()}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzPromotions.tsx",
+      "line": 25,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>{setId(p.id);setActive(p.active);setFields({code:p.code,percent:String(p.percent),starts:p.starts_at.slice(0,10),ends:p.ends_at.slice(0,10),max:String(p.max_uses),listing:p.listing_id??''})}}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzPromotions.tsx",
+      "line": 26,
+      "event": "onChangeText",
+      "element": "TextInput",
+      "label": "{label}",
+      "handler": "{value=>setFields(previous=>({...previous,[key]:value}))}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzPromotions.tsx",
+      "line": 26,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>setActive(!active)}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzPromotions.tsx",
+      "line": 26,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>void save()}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzPromotions.tsx",
+      "line": 26,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>{setId(null);setFields(blank)}}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzProperties.tsx",
+      "line": 16,
+      "event": "onChangeText",
+      "element": "TextInput",
+      "label": "\"Find Stayz property\"",
+      "handler": "{setQuery}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzProperties.tsx",
+      "line": 16,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>setSearch(query.trim())}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzProperties.tsx",
+      "line": 16,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>void load()}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzProperties.tsx",
+      "line": 16,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>Alert.alert('Approve property?','Confirm the property details, location and photos have been reviewed.',[{text:'Cancel',style:'cancel'},{text:'Approve',onPress:()=>void decide(p.id,true)}])}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzProperties.tsx",
+      "line": 16,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>void decide(p.id,false)}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzProperties.tsx",
+      "line": 16,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>void load(items[items.length-1].id)}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzRoomEditor.tsx",
+      "line": 10,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{onPress}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzRoomEditor.tsx",
+      "line": 77,
+      "event": "onPress",
+      "element": "RoomButton",
+      "label": "{open ? 'Close room types' : 'Room types'}",
+      "handler": "{() => setOpen(!open)}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzRoomEditor.tsx",
+      "line": 81,
+      "event": "onPress",
+      "element": "RoomButton",
+      "label": "\"Reload room types\"",
+      "handler": "{() => void load()}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzRoomEditor.tsx",
+      "line": 85,
+      "event": "onPress",
+      "element": "RoomButton",
+      "label": "{'Edit ' + room.name}",
+      "handler": "{() => choose(room)}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzRoomEditor.tsx",
+      "line": 87,
+      "event": "onPress",
+      "element": "RoomButton",
+      "label": "\"Add room type\"",
+      "handler": "{() => choose(blank())}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzRoomEditor.tsx",
+      "line": 91,
+      "event": "onChangeText",
+      "element": "TextInput",
+      "label": "{label}",
+      "handler": "{value => setForm(previous => ({...previous, [key]: value}))}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzRoomEditor.tsx",
+      "line": 93,
+      "event": "onPress",
+      "element": "RoomButton",
+      "label": "{enabled ? 'Active — disable room type' : 'Disabled — enable room type'}",
+      "handler": "{() => setEnabled(!enabled)}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzRoomEditor.tsx",
+      "line": 95,
+      "event": "onPress",
+      "element": "RoomButton",
+      "label": "{busy ? 'Saving…' : 'Save room type'}",
+      "handler": "{() => void save()}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/content/StayzEditor.tsx",
+      "line": 44,
+      "event": "onChange",
+      "element": "SelectMenu",
+      "label": "\"Stayz page\"",
+      "handler": "{setPage}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/content/StayzEditor.tsx",
+      "line": 44,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>{if(dirty)Alert.alert('Discard unsaved edits?','Reload the saved copy.',[{text:'Keep editing',style:'cancel'},{text:'Reload',onPress:()=>void load()}]);else void load()}}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/content/StayzEditor.tsx",
+      "line": 44,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>setHistory(!history)}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/content/StayzEditor.tsx",
+      "line": 45,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>chooseVersion(version)}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/content/StayzEditor.tsx",
+      "line": 46,
+      "event": "onChangeText",
+      "element": "TextInput",
+      "label": "\"Search Stayz labels\"",
+      "handler": "{setQuery}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/content/StayzEditor.tsx",
+      "line": 50,
+      "event": "onChangeText",
+      "element": "TextInput",
+      "label": "{'Edit '+label.defaultText}",
+      "handler": "{value=>setLabels(previous=>({...previous,[label.key]:value}))}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/content/StayzEditor.tsx",
+      "line": 50,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>setLabels(previous=>{const next={...previous};delete next[label.key];return next})}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/content/StayzEditor.tsx",
+      "line": 51,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>void save()}"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/content/StayzEditor.tsx",
+      "line": 51,
+      "event": "onPress",
+      "element": "OutlineBtn",
+      "label": null,
+      "handler": "{()=>Alert.alert('Publish Stayz copy?','Publish the saved version to the customer app.',[{text:'Cancel',style:'cancel'},{text:'Publish',onPress:()=>void publish()}])}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 63,
+      "event": "onBack",
+      "element": "Pg",
+      "label": "\"Stayz\"",
+      "handler": "{app.back}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 63,
+      "event": "onRefresh",
+      "element": "RefreshControl",
+      "label": null,
+      "handler": "{()=>void refresh()}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 65,
+      "event": "onPress",
+      "element": "Btn",
+      "label": "\"Add a stay\"",
+      "handler": "{()=>app.wizard('stayz')}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 66,
+      "event": "onPress",
+      "element": "Btn",
+      "label": "\"Edit property\"",
+      "handler": "{()=>app.wizard('stayz',p.id)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 66,
+      "event": "onSaved",
+      "element": "StayzRoomEditor",
+      "label": null,
+      "handler": "{()=>void properties.reload()}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 68,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{()=>void openNotice(n)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 71,
+      "event": "onPress",
+      "element": "Btn",
+      "label": "\"Load more notifications\"",
+      "handler": "{()=>void notices.loadMore()}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 73,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{()=>app.go('stayzChat',{id:thread.id,title:thread.title})}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 75,
+      "event": "onLayout",
+      "element": "View",
+      "label": null,
+      "handler": "{event=>{const y=event.nativeEvent.layout.y;bookingPositions.current.set(b.id,y);if(pendingScroll.current===b.id){pendingScroll.current=null;scroll.current?.scrollTo({y:Math.max(0,y-12),animated:true});}}}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 80,
+      "event": "onPress",
+      "element": "Btn",
+      "label": "\"Available\"",
+      "handler": "{()=>void act(b.id,'request_available')}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 80,
+      "event": "onPress",
+      "element": "Btn",
+      "label": "\"Unavailable\"",
+      "handler": "{()=>void act(b.id,'request_unavailable')}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 83,
+      "event": "onPress",
+      "element": "Btn",
+      "label": "\"Approve request\"",
+      "handler": "{()=>Alert.alert('Approve request?','Apply the guest’s accepted quote and update this reservation.',[{text:'Cancel',style:'cancel'},{text:'Approve',onPress:()=>void decideRequest(b.id,kind,true)}])}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 83,
+      "event": "onPress",
+      "element": "Btn",
+      "label": "\"Decline request\"",
+      "handler": "{()=>void decideRequest(b.id,kind,false)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 85,
+      "event": "onPress",
+      "element": "Btn",
+      "label": "\"Accept\"",
+      "handler": "{()=>void act(b.id,'accept')}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 85,
+      "event": "onPress",
+      "element": "Btn",
+      "label": "\"Decline and refund\"",
+      "handler": "{()=>Alert.alert('Decline booking?','The guest will receive a wallet refund.',[{text:'Keep booking',style:'cancel'},{text:'Decline',style:'destructive',onPress:()=>void act(b.id,'decline')}])}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 86,
+      "event": "onPress",
+      "element": "Btn",
+      "label": "\"Check in\"",
+      "handler": "{()=>void act(b.id,'check_in')}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 87,
+      "event": "onPress",
+      "element": "Btn",
+      "label": "\"Complete stay\"",
+      "handler": "{()=>void act(b.id,'complete')}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 90,
+      "event": "onPress",
+      "element": "Btn",
+      "label": "\"Load more bookings\"",
+      "handler": "{()=>void bookings.loadMore()}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 99,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": "{`Open Stayz${unread?`, ${unread} unread notifications`:''}`}",
+      "handler": "{()=>app.go('stayz')}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayzChat.tsx",
+      "line": 8,
+      "event": "onBack",
+      "element": "Pg",
+      "label": "\"Property messages\"",
+      "handler": "{app.back}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayzChat.tsx",
+      "line": 21,
+      "event": "onBack",
+      "element": "Pg",
+      "label": "{title||'Property messages'}",
+      "handler": "{app.back}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayzChat.tsx",
+      "line": 21,
+      "event": "onRefresh",
+      "element": "Pg",
+      "label": "{title||'Property messages'}",
+      "handler": "{()=>void reload()}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayzChat.tsx",
+      "line": 25,
+      "event": "onChangeText",
+      "element": "TextInput",
+      "label": "\"Message the guest\"",
+      "handler": "{value=>{nonce.current=null;setText(value)}}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayzChat.tsx",
+      "line": 26,
+      "event": "onPress",
+      "element": "Btn",
+      "label": "\"Send\"",
+      "handler": "{()=>void send()}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/shared/StayzRoomEditor.tsx",
+      "line": 10,
+      "event": "onPress",
+      "element": "Pressable",
+      "label": null,
+      "handler": "{onPress}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/shared/StayzRoomEditor.tsx",
+      "line": 77,
+      "event": "onPress",
+      "element": "RoomButton",
+      "label": "{open ? 'Close room types' : 'Room types'}",
+      "handler": "{() => setOpen(!open)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/shared/StayzRoomEditor.tsx",
+      "line": 81,
+      "event": "onPress",
+      "element": "RoomButton",
+      "label": "\"Reload room types\"",
+      "handler": "{() => void load()}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/shared/StayzRoomEditor.tsx",
+      "line": 85,
+      "event": "onPress",
+      "element": "RoomButton",
+      "label": "{'Edit ' + room.name}",
+      "handler": "{() => choose(room)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/shared/StayzRoomEditor.tsx",
+      "line": 87,
+      "event": "onPress",
+      "element": "RoomButton",
+      "label": "\"Add room type\"",
+      "handler": "{() => choose(blank())}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/shared/StayzRoomEditor.tsx",
+      "line": 91,
+      "event": "onChangeText",
+      "element": "TextInput",
+      "label": "{label}",
+      "handler": "{value => setForm(previous => ({...previous, [key]: value}))}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/shared/StayzRoomEditor.tsx",
+      "line": 93,
+      "event": "onPress",
+      "element": "RoomButton",
+      "label": "{enabled ? 'Active — disable room type' : 'Disabled — enable room type'}",
+      "handler": "{() => setEnabled(!enabled)}"
+    },
+    {
+      "file": "tiss_tiss_beta/src/shared/StayzRoomEditor.tsx",
+      "line": 95,
+      "event": "onPress",
+      "element": "RoomButton",
+      "label": "{busy ? 'Saving…' : 'Save room type'}",
+      "handler": "{() => void save()}"
+    }
+  ],
+  "calls": [
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzBookingDetailScreen.tsx",
+      "line": 55,
+      "kind": "navigate",
+      "target": "'Chat'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzBookingDetailScreen.tsx",
+      "line": 144,
+      "kind": "navigate",
+      "target": "'ExtendStay'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzBookingDetailScreen.tsx",
+      "line": 145,
+      "kind": "navigate",
+      "target": "'WriteReview'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzBookingDetailScreen.tsx",
+      "line": 148,
+      "kind": "navigate",
+      "target": "'ChangeRequest'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzBookingDetailScreen.tsx",
+      "line": 149,
+      "kind": "navigate",
+      "target": "'CancelBooking'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCheckoutScreen.tsx",
+      "line": 81,
+      "kind": "navigate",
+      "target": "'Insufficient'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCheckoutScreen.tsx",
+      "line": 83,
+      "kind": "navigate",
+      "target": "'Processing'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCheckoutScreen.tsx",
+      "line": 138,
+      "kind": "navigate",
+      "target": "'PaymentMethods'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzCheckoutScreen.tsx",
+      "line": 146,
+      "kind": "navigate",
+      "target": "'PaymentMethods'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 103,
+      "kind": "navigate",
+      "target": "'Results'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 132,
+      "kind": "navigate",
+      "target": "'Notifications'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 161,
+      "kind": "navigate",
+      "target": "'Results'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 170,
+      "kind": "navigate",
+      "target": "'Results'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 181,
+      "kind": "navigate",
+      "target": "'Results'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 225,
+      "kind": "navigate",
+      "target": "'Results'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 228,
+      "kind": "navigate",
+      "target": "'Results'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 231,
+      "kind": "navigate",
+      "target": "'Property'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 238,
+      "kind": "navigate",
+      "target": "'Results'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 241,
+      "kind": "navigate",
+      "target": "'Results'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 278,
+      "kind": "navigate",
+      "target": "'Results'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzHomeScreen.tsx",
+      "line": 283,
+      "kind": "navigate",
+      "target": "'Property'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzMessagesScreen.tsx",
+      "line": 41,
+      "kind": "navigate",
+      "target": "'Chat'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzMyStaysScreen.tsx",
+      "line": 80,
+      "kind": "navigate",
+      "target": "'Tabs'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzMyStaysScreen.tsx",
+      "line": 83,
+      "kind": "navigate",
+      "target": "'BookingDetail'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzNotificationsScreen.tsx",
+      "line": 48,
+      "kind": "navigate",
+      "target": "'Chat'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzNotificationsScreen.tsx",
+      "line": 48,
+      "kind": "navigate",
+      "target": "'BookingDetail'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProcessingScreen.tsx",
+      "line": 54,
+      "kind": "replace",
+      "target": "'Confirmation'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProcessingScreen.tsx",
+      "line": 58,
+      "kind": "replace",
+      "target": "'Insufficient'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProcessingScreen.tsx",
+      "line": 80,
+      "kind": "navigate",
+      "target": "'Tabs'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProcessingScreen.tsx",
+      "line": 81,
+      "kind": "replace",
+      "target": "'Checkout'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProcessingScreen.tsx",
+      "line": 82,
+      "kind": "replace",
+      "target": "'Property'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProfileScreen.tsx",
+      "line": 25,
+      "kind": "navigate",
+      "target": "'Currency'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProfileScreen.tsx",
+      "line": 27,
+      "kind": "navigate",
+      "target": "'Notifications'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProfileScreen.tsx",
+      "line": 33,
+      "kind": "navigate",
+      "target": "'PaymentMethods'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzProfileScreen.tsx",
+      "line": 38,
+      "kind": "navigate",
+      "target": "'Help'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 111,
+      "kind": "navigate",
+      "target": "'Checkout'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 117,
+      "kind": "navigate",
+      "target": "'Chat'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 150,
+      "kind": "navigate",
+      "target": "'Photos'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 162,
+      "kind": "navigate",
+      "target": "'Photos'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 179,
+      "kind": "navigate",
+      "target": "'Reviews'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzPropertyScreen.tsx",
+      "line": 316,
+      "kind": "navigate",
+      "target": "'Reviews'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzQuickMenu.tsx",
+      "line": 24,
+      "kind": "navigate",
+      "target": "'Tabs'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzQuickMenu.tsx",
+      "line": 25,
+      "kind": "navigate",
+      "target": "'Notifications'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzQuickMenu.tsx",
+      "line": 27,
+      "kind": "navigate",
+      "target": "'Tabs'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzQuickMenu.tsx",
+      "line": 28,
+      "kind": "navigate",
+      "target": "'Tabs'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzQuickMenu.tsx",
+      "line": 29,
+      "kind": "navigate",
+      "target": "'Help'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsScreen.tsx",
+      "line": 80,
+      "kind": "navigate",
+      "target": "'Filters'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsScreen.tsx",
+      "line": 96,
+      "kind": "navigate",
+      "target": "'Property'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzResultsScreen.tsx",
+      "line": 103,
+      "kind": "navigate",
+      "target": "'Property'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSavedScreen.tsx",
+      "line": 36,
+      "kind": "navigate",
+      "target": "'Tabs'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSavedScreen.tsx",
+      "line": 38,
+      "kind": "navigate",
+      "target": "'Property'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzScreen.tsx",
+      "line": 36,
+      "kind": "navigate",
+      "target": "'Tabs' as never"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSupabaseApi.ts",
+      "line": 32,
+      "kind": "replace",
+      "target": "' '"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/Stayz/stayzSupabaseApi.ts",
+      "line": 70,
+      "kind": "rpc",
+      "target": "name"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzAdminScreen.tsx",
+      "line": 33,
+      "kind": "rpc",
+      "target": "'stayz_admin_dashboard'"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzAdminScreen.tsx",
+      "line": 34,
+      "kind": "rpc",
+      "target": "'stayz_admin_booking_page'"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzAdminScreen.tsx",
+      "line": 52,
+      "kind": "rpc",
+      "target": "'stayz_admin_property_decision'"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzMaintenanceAlerts.tsx",
+      "line": 17,
+      "kind": "rpc",
+      "target": "'stayz_admin_maintenance_alerts'"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzOperations.tsx",
+      "line": 17,
+      "kind": "rpc",
+      "target": "name"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzPromotions.tsx",
+      "line": 15,
+      "kind": "rpc",
+      "target": "'stayz_admin_promotions'"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzPromotions.tsx",
+      "line": 23,
+      "kind": "rpc",
+      "target": "'stayz_admin_save_promotion'"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzProperties.tsx",
+      "line": 13,
+      "kind": "rpc",
+      "target": "'stayz_admin_property_page'"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/stayz/StayzProperties.tsx",
+      "line": 15,
+      "kind": "rpc",
+      "target": "'stayz_admin_property_decision'"
+    },
+    {
+      "file": "tiss-admin/src/features/admin/screens/content/StayzEditor.tsx",
+      "line": 34,
+      "kind": "rpc",
+      "target": "'wantiss_cms_published_content'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 15,
+      "kind": "rpc",
+      "target": "name"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayz.tsx",
+      "line": 78,
+      "kind": "replace",
+      "target": "'_'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayzChat.tsx",
+      "line": 15,
+      "kind": "rpc",
+      "target": "'stayz_messages'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayzChat.tsx",
+      "line": 19,
+      "kind": "rpc",
+      "target": "'stayz_send_message'"
+    },
+    {
+      "file": "tiss_tiss_beta/src/screens/businessSpace/BusinessSpaceStayzPagination.ts",
+      "line": 10,
+      "kind": "rpc",
+      "target": "rpcName"
+    }
+  ]
+}
