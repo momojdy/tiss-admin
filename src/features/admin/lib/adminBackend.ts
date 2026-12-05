@@ -145,10 +145,10 @@ export async function setBusinessVerification(businessId: string, status: Busine
 }
 export async function saveCmsVersion(input: {
   key: string; locale: string; payload: Record<string, unknown>; status?: CmsStatus;
-}) {
-  const { data, error } = await safeAdminResponse(() => supabase.rpc('wantiss_admin_save_cms_draft', {
+}, signal?:AbortSignal) {
+  const { data, error } = await safeAdminResponse(() => { const query=supabase.rpc('wantiss_admin_save_cms_draft', {
     p_content_key: input.key, p_locale: input.locale, p_payload: input.payload,
-  }), 'The content save could not be confirmed. Reload its status before retrying.', 'You do not have permission to save this content state.');
+  }); return signal?query.abortSignal(signal):query; }, 'The content save could not be confirmed. Reload its status before retrying.', 'You do not have permission to save this content state.');
   return String(data);
 }
 /** React Native does not guarantee a global Web Crypto API; this is a unique asset identifier, not a security token. */
@@ -199,12 +199,12 @@ export async function uploadCmsAsset(input: {
   return data;
 }
 
-export async function listCmsAssets() {
-  return listAllCmsAssets(supabase);
+export async function listCmsAssets(signal?:AbortSignal) {
+  return listAllCmsAssets(supabase,signal);
 }
 
-export async function publishCmsVersion(id: string) {
-  const { error } = await safeAdminResponse(() => supabase.rpc('wantiss_admin_publish_cms_version', { p_content_id: id }), 'Publication could not be confirmed. Reload its status before retrying.', 'Publishing requires content.publish manage permission.');
+export async function publishCmsVersion(id: string, signal?:AbortSignal) {
+  const { error } = await safeAdminResponse(() => { const query=supabase.rpc('wantiss_admin_publish_cms_version', { p_content_id: id }); return signal?query.abortSignal(signal):query; }, 'Publication could not be confirmed. Reload its status before retrying.', 'Publishing requires content.publish manage permission.');
 }
 export async function archiveCmsVersion(id: string) {
   const { error } = await safeAdminResponse(() => supabase.rpc('wantiss_admin_archive_cms_version', { p_content_id: id }), 'Content archiving could not be confirmed. Reload its status before retrying.', 'Archiving requires content.archive manage permission.');

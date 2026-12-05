@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase';
 import { listCmsAssets, publishCmsAsset, publishCmsVersion, saveCmsVersion, uploadCmsAsset } from '../../lib/adminBackend';
 import { fetchPublishedWantissContent } from '../../lib/wantissCms';
 import { DEFAULT_HOME_COPY, DEFAULT_CHANNEL_ORDER, parseHomeChannelOrder, HOME_CATEGORIES, HOME_CONTENT_KEY, HOME_MARKET_GROUPS, homeMarketEligibility, parseHomeMarketIds, buildHomeContent, homeCategorySlug, mergeHomeCopy, type HomeCopy } from '../../lib/wantissHomeContent';
+import { homeEditorRequest } from '../../lib/homeEditorRequest';
 import { HOME_CHANNELS } from '../../lib/homeChannelSelection';
 import { useTheme } from '../../theme/ThemeContext';
 import { Card, Section } from '../../ui/Card';
@@ -19,12 +20,12 @@ import { readMarketCountries, startMarketRead } from './MarketCatalogue';
 import { ShoppingMarketManager } from './ShoppingMarketManager';
 import { PhoneFrame } from './PhoneFrame';
 
-type CmsRow = { id: string; version: number; status: 'draft' | 'published' | 'archived'; payload: Record<string, unknown> };
+type CmsRow = { id: string; content_key:string; locale:string; version: number; status: 'draft' | 'published' | 'archived'; payload: Record<string, unknown> };
 type AssetRow = { id: string; asset_key: string; status: 'draft' | 'published' | 'archived'; storage_path: string; content_type: string };
 type Field = { key: string; label: string; multiline?: boolean };
 type TargetConfig = { title: string; fields: Field[]; images: { key: string; label: string }[]; toggle?: string };
 
-const COLUMNS = 'id,version,status,payload';
+const COLUMNS = 'id,content_key,locale,version,status,payload';
 const ASSET_BUCKET = 'wantiss-cms-assets';
 const f = (key: string, label: string, multiline = false): Field => ({ key, label, multiline });
 
@@ -86,6 +87,9 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   const [baseline, setBaseline] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
+  const [ready,setReady]=useState(false);
+  const gate=useRef<{live:boolean;ready:boolean;load?:AbortController;mutation?:AbortController}>({live:true,ready:false});
+  useEffect(()=>{gate.current.live=true;return()=>{gate.current.live=false;gate.current.load?.abort();gate.current.mutation?.abort();gate.current.load=undefined;gate.current.mutation=undefined;};},[]);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [mode, setMode] = useState<'Manual editor' | 'Phone preview'>('Manual editor');
@@ -117,46 +121,52 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   const pendingFields = Object.keys(pending).filter((field) => pending[field]);
 
   const load = useCallback(async () => {
+    if(gate.current.load)return;
+    const controller=new AbortController();gate.current.load=controller;gate.current.ready=false;setReady(false);
     setLoading(true); setError('');
     try {
-      const [{ data, error: queryError }, assetRows] = await Promise.all([
-        supabase.from('wantiss_cms_content').select(COLUMNS).eq('content_key', HOME_CONTENT_KEY).eq('locale', 'en')
-          .in('status', ['draft', 'published']).order('version', { ascending: false }).limit(20),
-        listCmsAssets(),
-      ]);
-      if (queryError) throw new Error(queryError.code === '42501' ? 'You do not have permission to read Home page content.' : 'Home page content could not be loaded.');
-      const usable = ((Array.isArray(assetRows) ? assetRows : []) as AssetRow[]).filter((asset) => asset.status !== 'archived' && /^image\//.test(asset.content_type));
-      const latest = ((data || []) as CmsRow[])[0] || null;
-      const next = mergeHomeCopy(latest?.payload);
-      setRow(latest); setDraft(next); setBaseline(JSON.stringify(next)); setSelected(null);
+      const loaded=await homeEditorRequest(controller.signal,async signal=>{
+        const [{ data, error: queryError }, assetRows] = await Promise.all([
+          supabase.from('wantiss_cms_content').select(COLUMNS).eq('content_key', HOME_CONTENT_KEY).eq('locale', 'en')
+            .in('status', ['draft', 'published']).order('version', { ascending: false }).limit(20).abortSignal(signal),
+          listCmsAssets(signal),
+        ]);
+        if (queryError) throw new Error(queryError.code === '42501' ? 'You do not have permission to read Home page content.' : 'Home page content could not be loaded.');
+        const usable = ((Array.isArray(assetRows) ? assetRows : []) as AssetRow[]).filter((asset) => asset.status !== 'archived' && /^image\//.test(asset.content_type));
+        const latest = ((data || []) as CmsRow[])[0] || null;
+        const next = mergeHomeCopy(latest?.payload);
 
-      const found = new Map<string, AssetRow>();
-      Object.keys(next).filter((field) => field.endsWith('_asset_key') && next[field]).forEach((field) => {
-        const match = usable.filter((asset) => asset.asset_key === next[field]).sort((a, b) => Number(b.status === 'published') - Number(a.status === 'published'))[0];
-        if (match) found.set(field, match);
+        const found = new Map<string, AssetRow>();
+        Object.keys(next).filter((field) => field.endsWith('_asset_key') && next[field]).forEach((field) => {
+          const match = usable.filter((asset) => asset.asset_key === next[field]).sort((a, b) => Number(b.status === 'published') - Number(a.status === 'published'))[0];
+          if (match) found.set(field, match);
+        });
+        const nextPending: Record<string, string> = {};
+        found.forEach((asset, field) => { if (asset.status === 'draft') nextPending[field] = asset.id; });
+        const paths = Array.from(found.values()).map((asset) => asset.storage_path);
+        const nextPreviews: Record<string, string> = {};
+        if(signal.aborted)throw new Error('Home page content could not be loaded.');
+        if (paths.length) {
+          const { data: signed } = await supabase.storage.from(ASSET_BUCKET).createSignedUrls(paths, 3600);
+          const byPath = new Map<string, string>();
+          (signed || []).forEach((item: any) => { if (item?.path && item?.signedUrl) byPath.set(item.path, item.signedUrl); });
+          found.forEach((asset, field) => { const url = byPath.get(asset.storage_path); if (url) nextPreviews[field] = url; });
+        }
+        return {latest,next,nextPending,nextPreviews};
       });
-      const nextPending: Record<string, string> = {};
-      found.forEach((asset, field) => { if (asset.status === 'draft') nextPending[field] = asset.id; });
-      setPending(nextPending);
-      const paths = Array.from(found.values()).map((asset) => asset.storage_path);
-      const nextPreviews: Record<string, string> = {};
-      if (paths.length) {
-        const { data: signed } = await supabase.storage.from(ASSET_BUCKET).createSignedUrls(paths, 3600);
-        const byPath = new Map<string, string>();
-        (signed || []).forEach((item: any) => { if (item?.path && item?.signedUrl) byPath.set(item.path, item.signedUrl); });
-        found.forEach((asset, field) => { const url = byPath.get(asset.storage_path); if (url) nextPreviews[field] = url; });
-      }
-      setPreviews(nextPreviews);
+      if(!gate.current.live||gate.current.load!==controller||controller.signal.aborted)return;
+      setRow(loaded.latest);setDraft(loaded.next);setBaseline(JSON.stringify(loaded.next));setSelected(null);setPending(loaded.nextPending);setPreviews(loaded.nextPreviews);
+      gate.current.ready=true;setReady(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Home page content could not be loaded.');
-    } finally { setLoading(false); }
+      if(gate.current.live&&gate.current.load===controller)setError(e instanceof Error ? e.message : 'Home page content could not be loaded.');
+    } finally { if(gate.current.load===controller){gate.current.load=undefined;if(gate.current.live)setLoading(false);} }
   }, []);
 
   useEffect(() => { void load(); }, [load]);
 
-  const update = (key: string, value: string) => { if (!canEdit || busy) return; setDraft((current) => ({ ...current, [key]: value })); setNotice(''); };
+  const update = (key: string, value: string) => { if (!canEdit || busy || !gate.current.ready || gate.current.load || gate.current.mutation) return; setDraft((current) => ({ ...current, [key]: value })); setNotice(''); };
   const changeChannel=(id:string,action:'toggle'|'up'|'down')=>{
-    if(!canEdit||busy||loading||!channelOrder||!HOME_CHANNELS.some(item=>item.id===id))return;
+    if(!canEdit||busy||loading||!gate.current.ready||gate.current.load||gate.current.mutation||!channelOrder||!HOME_CHANNELS.some(item=>item.id===id))return;
     const ids=[...channelOrder],index=ids.indexOf(id);
     if(action==='toggle'){if(index<0)ids.push(id);else if(ids.length>1)ids.splice(index,1);else return;}
     else{const next=index+(action==='up'?-1:1);if(index<0||next<0||next>=ids.length)return;[ids[index],ids[next]]=[ids[next],ids[index]];}
@@ -221,29 +231,36 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   };
 
   const save = async () => {
-    if (!canEdit || busy || catalogue.status !== 'ready' || !scopesValid || !channelsValid) return;
+    if (!canEdit || busy || !gate.current.ready || gate.current.load || gate.current.mutation || catalogue.status !== 'ready' || !scopesValid || !channelsValid) return;
+    const controller=new AbortController();gate.current.mutation=controller;
     setBusy('save'); setError(''); setNotice('');
     try {
-      const id = await saveCmsVersion({ key: HOME_CONTENT_KEY, locale: 'en', payload: draft, status: 'draft' });
-      const { data, error: queryError } = await supabase.from('wantiss_cms_content').select(COLUMNS).eq('id', id).maybeSingle();
-      if (queryError || !data) throw new Error('The save request completed, but the new draft could not be confirmed. Reload before trying again.');
-      const saved = data as CmsRow;
+      const saved=await homeEditorRequest(controller.signal,async signal=>{
+        const id=await saveCmsVersion({key:HOME_CONTENT_KEY,locale:'en',payload:draft,status:'draft'},signal);
+        if(signal.aborted)throw new Error('Save could not be confirmed. Reload.');
+        const {data,error:queryError}=await supabase.from('wantiss_cms_content').select(COLUMNS).eq('id',id).abortSignal(signal).maybeSingle();
+        if(queryError||!data||data.id!==id||data.content_key!==HOME_CONTENT_KEY||data.locale!=='en'||data.status!=='draft'||!Number.isSafeInteger(data.version)||data.version<1||!data.payload||Object.keys(draft).some(key=>data.payload[key]!==draft[key]))throw new Error('The save request completed, but the new draft could not be confirmed. Reload before trying again.');
+        return data as CmsRow;
+      });
+      if(!gate.current.live||gate.current.mutation!==controller)return;
       const merged = mergeHomeCopy(saved.payload);
       setRow(saved); setDraft(merged); setBaseline(JSON.stringify(merged));
       setNotice('Home page saved as draft version ' + saved.version + '. The live app is unchanged.');
-    } catch (e) { setError(e instanceof Error ? e.message : 'Home page draft could not be saved.'); }
-    finally { setBusy(''); }
+    } catch (e) { if(gate.current.live&&gate.current.mutation===controller){gate.current.ready=false;setReady(false);setError(e instanceof Error ? e.message : 'Home page draft could not be saved.');} }
+    finally { if(gate.current.mutation===controller){gate.current.mutation=undefined;if(gate.current.live)setBusy('');} }
   };
 
   const publish = async () => {
-    if (!row || row.status !== 'draft' || !canPublish || busy || dirty || pendingFields.length || catalogue.status !== 'ready' || !scopesValid || !channelsValid || !targetedCopyReady) return;
+    if (!row || row.status !== 'draft' || !canPublish || busy || !gate.current.ready || gate.current.load || gate.current.mutation || dirty || pendingFields.length || catalogue.status !== 'ready' || !scopesValid || !channelsValid || !targetedCopyReady) return;
+    const controller=new AbortController();gate.current.mutation=controller;
     setBusy('publish'); setError(''); setNotice('');
     try {
-      await publishCmsVersion(row.id);
+      await homeEditorRequest(controller.signal,signal=>publishCmsVersion(row.id,signal));
+      if(!gate.current.live||gate.current.mutation!==controller)return;
       // Read back what the customer app will receive and compare it with this draft.
       let message = 'Home page published as version ' + row.version + '.';
       try {
-        const remote = await fetchPublishedWantissContent('en');
+        const remote = await homeEditorRequest(controller.signal,signal=>fetchPublishedWantissContent('en',signal));
         const { content, found } = buildHomeContent(remote.content as any, remote.assets);
         const expected = mergeHomeCopy(row.payload);
         const publishedHome=remote.content.find(item=>item.content_key===HOME_CONTENT_KEY&&item.version===row.version);
@@ -253,17 +270,18 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         else if (!found) message += ' The public endpoint has not returned it yet. Press Reload in a minute to check.';
         else message += ' Warning: the public endpoint does not match this draft' + (missingImages.length ? ' (images not served: ' + missingImages.join(', ') + ')' : '') + '. Press Reload in a minute and check again.';
       } catch { message += ' Could not read it back from the public endpoint; press Reload to check.'; }
+      if(!gate.current.live||gate.current.mutation!==controller)return;
       await load();
-      setNotice(message);
-    } catch (e) { reloadCatalogue(value => value + 1); setError(e instanceof Error ? e.message : 'Home page could not be published.'); }
-    finally { setBusy(''); }
+      if(gate.current.live&&gate.current.mutation===controller)setNotice(message);
+    } catch (e) { if(gate.current.live&&gate.current.mutation===controller){gate.current.ready=false;setReady(false);reloadCatalogue(value => value + 1);setError(e instanceof Error ? e.message : 'Home page could not be published.');} }
+    finally { if(gate.current.mutation===controller){gate.current.mutation=undefined;if(gate.current.live)setBusy('');} }
   };
 
   const fieldStyle = { borderWidth: 1, borderColor: c.bd, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 9, marginTop: 5, marginBottom: 9, color: c.ink, backgroundColor: c.card, fontSize: 12 } as const;
   const input = (field: Field) => (
     <View key={field.key} style={{ marginTop: 5 }}>
       <Txt size={10.5} mut>{field.label}</Txt>
-      <TextInput value={String(draft[field.key] ?? '')} onChangeText={(value) => update(field.key, value)} editable={canEdit && !busy} multiline={field.multiline} style={[fieldStyle, field.multiline ? { minHeight: 64, textAlignVertical: 'top' } : null]} />
+      <TextInput value={String(draft[field.key] ?? '')} onChangeText={(value) => update(field.key, value)} editable={canEdit && ready && !loading && !busy} multiline={field.multiline} style={[fieldStyle, field.multiline ? { minHeight: 64, textAlignVertical: 'top' } : null]} />
     </View>
   );
 
@@ -274,10 +292,10 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         {preview ? <Image source={{ uri: preview }} resizeMode="contain" style={{ width: 100, height: 64, borderRadius: 8, backgroundColor: '#FFFFFF' }} /> : <View style={{ width: 100, height: 64, borderRadius: 8, backgroundColor: c.inset, alignItems: 'center', justifyContent: 'center' }}><Txt size={10} mut>Built-in image</Txt></View>}
         <View style={{ flex: 1, minWidth: 160, gap: 6 }}>
           <Txt size={11}>{title}</Txt>
-          <OutlineBtn onPress={() => { void uploadImage(key, 'photos'); }} disabled={!canEdit || !!busy}>{busy === key ? 'Uploading…' : 'Choose from Photos / Live Photos'}</OutlineBtn>
-          <OutlineBtn onPress={() => { void uploadImage(key, 'files'); }} disabled={!canEdit || !!busy}>Choose from Files</OutlineBtn>
-          {pending[key] ? <OutlineBtn onPress={() => { void publishImage(key); }} disabled={!canPublish || !!busy}>{busy === 'publish-' + key ? 'Publishing…' : 'Publish image'}</OutlineBtn> : null}
-          {draft[key] ? <OutlineBtn onPress={() => applyDefaultImage(key)} disabled={!canEdit || !!busy}>Use built-in image</OutlineBtn> : null}
+          <OutlineBtn onPress={() => { void uploadImage(key, 'photos'); }} disabled={!canEdit || !ready || loading || !!busy}>{busy === key ? 'Uploading…' : 'Choose from Photos / Live Photos'}</OutlineBtn>
+          <OutlineBtn onPress={() => { void uploadImage(key, 'files'); }} disabled={!canEdit || !ready || loading || !!busy}>Choose from Files</OutlineBtn>
+          {pending[key] ? <OutlineBtn onPress={() => { void publishImage(key); }} disabled={!canPublish || !ready || loading || !!busy}>{busy === 'publish-' + key ? 'Publishing…' : 'Publish image'}</OutlineBtn> : null}
+          {draft[key] ? <OutlineBtn onPress={() => applyDefaultImage(key)} disabled={!canEdit || !ready || loading || !!busy}>Use built-in image</OutlineBtn> : null}
         </View>
       </View>
     );
@@ -287,7 +305,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
     <View>
       {config.toggle ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4, marginBottom: 4 }}>
         <Txt size={10.5} mut>{draft[config.toggle] === 'false' ? 'Hidden from customers' : 'Shown to customers'}</Txt>
-        <OutlineBtn onPress={() => update(config.toggle!, draft[config.toggle!] === 'false' ? 'true' : 'false')} disabled={!canEdit || !!busy}>{draft[config.toggle] === 'false' ? 'Show popup' : 'Hide popup'}</OutlineBtn>
+        <OutlineBtn onPress={() => update(config.toggle!, draft[config.toggle!] === 'false' ? 'true' : 'false')} disabled={!canEdit || !ready || loading || !!busy}>{draft[config.toggle] === 'false' ? 'Show popup' : 'Hide popup'}</OutlineBtn>
       </View> : null}
       {config.fields.map(input)}
       {config.images.map((image) => imageControl(image.key, image.label))}
@@ -343,11 +361,11 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
       )) : null}
       <Section title="Homepage channel controls">
         <Txt size={10.5} mut>Global navigation presentation only. Changes affect the draft preview immediately; customers receive them only after publishing. Keep at least one channel enabled. When For you is hidden, the first enabled channel becomes the fallback. This does not grant access to any feature or commercial data.</Txt>
-        <Txt size={10} mut>{loading?'Loading configuration…':channelOrder?.length+' / 7 enabled'}</Txt>
+        <Txt size={10} mut>{loading?'Loading configuration…':!ready?'Configuration unavailable.':channelOrder?.length+' / 7 enabled'}</Txt>
         {[...(channelOrder??[]),...HOME_CHANNELS.map(item=>item.id).filter(id=>!channelOrder?.includes(id))].map(id=>{
           const item=HOME_CHANNELS.find(row=>row.id===id)!;
           const index=channelOrder?.indexOf(id)??-1,enabled=index>=0;
-          const blocked=!canEdit||!!busy||loading||!channelsValid;
+          const blocked=!canEdit||!ready||!!busy||loading||!channelsValid;
           return <View key={id} style={{paddingVertical:6,gap:5,borderTopWidth:0.5,borderTopColor:c.bd}}>
             <Txt size={11} weight={500}>{(enabled?String(index+1)+'. ':'')+draft[item.labelKey]+' · '+(enabled?'Enabled':'Disabled')}</Txt>
             <View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}>
@@ -357,7 +375,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
             </View>
           </View>;
         })}
-        <OutlineBtn disabled={!canEdit||!!busy||loading} onPress={()=>update('channel_order',DEFAULT_CHANNEL_ORDER)}>Restore original channel order</OutlineBtn>
+        <OutlineBtn disabled={!canEdit||!ready||!!busy||loading} onPress={()=>update('channel_order',DEFAULT_CHANNEL_ORDER)}>Restore original channel order</OutlineBtn>
       </Section>
       <Section title="Shopping country · screen states">
         <Txt size={10.5} mut>Preview the actual selector with your draft copy. The live country list is available from the location pin in Phone preview. Persistence specimens use the actual selector and live catalogue without saving an account preference; Saving closes automatically after two seconds.</Txt>
@@ -393,11 +411,11 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
       </Section>
       <ShoppingMarketManager canPublish={canPublish} onCatalogueChanged={()=>reloadCatalogue(v=>v+1)} />
       <Section title="Draft and publishing">
-        <Txt size={10.5} mut>{loading ? 'Loading current CMS version…' : row ? 'Current version: ' + row.version + ' · ' + row.status : 'Nothing published yet: the app uses its built-in Home. Saving creates the first draft.'}</Txt>
+        <Txt size={10.5} mut>{loading ? 'Loading current CMS version…' : !ready ? 'Content unavailable. Reload.' : row ? 'Current version: ' + row.version + ' · ' + row.status : 'Nothing published yet: the app uses its built-in Home. Saving creates the first draft.'}</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
-          <OutlineBtn onPress={() => { void load(); }} disabled={loading || !!busy}>Reload</OutlineBtn>
-          <OutlineBtn primary onPress={() => { void save(); }} disabled={!canEdit || !!busy || loading || catalogue.status !== 'ready' || !scopesValid || !channelsValid || (!dirty && !!row)}>{busy === 'save' ? 'Saving…' : 'Save private draft'}</OutlineBtn>
-          <OutlineBtn onPress={() => { void publish(); }} disabled={!row || row.status !== 'draft' || !canPublish || !!busy || loading || dirty || pendingFields.length > 0 || catalogue.status !== 'ready' || !scopesValid || !channelsValid || !targetedCopyReady}>{busy === 'publish' ? 'Publishing…' : 'Publish page'}</OutlineBtn>
+          <OutlineBtn onPress={() => { if(!gate.current.mutation)void load(); }} disabled={loading || !!busy}>Reload</OutlineBtn>
+          <OutlineBtn primary onPress={() => { void save(); }} disabled={!canEdit || !ready || !!busy || loading || catalogue.status !== 'ready' || !scopesValid || !channelsValid || (!dirty && !!row)}>{busy === 'save' ? 'Saving…' : 'Save private draft'}</OutlineBtn>
+          <OutlineBtn onPress={() => { void publish(); }} disabled={!row || row.status !== 'draft' || !canPublish || !ready || !!busy || loading || dirty || pendingFields.length > 0 || catalogue.status !== 'ready' || !scopesValid || !channelsValid || !targetedCopyReady}>{busy === 'publish' ? 'Publishing…' : 'Publish page'}</OutlineBtn>
         </View>
         {!targetedCopyReady ? <Txt size={10} color={c.or}>Replace the sample promotional amounts, captions and messages before publishing targeted placements. Untargeted placements stay hidden.</Txt> : null}
         {dirty ? <Txt size={10} color={c.or} style={{ marginTop: 7 }}>You have unsaved edits. Save a draft before publishing.</Txt> : null}
