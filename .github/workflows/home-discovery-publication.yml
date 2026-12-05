@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'docs/homepage/phase5_4_*.sql'
+      - 'docs/homepage/phase5_5_*'
+      - 'supabase/migrations/*_wantiss_discovery_update_sync.sql'
       - 'supabase/migrations/*_wantiss_discovery_publication_capture.sql'
       - '.github/workflows/home-discovery-publication.yml'
   workflow_dispatch:
@@ -30,9 +32,17 @@ jobs:
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_4_fixture.sql
           docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_4_publication_candidate.sql
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_4_publication_test.sql
+          docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_5_fixture.sql
+          docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_5_update_candidate.sql
+          docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_5_update_test.sql
           shopt -s nullglob
           migrations=(supabase/migrations/*_wantiss_discovery_publication_capture.sql)
           if (( ${#migrations[@]} )); then
             test "${#migrations[@]}" -eq 1
             cmp docs/homepage/phase5_4_publication_candidate.sql "${migrations[0]}"
+          fi
+          updates=(supabase/migrations/*_wantiss_discovery_update_sync.sql)
+          if (( ${#updates[@]} )); then
+            test "${#updates[@]}" -eq 1
+            cmp docs/homepage/phase5_5_update_candidate.sql "${updates[0]}"
           fi

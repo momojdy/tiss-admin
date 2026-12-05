@@ -319,3 +319,8 @@ Audit baseline: consumer [81756f5](https://github.com/momojdy/tiss_tiss_beta/com
 
 
 **Phase 5.4 installed / scoped backend verification:** migration `20261205063052_wantiss_discovery_publication_capture.sql` applied in existing Wantiss Supabase, ledger 474; exact tested SQL mirrored. Eight private RLS tables, three source publication triggers, five internal functions. Initial one product and one merchant ref plus one scope queued; zero candidates, adapters disabled. Both 13-case PostgreSQL CI suites, live rollback/role-denial verifier and scoped Consumer/Admin CI passed. Existing broader Expo Doctor failure remains; actual live moderation transaction and worker processing/update/deletion/eligibility/retrieval not certified or enabled. See [report](docs/homepage/PHASE_5_4_PUBLICATION_SYNC.md). Phase 5 addressed 4/17 (23.5%); next 5.5 only on founder instruction, 3.2 remains blocked; no release, payment or UI change.
+
+
+### Phase 5.5 — Update synchronization (candidate checkpoint)
+
+[Technical report](docs/homepage/PHASE_5_5_UPDATE_SYNC.md). Candidate SQL, tests and worker protocol prepared, validation/application pending. No live provider or commercial changes. Phase 3.2 stays blocked.
