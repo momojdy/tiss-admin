@@ -96,6 +96,8 @@ jobs:
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase6_1_preview_worker_test.sql
           # Repeat the existing release-path suite against the preview-aware candidate.
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase6_1_test.sql
+          docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase6_1_session_proof_candidate.sql
+          docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase6_1_session_proof_test.sql
           # The recorded live installation is exactly the tested candidates in order.
           python3 - <<'PY'
           from pathlib import Path
