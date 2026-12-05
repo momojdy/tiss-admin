@@ -367,3 +367,8 @@ Audit baseline: consumer [81756f5](https://github.com/momojdy/tiss_tiss_beta/com
 
 
 **Phase 5.10 installed / scoped backend verification:** migration `20261205080524_wantiss_discovery_pricing.sql` applied to existing Wantiss Supabase; ledger 480, exact tested SQL mirrored. Authoritative USD minor units, exact/free base price, no merchant price fabrication, optional internal indicative direct FX and conditional DB coupon validation, current positive/read price gate and retryable invalid pricing. 37 private functions, 9 discovery triggers, 8 RLS tables, zero client grants. Both PostgreSQL suites passed 114 previous +16 new SQL +1 independent-session case each (131); live read-only verifier, Consumer scoped CI and Admin validation passed, known broader Expo Doctor failure remains. Actual queued product USD 7.50 at 08:05:46 UTC; merchant price omitted; HTG direct quote available at observation, DOP unavailable, PHP/CAD unsupported; two conditional applicable DB coupons, no automatic discount. No display policy change, payments, source/FX/coupon mutation, candidate or worker release. [Technical report](docs/homepage/PHASE_5_10_PRICING.md). Phase 5 addressed 10/17 (58.8%); next 5.11 only; 3.2 blocked. Future retrieval must revalidate source price/FX/offer expiry, customer/cart eligibility and approved display policy.
+
+
+### Phase 5.11 — Feature release restrictions (candidate checkpoint)
+
+[Technical report](docs/homepage/PHASE_5_11_FEATURE_RELEASE.md). Private discovery-only release registry and policy-bound claim/read guard authored; no approvals seeded, validation/application pending. No provider activation or UI changes; 3.2 blocked.
