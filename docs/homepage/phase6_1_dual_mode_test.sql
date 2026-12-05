@@ -33,7 +33,7 @@ insert into wantiss_discovery_private.goodies_preview_session_mode(session_id,ac
 values('81000000-0000-4000-8000-000000000001','80000000-0000-4000-8000-000000000001',now()+interval '20 minutes');
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"80000000-0000-4000-8000-000000000001","session_id":"81000000-0000-4000-8000-000000000001","user_metadata":{"mode":"buyer"}}',true);
 set local role authenticated;
-do $test$declare j jsonb;c jsonb;e jsonb;g uuid;oldctx text;oldrev text;begin
+do $test$declare j jsonb;c jsonb;e jsonb;g uuid;oldctx text;oldrev text;oldcursor text;begin
  j:=public.wantiss_goodies_preview_mode_v1(null,null);
  if j->>'mode' is distinct from 'inactive' then raise exception 'not initially inactive';end if;
  g:=(j->>'generation')::uuid;
@@ -50,6 +50,9 @@ do $test$declare j jsonb;c jsonb;e jsonb;g uuid;oldctx text;oldrev text;begin
  if jsonb_array_length(j->'entries') is distinct from 2 then raise exception 'dual-mode feed missing %',j;end if;
  select x->'listing' into strict e from jsonb_array_elements(j->'entries') x where x->'listing'->'ref'->>'kind'='product';
  oldrev:=e->>'sourceRevision';
+ j:=public.wantiss_discovery_feed_v1('30000000-0000-4000-8000-000000000001',jsonb_build_object('v',1,'channel','forYou','contextRevision',oldctx,'limit',1));
+ oldcursor:=j->>'nextCursor';
+ if oldcursor is null then raise exception 'cursor fixture missing %',j;end if;
  if public.wantiss_goodies_discovery_route_v1('30000000-0000-4000-8000-000000000001',oldctx,'product','10000000-0000-4000-8000-000000000001',oldrev)->>'storeId' is distinct from 'fixture-original-store' then raise exception 'dual-mode route failed';end if;
  j:=public.wantiss_goodies_preview_mode_v1('business',g);
  if j->>'mode' is distinct from 'business' then raise exception 'business transition failed';end if;
@@ -60,7 +63,12 @@ do $test$declare j jsonb;c jsonb;e jsonb;g uuid;oldctx text;oldrev text;begin
  if j->>'code' is distinct from 'UNAVAILABLE' then raise exception 'business feed admitted';end if;
  j:=public.wantiss_goodies_preview_mode_v1('buyer',g);
  if j->>'mode' is distinct from 'buyer' then raise exception 'return to buyer failed';end if;
- if public.wantiss_discovery_context_v1('30000000-0000-4000-8000-000000000001')->>'contextRevision' is not distinct from oldctx then raise exception 'old buyer context revived';end if;
+ c:=public.wantiss_discovery_context_v1('30000000-0000-4000-8000-000000000001');
+ if c->>'contextRevision' is not distinct from oldctx then raise exception 'old buyer context revived';end if;
+ j:=public.wantiss_discovery_feed_v1('30000000-0000-4000-8000-000000000001',jsonb_build_object('v',1,'channel','forYou','contextRevision',c->>'contextRevision','limit',1,'cursor',oldcursor));
+ if j->>'code' is distinct from 'CURSOR_EXPIRED' then raise exception 'old cursor accepted %',j;end if;
+ -- The transition reply is needed below; retrieve current generation afresh.
+ j:=public.wantiss_goodies_preview_mode_v1(null,null);
  if public.wantiss_goodies_preview_mode_v1('buyer',g)->>'code' is distinct from 'CONTEXT_CHANGED' then raise exception 'replayed mode accepted';end if;
  g:=(j->>'generation')::uuid;
  if public.wantiss_goodies_preview_mode_v1('admin',g)->>'code' is distinct from 'INVALID_REQUEST' then raise exception 'invalid mode accepted';end if;
@@ -71,10 +79,13 @@ do $test$declare j jsonb;c jsonb;e jsonb;g uuid;oldctx text;oldrev text;begin
  perform set_config('wantiss_test.dual_generation',j->>'generation',true);
 end$test$;
 reset role;
-select 'PASS 6.1-dual-1 inactive denial, enrolled buyer feed/route, business/courier exit, fresh context and stale transition rejection';
+select 'PASS 6.1-dual-1 inactive denial, enrolled buyer feed/route, business/courier exit, fresh context, old cursor and stale transition rejection';
 do $test$begin
  if (select count(*) from public.account_modes where user_id='80000000-0000-4000-8000-000000000001' and mode in ('buyer','business'))<>2 then raise exception 'account permissions changed';end if;
  if wantiss_discovery_private.goodies_preview_worker_ready('30000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001') is null then raise exception 'worker did not recognize enrolled buyer';end if;
+ update wantiss_discovery_private.goodies_preview_session_mode set mode='business';
+ if wantiss_discovery_private.goodies_preview_worker_ready('30000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001') is not null then raise exception 'worker ran in business mode';end if;
+ update wantiss_discovery_private.goodies_preview_session_mode set mode='buyer';
  if exists(select 1 from wantiss_discovery_private.discovery_release_decision('goodies','30000000-0000-4000-8000-000000000001','discover') where allowed) then raise exception 'public gate opened';end if;
  if exists(select 1 from wantiss_discovery_private.discovery_consumer_decision('goodies','30000000-0000-4000-8000-000000000001','search') where allowed) then raise exception 'search gate opened';end if;
 end$test$;
