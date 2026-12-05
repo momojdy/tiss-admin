@@ -2,6 +2,11 @@
 -- Disposable PostgreSQL ONLY, after Phase 6.1 fixtures/candidate. No live use.
 -- Every positive internal policy, identity enrollment, measurement and adapter
 -- enable is rollback-only; the original public release decision must stay closed.
+-- Start a positive fixture transaction away from the real minute-grid
+-- boundary. Runtime correctly expires cards at that boundary; this avoids
+-- testing an arbitrary CI clock rollover instead of the intended scenario.
+select pg_sleep(case when extract(second from clock_timestamp())>=50
+ then 61-extract(second from clock_timestamp()) else 0 end);
 begin;
 insert into wantiss_discovery_private.feature_release_revisions(revision,feature,market_id,revision_number,lifecycle,operational_state,allow_discover,allow_search,allow_media,contract_version,effective_from,effective_until,approval_ref,evidence_ref,reason)
 values('70000000-0000-4000-8000-000000000101','goodies','30000000-0000-4000-8000-000000000001',101,'internal_preview','normal',true,false,true,1,now(),now()+interval '1 hour','fixture only','fixture only','restricted preview fixture');
