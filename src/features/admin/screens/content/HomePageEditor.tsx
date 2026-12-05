@@ -14,6 +14,7 @@ import { OutlineBtn } from '../../ui/Controls';
 import { Txt } from '../../ui/Txt';
 import { HOME_STATE_FIELDS, HOME_VISUAL_STATES, type HomeVisualState } from '../../lib/homeStatePresentation';
 import { HomePagePreview } from './HomePagePreview';
+import type { GoodiesShortcutState } from '../../lib/goodiesShortcutPolicy';
 import { MarketCountrySelector, type MarketCountryData } from './MarketEntryNotice';
 import { MarketPersistencePreview, type MarketPersistenceScenario } from './MarketPersistencePreview';
 import { readMarketCountries, startMarketRead } from './MarketCatalogue';
@@ -61,7 +62,7 @@ function targetConfig(id: string): TargetConfig | null {
     const slug = id.slice(4);
     const label = HOME_CATEGORIES.find((item) => homeCategorySlug(item) === slug);
     if (!label) return null;
-    return { title: 'Category · ' + label, fields: [f('cat_' + slug, 'Label')], images: [{ key: 'cat_' + slug + '_asset_key', label: 'Icon' }] };
+    return { title: 'Category · ' + label, fields: [f('cat_' + slug, 'Label'), ...(slug==='goodies'?['loading','unavailable','error','restricted','retry','history','close','preview_allowed'].map(key=>f('goodies_shortcut_'+key,key.replace(/_/g,' '),true)):[])], images: [{ key: 'cat_' + slug + '_asset_key', label: 'Icon' }] };
   }
   return SINGLE[id] || null;
 }
@@ -100,6 +101,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   const [catalogue, setCatalogue] = useState<MarketCountryData>({status:'loading'});
   const [catalogueRevision, reloadCatalogue] = useState(0);
   const [previewState, setPreviewState] = useState<HomeVisualState|undefined>();
+  const [goodiesShortcutPreview,setGoodiesShortcutPreview]=useState<Exclude<GoodiesShortcutState,'idle'>>('allowed');
   const [previewMarket, setPreviewMarket] = useState<string>();
   useEffect(() => startMarketRead(signal => readMarketCountries(supabase, signal), setCatalogue), [catalogueRevision]);
   const markets = catalogue.status === 'ready' ? catalogue.countries : [];
@@ -330,8 +332,9 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         {!manual ? <View style={{gap:5,marginTop:8}}><Txt size={10} mut>Preview shopping country (location is simulated; no customer preference write)</Txt><View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}><OutlineBtn primary={!effectivePreview} onPress={()=>setPreviewMarket(undefined)}>No effective market</OutlineBtn>{markets.map(m=><OutlineBtn key={m.marketId} primary={effectivePreview===m.marketId} onPress={()=>setPreviewMarket(m.marketId)}>{m.displayName}</OutlineBtn>)}</View></View> : null}
         <View style={{gap:6,marginTop:8}}><Txt size={10} mut>Homepage states</Txt><View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}><OutlineBtn primary={!previewState} onPress={()=>setPreviewState(undefined)}>Actual state</OutlineBtn>{HOME_VISUAL_STATES.map(state=><OutlineBtn key={state} primary={previewState===state} onPress={()=>setPreviewState(state)}>{state}</OutlineBtn>)}</View></View>
         <View style={{ alignItems: 'center', paddingVertical: 8 }}>
+          <View style={{gap:5,marginBottom:8}}><Txt size={10} mut>Goodies shortcut simulation · select a state, then tap Goodies in interactive preview.</Txt><View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}>{(['allowed','loading','unavailable','restricted','error'] as const).map(state=><OutlineBtn key={state} primary={goodiesShortcutPreview===state} onPress={()=>setGoodiesShortcutPreview(state)}>{state}</OutlineBtn>)}</View></View>
           <PhoneFrame>
-            <HomePagePreview previewState={previewState} onPreviewStateChange={setPreviewState} copy={draft} images={phoneImages} editMode={editOnPhone} previewMarketId={effectivePreview} onPreviewMarketChange={setPreviewMarket} selected={selected} onSelect={setSelected} />
+            <HomePagePreview goodiesShortcutPreview={goodiesShortcutPreview} previewState={previewState} onPreviewStateChange={setPreviewState} copy={draft} images={phoneImages} editMode={editOnPhone} previewMarketId={effectivePreview} onPreviewMarketChange={setPreviewMarket} selected={selected} onSelect={setSelected} />
           </PhoneFrame>
         </View>
       </Section>

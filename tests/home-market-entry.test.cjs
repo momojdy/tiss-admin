@@ -123,3 +123,5 @@ require('./home-goodies-discovery.test.cjs');
 
 require('./home-goodies-editor-preview.test.cjs');
 require('./home-goodies-operations-view.test.cjs');
+
+test('4.1 shared Goodies shortcut notice, decoder and fixtures mirror Consumer',()=>{const consumer=process.env.HOME_CONSUMER_ROOT;for(const file of ['goodiesShortcutPolicy.ts','GoodiesShortcutNotice.tsx'])assert.equal(read('src/features/admin/lib/'+file),fs.readFileSync(path.join(consumer,'src/lib',file),'utf8'));assert.equal(read('tests/home-goodies-shortcut.test.cjs'),fs.readFileSync(path.join(consumer,'tests/home-goodies-shortcut.test.cjs'),'utf8'));const preview=read('src/features/admin/screens/content/HomePagePreview.tsx'),editor=read('src/features/admin/screens/content/HomePageEditor.tsx');assert.ok(preview.includes("target==='cat:goodies'"));assert.ok(preview.includes('if(allowPress())setShortcutOpen(true)'));assert.ok(preview.includes('<GoodiesShortcutNotice preview'));assert.ok(editor.includes('goodiesShortcutPreview={goodiesShortcutPreview}'));assert.ok(!preview.includes('get_my_goodies_access_status'));});
