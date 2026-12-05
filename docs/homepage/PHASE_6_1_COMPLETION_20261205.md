@@ -24,6 +24,8 @@ Applied primary migrations, exact files mirrored in both main branches:
 
 Core commits: consumer [146cb84](https://github.com/momojdy/tiss_tiss_beta/commit/146cb84), admin [c35669a](https://github.com/momojdy/tiss-admin/commit/c35669a). Lifetime guard commits: consumer `82efab1`, admin `b1975ee`. Applied migration files were not edited afterward.
 
+The shared card now keys native/browser image requests by the verified object version without changing canonical source metadata. A real versioned Storage GET returned the exact registered bytes/ETag; the regression failed before the fix and passed afterward. Consumer contract/card tests (10), admin contract/parity/card tests (11), consumer Home (105) and admin Home (99) plus both TypeScript checks passed after this final rendering change.
+
 The final shared decoder also rejects a page whose validity outlives any contained listing. The new regression failed before the fix and passed afterward; correctly bounded pages remain accepted.
 
 ## Integration matrix
@@ -53,6 +55,8 @@ The final shared decoder also rejects a page whose validity outlives any contain
 Two simultaneous disposable Docker runs temporarily exhausted local storage during a final repeat, also interrupting one admin asset export. Removed only this task's generated artifacts and reused the identical existing admin dependency lock installation; reran the affected consumer SQL and admin exports successfully. Earlier media-successor fixture failure came from a future `clock_timestamp` measurement inside a transaction using earlier `now()`; explicit regression preserves that denial and models an already completed measurement for activation. Neither failure caused a primary source or release change.
 
 [Machine-readable evidence](phase6_1_completion_evidence_20261205.json).
+
+Initial pushed implementation CI completed successfully: [consumer SQL](https://github.com/momojdy/tiss_tiss_beta/actions/runs/47531291487), [consumer scoped build](https://github.com/momojdy/tiss_tiss_beta/actions/runs/47531291481), [consumer Expo validation](https://github.com/momojdy/tiss_tiss_beta/actions/runs/47531291633), [admin SQL](https://github.com/momojdy/tiss-admin/actions/runs/47531313046), [admin validation](https://github.com/momojdy/tiss-admin/actions/runs/47531313116). These runs are pinned to consumer `cbc4226` / admin `639fc27`, before the final version-keyed image request change; do not claim they certify a later commit.
 
 ## State and acceptance boundary
 

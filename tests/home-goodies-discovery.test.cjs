@@ -35,3 +35,13 @@ test('6.1 a page cannot keep a listing visible beyond its own authority deadline
  assert.equal(d.decodeGoodiesPage({...page,entries:[short]},market,req),null);
  assert.ok(d.decodeGoodiesPage({...page,validUntil:earlier,entries:[short]},market,req));
 });
+
+test('6.1 shared card keys image requests by verified object version without changing source metadata',()=>{
+ const m={exports:{}},source=fs.readFileSync(path.join(base,'GoodiesDiscoveryCards.tsx'),'utf8');
+ const req=name=>name==='react'?{useState:()=>[undefined,()=>{}]}:name==='react/jsx-runtime'?{jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})}:name==='react-native'?{Image:'Image',Pressable:'Pressable',Text:'Text',View:'View'}:name==='./homeGoodiesDiscovery'?d:assert.fail(name);
+ new Function('require','module','exports',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText)(req,m,m.exports);
+ const nodes=x=>Array.isArray(x)?x.flatMap(nodes):x&&typeof x==='object'?[x,...nodes(x.props?.children)]:[];
+ const url='https://ycbirmgppwavorwudlrv.supabase.co/storage/v1/object/public/listing-photos/fixture.jpg';
+ const image=v=>{const item={...entry,listing:{...entry.listing,media:[{id:'fixture',type:'image',width:640,height:480,thumbnailUrl:url,version:v,access:'public'}]}};const tree=m.exports.GoodiesDiscoveryCards({entries:[item],copy:{}});const card=nodes(tree).find(n=>typeof n.type==='function');const img=nodes(card.type(card.props)).find(n=>n.type==='Image');assert.equal(item.listing.media[0].thumbnailUrl,url);return img.props.source.uri};
+ const one=image('object-v1'),two=image('object-v2');assert.notEqual(one,two);assert.equal(new URL(one).searchParams.get('wantiss_v'),'object-v1');assert.equal(new URL(two).searchParams.get('wantiss_v'),'object-v2');
+});

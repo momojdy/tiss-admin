@@ -5,7 +5,7 @@ import type {ListingEntry} from './homeListingContract';
 const ink='rgba(0,0,0,0.87)';
 function GoodiesCard({entry,copy,onOpen,disabled}:{entry:ListingEntry;copy:Record<string,string>;onOpen?:()=>void;disabled?:boolean}){
  const l=entry.listing,m=l.media[0],price=goodiesPrice(entry),[failed,setFailed]=useState<string|undefined>();
- const uri=m?.thumbnailUrl,mediaKey=uri&&m?uri+'|'+m.version:undefined;
+ const uri=m?.thumbnailUrl?m.thumbnailUrl+(m.thumbnailUrl.includes('?')?'&':'?')+'wantiss_v='+encodeURIComponent(m.version):undefined,mediaKey=uri&&m?uri+'|'+m.version:undefined;
  return <Pressable testID={'home-goodies-'+l.ref.kind+'-'+l.ref.sourceId} accessibilityRole="button" accessibilityLabel={[copy.cat_goodies,l.title,l.ref.kind==='product'?l.merchant?.displayName:undefined,price,l.availability==='scheduleRequired'?copy.home_discovery_schedule:undefined].filter(Boolean).join(', ')} accessibilityState={{disabled:!!disabled||!onOpen}} disabled={disabled||!onOpen} onPress={onOpen} style={{borderWidth:0.5,borderColor:'#E4DDE1',borderRadius:12,overflow:'hidden',backgroundColor:'#fff',marginBottom:12}}>
   {m&&uri&&mediaKey!==failed?<Image accessibilityIgnoresInvertColors source={{uri}} resizeMode="contain" onError={()=>setFailed(mediaKey)} style={{width:'100%',aspectRatio:m.width/m.height,backgroundColor:'#fff'}}/>:null}
   <View style={{padding:10,gap:5}}>
