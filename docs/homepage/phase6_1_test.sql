@@ -1,4 +1,9 @@
 \set ON_ERROR_STOP on
+-- Start a positive fixture transaction away from the real minute-grid
+-- boundary. Runtime correctly expires cards at that boundary; this avoids
+-- testing an arbitrary CI clock rollover instead of the intended scenario.
+select pg_sleep(case when extract(second from clock_timestamp())>=50
+ then 61-extract(second from clock_timestamp()) else 0 end);
 begin;
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"80000000-0000-4000-8000-000000000001","session_id":"81000000-0000-4000-8000-000000000001"}',true);
 do $$begin
@@ -64,6 +69,11 @@ select 'PASS 6.1-8 isolated rollback restores gated baseline';
 -- Separate rollback-only lifecycle transaction: the feed has a five-second
 -- transaction-relative validity window. Keep this regression independent of
 -- earlier media, route and staff checks; never extend the runtime deadline.
+-- Start a positive fixture transaction away from the real minute-grid
+-- boundary. Runtime correctly expires cards at that boundary; this avoids
+-- testing an arbitrary CI clock rollover instead of the intended scenario.
+select pg_sleep(case when extract(second from clock_timestamp())>=50
+ then 61-extract(second from clock_timestamp()) else 0 end);
 begin;
 select set_config('request.jwt.claims','{"role":"authenticated","sub":"80000000-0000-4000-8000-000000000001","session_id":"81000000-0000-4000-8000-000000000001"}',true);
 
