@@ -33,3 +33,65 @@ export function createHomeCarouselGesture(io:{read:()=>number;write:(value:numbe
     dispose(){if(disposed)return;disposed=true;active=false;blocked=false;io.lock(false);},
   };
 }
+/** A DOM-local pointer lifecycle for React Native Web. Unlike the global responder history,
+ * it is recreated on each Home mount. The exact shared arbitration/settlement policy still
+ * owns progress. Browser vertical pan is allowed; only a claimed horizontal drag is captured.
+ */
+export function attachHomeWebCarouselGesture(surface:HTMLElement,controller:ReturnType<typeof createHomeCarouselGesture>){
+  const host=surface.ownerDocument.defaultView;
+  if(!host)return ()=>controller.cancel();
+  const previousTouchAction=surface.style.touchAction;
+  surface.style.touchAction='pan-y';
+  type Contact={id:number;x:number;y:number;lastX:number;lastAt:number;lastVelocity:number;claimed:boolean};
+  let contact:Contact|null=null,suppressClick=false;
+  const sample=(c:Contact,e:PointerEvent):HomeGestureSample=>{
+    const dt=e.timeStamp-c.lastAt,delta=e.clientX-c.lastX;
+    if(dt>0&&delta!==0)c.lastVelocity=delta/dt;
+    else if(dt>120)c.lastVelocity=0;
+    c.lastX=e.clientX;c.lastAt=e.timeStamp;
+    return {dx:e.clientX-c.x,dy:e.clientY-c.y,vx:c.lastVelocity,numberActiveTouches:1};
+  };
+  const finish=(e?:PointerEvent)=>{
+    const c=contact;if(!c)return;
+    contact=null;
+    if(c.claimed){suppressClick=true;if(e)controller.release(sample(c,e));else controller.terminate();}
+    if(surface.hasPointerCapture?.(c.id))try{surface.releasePointerCapture(c.id);}catch{/* already released */}
+  };
+  const second=(e:PointerEvent)=>{if(contact&&contact.id!==e.pointerId){suppressClick=true;finish();}};
+  const down=(e:PointerEvent)=>{
+    if(e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0)||contact)return;
+    suppressClick=false;controller.touchStart();
+    contact={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastAt:e.timeStamp,lastVelocity:0,claimed:false};
+  };
+  const move=(e:PointerEvent)=>{
+    const c=contact;if(!c||c.id!==e.pointerId)return;
+    const g=sample(c,e);
+    if(!c.claimed&&controller.shouldClaim(g)){
+      controller.begin();c.claimed=true;suppressClick=true;
+      try{surface.setPointerCapture(e.pointerId);}catch{/* window listeners still own the active contact */}
+    }
+    if(c.claimed){if(e.cancelable)e.preventDefault();controller.move(g);}
+  };
+  const up=(e:PointerEvent)=>{if(contact?.id===e.pointerId)finish(e);};
+  const cancel=(e:PointerEvent)=>{if(contact?.id===e.pointerId){suppressClick=true;finish();}};
+  const lost=(e:PointerEvent)=>{if(e.target===surface&&contact?.id===e.pointerId)cancel(e);};
+  const key=(e:KeyboardEvent)=>{if(!contact&&(e.key==='Enter'||e.key===' ')){suppressClick=false;controller.touchStart();}};
+  const click=(e:MouseEvent)=>{
+    if(e.detail===0&&!contact){suppressClick=false;controller.touchStart();}
+    if(suppressClick||!controller.allowPress()){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;controller.touchStart();}
+  };
+  surface.addEventListener('pointerdown',down,true);
+  host.addEventListener('pointerdown',second,true);
+  host.addEventListener('pointermove',move,{capture:true,passive:false});
+  host.addEventListener('pointerup',up,true);host.addEventListener('pointercancel',cancel,true);
+  surface.addEventListener('lostpointercapture',lost,true);
+  surface.addEventListener('keydown',key,true);surface.addEventListener('click',click,true);
+  return ()=>{
+    const c=contact;contact=null;
+    surface.removeEventListener('pointerdown',down,true);host.removeEventListener('pointerdown',second,true);
+    host.removeEventListener('pointermove',move,true);host.removeEventListener('pointerup',up,true);host.removeEventListener('pointercancel',cancel,true);
+    surface.removeEventListener('lostpointercapture',lost,true);surface.removeEventListener('keydown',key,true);surface.removeEventListener('click',click,true);
+    if(c&&surface.hasPointerCapture?.(c.id))try{surface.releasePointerCapture(c.id);}catch{/* already released */}
+    surface.style.touchAction=previousTouchAction;controller.cancel();
+  };
+}
