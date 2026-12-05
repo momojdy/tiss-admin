@@ -56,7 +56,7 @@ export function HomeSearchInput({copy,slogan,scan,camera,barStyle,inputStyle,but
   </View>;
 }
 const styles=StyleSheet.create({
-  bar:{width:'100%',height:47,borderRadius:10,borderWidth:1.75,borderColor:'#DAAE67',flexDirection:'row',alignItems:'center',justifyContent:'space-evenly',paddingLeft:2,paddingRight:1.5,overflow:'hidden'},
+  bar:{width:'100%',height:47,borderRadius:10,borderWidth:1,borderColor:'#DAAE67',flexDirection:'row',alignItems:'center',justifyContent:'space-evenly',paddingLeft:2,paddingRight:1.5,overflow:'hidden'},
   scan:{paddingLeft:3,flexShrink:0},
   dividerWrap:{paddingHorizontal:5,flexShrink:0},
   divider:{width:1.8,height:30,backgroundColor:'rgba(204,204,204,0.8)'},

@@ -35,3 +35,5 @@ test('submit button reads the latest edit before React re-render; state is insta
 test('input can shrink at narrow widths while existing button dimensions remain stable; no search transport',()=>{
  assert.match(source,/inputSlot:\{width:211\.6,flexShrink:1,minWidth:0/);assert.match(source,/button:\{height:30,width:56,flexShrink:0/);assert.doesNotMatch(source,/supabase|AsyncStorage|fetch\(|console\.log|analytics\(/);
 });
+
+test('search gold border uses the approved 1-point outline',()=>{assert.match(source,/bar:\{[^\n]*borderWidth:1,borderColor:'#DAAE67'/);});

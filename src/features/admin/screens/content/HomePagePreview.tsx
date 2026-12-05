@@ -164,7 +164,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
 
       <View style={{ paddingHorizontal: 12, marginTop: 8 }}>
         {editMode ? (
-        <View style={{ height: 47, borderRadius: 10, borderWidth: 1.75, borderColor: GOLD, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly', paddingLeft: 2, paddingRight: 1.5, overflow: 'hidden' }}>
+        <View style={{ height: 47, borderRadius: 10, borderWidth: 1, borderColor: GOLD, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly', paddingLeft: 2, paddingRight: 1.5, overflow: 'hidden' }}>
           <View style={{ paddingLeft: 3 }}><Icon name="scan" size={30} color={MAGENTA} /></View>
           <View style={{ paddingHorizontal: 5 }}><View style={{ width: 1.8, height: 30, backgroundColor: 'rgba(204,204,204,0.8)' }} /></View>
           <View style={{ width: 211.6, height: 47, justifyContent: 'center', paddingLeft: 3 }}>
