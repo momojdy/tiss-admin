@@ -1,0 +1,122 @@
+{
+  "date": "2026-12-05",
+  "scope": "Phase 5 foundation / gated Goodies, not production acceptance",
+  "project": "ycbirmgppwavorwudlrv",
+  "coreFixes": {
+    "consumer": "260db5519864edc8da1b3c3200675b26381f3c2f",
+    "admin": "1a3a98a"
+  },
+  "appliedCorrection": "20261205085438",
+  "currentGoodiesMigration": "20261205090509",
+  "primaryRollback": {
+    "checks": [
+      "actual authenticated role obtains its server context",
+      "gated provider is unavailable rather than fake empty",
+      "current source projection: merchant",
+      "same claim cannot finalize twice: merchant",
+      "current source projection: product",
+      "same claim cannot finalize twice: product",
+      "one mapping per canonical source projection",
+      "real source feed returns two bounded pages",
+      "continuation preserves generation without duplicate identity",
+      "keyset terminal continuation is truthful",
+      "canonical emitted identity: merchant",
+      "source validity is bounded: merchant",
+      "projection does not expose raw merchant/contact/inventory: merchant",
+      "canonical emitted identity: product",
+      "source validity is bounded: product",
+      "projection does not expose raw merchant/contact/inventory: product",
+      "merchant has no fabricated price",
+      "product retains authoritative source currency",
+      "fabricated cursor rejected",
+      "over-limit page rejected",
+      "client cannot forge authoritative context",
+      "other-account cursor denied",
+      "same-account other-session cursor denied",
+      "expired live session denied",
+      "banned account denied",
+      "missing buyer entitlement denied",
+      "withdrawn release denies current feed",
+      "saved manual market overrides requested market",
+      "private schema denied: anon",
+      "all discovery function/table/column ACL and RLS checks: anon",
+      "private schema denied: authenticated",
+      "all discovery function/table/column ACL and RLS checks: authenticated",
+      "private schema denied: service_role",
+      "all discovery function/table/column ACL and RLS checks: service_role"
+    ],
+    "failed": 0,
+    "passed": 34
+  },
+  "existingPrimaryVerifierGroups": 8,
+  "isolatedPostgres": {
+    "version": "17.6",
+    "passGroups": 183,
+    "originalGroups": 165,
+    "auditGroups": 6,
+    "preservedGoodiesGroups": 12
+  },
+  "functionBodyParity": {
+    "checked": 64,
+    "matched": 64
+  },
+  "httpDenials": [
+    {
+      "check": "private schema",
+      "http": 406,
+      "code": "PGRST106"
+    },
+    {
+      "check": "anonymous context",
+      "http": 401,
+      "code": "42501"
+    },
+    {
+      "check": "anonymous feed",
+      "http": 401,
+      "code": "42501"
+    }
+  ],
+  "currentPrimaryPayloadDecoder": {
+    "entries": 2,
+    "canonical": true,
+    "tamperedIdentitiesRejected": 2,
+    "fixtures": "rolled back"
+  },
+  "issues": [
+    {
+      "id": "anon_security_definer_function_executable",
+      "affected_count": 9,
+      "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable"
+    },
+    {
+      "id": "auth_leaked_password_protection",
+      "affected_count": 1,
+      "docs_url": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
+    },
+    {
+      "id": "authenticated_security_definer_function_executable",
+      "affected_count": 306,
+      "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable"
+    },
+    {
+      "id": "extension_in_public",
+      "affected_count": 1,
+      "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0014_extension_in_public"
+    }
+  ],
+  "typecheck": {
+    "consumer": "pass",
+    "admin": "pass"
+  },
+  "exports": {
+    "consumerWeb": "pass",
+    "adminAndroid": "pass",
+    "adminIos": "pass"
+  },
+  "releaseEnabled": false,
+  "preservedRemoteBaselines": {
+    "consumer": "56cbf33",
+    "admin": "37c0ecd"
+  }
+}

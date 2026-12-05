@@ -393,3 +393,32 @@ Audit baseline: consumer [81756f5](https://github.com/momojdy/tiss_tiss_beta/com
 **Phase 6.1 resumed / installed scoped integration:** migration `20261205090509_wantiss_goodies_discovery_integration.sql` applied to existing Wantiss Supabase (ledger 484), exact SQL mirrored; prior 20261205085438 audit schedule validity preserved. Goodies source metadata, measured-media permission gate, original-route revalidation, consumer For You cards/transport, bounded paging/refresh, three shared CMS copy fields and read-only permission-checked Goodies Admin overview. Both SQL suites 173/173; Consumer scoped and Admin validation passed; live no-session/direct-access denial and five-market release gate verified. Additional startup-effect regression fixture corrected and extended; latest CI linked in [technical report](docs/homepage/PHASE_6_1_GOODIES_DISCOVERY.md). No enabled adapters, approved release, candidates, actual media dimensions or production cursor records. No payment/source mutation, application deployment, new commercial policy or unrelated UI change. Phase 6 integration coverage 1/20 implemented at gated engineering scope, 0 live discovery adapters accepted; 6.1 remains OPEN for positive controlled end-to-end/operational/media/release acceptance. 3.2 remains blocked. Do not proceed to 6.2 without authorization.
 
 **Phase 6.1 final CI readback:** consumer repeated scoped CI 47502660453 SUCCESS; actual original startup-effect assertion in 47502660613 passed (product/merchant, withdrawal, catalogue failure, cancellation); broader validation subsequently failed at existing Expo Doctor. Edge and settlement concurrency passed; dependent Goodies local API skipped. Admin scoped validation and both SQL suites passed. Controlled positive end-to-end and operational/release acceptance still OPEN.
+
+
+### Phase 5.1–5.17 — complete foundation audit and corrections (2026-12-05)
+
+[Full audit, integration/state matrix and evidence](docs/homepage/PHASE_5_FULL_AUDIT_20261205.md) · [machine-readable verification](docs/homepage/phase5_full_audit_evidence_20261205.json).
+
+**17/17 packages addressed (100% foundation coverage; production acceptance remains open).** Corrected source-bound canonical listing IDs, Unicode title length and nested authority expiry in both shared decoders; installed private schedule validity correction `20261205085438_wantiss_discovery_contract_and_validity_audit.sql` on the existing primary project. Restored the exact already-applied `20261205083655` migration mirror without reapplying it. Core commits: consumer `260db55`, admin `1a3a98a`; final integration merges `903bc2e` / `890c4d1`. Preserved concurrent Phase 6.1 metadata/media/routes/CMS/admin status and its `20261205090509` migration. No audit UI redesign, new explanatory text, market, dependency or commercial policy.
+
+- [x] 5.1 Universal listing contract — canonical source identity, strict expiry and Unicode regression.
+- [x] 5.2 Existing sources — 20-family admission register; four candidates, only Goodies adapter implemented.
+- [x] 5.3 Shared index — private source references; owning-domain authority retained.
+- [x] 5.4 Publication synchronization — source hooks, bounded claim and atomic projection.
+- [x] 5.5 Update synchronization — invalidation, scope propagation and CAS.
+- [x] 5.6 Delisting/deletion — immediate removal, barriers and guarded cleanup.
+- [x] 5.7 Merchant eligibility — existing admission and restrictions retained.
+- [x] 5.8 Regional eligibility — real source country, listed UUID and saved manual market.
+- [x] 5.9 Availability — actual inventory/schedules, now with known time-boundary TTL.
+- [x] 5.10 Pricing/currency — exact source USD, no invented merchant price/FX/discount.
+- [x] 5.11 Release restrictions — current policy/revision; all 300 live combinations deny.
+- [x] 5.12 Secure feed — current session/account/buyer/market/source gates.
+- [x] 5.13 Cursors — bounded keyset, generation, expiry and session/account isolation.
+- [x] 5.14 Duplicates — atomic source mapping, claim and cross-page identity.
+- [x] 5.15 Indexes — seven completion indexes and representative fixture EXPLAIN.
+- [x] 5.16 Reconciliation — bounded repair/prune/health; scheduler not activated.
+- [x] 5.17 Security — private RLS/ACL and narrow authenticated API verified.
+
+Observed: 183 PostgreSQL PASS groups (165 original + six audit + 12 preserved 6.1 compatibility); 34/34 primary rollback checks plus eight existing live verifier groups; actual private-schema/anonymous RPC HTTP denials; both real source entries pass the merged strict Goodies decoder and tampered IDs fail. All 64 deployed function bodies match final mirrored SQL. Consumer Home/market/auth/host 166 + startup hydration four pass; admin Home/market/editor 137 + Goodies transport six, recovery 30 and navigation four pass; vendor 22 pass. Broader admin Goodies 72 pass/two existing skips, auth 17 pass. Both TypeScript checks, scoped lint, consumer web and admin Android/iOS local exports pass. These are not installed-device, issued-customer-JWT positive flow, sustained-load or production-worker certification. Existing broader Expo Doctor/advisor warnings remain recorded in the full report.
+
+Consumer, Tiss Admin, vendor source hooks and primary Supabase verified together; existing editor/CMS wiring preserved, no new audit screen or copy. Current committed release state remains adapters/candidates/policies/cursors/measured media zero; two dirty refs and one scope, no expired leases; audit fixtures rolled back. No source/order/payment changes, app/Edge deployment or second Supabase project/branch. Next boundary remains controlled Phase 6.1 end-to-end/media/operational/release acceptance; no automatic 6.2, and 3.2 remains blocked. Keep gates disabled until authorized acceptance. This checkpoint supersedes older Phase 5 candidate/pending statements for foundation verification only.
