@@ -375,3 +375,8 @@ Audit baseline: consumer [81756f5](https://github.com/momojdy/tiss_tiss_beta/com
 
 
 **Phase 5.11 installed / scoped backend verification:** migration `20261205081536_wantiss_discovery_release.sql` applied to existing Wantiss Supabase; ledger 481, exact tested SQL mirrored. Private versioned per-feature/market release policy and current pointer, explicit discover/search/media gates, exact candidate/claim policy revision, fail-closed lifecycle/operational/time/contract/market/capability conditions, immutable history and forward pointer guard. No approval or current pointer seeded; 300/300 live feature-market-capability combinations denied. 45 private functions, 11 discovery-schema triggers (9 original source +2 private policy), 10 RLS tables, zero client grants. Both PostgreSQL suites passed 131 previous +17 new SQL +1 independent-session case each (149); live read-only verifier, Consumer scoped CI and Admin validation passed, broader Expo Doctor failure remains. No source operations, UI, CMS, deployment or release change. [Technical report](docs/homepage/PHASE_5_11_FEATURE_RELEASE.md). Phase 5 addressed 11/17 (64.7%); next 5.12 only; 3.2 blocked. Future retrieval must check actual surface, context/customer eligibility, revision/expiry and source truth. Admin release governance, publisher and pilot/build enforcement still pending; no policy activation without founder approval.
+
+
+### Phase 5.12–5.17 — Combined candidate checkpoint
+
+[Technical report](docs/homepage/PHASE_5_12_17_DISCOVERY_COMPLETION.md). Secure context/feed, atomic projection, cursor and identity, indexes, bounded reconciliation and security checks authored. Isolated validation/application pending. No approvals, provider enablement, UI or source changes. 6.1 and 3.2 remain gated.

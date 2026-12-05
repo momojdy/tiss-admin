@@ -11,6 +11,8 @@ on:
       - 'docs/homepage/phase5_9_*'
       - 'docs/homepage/phase5_10_*'
       - 'docs/homepage/phase5_11_*'
+      - 'docs/homepage/phase5_12_17_*'
+      - 'supabase/migrations/*_wantiss_discovery_feed_completion.sql'
       - 'supabase/migrations/*_wantiss_discovery_release.sql'
       - 'supabase/migrations/*_wantiss_discovery_pricing.sql'
       - 'supabase/migrations/*_wantiss_discovery_availability.sql'
@@ -71,6 +73,9 @@ jobs:
           docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_11_release_candidate.sql
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_11_release_test.sql
           bash docs/homepage/phase5_11_concurrency.sh "$name"
+          docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_12_17_fixture.sql
+          docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_12_17_candidate.sql
+          docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_12_17_test.sql
           shopt -s nullglob
           migrations=(supabase/migrations/*_wantiss_discovery_publication_capture.sql)
           if (( ${#migrations[@]} )); then
@@ -111,4 +116,9 @@ jobs:
           if (( ${#releases[@]} )); then
             test "${#releases[@]}" -eq 1
             cmp docs/homepage/phase5_11_release_candidate.sql "${releases[0]}"
+          fi
+          completion=(supabase/migrations/*_wantiss_discovery_feed_completion.sql)
+          if (( ${#completion[@]} )); then
+            test "${#completion[@]}" -eq 1
+            cmp docs/homepage/phase5_12_17_candidate.sql "${completion[0]}"
           fi
