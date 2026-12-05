@@ -351,3 +351,8 @@ Audit baseline: consumer [81756f5](https://github.com/momojdy/tiss_tiss_beta/com
 
 
 **Phase 5.8 installed / scoped backend verification:** migration `20261205074129_wantiss_discovery_regional_eligibility.sql` applied to existing Wantiss Supabase; ledger 478, exact tested SQL mirrored. Goodies source-country agreement, canonical country codes/known aliases, listed catalogue UUID resolution, exact single candidate mapping, market-specific read/claim guard and retryable region block. Five listed markets unchanged, live product and merchant refs resolve PH only; 29 private functions, 9 discovery triggers, 8 RLS tables, zero client grants. Both PostgreSQL suites passed 77 previous +17 new SQL +1 independent-session check each (95); live read-only verifier, Consumer scoped CI and Admin validation passed, existing broader Expo Doctor failure remains. No provider, candidate, mapping, live worker, source/market mutation or UI release. [Technical report](docs/homepage/PHASE_5_8_REGIONAL_ELIGIBILITY.md). Phase 5 addressed 8/17 (47.1%); next 5.9 only; 3.2 blocked. Regional source matching is not verified delivery or release authority; future retrieval must bind server-validated selected market and recheck catalogue/source truth.
+
+
+### Phase 5.9 — Availability checks (candidate checkpoint)
+
+[Technical report](docs/homepage/PHASE_5_9_AVAILABILITY.md). Source inventory, actual store hours and scheduled availability gate prepared; isolated validation/application pending. No release or UI change; 3.2 blocked.

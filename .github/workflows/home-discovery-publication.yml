@@ -8,6 +8,8 @@ on:
       - 'docs/homepage/phase5_6_*'
       - 'docs/homepage/phase5_7_*'
       - 'docs/homepage/phase5_8_*'
+      - 'docs/homepage/phase5_9_*'
+      - 'supabase/migrations/*_wantiss_discovery_availability.sql'
       - 'supabase/migrations/*_wantiss_discovery_regional_eligibility.sql'
       - 'supabase/migrations/*_wantiss_discovery_merchant_eligibility.sql'
       - 'supabase/migrations/*_wantiss_discovery_withdrawal_sync.sql'
@@ -54,6 +56,10 @@ jobs:
           docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_8_region_candidate.sql
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_8_region_test.sql
           bash docs/homepage/phase5_8_concurrency.sh "$name"
+          docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_9_fixture.sql
+          docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_9_availability_candidate.sql
+          docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase5_9_availability_test.sql
+          bash docs/homepage/phase5_9_concurrency.sh "$name"
           shopt -s nullglob
           migrations=(supabase/migrations/*_wantiss_discovery_publication_capture.sql)
           if (( ${#migrations[@]} )); then
@@ -79,4 +85,9 @@ jobs:
           if (( ${#regions[@]} )); then
             test "${#regions[@]}" -eq 1
             cmp docs/homepage/phase5_8_region_candidate.sql "${regions[0]}"
+          fi
+          availability=(supabase/migrations/*_wantiss_discovery_availability.sql)
+          if (( ${#availability[@]} )); then
+            test "${#availability[@]}" -eq 1
+            cmp docs/homepage/phase5_9_availability_candidate.sql "${availability[0]}"
           fi
