@@ -233,6 +233,7 @@ export function GoodiesApp({onExit, embedded = true, onUniversalAction, unreadNo
   }), [cartDragX]);
 
   if (!goodiesLoaded && startupError) return <View accessibilityRole="alert" style={{flex:1,backgroundColor:th.bg}}><StatusBar barStyle={th.dark?'light-content':'dark-content'} />{startupFailure}</View>;
+  if (!goodiesLoaded && embedded && !initialRoute && !accountHydrated) return <View style={{flex:1,backgroundColor:th.bg}}><StatusBar barStyle={th.dark?'light-content':'dark-content'} /><Home onExit={onExit} hydrating /></View>;
   if (!goodiesLoaded && !sharedStoreEntry && (!accountHydrated || catalogueEntry)) return <View style={{flex:1,backgroundColor:th.bg}}><StatusBar barStyle={th.dark?'light-content':'dark-content'} /></View>;
   if (!goodiesLoaded && sharedStoreEntry) return <View style={{flex:1,backgroundColor:th.bg,alignItems:'center',justifyContent:'center',paddingHorizontal:28}} accessibilityRole="progressbar" accessibilityLabel={label("lbl.cms.6bc6c58f3cfb", "Opening store")}>
     <StatusBar barStyle={th.dark?'light-content':'dark-content'} />

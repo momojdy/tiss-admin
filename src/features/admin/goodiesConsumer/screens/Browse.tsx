@@ -119,7 +119,32 @@ function Countdown() {
   return <View style={{backgroundColor: th.red, borderRadius: 12, paddingHorizontal: 9, paddingVertical: 4}}><T cmsKey={'lbl.browseCountdown'} size={12} weight="600" color="#fff">{label('lbl.browseCountdown', 'Ends in {time}').replace('{time}', p(Math.floor(s / 3600)) + ':' + p(Math.floor((s % 3600) / 60)) + ':' + p(s % 60))}</T></View>;
 }
 
-export function Home({onExit}: {onExit?: () => void}) {
+/** Account-independent first frame of Home. No previous account data or active shopping actions. */
+function HomeHydrating({onExit}: {onExit?: () => void}) {
+  const th = useTheme(), ins = useSafeAreaInsets();
+  return <View>
+    <View style={{height:100,justifyContent:'flex-end',paddingTop:ins.top,paddingBottom:10,paddingHorizontal:16}}>
+      <View style={{flexDirection:'row',alignItems:'center',gap:6}}>
+        <Circ icon="chevL" label={tr('back')} onPress={onExit || back}/>
+        <View style={{flex:1}}><T size={11.5} color={th.mut}>{tr('deliverTo')}</T><View style={{height:15,width:130,borderRadius:5,backgroundColor:th.soft,marginTop:4}}/></View>
+      </View>
+    </View>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={{marginTop:14,marginHorizontal:16,height:48,borderRadius:24,backgroundColor:th.soft,flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:16}}><Icon name="search" size={18} color={th.mut}/><T size={14.5} color={th.mut}>{label('lbl.search',tr('searchPh'))}</T></View>
+      <View style={{flexDirection:'row',gap:10,paddingHorizontal:16,paddingTop:16}}>
+        <View style={{flex:1.25,height:112,borderRadius:18,backgroundColor:th.soft}}/>
+        <View style={{flex:1,gap:10}}>{[0,1].map(i=><View key={i} style={{height:51,borderRadius:18,backgroundColor:th.soft}}/>)}</View>
+      </View>
+      <View style={{marginTop:18,paddingTop:3}}><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:10,paddingHorizontal:16}}>{Array.from({length:6},(_,i)=><View key={i} style={{width:68,alignItems:'center'}}><View style={{width:42,height:42,borderRadius:24,backgroundColor:th.soft}}/><View style={{width:42,height:7,borderRadius:4,backgroundColor:th.soft,marginTop:7}}/></View>)}</ScrollView></View>
+      <View style={{marginTop:20,height:124,borderRadius:18,backgroundColor:th.soft,marginHorizontal:16}}/>
+    </View>
+  </View>;
+}
+
+export function Home({onExit,hydrating=false}: {onExit?: () => void; hydrating?:boolean}) {
+  return hydrating ? <HomeHydrating onExit={onExit}/> : <HomeContent onExit={onExit}/>;
+}
+function HomeContent({onExit}: {onExit?: () => void}) {
   const th = useTheme(), ins = useSafeAreaInsets(), address = addr();
   const [contentReady, setContentReady] = useState(hasContent());
   const [, setContentVersion] = useState(0);
@@ -164,7 +189,7 @@ export function Home({onExit}: {onExit?: () => void}) {
           <Mode contentId={md?.[2]?.id} small bg={th.m3bg} fg={th.m3fg} title={md && md[2] ? md[2].title : tr('drugstore')} emoji={md && md[2] ? md[2].emoji : '💊'} image={md?.[2]?.image} onPress={() => go('catlist', md && md[2] ? md[2].cat : 'drugstore')} />
         </View>
       </View>
-      <View style={{marginTop: 18}}>
+      <View style={{marginTop: 18,paddingTop: 3}}>
         {contentReady ? <Rail gap={14}>{cats.map(c => <CategoryTile key={c.id} category={c} onPress={() => go('catlist', c.id)} />)}</Rail> : <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:10,paddingHorizontal:16}}>{Array.from({length:6},(_,i)=><View key={i} style={{width:68,alignItems:'center'}}><View style={{width:42,height:42,borderRadius:24,backgroundColor:th.soft}}/><View style={{width:42,height:7,borderRadius:4,backgroundColor:th.soft,marginTop:7}}/></View>)}</ScrollView>}
       </View>
       <View style={{marginTop: 20}}>
