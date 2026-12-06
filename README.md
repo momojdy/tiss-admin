@@ -609,3 +609,7 @@ Withdrawing the last published product now has a tested merchant-withdrawal path
 ### Phase 6.1 — Restricted Goodies pilot closed (2026-12-06)
 
 Live Supabase expiry verification passed. The job removed itself, the worker and both adapters closed, and public discovery, search and media stayed denied. Controlled Chromium verified buyer expiry and stale handoff rejection, plus private Admin draft save, reopen and Phone preview against disposable PostgreSQL. Both database workflows passed. The empty-merchant correction is committed and remains unapplied on the live project. [Closure evidence](docs/homepage/PHASE_6_1_COMPLETION_20261205.md#phase-61-pilot-closure-and-controlled-client-acceptance--2026-12-06-utc)
+
+### Phase 3.2 — Goodies search backend (2026-12-06)
+
+The Goodies search RPC matches product names, merchant names, and product descriptions. It reuses the existing shopping context, release policy and listing eligibility. The paired PostgreSQL regression covers all three fields, Unicode, pagination, cursor isolation, vendor withdrawal, request limits and capability denial. The migration is authored and tested on disposable PostgreSQL. The production search UI and live Supabase are unchanged. [Search contract and status](docs/homepage/PHASE_3_2_SEARCH_BACKEND_DEPENDENCY.md)

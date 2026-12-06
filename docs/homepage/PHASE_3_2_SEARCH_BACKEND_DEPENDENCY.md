@@ -1,5 +1,17 @@
 # Phase 3.2 — Universal search backend: dependency audit and release boundary
 
+## Phase 3.2 implementation — 2026-12-06 UTC
+
+**Status: implemented and verified on disposable PostgreSQL 17.6.** The founder selected all three fields in the first Goodies search provider. Migration `20261206140518_wantiss_goodies_search_v1.sql` is ready for review. Its application is pending under the no-deployment instruction. The previous sections below document the earlier dependency checkpoint.
+
+Authenticated buyers obtain a shopping context through the existing `wantiss_discovery_context_v1` RPC. Call `wantiss_discovery_search_v1(market_id, request)` with `v=1`, `query`, `contextRevision`, and integer `limit` (1–20). Omit `cursor` on the first request. The successful response includes `surface="search"`, `feature="goodies"`, `contextRevision`, `requestId`, `serverTime`, `validUntil`, `entries`, `hasMore`, and `nextCursor`. Reuse the same query and context for a continuation. An empty bounded page may have a continuation. An unavailable release returns the existing typed `UNAVAILABLE` error. A successful search with no eligible matches returns an empty page.
+
+Matching is case-insensitive and Unicode NFC-normalized. Whitespace splits up to eight distinct literal terms in a query of up to 96 characters. Every term must appear in at least one approved field. A product can match its own title, its merchant display name, or its current description. A merchant listing matches its own displayed name. Punctuation is literal. Search uses stable listing identity order and can inspect up to 200 candidates per request. The session budget allows 12 requests in 10 seconds, with at most 32 retained cursor tokens and at most 60 seconds of cursor validity. Cursor bindings contain a session-scoped digest. The endpoint does not record raw queries or return descriptions in the search projection. This package does not introduce relevance ranking, stemming, a public search release or a second listing store.
+
+Consumer Home, the Tiss Admin preview and Business Space retain their current interfaces. Search reuses the Goodies discovery projection and public search capability, and checks shopper, market, policy revision and source eligibility again before returning results. Merchant publication and moderation remain the source of truth. The expired Goodies pilot cannot grant search access. The results UI and the original-feature handoff for search results belong to 3.7–3.9.
+
+Tests run through the paired Home discovery CI wiring. They cover authenticated positive results, Unicode composition and punctuation, market/release scope, paging without duplicates, query and session cursor binding, withdrawal and request budget. The fixture release and all test data roll back. Production load and actual production search client acceptance are pending separate release and UI work.
+
 Date: 2026-12-05 (Asia/Manila). Status: **BLOCKED — audited, not implemented**. Founder authorized Phase 3.2; the master plan explicitly requires verified shared discovery/search infrastructure from Phase 5 before this package can be marked complete. No Phase 5 or 3.3 implementation authorized in this checkpoint.
 
 ## Rechecked evidence
