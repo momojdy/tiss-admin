@@ -151,3 +151,23 @@ Founder then restored availability, initially reported no buyer result and corre
 The screenshot also exposed `Text strings must be rendered…`. Source inspection found literal navigation labels placed directly inside native Views on the connected Content Studio/editor/service-hub paths. Wrapped four labels (Content Studio, Open page editor, Stage edit, Back) in existing shared Txt, preserving callbacks, text and layout. A new compiled-actual-fragment native Text constraint regression failed 4/4 before and passed 4/4 afterward; registered in Admin validation. Editor recovery 7, navigation 4 and Admin TypeScript passed. This is automated native-constraint verification, not a new native device recording; founder must reload the corrected Admin and verify the error is absent. Other unrelated Admin screens were not bulk-rewritten.
 
 CMS read-only preflight still finds zero wantiss.home versions. Prepared a local review of the exact 145-field English default baseline; shared consumer/Admin defaults match, public-parser output has zero visible differences, asset references and all promo market scopes are empty. Nothing saved or published by this preparation. Native error retest, actual private draft/preview/readback and any founder-approved publication scope, plus remaining expiry/native acceptance, remain open. Both READMEs and evidence updated. No deployment.
+
+## Final controlled acceptance checklist
+
+The approved pilot cutoff is **6 December 2026 at 20:36:38 Manila time**. The earlier buyer product/photo/detail check, vendor withdrawal/restoration and staff worker-health observation are recorded above. Keep those observations separate from the remaining checks:
+
+- **Admin native:** reload the current build, revisit Content Studio, the Home editor and the Goodies hub, and confirm the four navigation labels render with no native text error. In the authorized staff session, confirm the actual phone preview stays stable while its source authority is renewed during the approved window.
+- **Home CMS:** in the existing private staff workflow, verify the reviewed draft, reopen it, and compare its fields and locale with the phone preview. Verify the proposed public payload separately. Publishing to ordinary customers needs separate founder approval.
+- **After expiry:** run [the read-only closure verifier](phase6_1_expiry_verify.sql) through the authorized database operator. It checks the reviewed PH release, disappearance of the scheduled job, disabled Goodies discovery adapters, a closed worker, and denial of public discovery, search, and media. Then use the previously enrolled client to confirm stale cards clear and attempts to open the old discovery result leave no active detail handoff. If the observed state differs, record it before considering operator changes.
+
+Run the verifier after the deadline with psql on the existing Wantiss project. Use the same authorized database role that could see the pilot job while it was active. Supply the connection outside the command and run from the repository root:
+
+```sql
+\set ON_ERROR_STOP on
+begin read only;
+set local wantiss.internal_pilot_deadline = '2026-12-06 12:36:38.058201+00';
+\i docs/homepage/phase6_1_expiry_verify.sql
+rollback;
+```
+
+The original pilot scope and cutoff govern these checks. A new or extended window requires founder approval.

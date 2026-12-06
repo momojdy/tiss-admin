@@ -92,6 +92,12 @@ do $assert$begin
  if exists(select 1 from cron.job) or exists(select 1 from wantiss_discovery_private.source_adapters where enabled) then raise exception 'Expired sole policy did not close';end if;
 end$assert$;
 select 'PASS 6.1-schedule-5 changed revision self-unschedules and exact expired sole revision disables pilot adapters';
+insert into wantiss_discovery_private.goodies_preview_sources
+values ('70000000-0000-4000-8000-000000000104','20000000-0000-4000-8000-000000000001');
+select set_config('wantiss.internal_pilot_deadline', (now()-interval '1 hour')::text, true);
+""")
+print((root / "phase6_1_expiry_verify.sql").read_text())
+print(r"""
 rollback;
 do $assert$begin
  if exists(select 1 from wantiss_discovery_private.candidates) or exists(select 1 from wantiss_discovery_private.feature_release_current) or exists(select 1 from wantiss_discovery_private.source_adapters where enabled) or exists(select 1 from wantiss_discovery_private.goodies_preview_session_mode) or to_regclass('cron.job') is not null then raise exception 'Schedule fixture residue';end if;
