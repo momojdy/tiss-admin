@@ -1,5 +1,5 @@
 -- Phase 6 closed-baseline check for an authorized database operator.
--- Use this after the Goodies pilot expires and before a new adapter is registered.
+-- Use this after the Goodies pilot expires. It also accepts the inactive Stayz adapter.
 -- A changed baseline requires reviewing the source or release, then updating this checkpoint.
 begin isolation level repeatable read read only;
 
@@ -18,9 +18,11 @@ begin
     raise exception 'Phase 6 listed market baseline changed';
   end if;
 
-  if (select count(*) from wantiss_discovery_private.source_adapters) <> 2
+  if (select count(*) from wantiss_discovery_private.source_adapters
+      where feature = 'goodies' and kind in ('merchant','product')) <> 2
       or exists (select 1 from wantiss_discovery_private.source_adapters
-        where feature <> 'goodies' or kind not in ('merchant','product')
+        where not ((feature = 'goodies' and kind in ('merchant','product'))
+          or (feature = 'stayz' and kind = 'property'))
           or adapter_version <> 1 or enabled)
       or exists (select 1 from wantiss_discovery_private.candidates where feature <> 'goodies') then
     raise exception 'Phase 6 adapter or deferred-feature candidate baseline changed';
