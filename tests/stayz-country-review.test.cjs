@@ -9,7 +9,7 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;
 
-function reviewHarness({ canVerify = true, writeError = null } = {}) {
+function reviewHarness({ canVerify = true, writeError = null, awaitingReview = false, published = false } = {}) {
   const values = [], effects = [], queued = [], calls = [];
   let cursor = 0, saved = false;
   const react = {
@@ -35,7 +35,7 @@ function reviewHarness({ canVerify = true, writeError = null } = {}) {
       return { abortSignal: async () => ({ data: {
         markets: [{ id: 'market', code: 'HT', name: 'Haiti' }],
         properties: [{ id: 'listing', name: 'Property', location: 'Fixture address', latitude: 18, longitude: -72,
-          moderation_status: 'published', location_version: 'version', verification_id: saved ? 'review' : null,
+          published, moderation_status: awaitingReview ? 'in_review' : 'published', location_version: 'version', verification_id: saved ? 'review' : null,
           country_code: saved ? 'HT' : null, source_eligible: saved }],
       }, error: null }) };
     }
@@ -44,7 +44,7 @@ function reviewHarness({ canVerify = true, writeError = null } = {}) {
   };
   const element = (type, props) => ({ type, props });
   const modules = {
-    react, 'react/jsx-runtime': { jsx: element, jsxs: element }, 'react-native': { View: 'View' },
+    react, 'react/jsx-runtime': { jsx: element, jsxs: element }, 'react-native': { View: 'View', Image: 'Image' },
     '../../lib/supabase': { supabase: { rpc } }, '../../state/access': { hasServerPermission: () => canVerify }, '../../ui/Card': { Section: 'Section' },
     '../../ui/Controls': { OutlineBtn: 'Button', Row: 'Row', SelectMenu: 'SelectMenu' },
     '../../ui/Lists': { ListRows: 'ListRows' }, '../../ui/Txt': { Txt: 'Text' },
@@ -96,4 +96,19 @@ test('a conflicting verification is shown as a reload requirement', async () => 
   picker(review.render()).props.onChange('Haiti (HT)');
   await button(review.render(), 'Verify country').props.onPress();
   assert.ok(nodes(review.render()).some(node => node.props.children === 'This property changed. Reload before reviewing it again.'));
+});
+
+test('Admin confirms source approval and withdrawal through the same versioned decision', async () => {
+  for (const publish of [true, false]) {
+    const review = reviewHarness({ awaitingReview: publish, published: !publish });
+    row(await review.load()).onPress();
+    const first = button(review.render(), publish ? 'Approve property' : 'Withdraw property');
+    first.props.onPress();
+    assert.equal(review.calls.length, 1);
+    await button(review.render(), publish ? 'Confirm publication' : 'Confirm withdrawal').props.onPress();
+    assert.deepEqual(review.calls[1], {
+      name: 'wantiss_stayz_review_decision_v1',
+      args: { p_listing: 'listing', p_version: 'version', p_publish: publish },
+    });
+  }
 });

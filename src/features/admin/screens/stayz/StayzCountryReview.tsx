@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import { supabase } from '../../lib/supabase';
 import { hasServerPermission } from '../../state/access';
 import { Section } from '../../ui/Card';
@@ -19,9 +19,15 @@ type Property = {
   verification_id: string | null;
   country_code: string | null;
   source_eligible: boolean;
+  published: boolean;
+  description?: string | null;
+  photos?: string[];
+  currency?: string;
+  overnight_price?: number;
 };
 type ReviewPage = { markets: Market[]; properties: Property[] };
 const PAGE_SIZE = 20;
+const propertyPhoto = /^https:\/\/ycbirmgppwavorwudlrv\.supabase\.co\/storage\/v1\/object\/public\/listing-photos\/[a-f0-9-]+\/[a-f0-9-]+\/photos\/[a-zA-Z0-9_.-]+\.(?:jpe?g|png|webp)$/;
 const marketLabel = (market: Market) => market.name + ' (' + market.code + ')';
 
 export function StayzCountryReview() {
@@ -33,6 +39,7 @@ export function StayzCountryReview() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [decision, setDecision] = useState<boolean>();
   const busyRef = useRef(false);
 
   useEffect(() => {
@@ -68,6 +75,7 @@ export function StayzCountryReview() {
     setPage(null);
     setProperty(null);
     setCountry('');
+    setDecision(undefined);
     setError('');
     setAfter(cursor);
     setRevision(value => value + 1);
@@ -100,6 +108,33 @@ export function StayzCountryReview() {
     }
   };
 
+  const reviewPublication = async (publish: boolean) => {
+    if (!property || !mayVerify || busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const { error: failure } = await supabase.rpc('wantiss_stayz_review_decision_v1', {
+        p_listing: property.id,
+        p_version: property.location_version,
+        p_publish: publish,
+      });
+      if (failure) {
+        setError(failure.code === '40001' ? 'This property changed. Reload to review it again.' : 'Could not record the property decision.');
+        return;
+      }
+      const withdrawn = property.published;
+      reload();
+      setNotice(publish ? 'Property published in Stayz.' : withdrawn ? 'Property withdrawn from Stayz.' : 'Submission rejected.');
+    } catch {
+      setError('The decision could not be confirmed. Reload the property to check its status.');
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  };
+
   return (
     <Section title="Properties" right={<OutlineBtn onPress={() => reload()} disabled={busy}>Reload</OutlineBtn>}>
       {error ? <Txt>{error}</Txt> : null}
@@ -114,6 +149,7 @@ export function StayzCountryReview() {
             if (busyRef.current) return;
             setProperty(item);
             setCountry('');
+            setDecision(undefined);
             setError('');
             setNotice('');
           },
@@ -123,6 +159,14 @@ export function StayzCountryReview() {
         <View style={{ gap: 8 }}>
           <Txt weight={600}>{property.name}</Txt>
           <Txt>{property.location || 'No address recorded'}</Txt>
+          {property.description ? <Txt>{property.description}</Txt> : null}
+          {property.currency && property.overnight_price !== undefined
+            ? <Txt>{property.currency} {property.overnight_price} per night</Txt> : null}
+          <Row wrap>
+            {(property.photos ?? []).map((uri, index) => typeof uri === 'string' && propertyPhoto.test(uri)
+              ? <Image key={uri + index} source={{ uri }} accessibilityLabel={'Property photo ' + (index + 1)}
+                  style={{ width: 86, height: 86, borderRadius: 8 }} /> : null)}
+          </Row>
           {property.latitude !== null && property.longitude !== null ? <Txt>{property.latitude}, {property.longitude}</Txt> : null}
           <Txt>{property.country_code ? 'Verified country · ' + property.country_code : 'Country unverified'}</Txt>
           <Txt>{property.source_eligible ? 'Meets listing and country requirements' : 'Ineligible for homepage listings'}</Txt>
@@ -135,6 +179,22 @@ export function StayzCountryReview() {
                 </OutlineBtn>
                 {property.verification_id ? <OutlineBtn onPress={() => void save(null)} disabled={busy}>Clear verification</OutlineBtn> : null}
               </Row>
+              {decision === undefined ? (
+                <Row wrap>
+                  {property.moderation_status === 'in_review' ? <>
+                    <OutlineBtn onPress={() => setDecision(true)} disabled={busy}>Approve property</OutlineBtn>
+                    <OutlineBtn onPress={() => setDecision(false)} disabled={busy}>Reject submission</OutlineBtn>
+                  </> : null}
+                  {property.published ? <OutlineBtn onPress={() => setDecision(false)} disabled={busy}>Withdraw property</OutlineBtn> : null}
+                </Row>
+              ) : (
+                <Row wrap>
+                  <OutlineBtn onPress={() => void reviewPublication(decision)} disabled={busy}>
+                    {decision ? 'Confirm publication' : property.published ? 'Confirm withdrawal' : 'Confirm rejection'}
+                  </OutlineBtn>
+                  <OutlineBtn onPress={() => setDecision(undefined)} disabled={busy}>Cancel</OutlineBtn>
+                </Row>
+              )}
             </>
           ) : null}
         </View>
