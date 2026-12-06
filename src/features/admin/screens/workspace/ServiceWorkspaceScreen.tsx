@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import {session} from '../../state/access';
+import { hasServerPermission, session } from '../../state/access';
 import { View } from 'react-native';
 import { db, dataMode, ui, bump, useDb } from '../../state/db';
 import { useNav } from '../../shell/Nav';
@@ -13,6 +13,7 @@ import { ListRows, Small } from '../../ui/Lists';
 import { Txt } from '../../ui/Txt';
 import { GOODIES_MODULES } from '../goodies/modules';
 import { useOpenModule } from '../ecosystem/useOpenModule';
+import { StayzCountryReview } from '../stayz/StayzCountryReview';
 
 export function ServiceWorkspaceScreen() {
   useDb();
@@ -68,7 +69,7 @@ export function ServiceWorkspaceScreen() {
   return (
     <View>
       <Row style={{ marginBottom: 4 }}>
-        <Pill onPress={() => go('ecosystem')}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><AppIcon name="arrow-left" size={12} />Ecosystem</View></Pill>
+        <Pill onPress={() => go('ecosystem')}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><AppIcon name="arrow-left" size={12} /><Txt size={9.5}>Ecosystem</Txt></View></Pill>
         <Txt size={10.1} mut>{serviceName} · Workspace</Txt>
       </Row>
       <Heading title={serviceName + '\n' + moduleName} sub={service[1] !== 'Active service' ? service[1] : undefined} kpis={[
@@ -80,14 +81,18 @@ export function ServiceWorkspaceScreen() {
         {modules.length > 5 ? <SelectMenu label={serviceName + ' section'} options={modules} value={moduleName} onChange={setModule} /> : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 9 }}>{modules.map((name) => <Pill key={name} on={name === moduleName} onPress={() => setModule(name)}>{name}</Pill>)}</View>}
       </View>
 
-      {moduleKind === 'overview' ? (
+      {(serviceName === 'Stays' || serviceName === 'Stayz') && moduleName === 'Properties' ? (
+        hasServerPermission('ecosystem', 'view')
+          ? <StayzCountryReview key={session.userId} />
+          : <Txt size={10.5}>Ecosystem access is required to see Stayz properties.</Txt>
+      ) : moduleKind === 'overview' ? (
         <>
           <Section title="Modules">
             <ListRows empty="No modules are configured for this service." rows={modules.filter((name) => name !== 'Overview').map((name) => ({
               key: name, main: name, sub: 'Open ' + serviceName + ' ' + name.toLowerCase(), right: <AppIcon name="chevron-right" size={12} />, onPress: () => setModule(name),
             }))} />
           </Section>
-          <Section title="Recent activity" right={<Pill onPress={() => go('operations')}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>Operations<AppIcon name="chevron-right" size={12} /></View></Pill>}>
+          <Section title="Recent activity" right={<Pill onPress={() => go('operations')}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Txt size={9.5}>Operations</Txt><AppIcon name="chevron-right" size={12} /></View></Pill>}>
             <ListRows empty={dataMode === 'live' ? 'No service activity yet' : 'Not connected yet'} rows={sourceRows.slice(0, 4).map((row) => ({
               key: row.key, main: row.title, sub: row.sub, right: row.right, onPress: row.action,
             }))} />
