@@ -6,7 +6,7 @@ const ts=require('typescript');
 const root=path.resolve(__dirname,'..');
 const file=path.join(root,fs.existsSync(path.join(root,'src/lib/HomeSearchInput.tsx'))?'src/lib/HomeSearchInput.tsx':'src/features/admin/lib/HomeSearchInput.tsx');
 const source=fs.readFileSync(file,'utf8');
-function mount(){
+function mount(props={}){
   const slots=[];let cursor=0,focus=0,blur=0;
   const React={createElement:(type,props,...children)=>({type,props:props||{},children}),
     useState:(initial)=>{const i=cursor++;if(!(i in slots))slots[i]=initial;return [slots[i],v=>{slots[i]=typeof v==='function'?v(slots[i]):v}]},
@@ -17,7 +17,7 @@ function mount(){
   new Function('require','module','exports',code)(id=>id==='react'?React:id==='react-native'?rn:assert.fail(id),mod,mod.exports);
   const copy={search_button:'Search',search_input_label:'Search Wantiss',search_unavailable:'Search is not available yet.'};
   const find=(node,pred)=>{if(!node||typeof node!=='object')return undefined;if(pred(node))return node;for(const child of node.children||[]){const found=find(child,pred);if(found)return found}};
-  const render=()=>{cursor=0;const tree=mod.exports.HomeSearchInput({copy,slogan:'brand',scan:'scan',camera:'camera'});const get=id=>find(tree,n=>n.props?.testID===id);const field=get('home-search-input');field.props.ref.current={focus:()=>{focus++;field.props.onFocus()},blur:()=>{blur++;field.props.onBlur()}};return {tree,field,button:get('home-search-submit'),status:get('home-search-unavailable'),slogan:find(tree,n=>n.props?.pointerEvents==='none')}};
+  const render=()=>{cursor=0;const tree=mod.exports.HomeSearchInput({copy,slogan:'brand',scan:'scan',camera:'camera',...props});const get=id=>find(tree,n=>n.props?.testID===id);const field=get('home-search-input');field.props.ref.current={focus:()=>{focus++;field.props.onFocus()},blur:()=>{blur++;field.props.onBlur()}};return {tree,field,find:pred=>find(tree,pred),button:get('home-search-submit'),status:get('home-search-unavailable'),slogan:find(tree,n=>n.props?.pointerEvents==='none')}};
   return {render,counts:()=>({focus,blur})};
 }
 test('search input exposes native search keyboard, focus and accessible submit; slogans only show when idle and empty',()=>{
@@ -38,4 +38,24 @@ test('input can shrink at narrow widths while existing button dimensions remain 
 
 test('search gold border uses the approved 1-point outline',()=>{assert.match(source,/bar:\{[^\n]*borderWidth:1,borderColor:'#DAAE67'/);});
 
-test('admin search slogan preview and editor use Wantiss-first display order without changing stored CMS keys',()=>{const preview=fs.readFileSync(path.join(root,'src/features/admin/screens/content/HomePagePreview.tsx'),'utf8');const editor=fs.readFileSync(path.join(root,'src/features/admin/screens/content/HomePageEditor.tsx'),'utf8');assert.ok(preview.includes("[h('slogan_2'), h('slogan_3'), h('slogan_1')]"));assert.ok(editor.includes("f('slogan_2', 'Slogan 1'), f('slogan_3', 'Slogan 2'), f('slogan_1', 'Slogan 3')"));});
+test('search input forwards autocomplete focus, query updates and scanner actions',()=>{
+ const events=[];
+ const m=mount({onQueryChange:q=>events.push(q),onFocusChange:f=>events.push(f),onScan:()=>events.push('scan'),onCamera:()=>events.push('photo'),onSearch:q=>events.push(q)});
+ const r=m.render();
+ r.field.props.onFocus();
+ r.field.props.onChangeText('  pizza  ');
+ r.find(n=>n.props?.accessibilityLabel==='Scan a code').props.onPress();
+ r.find(n=>n.props?.accessibilityLabel==='Search with a photo').props.onPress();
+ r.button.props.onPress();
+ assert.deepEqual(events,[true,'  pizza  ','scan','photo',false,'pizza']);
+ assert.equal(m.render().status,undefined);
+});
+
+test('slogans start with Wantiss in both Home preview paths without changing stored keys',()=>{
+ const admin=fs.existsSync(path.join(root,'src/features/admin/screens/content/HomePagePreview.tsx'));
+ const component=fs.readFileSync(path.join(root,admin?'src/features/admin/screens/content/HomePagePreview.tsx':'src/screens/Main/home/SearchBar.tsx'),'utf8');
+ if(!admin){assert.ok(component.includes('[h.slogan_2,h.slogan_3,h.slogan_1]'));return;}
+ const editor=fs.readFileSync(path.join(root,'src/features/admin/screens/content/HomePageEditor.tsx'),'utf8');
+ assert.ok(component.includes("[h('slogan_2'), h('slogan_3'), h('slogan_1')]"));
+ assert.ok(editor.includes("f('slogan_2', 'Slogan 1'), f('slogan_3', 'Slogan 2'), f('slogan_1', 'Slogan 3')"));
+});

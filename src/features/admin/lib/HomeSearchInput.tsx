@@ -10,10 +10,15 @@ type Props = {
   inputStyle?: StyleProp<TextStyle>;
   buttonStyle?: StyleProp<ViewStyle>;
   buttonTextStyle?: StyleProp<TextStyle>;
+  onSearch?: (query: string) => void;
+  onQueryChange?: (query: string) => void;
+  onFocusChange?: (focused: boolean) => void;
+  onScan?: () => void;
+  onCamera?: () => void;
 };
 
 /** Phase 3.1 only: local input and submit boundary. No search provider, history or analytics. */
-export function HomeSearchInput({copy,slogan,scan,camera,barStyle,inputStyle,buttonStyle,buttonTextStyle}:Props) {
+export function HomeSearchInput({copy,slogan,scan,camera,barStyle,inputStyle,buttonStyle,buttonTextStyle,onSearch,onQueryChange,onFocusChange,onScan,onCamera}:Props) {
   const input=useRef<ComponentRef<typeof TextInput>>(null);
   const latest=useRef('');
   const [query,setQuery]=useState('');
@@ -21,6 +26,7 @@ export function HomeSearchInput({copy,slogan,scan,camera,barStyle,inputStyle,but
   const [unavailable,setUnavailable]=useState(false);
   const change=(value:string)=>{
     latest.current=value;
+    onQueryChange?.(value);
     setQuery(value);
     setUnavailable(false);
   };
@@ -30,23 +36,29 @@ export function HomeSearchInput({copy,slogan,scan,camera,barStyle,inputStyle,but
       input.current?.focus();
       return;
     }
-    // Preserve the draft; this is a truthful pending integration, not a search result.
+    if(onSearch){
+      setUnavailable(false);
+      input.current?.blur();
+      onSearch(value.trim());
+      return;
+    }
+    // Preserve the draft when no search owner is connected.
     setUnavailable(true);
     input.current?.blur();
   };
   return <View>
     <View style={[styles.bar,barStyle]}>
-      <View style={styles.scan}>{scan}</View>
+      <View style={styles.scan}>{onScan?<Pressable accessibilityRole="button" accessibilityLabel={copy.search_scan ?? 'Scan a code'} onPress={onScan}>{scan}</Pressable>:scan}</View>
       <View style={styles.dividerWrap}><View style={styles.divider}/></View>
       <View style={styles.inputSlot}>
         {!focused&&query.length===0?<View style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{slogan}</View>:null}
         <TextInput ref={input} testID="home-search-input" accessibilityLabel={copy.search_input_label}
-          value={query} onChangeText={change} onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)}
+          value={query} onChangeText={change} onFocus={()=>{setFocused(true);onFocusChange?.(true)}} onBlur={()=>{setFocused(false);onFocusChange?.(false)}}
           onSubmitEditing={event=>submit(event.nativeEvent.text)} returnKeyType="search" submitBehavior="submit" blurOnSubmit={false}
           multiline={false} autoCorrect={false} selectionColor="#BF008E" underlineColorAndroid="transparent"
           style={[styles.input,inputStyle]}/>
       </View>
-      <View style={styles.camera}>{camera}</View>
+      <View style={styles.camera}>{onCamera?<Pressable accessibilityRole="button" accessibilityLabel={copy.search_camera ?? 'Search with a photo'} onPress={onCamera}>{camera}</Pressable>:camera}</View>
       <Pressable testID="home-search-submit" accessibilityRole="button" accessibilityLabel={copy.search_button}
         onPress={()=>submit()} style={[styles.button,buttonStyle]}>
         <Text numberOfLines={1} style={[styles.buttonText,buttonTextStyle]}>{copy.search_button}</Text>

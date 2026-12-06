@@ -95,6 +95,28 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   useEffect(()=>{gate.current.live=true;return()=>{gate.current.live=false;gate.current.load?.abort();gate.current.mutation?.abort();gate.current.load=undefined;gate.current.mutation=undefined;};},[]);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [searchMetrics,setSearchMetrics]=useState<{submitted:number|null;emptyFirstPages:number|null}>();
+  const [metricsStatus,setMetricsStatus]=useState<'idle'|'loading'|'error'>('idle');
+  const metricsRequest=useRef<AbortController|null>(null);
+  useEffect(()=>()=>metricsRequest.current?.abort(),[]);
+  const loadMetrics=async()=>{
+    metricsRequest.current?.abort();
+    const controller=new AbortController();
+    metricsRequest.current=controller;
+    setMetricsStatus('loading');
+    const timeout=setTimeout(()=>{setMetricsStatus('error');controller.abort();},8000);
+    try{
+      const {data,error}=await supabase.rpc('wantiss_search_admin_metrics_v1').abortSignal(controller.signal);
+      if(controller.signal.aborted)return;
+      const count=(value:unknown)=>value===null||(typeof value==='number'&&Number.isSafeInteger(value)&&value>=5);
+      if(error||!data||data.days!==7||!count(data.submitted)||!count(data.emptyFirstPages))throw Error('Search metrics unavailable');
+      setSearchMetrics({submitted:data.submitted,emptyFirstPages:data.emptyFirstPages});
+      setMetricsStatus('idle');
+    }catch{
+      if(!controller.signal.aborted)setMetricsStatus('error');
+    }finally{clearTimeout(timeout);}
+  };
+
   const [mode, setMode] = useState<'Manual editor' | 'Phone preview'>('Manual editor');
   const [selected, setSelected] = useState<string | null>(null);
   const [marketState, setMarketState] = useState<MarketCountryData | null>(null);
@@ -326,6 +348,17 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
       <Txt size={11} mut style={{ marginBottom: 10 }}>Edit the Home screen text and images customers see after signing in.</Txt>
       {error ? <Card><Txt size={11} color={c.or}>{error}</Txt></Card> : null}
       {notice ? <Card><Txt size={11} color={c.ink}>{notice}</Txt></Card> : null}
+      <Section title="Search activity">
+        <OutlineBtn disabled={metricsStatus==='loading'} onPress={()=>{void loadMetrics();}}>
+          {metricsStatus==='loading'?'Loading…':searchMetrics?'Refresh search activity':'View search activity'}
+        </OutlineBtn>
+        {metricsStatus==='error'?<Txt size={11} color={c.or}>Search activity is unavailable.</Txt>:null}
+        {metricsStatus==='idle'&&searchMetrics?<View>
+          <Txt size={11}>Searches in the last 7 days {searchMetrics.submitted??'· Low activity'}</Txt>
+          <Txt size={11}>Searches with no matches {searchMetrics.emptyFirstPages??'· Insufficient aggregate data'}</Txt>
+        </View>:null}
+      </Section>
+
       <Section title="Home page" right={<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
         <OutlineBtn primary={manual} onPress={() => switchMode('Manual editor')}>Manual editor</OutlineBtn>
         <OutlineBtn primary={!manual} onPress={() => switchMode('Phone preview')}>Phone preview</OutlineBtn>

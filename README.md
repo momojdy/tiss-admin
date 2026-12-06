@@ -613,3 +613,7 @@ Live Supabase expiry verification passed. The job removed itself, the worker and
 ### Phase 3.2 — Goodies search backend (2026-12-06)
 
 The Goodies search RPC matches product names, merchant names, and product descriptions. It reuses the existing shopping context, release policy and listing eligibility. The paired PostgreSQL regression covers all three fields, Unicode, pagination, cursor isolation, vendor withdrawal, request limits and capability denial. The migration is authored and tested on disposable PostgreSQL. The production search UI and live Supabase are unchanged. [Search contract and status](docs/homepage/PHASE_3_2_SEARCH_BACKEND_DEPENDENCY.md)
+
+### Phase 3 — Consumer search, Business Space codes, and Admin reporting
+
+Home supports eligible suggestions, private on-device history, aggregate trends, results, filters, source handoff, exact codes, and Wantiss-hosted visual matching. Tiss Admin has aggregate-only Search activity, and Business Space lets authorized Goodies managers register exact listing codes. Goodies is the current source adapter. The paired migrations remain unapplied and no search release or deployment was made. [Phase 3 implementation and verification](docs/homepage/PHASE_3_SEARCH_EXPERIENCE.md)

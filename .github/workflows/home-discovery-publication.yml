@@ -16,6 +16,8 @@ on:
       - 'supabase/migrations/*_wantiss_discovery_contract_and_validity_audit.sql'
       - 'docs/homepage/phase6_1_*'
       - 'docs/homepage/phase3_2_search_test.sql'
+      - 'docs/homepage/phase3_search_experience_test.sql'
+      - 'supabase/migrations/*_wantiss_search_*_v1.sql'
       - 'supabase/migrations/*_wantiss_goodies_search_v1.sql'
       - 'supabase/migrations/*_wantiss_goodies_staff_editor_preview.sql'
       - 'supabase/migrations/*_wantiss_goodies_preview_operations.sql'
@@ -119,6 +121,10 @@ jobs:
           python3 docs/homepage/phase6_1_media_enable_test.py | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres
           docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < supabase/migrations/20261206140518_wantiss_goodies_search_v1.sql
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase3_2_search_test.sql
+          docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < supabase/migrations/20261206143336_wantiss_search_browse_tools_v1.sql
+          docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < supabase/migrations/20261206143846_wantiss_search_aggregate_metrics_v1.sql
+          docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < supabase/migrations/20261206144017_wantiss_search_verified_media_lookup_v1.sql
+          docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase3_search_experience_test.sql
           # The recorded live installation is exactly the tested candidates in order.
           python3 - <<'PY'
           from pathlib import Path

@@ -3,7 +3,7 @@ import {parseChannelError,parseChannelPage,type ChannelError,type ChannelPage,ty
 import {listingRefKey,parseListingEntry,type ListingEntry} from './homeListingContract';
 export type DiscoveryRpc=(name:string,args:Record<string,unknown>,signal:AbortSignal)=>Promise<{data:unknown;error:unknown}>;
 export type GoodiesContext={marketId:string;contextRevision:string;serverTime:string;validUntil:string};
-export type GoodiesDiscoveryIntent={marketId:string;contextRevision:string;kind:'product'|'merchant';sourceId:string;sourceRevision:string};
+export type GoodiesDiscoveryIntent={marketId:string;contextRevision:string;kind:'product'|'merchant';sourceId:string;sourceRevision:string;surface?:'search'};
 export type GoodiesDestination={kind:'product'|'merchant';sourceId:string;storeId:string;sourceRevision:string;contextRevision:string};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const revision=/^[0-9a-f]{64}$/;
@@ -72,7 +72,7 @@ export function makeGoodiesIntent(entry:ListingEntry,marketId:string,contextRevi
 }
 export async function resolveGoodiesDestination(rpc:DiscoveryRpc,intent:GoodiesDiscoveryIntent,signal:AbortSignal):Promise<GoodiesDestination>{
  if(!uuid.test(intent.marketId)||!uuid.test(intent.sourceId)||!revision.test(intent.contextRevision)||!revision.test(intent.sourceRevision)||!['product','merchant'].includes(intent.kind))throw discoveryFailure('INVALID_REQUEST',false);
- const o=obj(await invoke(rpc,'wantiss_goodies_discovery_route_v1',{p_market:intent.marketId,p_context:intent.contextRevision,p_kind:intent.kind,p_id:intent.sourceId,p_source_revision:intent.sourceRevision},signal));
+ const o=obj(await invoke(rpc,intent.surface==='search'?'wantiss_goodies_search_route_v1':'wantiss_goodies_discovery_route_v1',{p_market:intent.marketId,p_context:intent.contextRevision,p_kind:intent.kind,p_id:intent.sourceId,p_source_revision:intent.sourceRevision},signal));
  if(!o||!exact(o,['v','kind','sourceId','storeId','sourceRevision','contextRevision'])||o.v!==1||o.kind!==intent.kind||o.sourceId!==intent.sourceId||o.sourceRevision!==intent.sourceRevision||o.contextRevision!==intent.contextRevision||!token(o.storeId))throw discoveryFailure('UNAVAILABLE',false);
  return {kind:intent.kind,sourceId:intent.sourceId,storeId:o.storeId,sourceRevision:intent.sourceRevision,contextRevision:intent.contextRevision};
 }
