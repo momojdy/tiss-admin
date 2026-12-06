@@ -7,10 +7,10 @@ Audit date 2026-12-06. Baselines [consumer e2efc3c](https://github.com/momojdy/t
 | Package | Buyer and source evidence | Business Space, Tiss Admin and outstanding dependency |
 |---|---|---|
 | 6.1 Goodies | Closed pilot. PH buyer product and merchant paths used the approved Goodies source and original detail routes. | Dedicated Business Space product controls and Tiss Admin Goodies operations and Phone preview were exercised. The live worker shut down at expiry. The tested last-product withdrawal migration awaits application. See the [pilot closure](PHASE_6_1_COMPLETION_20261205.md). |
-| 6.2 Globiz | No verified overseas catalogue or destination eligibility source. Generic products has zero rows and no verified Globiz mapping. | A generic vendor flow and Admin surfaces do not establish supplier authority. Identify the catalogue owner, supported destinations, shipping and source price before engineering admission. |
+| 6.2 Globiz | Founder deferred this package because the feature and catalogue have yet to be built. | Resume once the catalogue owner, destinations, shipping terms and source pricing are established. Other packages can proceed independently. |
 | 6.3 Prezo | The standalone entry has no verified connected campaign repository. | Prezo is platform-managed in Business Space. Establish how approved campaigns, inventory, preorder dates and funding state reach buyers and authorized operators. |
 | 6.4 Bidz | Original route and fixture-backed homepage exist. No verified auction inventory or authoritative end time. | Require seller publication and staff moderation tied to the source that owns bid state, currency and deadlines. |
-| 6.5 Stayz | Buyer reads `stayz_listings_view` and uses the feature availability RPCs. All six source listings are paused and unpublished. | Stayz staff moderation RPCs exist. No verified current Tiss Admin or Business Space path binds Stayz publication to this source. Confirm authoritative shopping-market mapping and whether undated discovery can surface a stay before an availability check. |
+| 6.5 Stayz | Buyer reads `stayz_listings_view` and uses the feature availability RPCs. All six source listings are paused and unpublished. | Stayz staff moderation RPCs exist. No verified current Tiss Admin or Business Space path binds Stayz publication to this source. Founder approved undated browsing. Shopping-market mapping still needs approval. See [Stayz decision and source verification](#stayz-decision-and-source-verification). |
 | 6.6 Habita | Property UI and preview models exist. No verified live property offer source. | Require the real owner/agent publication workflow, staff moderation, and approved location privacy and listing visibility. |
 | 6.7 Rideza | Original route and preview rentals and sales exist. No verified fleet or booking offer source. | Require availability, rental/sale pricing and vendor vehicle approval with staff moderation. |
 | 6.8 Flyz | The inspected buyer paths use flight and price fixtures. Airport data and social moments have separate purposes. | Verify the flight provider, authoritative itinerary and expiring quotes, and the authorized operator path. |
@@ -34,6 +34,14 @@ Audit date 2026-12-06. Baselines [consumer e2efc3c](https://github.com/momojdy/t
 - The verification used schema and aggregate source metadata. Generic Business Space reads from `listings` and `feature_orders` have no matching relations in the inspected schema. A screen, a fixture, a source row count and a denied release decision do not establish a positive vendor-to-buyer listing lifecycle.
 - Consumer Home discovery, listing contract, feature entry, Goodies and original feature route tests passed. Consumer Konsoliss and Services fixture suites, configured lint, and TypeScript passed. Tiss Admin Home listing, Goodies ops and preview, native navigation text, feature shortcut, Konsoliss and Goodies suites and TypeScript passed. No new native run or positive transaction was performed for the deferred features.
 - Only the paired documentation and read-only SQL check changed. Application code, database schema and source records were preserved. No deployment.
+
+## Stayz decision and source verification
+
+The founder approved published, eligible stays appearing in Wantiss Home and search before shoppers choose dates. These results carry no date-specific availability promise. After the shopper chooses dates, Stayz applies its existing availability check for the selected booking mode. The original Stayz property route remains the detail destination.
+
+Live Supabase exposes published listings through `stayz_listings_view`. Its bookability predicate requires a verified business. The existing Stayz buyer API checks date ranges through `stayz_unavailable_listings`, and the property screen checks unavailable dates. The Admin publish decision RPC exists. The current apps still lack a verified Stayz publication path in Business Space or Tiss Admin.
+
+All six live Stayz listings remain paused and unpublished. No listing has an explicit property country or shopping market in the inspected source fields, and no linked business supplies a country for those six rows. The buyer view defaults a missing country to Haiti. Market eligibility needs an approved authoritative property-to-market rule before Home or search can admit a stay. This decision and read-only check add no adapter, release, migration or UI change.
 
 ## Restarting a deferred work package
 
