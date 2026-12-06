@@ -171,3 +171,13 @@ rollback;
 ```
 
 The original pilot scope and cutoff govern these checks. A new or extended window requires founder approval.
+
+## Phase 6.1 vendor withdrawal correction — 2026-12-06 UTC
+
+A read-only audit of the primary pilot found four failed minute ticks at 17:44–17:47 UTC on December 5, all with “Restricted batch reported retry or lost lease.” These overlap the recorded vendor availability test. The exact pre-expiry verifier rejects historical cron failures as designed. A separate read-only diagnostic confirmed the current scoped candidates, empty queue, active scheduler, release denials, RLS and grants. The historic messages contain no per-record details.
+
+On disposable PostgreSQL 17.6, withdrawing the last published Goodies product reproduced the same tick error. The product withdrawal completed, but the merchant ref reported `INVALID_PROJECTION`: positive eligibility requires at least one available product, while the withdrawal helper had no matching rule for a merchant with zero approved, explicitly available products. The retry rolled back the minute tick. The negative read-time eligibility guard still hid the withdrawn content.
+
+Migration `20261206120537_wantiss_goodies_empty_merchant_withdrawal.sql` records that explicit source state through the existing private withdrawal path. The pilot reconciler leaves confirmed, absent withdrawals alone and picks the record back up when a vendor makes a product available again. Existing source checks, lease validation, lock order, store-hour and stock rules, pricing, checkout, roles and release controls still apply. The consumer, Business Space and Tiss Admin interfaces require no changes for this defect.
+
+The paired disposable workflow verifies withdrawal of both candidates, a repeat tick without new claims, restoration of both, followed by the existing scheduler, expiry, media and permission regressions. The migration is authored and locally verified. It has not been applied to the primary project. Live post-expiry verification and private Home CMS acceptance are tracked separately.

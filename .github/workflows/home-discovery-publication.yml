@@ -19,6 +19,7 @@ on:
       - 'supabase/migrations/*_wantiss_goodies_preview_operations.sql'
       - 'supabase/migrations/*_wantiss_goodies_operations_observation_time.sql'
       - 'supabase/migrations/*_wantiss_goodies_worker_history_window.sql'
+      - 'supabase/migrations/*_wantiss_goodies_empty_merchant_withdrawal.sql'
       - 'supabase/migrations/*_wantiss_goodies_discovery_integration.sql'
       - 'supabase/migrations/*_wantiss_discovery_feed_completion.sql'
       - 'supabase/migrations/*_wantiss_discovery_release.sql'
@@ -102,6 +103,7 @@ jobs:
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase6_1_test.sql
           docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase6_1_session_proof_candidate.sql
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase6_1_session_proof_test.sql
+          docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < supabase/migrations/20261206120537_wantiss_goodies_empty_merchant_withdrawal.sql
           python3 docs/homepage/phase6_1_schedule_test.py | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres
           python3 docs/homepage/phase6_1_media_receipt_test.py | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres
           docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < supabase/migrations/20261205134729_wantiss_goodies_staff_editor_preview.sql

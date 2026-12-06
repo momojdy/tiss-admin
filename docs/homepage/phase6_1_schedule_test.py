@@ -51,6 +51,36 @@ do $assert$begin
  if exists(select 1 from public.wantiss_shopping_markets m cross join (values ('discover'),('search'),('viewMedia')) v(cap) cross join lateral wantiss_discovery_private.discovery_release_decision('goodies',m.market_id,v.cap) d where m.is_listed and d.allowed) then raise exception 'Public gate opened';end if;
 end$assert$;
 select 'PASS 6.1-schedule-1 exact tick projects scoped data and prunes only expired enrolled cursors';
+savepoint vendor_availability;
+update public.goodies_products set is_available=false,updated_at=now()
+where id='10000000-0000-4000-8000-000000000001';
+select pg_temp.pilot_tick('70000000-0000-4000-8000-000000000103');
+do $assert$begin
+ if exists(select 1 from wantiss_discovery_private.candidates where feature='goodies' and source_id in ('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001'))
+ or exists(select 1 from wantiss_discovery_private.ref_work where feature='goodies' and source_id in ('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001') and (dirty or last_error_code is not null))
+ then raise exception 'Vendor withdrawal did not complete for the empty merchant and product';end if;
+end$assert$;
+create temp table withdrawn_refs as
+select kind,source_id,token,completed_at from wantiss_discovery_private.ref_work where feature='goodies'
+and source_id in ('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001');
+select pg_temp.pilot_tick('70000000-0000-4000-8000-000000000103');
+do $assert$begin
+ if exists(select 1 from withdrawn_refs old left join wantiss_discovery_private.ref_work w on w.feature='goodies' and (w.kind,w.source_id)=(old.kind,old.source_id)
+ where w.token is distinct from old.token or w.completed_at is distinct from old.completed_at or w.dirty)
+ then raise exception 'Repeated tick requeued a completed withdrawal';end if;
+end$assert$;
+update public.goodies_products set is_available=true,updated_at=now()
+where id='10000000-0000-4000-8000-000000000001';
+select pg_temp.pilot_tick('70000000-0000-4000-8000-000000000103');
+do $assert$begin
+ if (select count(*) from wantiss_discovery_private.candidates c where c.feature='goodies'
+ and c.source_id in ('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001')
+ and wantiss_discovery_private.goodies_candidate_is_current(c.kind,c.source_id::uuid))<>2
+ then raise exception 'Vendor restored the product without recovering both current candidates';end if;
+end$assert$;
+rollback to vendor_availability;
+release vendor_availability;
+select 'PASS 6.1 vendor availability withdraws both candidates, idles while empty, and restores both';
 create temp table prior_index as select source_id,indexed_at from wantiss_discovery_private.candidates;
 select pg_temp.pilot_tick('70000000-0000-4000-8000-000000000103');
 do $assert$begin
