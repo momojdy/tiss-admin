@@ -617,3 +617,7 @@ The Goodies search RPC matches product names, merchant names, and product descri
 ### Phase 3 — Consumer search, Business Space codes, and Admin reporting
 
 Home supports eligible suggestions, private on-device history, aggregate trends, results, filters, source handoff, exact codes, and Wantiss-hosted visual matching. Tiss Admin has aggregate-only Search activity, and Business Space lets authorized Goodies managers register exact listing codes. Goodies is the current source adapter. The paired migrations remain unapplied and no search release or deployment was made. [Phase 3 implementation and verification](docs/homepage/PHASE_3_SEARCH_EXPERIENCE.md)
+
+### Phase 6 — Source readiness and release gates (2026-12-06)
+
+All 20 work packages have a recorded disposition. The restricted Goodies pilot closed, and 6.2–6.20 remain gated pending source readiness or approved eligibility. The live read-only verifier confirmed 300 public discovery, search and media denials across the five listed markets. See the [paired buyer, Business Space and Tiss Admin source register](docs/homepage/PHASE_6_SOURCE_ADMISSION.md).
