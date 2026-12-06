@@ -22,6 +22,7 @@ type Property = {
   published: boolean;
   description?: string | null;
   photos?: string[];
+  cover_measured?: boolean;
   currency?: string;
   overnight_price?: number;
 };
@@ -168,6 +169,8 @@ export function StayzCountryReview() {
                   style={{ width: 86, height: 86, borderRadius: 8 }} /> : null)}
           </Row>
           {property.latitude !== null && property.longitude !== null ? <Txt>{property.latitude}, {property.longitude}</Txt> : null}
+          {property.cover_measured === undefined ? null
+            : <Txt>{property.cover_measured ? 'Home cover measured' : 'Home cover awaiting measurement'}</Txt>}
           <Txt>{property.country_code ? 'Verified country · ' + property.country_code : 'Country unverified'}</Txt>
           <Txt>{property.source_eligible ? 'Meets listing and country requirements' : 'Ineligible for homepage listings'}</Txt>
           {mayVerify && page ? (

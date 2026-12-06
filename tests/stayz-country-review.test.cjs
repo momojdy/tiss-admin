@@ -9,7 +9,7 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;
 
-function reviewHarness({ canVerify = true, writeError = null, awaitingReview = false, published = false } = {}) {
+function reviewHarness({ canVerify = true, writeError = null, awaitingReview = false, published = false, coverMeasured } = {}) {
   const values = [], effects = [], queued = [], calls = [];
   let cursor = 0, saved = false;
   const react = {
@@ -36,7 +36,7 @@ function reviewHarness({ canVerify = true, writeError = null, awaitingReview = f
         markets: [{ id: 'market', code: 'HT', name: 'Haiti' }],
         properties: [{ id: 'listing', name: 'Property', location: 'Fixture address', latitude: 18, longitude: -72,
           published, moderation_status: awaitingReview ? 'in_review' : 'published', location_version: 'version', verification_id: saved ? 'review' : null,
-          country_code: saved ? 'HT' : null, source_eligible: saved }],
+          country_code: saved ? 'HT' : null, source_eligible: saved, cover_measured: coverMeasured }],
       }, error: null }) };
     }
     if (!writeError) saved = args.p_market !== null;
@@ -110,5 +110,14 @@ test('Admin confirms source approval and withdrawal through the same versioned d
       name: 'wantiss_stayz_review_decision_v1',
       args: { p_listing: 'listing', p_version: 'version', p_publish: publish },
     });
+  }
+});
+
+test('Admin labels cover measurement separately from property publication', async () => {
+  for (const [measured, label] of [[true, 'Home cover measured'], [false, 'Home cover awaiting measurement']]) {
+    const review = reviewHarness({ coverMeasured: measured, awaitingReview: true });
+    row(await review.load()).onPress();
+    assert.ok(nodes(review.render()).some(node => node.props.children === label));
+    assert.ok(button(review.render(), 'Approve property'));
   }
 });

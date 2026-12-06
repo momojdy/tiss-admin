@@ -37,6 +37,7 @@ on:
       - 'supabase/migrations/*_wantiss_stayz_property_country_verification.sql'
       - 'supabase/migrations/*_wantiss_stayz_discovery_buyer.sql'
       - 'supabase/migrations/*_wantiss_stayz_publication_workspace.sql'
+      - 'supabase/migrations/*_wantiss_stayz_discovery_card_media_pricing.sql'
       - '.github/workflows/home-discovery-publication.yml'
   workflow_dispatch:
 permissions:
@@ -135,6 +136,13 @@ jobs:
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase6_5_publication_source_fixture.sql
           docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < supabase/migrations/20261206170826_wantiss_stayz_publication_workspace.sql
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres < docs/homepage/phase6_5_publication_test.sql
+          docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres < supabase/migrations/20261206172247_wantiss_stayz_discovery_card_media_pricing.sql
+          python3 - <<'PY_SQL' | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres
+          from pathlib import Path
+          base = Path('docs/homepage')
+          script = (base / 'phase6_5_cover_receipt_operator.sql').read_text()
+          print((base / 'phase6_5_cards_test.sql').read_text().replace('-- RUN COVER RECEIPT SCRIPT', script))
+          PY_SQL
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -c 'create database stayz_country'
           docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d stayz_country < docs/homepage/phase6_5_country_fixture.sql
           docker exec -i "$name" psql -X -1 -v ON_ERROR_STOP=1 -U postgres -d stayz_country < supabase/migrations/20261206161132_wantiss_stayz_property_country_verification.sql
