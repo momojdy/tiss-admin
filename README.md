@@ -605,3 +605,7 @@ The live expiry observation, refreshed native Admin preview, and authorized priv
 ### Phase 6.1 — Goodies vendor withdrawal correction (2026-12-06)
 
 Withdrawing the last published product now has a tested merchant-withdrawal path in the pending database migration. The paired PostgreSQL 17.6 regression verifies removal of both discovery candidates, idle repeated ticks, restoration from Business Space and the existing expiry checks. Consumer and Tiss Admin UI are unchanged. The migration has not been applied to Wantiss Supabase. [Evidence and acceptance status](docs/homepage/PHASE_6_1_COMPLETION_20261205.md#phase-61-vendor-withdrawal-correction--2026-12-06-utc)
+
+### Phase 6.1 — Restricted Goodies pilot closed (2026-12-06)
+
+Live Supabase expiry verification passed. The job removed itself, the worker and both adapters closed, and public discovery, search and media stayed denied. Controlled Chromium verified buyer expiry and stale handoff rejection, plus private Admin draft save, reopen and Phone preview against disposable PostgreSQL. Both database workflows passed. The empty-merchant correction is committed and remains unapplied on the live project. [Closure evidence](docs/homepage/PHASE_6_1_COMPLETION_20261205.md#phase-61-pilot-closure-and-controlled-client-acceptance--2026-12-06-utc)
