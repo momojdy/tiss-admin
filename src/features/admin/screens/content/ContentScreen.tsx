@@ -17,6 +17,7 @@ import { OutlineBtn, Pill, SelectMenu, StatusPill } from '../../ui/Controls';
 import { Field, useForm } from '../../ui/FormSheet';
 import { Txt } from '../../ui/Txt';
 import { FeaturePicker } from './FeaturePicker';
+import {StickerStudio} from './StickerStudio';
 import { useTheme } from '../../theme/ThemeContext';
 import { useToast } from '../../ui/Toast';
 
@@ -197,7 +198,7 @@ export function ContentScreen() {
       && (assetPlacement === 'All placements' || group.placement === assetPlacement)
       && (!assetSearch.trim() || (asset.asset_key + ' ' + asset.content_type + ' ' + group.feature + ' ' + group.placement).toLowerCase().includes(assetSearch.trim().toLowerCase()));
   });
-  const contentSections = ['Overview', 'Media', 'Banners', 'Promotions', 'Announcements', 'Calendar', 'Approvals', 'History', 'Editor', 'CMS versions'] as const;
+  const contentSections = ['Overview', 'Media', 'Banners', 'Promotions', 'Announcements', 'Calendar', 'Approvals', 'History', 'Editor', 'CMS versions', 'Stickers & Emojis'] as const;
   type ContentSection = typeof contentSections[number];
   const activeSection: ContentSection = contentSections.includes(ui.cs as ContentSection) ? ui.cs as ContentSection : 'Overview';
   const changeSection = (section: ContentSection) => { ui.cs = section; bump(); };
@@ -301,6 +302,7 @@ export function ContentScreen() {
         <OutlineBtn onPress={() => go('editor')}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Txt size={10.1}>Open page editor</Txt><AppIcon name="chevron-right" size={12} /></View></OutlineBtn>
       </View> : null}
       <SelectMenu label="Section" options={contentSections} value={activeSection} onChange={changeSection} />
+      {activeSection === 'Stickers & Emojis' ? <StickerStudio/> : null}
 
       {activeSection === 'Overview' ? (
         <>
