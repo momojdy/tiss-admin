@@ -5,12 +5,12 @@ import {saveCmsVersion} from './adminBackend';
 import {extractStickerFiles,validateStickerPng,stickerLabel,MAX_BATCH_BYTES} from './stickerImport';
 import {STICKER_CONTENT_KEY,STICKER_CONTENT_LOCALE,initialStickerCatalogue,parseStickerCatalogue,stickerAssetUrl,type StickerCatalogue,type StickerItem} from './stickerCatalogue';
 
-export type StickerVersion={id:string;version:number;status:'draft'|'published'|'archived';payload:unknown;updated_at:string};
+export type StickerVersion={id:string;version:number;status:'draft'|'published'|'archived';payload:unknown;updated_at:string;published_at:string|null};
 export type StickerAsset={id:string;asset_key:string;storage_path:string;status:'draft'|'published'|'archived';width:number;height:number};
 const projectUrl=process.env.EXPO_PUBLIC_SUPABASE_URL||'';
 function requireOk<T>(response:{data:T;error:{message:string}|null}):T{if(response.error)throw new Error(response.error.message);return response.data;}
 export async function loadStickerStudio(){
- const versions=requireOk(await supabase.from('wantiss_cms_content').select('id,version,status,payload,updated_at').eq('content_key',STICKER_CONTENT_KEY).eq('locale',STICKER_CONTENT_LOCALE).order('version',{ascending:false}).limit(100)) as StickerVersion[];
+ const versions=requireOk(await supabase.from('wantiss_cms_content').select('id,version,status,payload,updated_at,published_at').eq('content_key',STICKER_CONTENT_KEY).eq('locale',STICKER_CONTENT_LOCALE).order('version',{ascending:false}).limit(100)) as StickerVersion[];
  const assets:StickerAsset[]=[];
  let cursor='';
  for(;;){
@@ -20,10 +20,12 @@ export async function loadStickerStudio(){
   assets.push(...page);if(page.length<200)break;cursor=page[page.length-1].id;
  }
  const published=versions.find(v=>v.status==='published');
- const draft=versions.find(v=>v.status==='draft'&&v.version>(published?.version||0));
+ const lastPublished=versions.find(v=>!!v.published_at);
+ const latestPublication=lastPublished?.version||0;
+ const draft=versions.find(v=>v.status==='draft'&&v.version>latestPublication);
  const current=draft||published;
  const savedBase=draft&&typeof draft.payload==='object'&&draft.payload!==null?Number((draft.payload as Record<string,unknown>).baseVersion):NaN;
- return {versions,assets,publishedVersion:published?.version||0,baseVersion:Number.isInteger(savedBase)&&savedBase>=0?savedBase:published?.version||0,draftId:draft?.id||null,catalogue:current?parseStickerCatalogue(current.payload):initialStickerCatalogue()};
+ return {versions,assets,publishedVersion:latestPublication,baseVersion:Number.isInteger(savedBase)&&savedBase>=0?savedBase:latestPublication,draftId:draft?.id||null,catalogue:current?parseStickerCatalogue(current.payload):initialStickerCatalogue()};
 }
 export async function pickStickerFiles(packId:string,existing:StickerItem[],onProgress:(s:string)=>void){
  const pick=await DocumentPicker.getDocumentAsync({type:['image/png','application/zip','application/x-zip-compressed','application/octet-stream'],multiple:true,copyToCacheDirectory:true});
@@ -76,5 +78,7 @@ export async function publishStickerDraft(id:string,baseVersion:number){
 }
 export async function stickerPreviewUri(asset:StickerAsset){
  if(asset.status==='published')return stickerAssetUrl(projectUrl,asset.asset_key);
- return requireOk(await supabase.storage.from('wantiss-cms-assets').createSignedUrl(asset.storage_path,3600)).signedUrl;
+ const signed=requireOk(await supabase.storage.from('wantiss-cms-assets').createSignedUrl(asset.storage_path,3600));
+ if(!signed?.signedUrl)throw new Error('Sticker preview is unavailable.');
+ return signed.signedUrl;
 }
