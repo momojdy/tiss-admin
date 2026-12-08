@@ -621,3 +621,34 @@ Home supports eligible suggestions, private on-device history, aggregate trends,
 ### Phase 6 — Source readiness and release gates (2026-12-06)
 
 All 20 work packages have a recorded disposition. The restricted Goodies pilot closed, and 6.2–6.20 remain gated pending source readiness or approved eligibility. The live read-only verifier confirmed 300 public discovery, search and media denials across the five listed markets. Globiz is founder-deferred. Stayz country verification is implemented for authorized Tiss Admin staff and is visible to the owning Business Space. A gated adapter now connects published, market-verified Stayz properties to buyer Home, text search and the existing property route. The Business Space Stayz wizard and Tiss Admin property decision now use the existing Stayz publication rules, verified through a controlled buyer and operator regression. Stayz cards can show the source USD nightly base rate and the measured cover under the media gate. All four Stayz migrations remain unapplied. See the [paired buyer, Business Space and Tiss Admin source register](docs/homepage/PHASE_6_SOURCE_ADMISSION.md).
+
+## Official Wantiss stickers — Sticker Studio (2026-12-09)
+
+**Status: implemented in source; shared database activation and installed cross-role acceptance remain open.** Paired consumer source: [tiss_tiss_beta](https://github.com/momojdy/tiss_tiss_beta). Use main only, preserve approved designs and update both root READMEs with every material change.
+
+### Staff workflow
+
+1. Sign in with an authorized staff account. Open **Content Studio → Stickers & Emojis**.
+2. Select Ti Wi or Mango (separate collections, five stickers per row by default) or create a future collection. Choose the collection before importing; do not import mixed-character artwork into one pack.
+3. Tap **Upload PNG / ZIP** and choose individually named transparent 512 × 512 PNG files, multiple PNGs or a ZIP of PNGs. The importer validates actual visible and transparent pixels, dimensions, checksums and archive boundaries, rejects unsupported/animated/corrupt files and detects byte-identical artwork via SHA-256. Current supported PNG format is 8-bit, non-interlaced. Batch safety limits (64 MB, 500 files per ZIP, 10 MB per PNG) are not a limit on collection size or scrolling rows; import larger collections in batches.
+4. Select a sticker to rename, hide, show, remove or use as the collection icon. Drag the handle or use the directional controls to rearrange stickers; move whole rows and collections independently. Columns can be set from three to six; Ti Wi and Mango default to five. Rows grow automatically and have no fixed maximum. Use the consumer preview to review the visible catalogue.
+5. Save the private draft. Publish only after review, using authorized permissions and the atomic sticker publication RPC. Drafts do not change the customer picker. A conflicting publication must be reloaded/restored against the latest version. Use version history to restore an earlier catalogue as a new draft, then publish when approved.
+6. To replace artwork, upload its new PNG and remove the former sticker from the picker. Removed or hidden artwork must remain available to messages already sent; never archive, overwrite or physically delete published sticker assets. Restore retained artwork when needed. No new consumer build should be necessary for routine catalogue updates once the integration is activated.
+
+### Artwork and consumer rules
+
+Use the owner's approved flat Ti Wi and Mango designs with transparent backgrounds, no added yellow/pink sparkle dots, white sticker borders or heavy outlines. Preserve Haitian Creole accents and other language text. Keep the two characters separate. Phone keyboard Unicode emojis remain available; custom stickers are additive. Shopping stickers are expressive, not authoritative transaction confirmations. The consumer supports standalone sticker messages, account-scoped local favorites/recent history, cached catalogue, and loading/empty/error/retry states; offline cached catalogue cannot be used to send until refreshed.
+
+### Implementation and shared backend
+
+- UI: `src/features/admin/screens/content/StickerStudio.tsx`, linked from `ContentScreen.tsx`. Services: `src/features/admin/lib/stickerStudio.ts`, `stickerImport.ts`, and `stickerCatalogue.ts` (mirrors the consumer contract). Pinned ZIP and hash dependencies are in package.json and package-lock.json.
+- CMS key `wantiss.stickers`, locale `en`, schema 1. A global versioned catalogue stores ordered packs and their ordered sticker records, IDs, labels, column counts, icon keys and hidden flags. Locale is not an artwork language restriction. Drafts store the publication base version.
+- Assets use `stickers.<pack-id>.<sha256>` and immutable `<staff-id>/stickers/<pack-id>/<sha256>.png` paths in the existing private `wantiss-cms-assets` bucket. Draft previews use signed URLs; published images use the existing public-content asset endpoint. Same-pack duplicates are not added again.
+- Existing CMS permissions remain authoritative: `content.manage` edit for drafts, `content.assets` edit for uploads, and `content.publish` manage plus `content.assets` manage and content edit for publishing. The staged SQL in [consumer docs/stickers/sticker_guard.sql](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/stickers/sticker_guard.sql) validates catalogue references, guards immutable asset retention and message references, and publishes assets plus catalogue atomically through `wantiss_admin_publish_sticker_catalogue(p_draft_id,p_expected_version)`. The consumer reads `wantiss_sticker_catalogue()`. No new privileged client credentials are required.
+
+### Verification and outstanding acceptance
+
+- Admin validation run [48114186945](https://github.com/momojdy/tiss-admin/actions/runs/48114186945) passed following the nullable signed-preview URL correction. This is a source/CI result, not a successful installed upload-and-chat test.
+- Staged database guard passed a rollback-only smoke test; no permanent migration, real sticker publication or application deployment has been confirmed. Consumer CI run 48114194853 failed on TS2367 in the unrelated purchase-preparation preview. Do not mark the feature production-ready.
+- Before release: verify the shared migration, permission and stale-version rejection, atomic publication and asset retention; upload actual owner-supplied PNG/ZIP files with authorized staff; test five-column separate packs, additions/reordering/hiding/removing/restoring, customer refresh without rebuilding, native Unicode, cross-role send/receive and historical rendering, favorites, retry/offline and account isolation. Run full consumer/admin regressions and installed iOS/Android acceptance. Preserve existing Goodies restrictions and do not deploy without authorization.
+
