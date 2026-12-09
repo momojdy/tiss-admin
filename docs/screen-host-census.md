@@ -94,6 +94,8 @@ Opening a saved Settings version keeps Settings selected. The editor returns to 
 
 Chromium used real local Auth sessions and the tracked CMS read policies. Content viewers could open the private Settings draft in preview mode. Content editors could start a local Settings draft with publishing disabled. Ecosystem-only staff received no private draft rows. The walk covered draft reads, editing controls and navigation. [Paired verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_CONTENT_VERIFICATION.json)
 
+The dedicated Goodies and Konsoliss shortcuts open their own editors and return to Content Studio → Editor with the same service selected. An Ecosystem-only session following the Goodies shortcut reached the existing Content access denial and returned to Ecosystem. [Dedicated editor verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_DEDICATED_EDITORS_VERIFICATION.json)
+
 ## People staff and account restrictions runtime trace
 
 The access matrix and employee list now open staff records by account ID. In the isolated browser run, Super Admin opened two records with the same displayed name and read each record's own grant in the access editor. The previous export read the same grant twice.

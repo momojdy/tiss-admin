@@ -312,6 +312,11 @@ export function GoodiesAdminScreen() {
   };
   const switchRow=(title:string,sub:string,on:boolean,set:(v:boolean)=>void)=><Pressable disabled={!canOperate||!canFinance||!feesLoaded||loading||!!busy} onPress={()=>{if(canOperate&&canFinance)set(!on);}} style={{...cardStyle,flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:8}}><View style={{flex:1,paddingRight:10}}><Text style={valueStyle}>{title}</Text><Text style={{fontSize:11,color:c.mut,marginTop:3}}>{sub}</Text></View><Text style={{fontFamily:fonts[500],color:on?c.gr:c.or}}>{on?'ON':'OFF'}</Text></Pressable>;
 
+  const openContentEditor = () => go('editor', {
+    editorFeature: 'Goodies', editorReturnSection: 'Editor',
+    contentEditorGroup: 'Services', contentEditorPage: 'Goodies',
+  });
+
   return <View testID="goodies-admin-screen" style={{minWidth:0,paddingBottom:20}}>
     <View style={{flexDirection:'row',alignItems:'flex-start',justifyContent:'space-between',gap:12}}>
       <View style={{flex:1,minWidth:0}}><Heading title="Goodies Admin"/></View>
@@ -338,7 +343,7 @@ export function GoodiesAdminScreen() {
         <View style={{flexDirection:'row',justifyContent:'space-between',gap:10,backgroundColor:c.inset,borderRadius:12,padding:10,marginTop:16}}><Text mut>Gross order value</Text><Text weight={500}>{money(dashboard.stats.gross_total)}</Text></View>
       </View>
       </Card>
-      <Pressable onPress={()=>go('editor',{editorFeature:'Goodies'})} style={btn(c.ink)}><Text style={{color:c.on,fontFamily:fonts[500]}}>Open Goodies Content Editor</Text></Pressable>
+      <Pressable onPress={openContentEditor} accessibilityRole="button" style={btn(c.ink)}><Text style={{color:c.on,fontFamily:fonts[500]}}>Open Goodies Content Editor</Text></Pressable>
     </>:null}
     {module==='Merchants'&&!loading&&!loadError?<>
       <Text style={{fontSize:12,color:c.mut,marginBottom:10}}>Live records from Goodies store schedules.</Text>
@@ -454,7 +459,7 @@ export function GoodiesAdminScreen() {
       </View>:<Text style={labelStyle}>{busy==='analytics'||!analyticsLoaded?'Loading analytics…':sectionErrors.Analytics?'Analytics unavailable.':'No analytics available.'}</Text>}
     </>:null}
     {module==='Goodies assets'?<GoodiesAssetLibrary/>:null}
-    {module==='Content editor'?<Pressable onPress={()=>go('editor',{editorFeature:'Goodies'})} style={btn(c.ink)}><Text style={{color:c.on,fontFamily:fonts[500]}}>Open Goodies Content Editor</Text></Pressable>:null}
+    {module==='Content editor'?<Pressable onPress={openContentEditor} accessibilityRole="button" style={btn(c.ink)}><Text style={{color:c.on,fontFamily:fonts[500]}}>Open Goodies Content Editor</Text></Pressable>:null}
   </View>;
 }
 

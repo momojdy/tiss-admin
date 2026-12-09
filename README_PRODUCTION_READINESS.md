@@ -45,3 +45,5 @@ People → Businesses now follows the selected record to its business profile or
 The People audit walk used the existing audit RPC and showed its grant boundary. No access and Account both use the supervised access fallback while the request workflow lacks server persistence. [People runtime trace](docs/screen-host-census.md#people-staff-and-account-restrictions-runtime-trace)
 
 The Branding walk verified that the editor waits for the saved record, a Super Admin publication preserves both saved image paths, and Settings-only staff stay outside the editor. The publication was read back from the isolated database and audit log. [Branding runtime trace](docs/screen-host-census.md#branding-and-identity-runtime-trace)
+
+The dedicated editor walk linked Goodies and Konsoliss workspaces to the same service in Content Studio. It also covered the existing Content access denial from Goodies. [Editor runtime trace](docs/screen-host-census.md#content-studio-editor-runtime-trace)

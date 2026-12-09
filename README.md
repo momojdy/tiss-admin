@@ -681,6 +681,8 @@ The People audit drawer reads persisted events under the existing audit policy. 
 
 Branding waits for its saved record before allowing edits. The isolated Admin walk verified Super Admin publication, preservation of existing image paths and return to Settings. [Branding runtime trace](docs/screen-host-census.md#branding-and-identity-runtime-trace)
 
+Goodies and Konsoliss workspace shortcuts preserve their service selection when returning to the Content Studio editor. The isolated Goodies walk also verified Content denial for Ecosystem-only staff. [Editor runtime trace](docs/screen-host-census.md#content-studio-editor-runtime-trace)
+
 The [Admin auth browser trace](docs/screen-host-census.md#authentication-runtime-trace) covers the seven views with isolated responses. On `96e3327`, TypeScript, 17 Auth tests and four telemetry privacy tests passed.
 
 ## Sentry monitoring

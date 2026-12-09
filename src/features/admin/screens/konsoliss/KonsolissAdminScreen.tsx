@@ -171,6 +171,6 @@ export function KonsolissAdminScreen(){
     </Section>
    </>:null}
   </>:module==='Quotes and bookings'?<KonsolissBookingOperations/>:<Card><Txt size={12} weight={600}>{module}</Txt><Txt size={11} mut>Operational module reserved for a dedicated authorized Konsoliss workflow. No demo transactions or fake shipment records are displayed.</Txt></Card>}
-  <Card><Txt size={10} mut>Only Super Admin can create containers, assign customers and advance Filling → Filled → Departed → Arrived. Actions are validated on the server and written to the Wantiss admin audit log. Customer content changes remain in Content Studio.</Txt><OutlineBtn onPress={()=>go('editor',{editorFeature:'Konsoliss'})}>Open Konsoliss Content Editor</OutlineBtn></Card>
+  <Card><Txt size={10} mut>Only Super Admin can create containers, assign customers and advance Filling → Filled → Departed → Arrived. Actions are validated on the server and written to the Wantiss admin audit log. Customer content changes remain in Content Studio.</Txt><OutlineBtn onPress={() => go('editor', { editorFeature: 'Konsoliss', editorReturnSection: 'Editor', contentEditorGroup: 'Services', contentEditorPage: 'Konsoliss' })}>Open Konsoliss Content Editor</OutlineBtn></Card>
  </View>;
 }
