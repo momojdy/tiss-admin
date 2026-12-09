@@ -659,4 +659,4 @@ Open **Content Studio → Feature Color Palette** to edit an existing feature’
 
 ## Master programme starting checkpoint
 
-The [Tiss Admin readiness checkpoint](README_PRODUCTION_READINESS.md#programme-checkpoint--2026-12-09) records the paired baselines, the Admin validation dependency and the initial source census.
+The [Tiss Admin readiness checkpoint](README_PRODUCTION_READINESS.md#programme-checkpoint--2026-12-09) records the paired baselines and passing hosted validation. The [screen host census](docs/screen-host-census.md) lists the 16 registered destinations, their access gates and their return routes. Role-based runtime checks remain open.
