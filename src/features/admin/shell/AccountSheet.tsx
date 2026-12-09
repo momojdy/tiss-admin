@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Alert, Image, Pressable, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { db, bump, useDb } from '../state/db';
-import { can, me, realMe, secLv, session, setView } from '../state/access';
+import { db, bump, dataMode, useDb } from '../state/db';
+import { can, me, realMe, secLv, session, setView, staffForRoute } from '../state/access';
 import { REQ } from '../state/requirements';
 import { leaveApp, passwordError } from '../auth/authLogic';
 import { AuthField, PasswordChecklist, PrimaryButton, NoticeBox } from '../auth/AuthFields';
@@ -22,8 +22,8 @@ export function AccountSheet({ onClose }: { onClose: () => void }) {
   useDb();
   const { mode, setMode } = useTheme();
   const { closeAll, openDrawer } = useOverlay();
-  const mine = realMe() ?? me();
-  const mineLog = db.AUD.filter((a) => a[1] === mine.n).slice(0, 5);
+  const mine = session.userId ? staffForRoute(session.userId) : realMe() ?? me();
+  const mineLog = db.AUD.filter((a) => a[1] === mine?.n).slice(0, 5);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -180,6 +180,12 @@ export function AccountSheet({ onClose }: { onClose: () => void }) {
       setPasswordBad(true);
     } finally { setPasswordBusy(false); }
   };
+
+  if (!mine) return (
+    <DrawerBody title="Account" onClose={onClose}>
+      <Txt size={11} mut>{dataMode === 'prototype' ? 'Loading staff profile…' : 'Staff profile unavailable.'}</Txt>
+    </DrawerBody>
+  );
 
   return (
     <DrawerBody title="Account" onClose={onClose}>

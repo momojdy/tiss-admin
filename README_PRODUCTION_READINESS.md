@@ -43,3 +43,5 @@ People uses the canonical staff account ID when opening access controls. Chromiu
 People → Businesses now follows the selected record to its business profile or unfinished application. The linked profile returned to People in the isolated Chromium walk. [People runtime trace](docs/screen-host-census.md#people-staff-and-account-restrictions-runtime-trace)
 
 The People audit walk used the existing audit RPC and showed its grant boundary. No access and Account both use the supervised access fallback while the request workflow lacks server persistence. [People runtime trace](docs/screen-host-census.md#people-staff-and-account-restrictions-runtime-trace)
+
+The Branding walk verified that the editor waits for the saved record, a Super Admin publication preserves both saved image paths, and Settings-only staff stay outside the editor. The publication was read back from the isolated database and audit log. [Branding runtime trace](docs/screen-host-census.md#branding-and-identity-runtime-trace)

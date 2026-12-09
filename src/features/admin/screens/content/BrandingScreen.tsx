@@ -11,6 +11,8 @@ import { Txt } from '../../ui/Txt';
 import { useTheme } from '../../theme/ThemeContext';
 import { useToast } from '../../ui/Toast';
 import { notifyBrandingChanged } from '../../lib/wantissCms';
+import { SettingsSheet } from '../../shell/SettingsSheet';
+import { useOverlay } from '../../ui/Overlay';
 
 type Brand = { brand_name: string; logo_storage_path: string | null; wordmark_storage_path: string | null; updated_at: string | null };
 type Picked = { uri: string; path: string };
@@ -33,12 +35,38 @@ function mimeFor(asset: SelectedAsset) {
 
 export function BrandingScreen() {
  const { c } = useTheme(); const toast = useToast();
- const [record,setRecord]=useState<Brand>({brand_name:'Wantiss',logo_storage_path:null,wordmark_storage_path:null,updated_at:null});
+ const { openDrawer } = useOverlay();
+ const canManageBranding = session.role === 'super_admin' && session.status === 'active';
+ const [record,setRecord]=useState<Brand|null>(null);
  const [name,setName]=useState('Wantiss'),[logo,setLogo]=useState<Picked|null>(null),[wordmark,setWordmark]=useState<Picked|null>(null);
  const [logoUrl,setLogoUrl]=useState<string|null>(null),[wordmarkUrl,setWordmarkUrl]=useState<string|null>(null);
  const [removeLogo,setRemoveLogo]=useState(false),[removeWordmark,setRemoveWordmark]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const reload=useCallback(async()=>{const {data,error:e}=await supabase.rpc('wantiss_admin_get_branding');if(e){setError(e.message);return;}const b=data as Brand;setRecord(b);setName(b.brand_name||'Wantiss');const sign=async(p:string|null)=>{if(!p)return null;const {data:d,error:se}=await supabase.storage.from('wantiss-cms-assets').createSignedUrl(p,300);return se?null:d?.signedUrl||null;};const [l,w]=await Promise.all([sign(b.logo_storage_path),sign(b.wordmark_storage_path)]);setLogoUrl(l);setWordmarkUrl(w);setLogo(null);setWordmark(null);setRemoveLogo(false);setRemoveWordmark(false);setError('');},[]);
- useEffect(()=>{if(session.role==='super_admin'&&session.status==='active')void reload();},[reload]);
+ const reload = useCallback(async () => {
+  setRecord(null);
+  setError('');
+  try {
+   const { data, error: loadError } = await supabase.rpc('wantiss_admin_get_branding');
+   if (loadError || !data) throw new Error(loadError?.message || 'Saved branding could not be loaded.');
+   const saved = data as Brand;
+   const sign = async (path: string | null) => {
+    if (!path) return null;
+    const { data: signed } = await supabase.storage.from('wantiss-cms-assets').createSignedUrl(path, 300);
+    return signed?.signedUrl || null;
+   };
+   const [savedLogo, savedWordmark] = await Promise.all([sign(saved.logo_storage_path), sign(saved.wordmark_storage_path)]);
+   setName(saved.brand_name || 'Wantiss');
+   setLogoUrl(savedLogo);
+   setWordmarkUrl(savedWordmark);
+   setLogo(null);
+   setWordmark(null);
+   setRemoveLogo(false);
+   setRemoveWordmark(false);
+   setRecord(saved);
+  } catch (cause) {
+   setError(cause instanceof Error ? cause.message : 'Saved branding could not be loaded.');
+  }
+ }, []);
+ useEffect(() => { if (canManageBranding) void reload(); }, [canManageBranding, reload]);
 
  const uploadAsset = async (kind:'logo'|'wordmark', file:SelectedAsset) => {
   try {
@@ -81,12 +109,18 @@ export function BrandingScreen() {
    await uploadAsset(kind,{uri:file.uri,name:file.fileName,size:file.fileSize,mimeType:file.mimeType});
   }catch(e){setError(e instanceof Error?e.message:'Could not open Photos.');}
  };
- const publish=async()=>{if(session.role!=='super_admin'||session.status!=='active'){setError('Only an active Super Admin can publish branding.');return;}if(!name.trim()||name.trim().length>60){setError('Brand name must be between 1 and 60 characters.');return;}setBusy(true);setError('');try{const {error:e}=await supabase.rpc('wantiss_admin_save_branding',{p_brand_name:name.trim(),p_logo_storage_path:removeLogo?null:(logo?.path??record.logo_storage_path),p_wordmark_storage_path:removeWordmark?null:(wordmark?.path??record.wordmark_storage_path),p_reason:'Brand identity published from Branding & Identity settings'});if(e)throw new Error(e.message);notifyBrandingChanged();await reload();toast('Brand identity published.');}catch(e){setError(e instanceof Error?e.message:'Could not publish branding.');}finally{setBusy(false);}};
- if(session.role!=='super_admin'||session.status!=='active')return <Card><Txt size={14} weight={500}>Super Admin access required</Txt><Txt size={11} mut style={{marginTop:6}}>Only an active Super Admin can change branding. The server enforces this too.</Txt></Card>;
+ const publish=async()=>{if(!record || busy)return;if(session.role!=='super_admin'||session.status!=='active'){setError('Only an active Super Admin can publish branding.');return;}if(!name.trim()||name.trim().length>60){setError('Brand name must be between 1 and 60 characters.');return;}setBusy(true);setError('');try{const {error:e}=await supabase.rpc('wantiss_admin_save_branding',{p_brand_name:name.trim(),p_logo_storage_path:removeLogo?null:(logo?.path??record.logo_storage_path),p_wordmark_storage_path:removeWordmark?null:(wordmark?.path??record.wordmark_storage_path),p_reason:'Brand identity published from Branding & Identity settings'});if(e)throw new Error(e.message);notifyBrandingChanged();await reload();toast('Brand identity published.');}catch(e){setError(e instanceof Error?e.message:'Could not publish branding.');}finally{setBusy(false);}};
+ if(!canManageBranding)return <Card><Txt size={14} weight={500}>Super Admin access required</Txt><Txt size={11} mut style={{marginTop:6}}>Only an active Super Admin can change branding. The server enforces this too.</Txt></Card>;
+ const heading = <>
+  <OutlineBtn onPress={() => openDrawer(close => <SettingsSheet onClose={close} />)}>Settings</OutlineBtn>
+  <Heading title="Branding & Identity" sub="Update the admin header logo, wordmark, and name."/>
+ </>;
+ const errorCard = error ? <Card><Txt size={11} color={c.or}>{error}</Txt><OutlineBtn onPress={()=>{void reload();}} disabled={busy}>Retry</OutlineBtn></Card> : null;
+ if (!record) return <View>{heading}{errorCard || <Card><Txt size={11} mut>Loading saved branding…</Txt></Card>}</View>;
  const uploadButtons=(kind:'logo'|'wordmark',hasImage:boolean)=> <View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}><OutlineBtn primary onPress={()=>{void pickFromPhotos(kind);}} disabled={busy}>Choose from Photos</OutlineBtn><OutlineBtn onPress={()=>{void pickFromFiles(kind);}} disabled={busy}>Choose from Files</OutlineBtn>{hasImage?<OutlineBtn onPress={()=>{if(kind==='logo'){setLogo(null);setLogoUrl(null);setRemoveLogo(true);}else{setWordmark(null);setWordmarkUrl(null);setRemoveWordmark(true);}}} disabled={busy}>Remove</OutlineBtn>:null}</View>;
- return <View><Heading title="Branding & Identity" sub="Update the admin header logo, wordmark, and name."/>
- {error?<Card><Txt size={11} color={c.or}>{error}</Txt><OutlineBtn onPress={()=>{void reload();}} disabled={busy}>Retry</OutlineBtn></Card>:null}
- <Section title="Header text"><TextInput value={name} onChangeText={setName} maxLength={60} placeholder="Wantiss" accessibilityLabel="Brand name" style={{color:c.ink,backgroundColor:c.inset,borderColor:c.bd,borderWidth:1,borderRadius:12,paddingHorizontal:12,paddingVertical:10,fontSize:14}}/></Section>
+ return <View>{heading}
+ {errorCard}
+ <Section title="Header text"><TextInput value={name} onChangeText={setName} editable={!busy} maxLength={60} placeholder="Wantiss" accessibilityLabel="Brand name" style={{color:c.ink,backgroundColor:c.inset,borderColor:c.bd,borderWidth:1,borderRadius:12,paddingHorizontal:12,paddingVertical:10,fontSize:14}}/></Section>
  <Section title="Logo image"><Txt size={10.5} mut style={{marginBottom:8}}>Photos, Live Photos, or Files · max 10 MB.</Txt><View style={{minHeight:84,alignItems:'center',justifyContent:'center',padding:12,marginBottom:8,borderRadius:14,backgroundColor:c.inset}}>{removeLogo?<Txt size={11} mut>Logo will be removed on publish.</Txt>:logoUrl?<Image source={{uri:logoUrl}} resizeMode="contain" style={{width:76,height:76}}/>:<Txt size={11} mut>No logo uploaded</Txt>}</View>{uploadButtons('logo',!!record.logo_storage_path||!!logo)}</Section>
  <Section title="Wordmark image"><Txt size={10.5} mut style={{marginBottom:8}}>Optional image shown instead of header text.</Txt><View style={{minHeight:72,alignItems:'center',justifyContent:'center',padding:12,marginBottom:8,borderRadius:14,backgroundColor:c.inset}}>{removeWordmark?<Txt size={11} mut>Wordmark will be removed on publish.</Txt>:wordmarkUrl?<Image source={{uri:wordmarkUrl}} resizeMode="contain" style={{width:210,height:52}}/>:<Txt size={12} mut>{name||'Wantiss'}</Txt>}</View>{uploadButtons('wordmark',!!record.wordmark_storage_path||!!wordmark)}</Section>
  <Section title="Header preview"><View style={{flexDirection:'row',alignItems:'center',gap:9,minHeight:56,padding:12,borderRadius:14,backgroundColor:c.card,borderWidth:1,borderColor:c.bd}}>{removeLogo?null:logoUrl?<Image source={{uri:logoUrl}} resizeMode="contain" style={{width:28,height:28}}/>:<View style={{width:28,height:28,borderRadius:8,backgroundColor:c.ink,alignItems:'center',justifyContent:'center'}}><Txt size={15} color={c.on}>{(name.trim()[0]||'W').toUpperCase()}</Txt></View>}{!removeWordmark&&wordmarkUrl?<Image source={{uri:wordmarkUrl}} resizeMode="contain" accessibilityLabel={name} style={{width:132,height:34}}/>:<Txt size={16} weight={500}>{name.trim()||'Wantiss'}</Txt>}</View><Txt size={10} mut style={{marginTop:8}}>Publish to apply changes.</Txt></Section>

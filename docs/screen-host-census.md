@@ -20,7 +20,7 @@ WP-02 source trace at `2a91f12ebd8ec916204ad3d33b70064aa544bb2c`. The IDs below 
 | `WTX-ADMIN-HOST-A-5bdefa9676e0` | `workspace` | Service hub module dispatch for a generic service workspace. Ecosystem section. Returns to Ecosystem. |
 | `WTX-ADMIN-HOST-A-24e554c1bef8` | `goodies` | Service hub module dispatch, promotions or Goodies product notifications. Ecosystem section plus module-specific checks. Leave by dock or follow the customer editor shortcut. |
 | `WTX-ADMIN-HOST-A-134c6631b9f3` | `goodiesRequests` | Ingredient request notification. View uses `goodies.requests`, edit controls require level 2 or higher. Leave by dock. |
-| `WTX-ADMIN-HOST-A-5017ffe1e145` | `branding` | Settings → Branding & identity. Content section plus server-side branding policy. Leave by dock. |
+| `WTX-ADMIN-HOST-A-5017ffe1e145` | `branding` | Settings → Branding & identity. Active Super Admin. The editor waits for saved branding and returns through Settings or the dock. |
 | `WTX-ADMIN-HOST-A-df9911cca93f` | `konsoliss` | Service hub module dispatch. Ecosystem section plus the feature’s Super Admin requirement. Returns to the Konsoliss hub. |
 
 `NoAccess` can open the access request drawer or return to the first authorized tab. `NotPorted` is a shell fallback with zero missing keys in the current 16-entry map. Module dispatch uses a dedicated screen for Goodies, Konsoliss and known Potssy modules and routes other modules to the shared workspace. Record-level and module-level state still needs reconciliation before an Admin page total can be reported. [Module dispatch](../src/features/admin/screens/ecosystem/useOpenModule.ts)
@@ -103,3 +103,9 @@ A People viewer could see their own staff record and a permitted restriction. Bo
 People → Businesses opens the selected application's linked workspace profile by ID. Its People button restores the Businesses section. An application awaiting a workspace opens the exact Operations queue record. [Paired browser evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_PEOPLE_BUSINESS_VERIFICATION.json)
 
 People → Audit log opened a persisted event and returned to the list. The audit RPC returned zero rows to the People viewer without an audit grant. No access and Account both direct signed-in staff to a Super Admin while the durable request workflow is pending. The previous submission showed success after creating only a temporary browser record. [Audit and access evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_AUDIT_ACCESS_VERIFICATION.json)
+
+## Branding and identity runtime trace
+
+Chromium followed Account → Settings → Branding & identity. With the saved record pending, the editor showed a loading state. After loading, Super Admin changed the name against isolated PostgreSQL, preserved the existing logo and wordmark paths and read back an audit event for the same actor. The Settings control reopened the drawer.
+
+Staff with Settings view or edit could open Settings. The Branding entry stayed hidden for both grants. The tracked read RPC permitted active staff and rejected suspended and anonymous sessions. The save RPC rejected a Content editor. [Paired evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_BRANDING_VERIFICATION.json)
