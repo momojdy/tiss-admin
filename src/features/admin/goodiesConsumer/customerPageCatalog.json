@@ -13,8 +13,8 @@
     "fields": [
       "lbl.catalogRetryHint",
       "lbl.retry",
-      "lbl.catalogFailed",
       "lbl.interface.back",
+      "lbl.catalogFailed",
       "lbl.interface.deliverTo",
       "lbl.interface.searchPh",
       "lbl.interface.foodDelivery",
@@ -32,10 +32,10 @@
       "lbl.interface.haitianSpecialties",
       "lbl.interface.trending",
       "lbl.interface.restaurantsNear",
+      "lbl.search",
       "lbl.browseChooseLocation",
       "lbl.contentLoadFailed",
       "lbl.contentRetryHint",
-      "lbl.search",
       "lbl.coupons",
       "lbl.coupons2",
       "lbl.flash",
@@ -323,10 +323,10 @@
       "search"
     ],
     "fields": [
+      "lbl.interface.back",
       "lbl.filterFree",
       "lbl.cardNewStore",
       "lbl.interface.closed",
-      "lbl.interface.back",
       "lbl.trending",
       "lbl.browseCategories",
       "lbl.filterOpen",
@@ -895,6 +895,7 @@
       "lbl.cms.713a54f8696b",
       "lbl.notifsMarkAll",
       "lbl.notificationsLoading",
+      "lbl.notifsUnread",
       "lbl.notifsEmpty",
       "lbl.notifsEmptyText"
     ]
@@ -1326,6 +1327,7 @@
       "lbl.startupFailed",
       "lbl.catalogRetryHint",
       "lbl.retry",
+      "lbl.interface.back",
       "lbl.cms.77f13132a763",
       "lbl.cms.8f441d23a479",
       "lbl.cms.53af57ba3af5",
@@ -1350,10 +1352,12 @@
     "fields": [
       "lbl.interface.categories",
       "lbl.catAllStores",
+      "lbl.interface.back",
       "lbl.interface.home",
       "lbl.interface.search",
       "lbl.interface.orders",
       "lbl.interface.cart",
+      "lbl.actionWalletInsufficient",
       "lbl.menu.home",
       "lbl.menu.messages",
       "lbl.menu.notifications",
@@ -1368,7 +1372,6 @@
       "lbl.cms.ca77e3a6d896",
       "lbl.cms.ce2855382c78",
       "lbl.cms.026a331ef469",
-      "lbl.actionWalletInsufficient",
       "lbl.cms.a07019e26f56",
       "lbl.page.components.Overlays.d2252166e4",
       "lbl.storeNoReviewsYet",
@@ -1392,7 +1395,6 @@
       "lbl.interface.delivery",
       "lbl.interface.minOrder",
       "lbl.a11yAddFavorite",
-      "lbl.interface.back",
       "lbl.quantityLess",
       "lbl.quantityMore",
       "lbl.a11yClosePopup",
@@ -1854,6 +1856,7 @@
     "routes": [],
     "fields": [
       "lbl.interface.categories",
+      "lbl.interface.back",
       "lbl.interface.home",
       "lbl.interface.search",
       "lbl.interface.orders",
@@ -1863,7 +1866,6 @@
       "lbl.interface.freeDelivery",
       "lbl.interface.delivery",
       "lbl.interface.minOrder",
-      "lbl.interface.back",
       "lbl.interface.deliverTo",
       "lbl.interface.searchPh",
       "lbl.interface.foodDelivery",
@@ -1918,7 +1920,11 @@
     "collections": [],
     "routes": [],
     "fields": [
-      "lbl.browseCountdown"
+      "lbl.interface.back",
+      "lbl.interface.deliverTo",
+      "lbl.interface.searchPh",
+      "lbl.browseCountdown",
+      "lbl.search"
     ]
   },
   {
@@ -1934,11 +1940,11 @@
     "collections": [],
     "routes": [],
     "fields": [
+      "lbl.interface.back",
       "lbl.courierMapUnavailable",
       "lbl.orderPickupLocation",
       "lbl.orderPickupUnavailable",
       "lbl.orderDeliveryDestination",
-      "lbl.interface.back",
       "lbl.cms.deliveryCalculating",
       "lbl.checkoutSubmitting",
       "lbl.checkoutPlaceOrder",

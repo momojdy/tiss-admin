@@ -610,7 +610,7 @@ export function Notifs() {
           <Pressable key={(n.server ? 'server-' : 'local-') + n.id} onPress={() => { void open(n); }} style={{flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: th.line}}>
             <View style={{width: 44, height: 44, borderRadius: 16, backgroundColor: n.u && tint ? tint+'1B' : n.u ? th.brt : th.soft, alignItems: 'center', justifyContent: 'center'}}><Text style={{fontSize: 22}}>{n.r === 'chat' ? '💬' : n.r === 'track' ? '🛵' : '🎁'}</Text></View>
             <View style={{flex: 1}}><T weight={n.u ? '800' : undefined}>{n.t}</T><T size={13} color={th.mut}>{n.d}</T></View>
-            {n.u ? <UnreadDot style={{width: 8, height: 8, borderRadius: 4}} color={unreadColor} label="Unread"/> : null}
+            {n.u ? <UnreadDot style={{width: 8, height: 8, borderRadius: 4}} color={unreadColor} label={label('lbl.notifsUnread', 'Unread')}/> : null}
           </Pressable>
         )) : !serverLoading&&!serverError?<Empty emoji="🔔" title={label('lbl.notifsEmpty', 'You’re all caught up')} text={label('lbl.notifsEmptyText', 'Order updates and offers will appear here.')} />:null}
         {serverHasMore?<Cta cmsKeys={['lbl.notificationsLoading','lbl.loadMore']} ghost disabled={serverLoading||serverPaging} label={serverPaging?label('lbl.notificationsLoading','Loading notifications…'):label('lbl.loadMore','Load more')} onPress={()=>void loadServer(true)}/>:null}
