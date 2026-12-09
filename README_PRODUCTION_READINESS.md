@@ -51,3 +51,5 @@ The dedicated editor walk linked Goodies and Konsoliss workspaces to the same se
 The paired Consumer checkpoint covers general and cart-origin preview search, including usable fixed-height picture selection and return to the original cart. [Marketplace search verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_MARKETPLACE_SEARCH_VERIFICATION.json)
 
 The Android signed-out smoke uses Maestro against the Admin development bundle in Expo Go. Once the emulator has opened the loopback-only fixture, run `maestro --device <serial> test tests/native/admin-signed-out-expo-go.yaml`. The check covers recovery entry and return. Signed-in acceptance and usable device screenshots remain open. [Android evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_ANDROID_SMOKE.json)
+
+The paired Stayz run verified its property photo, review and existing-booking routes through the existing demo adapter. [Stayz detail evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_STAYZ_DETAIL_VERIFICATION.json)

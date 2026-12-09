@@ -687,6 +687,8 @@ The paired marketplace preview walk verified general search, cart search, catalo
 
 Maestro opened Admin password recovery and returned to sign-in on the local Android emulator. The run used a loopback-only development fixture. [Android smoke evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_ANDROID_SMOKE.json)
 
+The paired Stayz buyer fixture verified Photos, Reviews and the existing-booking return path under local synthetic data. [Stayz detail evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_STAYZ_DETAIL_VERIFICATION.json)
+
 The [Admin auth browser trace](docs/screen-host-census.md#authentication-runtime-trace) covers the seven views with isolated responses. On `96e3327`, TypeScript, 17 Auth tests and four telemetry privacy tests passed.
 
 ## Sentry monitoring
