@@ -25,6 +25,8 @@ export function BusinessDetailsScreen() {
   const guard = useGuard();
   const toast = useToast();
   const id = String(ui.businessId || '');
+  const fromPeople = ui.businessEntry === 'people';
+  const leave = () => fromPeople ? go('people', { ps: 'Businesses' }) : go('ecosystem');
   const business = db.BIZ.find((row) => row.id === id);
   const applications = business ? db.APPS.filter((row) => row.businessId === business.id) : [];
   const hasEdit = can(...REQ.ecosystem);
@@ -56,7 +58,7 @@ export function BusinessDetailsScreen() {
   return (
     <AdminSnapshotBoundary domain="ecosystem"><View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-        <OutlineBtn onPress={() => go('ecosystem')}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><AppIcon name="arrow-left" size={12} />Ecosystem</View></OutlineBtn>
+        <OutlineBtn onPress={leave}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><AppIcon name="arrow-left" size={12} /><Txt size={10.1}>{fromPeople ? 'People' : 'Ecosystem'}</Txt></View></OutlineBtn>
         <Pill>Business details</Pill>
       </View>
       {!id ? (
@@ -73,7 +75,7 @@ export function BusinessDetailsScreen() {
         <Card>
           <Txt size={13} weight={500}>Business record unavailable</Txt>
           <Txt size={11} mut lh={1.4} style={{ marginTop: 6 }}>This business record is unavailable. Refresh the source record before taking action.</Txt>
-          <View style={{ marginTop: 8 }}><OutlineBtn onPress={() => go('business', { businessId: '' })}>Back to businesses</OutlineBtn></View>
+          <View style={{ marginTop: 8 }}><OutlineBtn onPress={() => fromPeople ? leave() : go('business', { businessId: '' })}>Back to businesses</OutlineBtn></View>
         </Card>
       ) : (
         <>

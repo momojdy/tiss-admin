@@ -39,3 +39,5 @@ The paired approval run covers signed Storage read, document verification, first
 Content Studio keeps the chosen customer page when staff open a saved CMS draft and restores the originating Studio section on return. Isolated Content view and edit grants verified the Settings preview and editing controls. [Content Studio runtime trace](docs/screen-host-census.md#content-studio-editor-runtime-trace)
 
 People uses the canonical staff account ID when opening access controls. Chromium and the existing PostgreSQL policies verified distinct grants for duplicate names and a read-only restriction drawer with active and lifted records. [People runtime trace](docs/screen-host-census.md#people-staff-and-account-restrictions-runtime-trace)
+
+People → Businesses now follows the selected record to its business profile or unfinished application. The linked profile returned to People in the isolated Chromium walk. [People runtime trace](docs/screen-host-census.md#people-staff-and-account-restrictions-runtime-trace)

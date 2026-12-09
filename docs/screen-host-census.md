@@ -13,7 +13,7 @@ WP-02 source trace at `2a91f12ebd8ec916204ad3d33b70064aa544bb2c`. The IDs below 
 | `WTX-ADMIN-HOST-A-c18cae48f4fb` | `finance` | Dock and service hub and workspace shortcuts. Finance section. Leave by dock. |
 | `WTX-ADMIN-HOST-A-d80b1c8f18d2` | `analytics` | Dock. Analytics section. Leave by dock or use the selected service shortcut. |
 | `WTX-ADMIN-HOST-A-a1980e987516` | `people` | Dock and workspace shortcuts. People section. Leave by dock. |
-| `WTX-ADMIN-HOST-A-7d6c452f41af` | `business` | Ecosystem business records, applications drawer, and People links. The host checks the Operations section and the renderer loads the authorized Ecosystem snapshot. Directory controls open the list. The selected record returns to Ecosystem and links its applications to their exact queue records. |
+| `WTX-ADMIN-HOST-A-7d6c452f41af` | `business` | Ecosystem business records, applications drawer and People links. The host checks Operations access and the renderer uses the authorized Ecosystem snapshot. Directory controls open the list. A People entry opens the linked ID and returns to People. Profiles link applications to their exact queue records. |
 | `WTX-ADMIN-HOST-A-07be6e4dda41` | `hub` | Ecosystem service card/list, search, analytics and transaction drawer. Ecosystem section, with an additional Super Admin gate for the Konsoliss service. The Back control goes to Ecosystem. |
 | `WTX-ADMIN-HOST-A-e1cb27e6d520` | `editor` | Content Studio Overview and Editor sections, plus Goodies and Konsoliss shortcuts. Content access. Returns to the originating Studio section. The workspace shortcuts return to Editor. |
 | `WTX-ADMIN-HOST-A-c155657ab19a` | `potssy` | Service hub module dispatch with a registered Potssy module. Ecosystem section. Returns to Ecosystem. |
@@ -99,3 +99,5 @@ Chromium used real local Auth sessions and the tracked CMS read policies. Conten
 The access matrix and employee list now open staff records by account ID. In the isolated browser run, Super Admin opened two records with the same displayed name and read each record's own grant in the access editor. The previous export read the same grant twice.
 
 A People viewer could see their own staff record and a permitted restriction. Both Accounts and Restrictions opened the selected account. The drawer displayed the current suspension and the earlier lift, with protected actions unavailable to the viewer. [Paired verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_PEOPLE_VERIFICATION.json)
+
+People → Businesses opens the selected application's linked workspace profile by ID. Its People button restores the Businesses section. An application awaiting a workspace opens the exact Operations queue record. [Paired browser evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_PEOPLE_BUSINESS_VERIFICATION.json)

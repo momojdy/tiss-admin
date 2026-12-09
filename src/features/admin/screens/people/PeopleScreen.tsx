@@ -171,7 +171,11 @@ export function PeopleScreen() {
 
   const businessesBody = () => (
     <ListRows empty="No businesses match." rows={db.APPS.filter((a) => !q || a.n.toLowerCase().includes(q)).map((a) => ({
-      key: a.id, main: a.n, sub: a.s, right: <Right><StatusPill label={db.STG[a.st]} small /></Right>, onPress: () => go('business'),
+      key: a.id, main: a.n, sub: a.s, right: <Right><StatusPill label={db.STG[a.st]} small /></Right>,
+      onPress: () => {
+        if (a.businessId) go('business', { businessId: a.businessId, businessEntry: 'people' });
+        else go('operations', { oq: a.id, ov: a.st < 3 ? 'List' : 'Closed', o48: 0, ou: 0 });
+      },
     }))} />
   );
 

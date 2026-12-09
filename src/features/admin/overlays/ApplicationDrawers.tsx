@@ -169,7 +169,7 @@ export function ApplicationDrawer({ id, close }: { id: string; close: () => void
         )) : <Txt size={12} mut>No application documents have been submitted. Approval remains blocked until the business licence, tax ID, and owner ID are uploaded and verified.</Txt>}
       </Section>
       {a.businessId && hasServerPermission('ecosystem', 'view') ? <Card style={{ marginVertical: 8 }}>
-        <ListRows rows={[{ main: 'Open business profile', right: <AppIcon name="chevron-right" size={12} />, onPress: () => { closeAll(); nav.go('business', { businessId: a.businessId }); } }]} />
+        <ListRows rows={[{ main: 'Open business profile', right: <AppIcon name="chevron-right" size={12} />, onPress: () => { closeAll(); nav.go('business', { businessId: a.businessId, businessEntry: 'operations' }); } }]} />
       </Card> : null}
     </DrawerBody>
   );

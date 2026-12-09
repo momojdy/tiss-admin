@@ -33,7 +33,7 @@ export function EcosystemScreen() {
   const exportCsv = useExport();
   const l = ecoRows();
   const set = (k: string, v: unknown) => { ui[k] = v; bump(); };
-  const openBusinessRecords = () => go('business', { businessId: '' });
+  const openBusinessRecords = () => go('business', { businessId: '', businessEntry: 'ecosystem' });
   const nextSort = ui.es === 'Favorites' ? 'A–Z' : 'Favorites';
 
   const addService = () => form({
