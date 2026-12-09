@@ -25,6 +25,12 @@ const permissionLevel = (key: string) => serverGrants.filter(g => g.permission_k
 /** Exact server permission level for controls that distinguish edit from manage. */
 export const hasServerPermission = (key: string, level: 'view'|'edit'|'manage') => !!session.userId && session.status === 'active' && (session.role === 'super_admin' || permissionLevel(key) >= levelRank(level));
 export const canViewServiceHub = (service: string) => hasServerPermission('ecosystem', 'view') && (service !== 'Konsoliss' || session.role === 'super_admin');
+export const serviceHubName = (feature: string) => {
+  const normalize = (name: string) => name.trim().toLowerCase().replace(/[-_\s]+/g, ' ');
+  const key = normalize(feature);
+  const canonical = key === 'stayz' ? 'stays' : key === 'arts & lits' ? 'arts & litts' : key;
+  return db.SVC.find(([name]) => normalize(name) === canonical)?.[0];
+};
 export const LN = ['None', 'View', 'Edit'];
 
 export const nm = (s: StaffMember): StaffMember => {

@@ -667,6 +667,8 @@ The Ecosystem walk verified Grid, Table and global search into the same Stays hu
 
 Business Records links application history by business ID and opens the exact Operations entry. The isolated browser walk covered renamed and duplicate-name businesses, plus approval blocked by missing documents. [Operations runtime trace](docs/screen-host-census.md#business-records-and-operations-runtime-trace)
 
+Finance and Analytics use the same service directory and staff access check for links. The transaction and refund entries display pending amounts from the Finance snapshot. [Finance runtime trace](docs/screen-host-census.md#finance-and-analytics-runtime-trace)
+
 The [Admin auth browser trace](docs/screen-host-census.md#authentication-runtime-trace) covers the seven views with isolated responses. On `96e3327`, TypeScript, 17 Auth tests and four telemetry privacy tests passed.
 
 ## Sentry monitoring

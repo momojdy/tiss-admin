@@ -97,7 +97,7 @@ export async function hydrateAdminState() {
   db.INV = transactions.map((x): Transaction => ({
     id: str(x.id), f: str(x.feature_name || x.activity_type || 'Wallet'), u: str(x.user_id),
     d: date(x.created_at), createdAt: str(x.created_at), n: str(x.description), a: num(x.amount), s: normalizedStatus(x.status),
-    ref: 0, rq: 0, log: [],
+    ref: num(x.ref), rq: num(x.rq), log: [],
   }));
 
   db.ACC = profiles.map((x): Account => ({

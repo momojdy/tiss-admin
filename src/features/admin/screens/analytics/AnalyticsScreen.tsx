@@ -2,6 +2,7 @@ import { Alert, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { db, ui, bump, useDb, dataMode } from '../../state/db';
+import { canViewServiceHub, serviceHubName } from '../../state/access';
 import { useNav } from '../../shell/Nav';
 import { useTheme } from '../../theme/ThemeContext';
 import { Section } from '../../ui/Card';
@@ -121,11 +122,14 @@ export function AnalyticsScreen() {
 
       <Section title="By service (same dataset)" right={<Pill onPress={() => go('ecosystem')}><View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>Ecosystem<AppIcon name="chevron-right" size={12} /></View></Pill>}>
         <Table columns={[{ title: 'Service', flex: 1.4 }, { title: 'Transactions', align: 'right' }, { title: 'Share', align: 'right' }]}
-          rows={prototypeSnapshot ? [] : byService.map((item) => ({
-            key: item.name,
-            cells: [item.name, item.total.toLocaleString('en-US'), item.share + '%'],
-            onPress: () => { ui.hub = item.name; go('hub'); },
-          }))} />
+          rows={prototypeSnapshot ? [] : byService.map((item) => {
+            const hub = serviceHubName(item.name);
+            return {
+              key: item.name,
+              cells: [item.name, item.total.toLocaleString('en-US'), item.share + '%'],
+              onPress: hub && canViewServiceHub(hub) ? () => go('hub', { hub }) : undefined,
+            };
+          })} />
         {prototypeSnapshot || !byService.length ? <Txt size={10.1} mut style={{ marginTop: 8 }}>{prototypeSnapshot ? 'Not connected yet' : 'No service transactions in this range'}</Txt> : null}
       </Section>
 

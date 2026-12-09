@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { aud, bump, db, mny, useDb } from '../state/db';
-import { can, session } from '../state/access';
+import { can, canViewServiceHub, serviceHubName, session } from '../state/access';
 import { REQ, useGuard } from '../state/requirements';
 import { Section } from '../ui/Card';
 import { OutlineBtn, StatusPill } from '../ui/Controls';
@@ -22,7 +22,7 @@ function Receipt({ id }: { id: string }) {
   const { c } = useTheme();
   const x = findById(db.INV, id)!;
   const pd = x.s === 'Completed';
-  const note = x.s === 'Failed' ? 'This payment failed and was not charged.' : x.s === 'Refund pending' ? `A refund of ${mny(x.ref)} is pending. The original payment is unchanged.` : x.s === 'Pending' ? 'Awaiting settlement.' : '';
+  const note = x.s === 'Failed' ? 'This payment failed and was not charged.' : x.rq > 0 ? `A refund request for ${mny(x.rq)} is pending.` : x.s === 'Pending' ? 'Awaiting settlement.' : '';
   const Cell = ({ k, v, sub }: { k: string; v: string; sub?: string }) => (
     <View style={{ flex: 1 }}><Txt size={9.5} mut>{k}</Txt><Txt size={10.1} weight={600}>{v}</Txt>{sub ? <Txt size={10.1}>{sub}</Txt> : null}</View>
   );
@@ -41,9 +41,9 @@ function Receipt({ id }: { id: string }) {
         <View style={{ alignItems: 'flex-end' }}><Txt size={9.5} mut>RECEIPT</Txt><Txt size={10.1} weight={600}>{id}</Txt></View>
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}><Cell k="USER" v={x.u} sub="Wantiss customer" /><Cell k="FEATURE" v={x.f} sub={'Linked record ' + id.slice(-4)} /></View>
-      <View style={{ flexDirection: 'row', gap: 18, marginVertical: 10 }}><Cell k="Created" v={x.d + ', 2026'} /><Cell k="Currency" v="USD" /><Cell k="Method" v="Wallet" /></View>
+      <View style={{ flexDirection: 'row', gap: 18, marginVertical: 10 }}><Cell k="Created" v={x.d} /><Cell k="Currency" v="USD" /><Cell k="Method" v="Wallet" /></View>
       <View style={{ borderTopWidth: 1, borderTopColor: c.bd }}>
-        <Line k={x.f} v={mny(x.a)} /><Line k="Platform fee" v="$0" /><Line k="Refunded so far" v={mny(x.ref)} /><Line k={pd ? 'Total paid' : 'Total'} v={mny(x.a)} strong />
+        <Line k={x.f} v={mny(x.a)} /><Line k="Platform fee" v="$0" /><Line k="Approved refund requests" v={mny(x.ref)} /><Line k={pd ? 'Total paid' : 'Total'} v={mny(x.a)} strong />
       </View>
       {pd && !x.ref ? (
         <View style={{ position: 'absolute', left: 14, bottom: 58, transform: [{ rotate: '-8deg' }], borderRadius: 8, borderWidth: 2, borderColor: c.gr, paddingHorizontal: 12, paddingVertical: 2, opacity: 0.85 }}>
@@ -58,40 +58,18 @@ function Receipt({ id }: { id: string }) {
 export function TransactionDrawer({ id, close }: { id: string; close: () => void }) {
   useDb();
   const x = findById(db.INV, id)!;
-  const form = useForm();
-  const guard = useGuard();
   const toast = useToast();
   const { closeAll } = useOverlay();
   const nav = useNav();
-  const mx = x.a - x.ref;
+  const hub = serviceHubName(x.f);
 
-  const refund = () => {
-    if (x.s !== 'Completed' || mx <= 0) { toast('Only completed payments with a refundable balance can be refunded'); return; }
-    form({ title: 'Refund review · ' + id, fields: [
-      { id: 'a', label: 'Refund amount ($)', type: 'number', required: true, value: x.rq || mx },
-      { id: 'r', label: 'Reason', type: 'select', options: ['Customer request', 'Service not delivered', 'Duplicate payment', 'Other'], required: true },
-      { id: 'n', label: 'Internal notes', type: 'textarea' }],
-      buttons: [{ label: 'Submit refund', key: 's', primary: true }],
-      sub: `Paid ${mny(x.a)} · refunded ${mny(x.ref)} · maximum ${mny(mx)}. The refund is recorded as a new linked entry.`,
-      onSubmit: (_k, v) => {
-        const am = +v.a;
-        if (!(am > 0)) return 'Enter an amount above zero.';
-        if (am > mx) return 'The amount cannot exceed ' + mny(mx) + '.';
-        x.ref += am; x.rq = 0; x.s = x.ref >= x.a ? 'Refund pending' : 'Completed';
-        x.log.push(['Today', 'Refund of ' + mny(am) + ' submitted · pending']);
-        if (x.s !== 'Refund pending') x.s = 'Completed';
-        aud('Refund submitted · ' + id + ' · ' + mny(am), session.view); closeAll(); bump(); toast('Refund of ' + mny(am) + ' submitted. Status: pending.');
-      } });
-  };
   const copy = async (text: string, msg: string) => { await Clipboard.setStringAsync(text); toast(msg); };
   const receipt = async () => {
-    const ok = await shareCsv(id + '-receipt.csv', [['Reference', id], ['Feature', x.f], ['User', x.u], ['Date', x.d + ', 2026'], ['Amount', x.a], ['Status', x.s]]);
+    const ok = await shareCsv(id + '-receipt.csv', [['Reference', id], ['Feature', x.f], ['User', x.u], ['Date', x.d], ['Amount', x.a], ['Status', x.s]]);
     toast(ok ? 'Receipt ready to share' : 'Sharing is not available on this device');
   };
-  const svcName = x.f.split(' ')[0] === 'Top' ? 'Top up' : x.f.split(' ')[0];
   const actions = (
     <>
-      {x.s === 'Completed' && mx > 0 && can(...REQ.refund) ? <OutlineBtn primary onPress={guard(REQ.refund, refund)}>{x.rq ? 'Review refund request' : 'Refund'}</OutlineBtn> : null}
       <OutlineBtn onPress={() => copy(id, 'Reference copied')}>Copy reference</OutlineBtn>
       <OutlineBtn onPress={receipt}><View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}><AppIcon name="download" size={12} />Receipt</View></OutlineBtn>
     </>
@@ -103,7 +81,7 @@ export function TransactionDrawer({ id, close }: { id: string; close: () => void
       </View>
       <Receipt id={id} />
       <Section title="Timeline"><ListRows rows={x.log.slice().reverse().map((l) => ({ main: l[1], right: l[0] }))} /></Section>
-      <ListRows rows={[{ main: 'Open related service', right: <AppIcon name="chevron-right" size={12} />, onPress: () => { closeAll(); nav.go('hub', { hub: svcName }); } }]} />
+      {hub && canViewServiceHub(hub) ? <ListRows rows={[{ main: 'Open related service', right: <AppIcon name="chevron-right" size={12} />, onPress: () => { closeAll(); nav.go('hub', { hub }); } }]} /> : null}
     </DrawerBody>
   );
 }
