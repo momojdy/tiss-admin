@@ -72,6 +72,12 @@ Chromium at 390 × 852 used signed-in local staff and the tracked Ecosystem dash
 | Potssy, Goodies and Konsoliss | Campaign approvals opened Potssy’s dedicated workspace and displayed its unavailable workflow state. Goodies Overview and Konsoliss Overview opened their dedicated workspaces. Konsoliss returned through its hub. |
 | Ecosystem-only staff | Only the Ecosystem tab was visible. Konsoliss was absent from the directory and global search. Propose service and Export were hidden. The Stays Finance shortcut showed No access, and its recovery button opened Ecosystem. |
 
+### Android staff role trace
+
+Maestro signed in as synthetic Ecosystem staff on an Android 35 emulator. The flow filtered the directory to Stays, opened the hub, tapped Transactions matched, saw No access and returned to Ecosystem using the offered action. GoTrue and PostgREST ran against disposable PostgreSQL. All 27 paired checks passed, including 26 browser and backend scenarios. [Android role evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_ANDROID_ROLE_VERIFICATION.json)
+
+To repeat the device check, open the Admin development bundle in Expo Go on a local emulator. In a disposable source copy, point the backend at `http://127.0.0.1:5079` and disable monitoring. From the Consumer checkout, run `node scripts/test-goodies-local-api.cjs --native-bin <postgres-bin> --admin-browser-root <admin-export> --admin-repo ../tiss-admin --admin-android-serial <emulator-serial> --report <report-json>`. The driver generates the staff account and maps the emulator port to the disposable backend for the duration of the test. The verified device flow is [admin-ecosystem-expo-go.yaml](../tests/native/admin-ecosystem-expo-go.yaml).
+
 The previous export closed the global search drawer without navigating to the selected service. It also exposed Konsoliss search results to Ecosystem-only staff and sent Finance access recovery to an unavailable Overview. The current navigation provider includes the drawers, service search applies the directory’s access rule, and recovery uses the first authorized tab. Analytics and transaction drawer service aliases still need populated snapshot walks. Native behavior and service data operations are outside this run. [Paired run and screenshot hashes](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_ECOSYSTEM_VERIFICATION.json)
 
 ## Business Records and Operations runtime trace

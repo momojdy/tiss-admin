@@ -55,3 +55,5 @@ The Android signed-out smoke uses Maestro against the Admin development bundle i
 The paired Stayz run verified its property photo, review and existing-booking routes through the existing demo adapter. [Stayz detail evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_STAYZ_DETAIL_VERIFICATION.json)
 
 The paired source census records a disposition for all 49 literal-import exceptions, including six from the Admin checkout. The Admin Home search, shortcut and market-entry suite passed all 121 checks from `7929083`. [Source dispositions](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_STATIC_ENTRY_RECONCILIATION.md)
+
+The signed-in Android development flow passed through isolated Auth. It verified Stays hub entry, Finance denial and authorized recovery for Ecosystem-only staff. [Android role trace](docs/screen-host-census.md#android-staff-role-trace)

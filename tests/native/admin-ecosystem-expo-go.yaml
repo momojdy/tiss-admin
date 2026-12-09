@@ -1,0 +1,38 @@
+appId: host.exp.exponent
+---
+- extendedWaitUntil:
+    visible: "Forgot password\\?"
+    timeout: 60000
+- tapOn: "Wantiss.app@gmail.com"
+- eraseText: 100
+- inputText: ${STAFF_EMAIL}
+- tapOn:
+    text: "^Password$"
+    index: 1
+- eraseText: 100
+- inputText: ${STAFF_PASSWORD}
+- hideKeyboard
+- tapOn: "^Sign in$"
+- extendedWaitUntil:
+    visible: "Ecosystem Services"
+    timeout: 90000
+- tapOn: "Search services"
+- inputText: "Stay"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "^Stays$"
+    direction: DOWN
+    timeout: 60000
+- tapOn: "^Stays$"
+- extendedWaitUntil:
+    visible: "Ecosystem / Stays"
+    timeout: 60000
+- tapOn: "Transactions matched"
+- extendedWaitUntil:
+    visible: "^No access$"
+    timeout: 60000
+- tapOn: "Go to Ecosystem"
+- extendedWaitUntil:
+    visible: "Ecosystem Services"
+    timeout: 60000
