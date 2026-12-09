@@ -40,3 +40,9 @@ One [AuthFlow host](../src/features/admin/auth/AuthFlow.tsx) renders seven condi
 | `WTX-ADMIN-AUTH-A-b81773d3b735` | Blocked | Missing, inactive or expired staff at sign-in. The handler signs out before presenting the state. Back to sign in. |
 
 On Admin `5e339672d4b49aeed4730e0a2cd72a758c15fd8f`, all 17 existing `npm run test:auth` tests passed. They verify transport, link handling and dashboard restoration logic with test responses. Installed authentication interactions, active versus restricted staff shell rendering and nested module navigation remain open.
+
+## Authentication runtime trace
+
+Chromium rendered the actual `AuthFlow` on a 390 × 852 viewport in both appearances. The loopback fixture covered staff sign-in, invitation-only creation, password recovery entry, the sent-code form, verified reset, verified invitation display and blocked staff access. It also checked missing credentials, invalid OTP, return navigation and sign-out on missing staff access. The 14 PNGs and JSON results are included in the paired WP-02 evidence bundle.
+
+The fixture supplies isolated Auth and staff responses. Live email delivery, token redemption, staff grants, completed writes and entry into the Admin shell require their own real Auth and installed-device checks.
