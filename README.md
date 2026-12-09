@@ -656,3 +656,7 @@ Use the owner's approved flat Ti Wi and Mango designs with transparent backgroun
 ## Addendum 01 · Feature Color Palette
 
 Open **Content Studio → Feature Color Palette** to edit an existing feature’s light or dark colors, preview its indicators and Quick Menu, and save a private draft. Publishing permission is required to apply a draft. Restore actions stage the selected feature’s two appearances for review and publication. See the [production-readiness handoff](README_PRODUCTION_READINESS.md) and the [shared backend contract](SHARED_BACKEND_CONTRACT.md#feature-color-palette).
+
+## Master programme starting checkpoint
+
+The [Tiss Admin readiness checkpoint](README_PRODUCTION_READINESS.md#programme-checkpoint--2026-12-09) records the paired baselines, the Admin validation dependency and the initial source census.
