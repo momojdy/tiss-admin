@@ -665,6 +665,8 @@ Operations can review documents for a free B&P 2P account's first workspace. App
 
 The Ecosystem walk verified Grid, Table and global search into the same Stays hub, the Bookings return path and the dedicated Potssy, Goodies and Konsoliss workspaces. Access recovery now opens an authorized tab. [Ecosystem runtime trace](docs/screen-host-census.md#ecosystem-and-service-workspace-runtime-trace)
 
+Business Records links application history by business ID and opens the exact Operations entry. The isolated browser walk covered renamed and duplicate-name businesses, plus approval blocked by missing documents. [Operations runtime trace](docs/screen-host-census.md#business-records-and-operations-runtime-trace)
+
 The [Admin auth browser trace](docs/screen-host-census.md#authentication-runtime-trace) covers the seven views with isolated responses. On `96e3327`, TypeScript, 17 Auth tests and four telemetry privacy tests passed.
 
 ## Sentry monitoring

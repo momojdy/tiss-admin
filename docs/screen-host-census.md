@@ -13,7 +13,7 @@ WP-02 source trace at `2a91f12ebd8ec916204ad3d33b70064aa544bb2c`. The IDs below 
 | `WTX-ADMIN-HOST-A-c18cae48f4fb` | `finance` | Dock and service hub and workspace shortcuts. Finance section. Leave by dock. |
 | `WTX-ADMIN-HOST-A-d80b1c8f18d2` | `analytics` | Dock. Analytics section. Leave by dock or use the selected service shortcut. |
 | `WTX-ADMIN-HOST-A-a1980e987516` | `people` | Dock and workspace shortcuts. People section. Leave by dock. |
-| `WTX-ADMIN-HOST-A-7d6c452f41af` | `business` | Ecosystem business records, applications drawer, and People links. Operations section. The renderer distinguishes list and selected record. It links back to the list and Ecosystem. `NavProvider.back` can restore the previous screen and falls back to Operations. |
+| `WTX-ADMIN-HOST-A-7d6c452f41af` | `business` | Ecosystem business records, applications drawer, and People links. The host checks the Operations section and the renderer loads the authorized Ecosystem snapshot. Directory controls open the list. The selected record returns to Ecosystem and links its applications to their exact queue records. |
 | `WTX-ADMIN-HOST-A-07be6e4dda41` | `hub` | Ecosystem service card/list, search, analytics and transaction drawer. Ecosystem section, with an additional Super Admin gate for the Konsoliss service. The Back control goes to Ecosystem. |
 | `WTX-ADMIN-HOST-A-e1cb27e6d520` | `editor` | Content Studio and the Goodies content editor shortcut. Content section. Returns to the Editor section of Content Studio. |
 | `WTX-ADMIN-HOST-A-c155657ab19a` | `potssy` | Service hub module dispatch with a registered Potssy module. Ecosystem section. Returns to Ecosystem. |
@@ -73,3 +73,9 @@ Chromium at 390 × 852 used signed-in local staff and the tracked Ecosystem dash
 | Ecosystem-only staff | Only the Ecosystem tab was visible. Konsoliss was absent from the directory and global search. Propose service and Export were hidden. The Stays Finance shortcut showed No access, and its recovery button opened Ecosystem. |
 
 The previous export closed the global search drawer without navigating to the selected service. It also exposed Konsoliss search results to Ecosystem-only staff and sent Finance access recovery to an unavailable Overview. The current navigation provider includes the drawers, service search applies the directory’s access rule, and recovery uses the first authorized tab. Analytics and transaction drawer service aliases still need populated snapshot walks. Native behavior and service data operations are outside this run. [Paired run and screenshot hashes](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_ECOSYSTEM_VERIFICATION.json)
+
+## Business Records and Operations runtime trace
+
+The local snapshot contained two businesses with the same displayed name. The northern workspace's pending application retained an older name. The pre-fix export displayed the southern workspace's application in the northern detail and reopened the stale detail from the Business Records control. The revised detail matches the canonical business ID, while the directory's Business Records controls open the list.
+
+Selecting the northern workspace's application opened the Operations List filtered by its exact application ID. Opening that row showed the linked application drawer and its server-provided document metadata. Approval remained blocked with two required documents missing. Private file opening and a successful approval from the Admin drawer are separate checks. [Paired test and screenshot hashes](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_OPERATIONS_VERIFICATION.json)

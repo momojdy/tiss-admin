@@ -33,6 +33,7 @@ export function EcosystemScreen() {
   const exportCsv = useExport();
   const l = ecoRows();
   const set = (k: string, v: unknown) => { ui[k] = v; bump(); };
+  const openBusinessRecords = () => go('business', { businessId: '' });
   const nextSort = ui.es === 'Favorites' ? 'A–Z' : 'Favorites';
 
   const addService = () => form({
@@ -98,7 +99,7 @@ export function EcosystemScreen() {
     <View>
       <Heading title="Ecosystem Services" kpis={[
         { icon: 'building-2', value: db.SVC.length, label: 'Services in directory' },
-        { icon: 'users', value: adminSnapshotStatus.ecosystem === 'error' ? 'Unavailable' : adminSnapshotStatus.ecosystem === 'loading' ? 'Loading…' : db.BIZ.length, label: 'Business records', onPress: () => go('business') },
+        { icon: 'users', value: adminSnapshotStatus.ecosystem === 'error' ? 'Unavailable' : adminSnapshotStatus.ecosystem === 'loading' ? 'Loading…' : db.BIZ.length, label: 'Business records', onPress: openBusinessRecords },
         { icon: 'wallet', value: adminSnapshotStatus.operations === 'error' ? 'Unavailable' : adminSnapshotStatus.operations === 'loading' ? 'Loading…' : db.APPS.filter((app) => app.st < 3).length, label: 'Applications awaiting review', onPress: () => go('operations') },
       ]} />
       <AdminSnapshotBoundary domain="ecosystem" />
@@ -110,7 +111,7 @@ export function EcosystemScreen() {
         <Seg options={['Grid', 'Table'] as const} value={ui.ev} onChange={(v) => set('ev', v)} />
         {can(...REQ.export) ? <Pill onPress={exportCsv}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><AppIcon name="download" size={12} />Export</View></Pill> : null}
         {can(...REQ.content) ? <Btn onPress={addService}>+ Propose service</Btn> : null}
-        <Pill onPress={() => go('business')}>Business records · {db.BIZ.length}</Pill>
+        <Pill onPress={openBusinessRecords}>Business records · {db.BIZ.length}</Pill>
       </Row>
       {l.length ? (ui.ev === 'Table' ? table() : grid()) : <Txt size={12} mut align="center" style={{ paddingVertical: 14 }}>{ui.ec === 'Attention' ? 'Not connected yet.' : 'No services match.'}</Txt>}
     </View>

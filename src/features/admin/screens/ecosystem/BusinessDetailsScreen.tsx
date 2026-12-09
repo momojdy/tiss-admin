@@ -26,7 +26,7 @@ export function BusinessDetailsScreen() {
   const toast = useToast();
   const id = String(ui.businessId || '');
   const business = db.BIZ.find((row) => row.id === id);
-  const applications = business ? db.APPS.filter((row) => row.n === business.name) : [];
+  const applications = business ? db.APPS.filter((row) => row.businessId === business.id) : [];
   const hasEdit = can(...REQ.ecosystem);
   const verification: BusinessVerification = business?.verification?.toLowerCase() === 'verified' || business?.verification?.toLowerCase() === 'restricted'
     ? business.verification.toLowerCase() as BusinessVerification : 'pending';
@@ -106,7 +106,7 @@ export function BusinessDetailsScreen() {
               main: row.id,
               sub: row.s + ' · ' + row.age + ' days waiting',
               right: row.o || 'Unassigned',
-              onPress: () => go('operations', { oq: row.n }),
+              onPress: () => go('operations', { oq: row.id, ov: row.st < 3 ? 'List' : 'Closed', o48: 0, ou: 0 }),
             }))} />
           </Section>
           <Card>
