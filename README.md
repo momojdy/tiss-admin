@@ -677,6 +677,8 @@ People opens staff access by account ID and shows saved restriction history. The
 
 People → Businesses opens the linked workspace or the exact Operations application, depending on whether staff have linked a workspace. [People runtime trace](docs/screen-host-census.md#people-staff-and-account-restrictions-runtime-trace)
 
+The People audit drawer reads persisted events under the existing audit policy. Signed-in staff are directed to a Super Admin when requesting access until a durable in-app request workflow is available. [People runtime trace](docs/screen-host-census.md#people-staff-and-account-restrictions-runtime-trace)
+
 The [Admin auth browser trace](docs/screen-host-census.md#authentication-runtime-trace) covers the seven views with isolated responses. On `96e3327`, TypeScript, 17 Auth tests and four telemetry privacy tests passed.
 
 ## Sentry monitoring

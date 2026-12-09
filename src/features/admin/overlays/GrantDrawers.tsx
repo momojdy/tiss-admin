@@ -59,6 +59,10 @@ export function useRequestAccess() {
   const form = useForm();
   const toast = useToast();
   return (preset?: { sec?: number; right?: string }) => {
+    if (session.userId) {
+      toast('Access requests are unavailable here. Ask a Super Admin for access.');
+      return;
+    }
     const who = me();
     if (who.st !== 'Active') { toast('Only active staff can request access.'); return; }
     const targets = requestTargets(who.n);
