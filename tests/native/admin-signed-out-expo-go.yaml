@@ -1,0 +1,13 @@
+appId: host.exp.exponent
+---
+- extendedWaitUntil:
+    visible: "Forgot password\\?"
+    timeout: 60000
+- tapOn: "Forgot password\\?"
+- extendedWaitUntil:
+    visible: "Send reset email"
+    timeout: 60000
+- tapOn: "Back to sign in"
+- extendedWaitUntil:
+    visible: "Forgot password\\?"
+    timeout: 60000
