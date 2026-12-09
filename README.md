@@ -689,6 +689,8 @@ Maestro opened Admin password recovery and returned to sign-in on the local Andr
 
 The paired Stayz buyer fixture verified Photos, Reviews and the existing-booking return path under local synthetic data. [Stayz detail evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_STAYZ_DETAIL_VERIFICATION.json)
 
+The full Buyer export verified the Stayz shortcut and return to Home through the existing entry registry. All 121 paired Admin Home search, shortcut and market-entry checks passed from `7929083`. [Buyer Home evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_BUYER_HOME_VERIFICATION.json)
+
 The [Admin auth browser trace](docs/screen-host-census.md#authentication-runtime-trace) covers the seven views with isolated responses. On `96e3327`, TypeScript, 17 Auth tests and four telemetry privacy tests passed.
 
 ## Sentry monitoring

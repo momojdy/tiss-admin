@@ -53,3 +53,5 @@ The paired Consumer checkpoint covers general and cart-origin preview search, in
 The Android signed-out smoke uses Maestro against the Admin development bundle in Expo Go. Once the emulator has opened the loopback-only fixture, run `maestro --device <serial> test tests/native/admin-signed-out-expo-go.yaml`. The check covers recovery entry and return. Signed-in acceptance and usable device screenshots remain open. [Android evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_ANDROID_SMOKE.json)
 
 The paired Stayz run verified its property photo, review and existing-booking routes through the existing demo adapter. [Stayz detail evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_STAYZ_DETAIL_VERIFICATION.json)
+
+The paired source census records a disposition for all 49 literal-import exceptions, including six from the Admin checkout. The Admin Home search, shortcut and market-entry suite passed all 121 checks from `7929083`. [Source dispositions](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_STATIC_ENTRY_RECONCILIATION.md)
