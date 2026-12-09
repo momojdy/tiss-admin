@@ -1,24 +1,45 @@
+import 'react-native-url-polyfill/auto';
 import * as Sentry from '@sentry/react-native';
-import { Platform } from 'react-native';
-import appConfig from '../../app.json';
+import {scrubMonitoringEvent, validMonitoringSettings} from '../monitoring/privacy';
 
-const environment = process.env.EXPO_PUBLIC_SENTRY_ENVIRONMENT ?? (__DEV__ ? 'development' : 'production');
+const component = 'admin';
+const settings = validMonitoringSettings(
+  process.env.EXPO_PUBLIC_SENTRY_DSN, '4512570406666240',
+  process.env.EXPO_PUBLIC_SENTRY_ENVIRONMENT, process.env.EXPO_PUBLIC_SENTRY_RELEASE,
+);
 
-Sentry.init({
-  dsn: 'https://aedffd25f28f97be9055a5ff9531e655@o4512570391330816.ingest.us.sentry.io/4512570406666240',
-  environment,
-  release: Platform.OS === 'web'
-    ? process.env.EXPO_PUBLIC_SENTRY_RELEASE ?? `wantiss-admin@${appConfig.expo.version}`
-    : undefined,
-  sendDefaultPii: false,
-  tracesSampleRate: environment === 'production' ? 0.1 : 1,
-  tracePropagationTargets: [],
-  beforeBreadcrumb(breadcrumb) {
-    if (['console', 'fetch', 'xhr', 'http'].includes(breadcrumb.category ?? '')) {
-      return null;
-    }
-    return breadcrumb;
-  },
-});
+if (settings) {
+  Sentry.init({
+    ...settings,
+    enableNativeCrashHandling: false,
+    enableWatchdogTerminationTracking: false,
+    enableNdk: false,
+    sendDefaultPii: false,
+    enableAutoSessionTracking: false,
+    enableAutoPerformanceTracing: false,
+    enableAppStartTracking: false,
+    enableNativeFramesTracking: false,
+    enableStallTracking: false,
+    enableLogs: false,
+    attachScreenshot: false,
+    attachViewHierarchy: false,
+    tracePropagationTargets: [],
+    maxBreadcrumbs: 0,
+    integrations: defaults => defaults.filter(integration => !['Breadcrumbs', 'HttpContext', 'NativeDeviceContext', 'DeviceContext', 'ModulesLoader'].includes(integration.name)),
+    beforeSend: scrubMonitoringEvent,
+    beforeSendTransaction: scrubMonitoringEvent,
+    initialScope: {tags:{component, feature:'auth'}},
+  });
+}
 
-export const wrapRoot = Sentry.wrap;
+const startup = settings ? Sentry.startInactiveSpan({name:'wantiss.app.start', op:'app.start', forceTransaction:true}) : undefined;
+
+export function traceFeature(feature: string) {
+  if (!settings) return;
+  startup?.end();
+  Sentry.setTag('feature', feature);
+  const span = Sentry.startInactiveSpan({name:`wantiss.feature.${feature}`, op:'ui.feature', forceTransaction:true});
+  return () => span.end();
+}
+
+export const wrapRoot = (app: React.ComponentType<Record<string, unknown>>) => settings ? Sentry.wrap(app) : app;

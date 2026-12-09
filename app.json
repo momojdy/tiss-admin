@@ -14,13 +14,6 @@
       }
     },
     "plugins": [
-      [
-        "@sentry/react-native/expo",
-        {
-          "organization": "wantiss",
-          "project": "wantiss-admin"
-        }
-      ],
       "expo-font",
       "expo-sharing",
       "expo-status-bar",

@@ -1,3 +1,4 @@
+import {serveWithSentry} from '../_shared/serveWithSentry.ts';
 import {mergeGoodiesPromotions} from "../_shared/goodiesPromotions.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
@@ -16,7 +17,7 @@ function stableAssetUrl(projectUrl: string, key: string, value: string) {
   return url.toString();
 }
 
-Deno.serve(async (req: Request) => {
+serveWithSentry('wantiss-public-content', async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (req.method !== "POST" && req.method !== "GET") return reply(405, { error: "Method not allowed" });
   const url = Deno.env.get("SUPABASE_URL");

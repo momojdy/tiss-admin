@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import {traceFeature} from '../../lib/sentry';
 import { ScrollView, type ScrollViewInstance, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -35,6 +36,7 @@ function Frame() {
   const frameHeight = Math.min(910, windowHeight);
   const frameRadius = windowWidth <= 520 ? 0 : 26;
   const { navKey, keepScroll, screen, go } = useNav();
+  useEffect(() => traceFeature(screen.toLowerCase()), [screen]);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const resolvedAccessFor = useRef<string | null>(null);
   useEffect(() => { if (!keepScroll) scrollRef.current?.scrollTo({ y: 0, animated: false }); }, [navKey, keepScroll]);
@@ -70,6 +72,8 @@ function Frame() {
 
 function AuthGate() {
   useDb();
+  const signedIn = !!session.who;
+  useEffect(() => signedIn ? undefined : traceFeature('auth'), [signedIn]);
   const [notice, setNotice] = useState<string | undefined>();
   useEffect(() => {
     let mounted = true;

@@ -43,6 +43,8 @@ jobs:
         run: node --test tests/home-market-entry.test.cjs tests/home-market-selector.test.cjs tests/home-market-catalogue.test.cjs tests/home-market-selection.test.cjs tests/home-market-admin.test.cjs tests/home-market-admin-requests.test.cjs tests/home-market-manager-recovery.test.cjs tests/home-editor-recovery.test.cjs tests/home-native-navigation-text.test.cjs tests/stayz-country-review.test.cjs tests/home-goodies-shortcut.test.cjs tests/home-feature-shortcuts.test.cjs tests/home-carousel-contract.test.cjs tests/home-carousel-stage.test.cjs tests/feature-entry-registry.test.cjs
       - name: TypeScript check
         run: npm run typecheck
+      - name: Verify the Sentry telemetry privacy contract
+        run: node --test tests/sentry-privacy.test.cjs
       - name: Goodies permissions, CMS and settlement tests
         run: npm run test:goodies
       - name: Bundle Android application

@@ -1,3 +1,3 @@
-const { getSentryExpoConfig } = require('@sentry/react-native/metro');
+const {getSentryExpoConfig} = require('@sentry/react-native/metro');
 
-module.exports = getSentryExpoConfig(__dirname);
+module.exports = getSentryExpoConfig(__dirname, {includeWebReplay:false, includeWebFeedback:false, enableSourceContextInDevelopment:false});
