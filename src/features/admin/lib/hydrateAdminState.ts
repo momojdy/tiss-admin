@@ -105,13 +105,33 @@ export async function hydrateAdminState() {
     svc: [], orders: 0, wallet: 0, listings: 0, r: [], hist: [], appeal: 0, paused: 0,
   }));
 
+  const snapshotTime = Date.now();
   db.ACC.forEach(account => {
-    account.r = restrictions.filter(r => r.target_user_id === account.id && (!r.ends_at || Date.parse(r.ends_at) > Date.now())).map(r => ({
+    const accountRestrictions = restrictions.filter(r => r.target_user_id === account.id);
+    const active = accountRestrictions.filter(r => r.status === 'active' && Date.parse(r.starts_at) <= snapshotTime
+      && (!r.ends_at || Date.parse(r.ends_at) > snapshotTime));
+    account.r = active.map(r => ({
       id: r.id, kind: r.kind, scope: r.scope, reason: r.reason, notes: r.notes,
       start: r.starts_at.slice(0, 10), end: r.ends_at ? r.ends_at.slice(0, 10) : '',
       by: r.created_by, notified: r.notify_user ? 1 : 0,
     }));
-    account.appeal = restrictions.some(r => r.target_user_id === account.id && r.kind === 'Ban' && r.scope === 'all' && r.appeal_status === 'open') ? 1 : 0;
+    account.hist = accountRestrictions.flatMap(r => {
+      const entries = [{
+        when: r.starts_at.slice(0, 10), by: r.created_by,
+        action: Date.parse(r.starts_at) > snapshotTime ? r.kind + ' scheduled' : r.kind === 'Ban' ? 'Banned' : 'Suspended',
+        txt: r.reason, internal: r.notes,
+      }];
+      if (r.status === 'lifted' && r.lifted_at) {
+        entries.push({
+          when: r.lifted_at.slice(0, 10), by: r.lifted_by || 'System',
+          action: 'Lifted ' + r.kind.toLowerCase(), txt: r.lift_reason || r.reason, internal: '',
+        });
+      } else if (r.status === 'active' && r.ends_at && Date.parse(r.ends_at) <= snapshotTime) {
+        entries.push({ when: r.ends_at.slice(0, 10), by: 'System', action: 'Expired ' + r.kind.toLowerCase(), txt: r.reason, internal: '' });
+      }
+      return entries;
+    }).sort((left, right) => left.when.localeCompare(right.when));
+    account.appeal = active.some(r => r.kind === 'Ban' && r.scope === 'all' && r.appeal_status === 'open') ? 1 : 0;
     account.paused = account.r.some(r => r.kind === 'Suspension' && (r.scope === 'all' || r.scope === 'Entire Wantiss account')) ? 1 : 0;
   });
 

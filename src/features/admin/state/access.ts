@@ -68,6 +68,13 @@ export const acs = (s: StaffMember) => {
   return e;
 };
 export const staffByName = (n: string) => db.STAFF.find((s) => s.n === n);
+export const staffRouteKey = (staff: StaffMember) => staff.userId || staff.n;
+export function staffForRoute(key: string) {
+  const linked = db.STAFF.find(staff => staff.userId === key);
+  if (linked) return linked;
+  const matches = db.STAFF.filter(staff => staff.n === key);
+  return matches.length === 1 ? matches[0] : undefined;
+}
 /** The staff member the interface currently follows. */
 export const me = (): StaffMember => staffByName(session.view) || db.STAFF[0];
 export const realMe = (): StaffMember | undefined => (session.who ? staffByName(session.who) : undefined);

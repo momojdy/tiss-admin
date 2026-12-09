@@ -226,14 +226,16 @@ export interface AdminAccountRestriction {
   starts_at: string;
   ends_at: string | null;
   created_by: string;
+  lifted_by: string | null;
+  lifted_at: string | null;
+  lift_reason: string | null;
   notify_user: boolean;
   status: 'active' | 'lifted';
   appeal_status?: 'none' | 'open' | 'upheld';
 }
 export async function listAccountRestrictions(): Promise<AdminAccountRestriction[]> {
   const { data, error } = await supabase.from('wantiss_admin_account_restrictions')
-    .select('*')
-    .eq('status', 'active').order('created_at', { ascending: false });
+    .select('*').order('status').order('created_at', { ascending: false });
   if (error) throw new Error('Account restrictions are unavailable.');
   return data || [];
 }

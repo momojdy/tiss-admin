@@ -2,7 +2,7 @@ import {permissionKey} from '../state/permissionKeys';
 import { useEffect, useState } from 'react';
 import { Pressable, Switch, View } from 'react-native';
 import { adminSnapshotStatus, bump, db, mny, TODAY, useDb } from '../state/db';
-import { acs, can, effOf, expireStaff, LN, needs, nm, RIGHTS, session, staffByName } from '../state/access';
+import { acs, can, effOf, expireStaff, LN, needs, nm, RIGHTS, session, staffForRoute } from '../state/access';
 import { liveGrantsFor } from '../state/grants';
 import { REQ, useGuard } from '../state/requirements';
 import {
@@ -24,7 +24,7 @@ import { hydrateAdminState } from '../lib/hydrateAdminState';
 import { StaffGrants } from './GrantDrawers';
 import { AdminSnapshotBoundary } from '../ui/AdminSnapshotBoundary';
 import { drawers, useReopen } from './registry';
-import type { Restriction } from '../data/types';
+import type { Restriction, StaffMember } from '../data/types';
 
 const secTone = (lv: number) => (lv === 0 ? 'grey' : lv === 1 ? '#d6e6d9' : 'gr');
 const Muted = ({ children }: { children: string }) => <Txt size={10.1} mut style={{ marginTop: 6 }}>{children}</Txt>;
@@ -34,38 +34,38 @@ const Muted = ({ children }: { children: string }) => <Txt size={10.1} mut style
 export function StaffDrawer({ id, close }: { id: string; close: () => void }) {
   useDb();
   expireStaff();
-  const s = staffByName(id);
+  const s = staffForRoute(id);
   const form = useForm();
   const guard = useGuard();
   const toast = useToast();
   const reopen = useReopen();
   const { openDialog } = useOverlay();
   const { c } = useTheme();
-  if (!s) return null;
+  if (!s) return <DrawerBody title="Staff access" onClose={close}><Muted>Staff record unavailable.</Muted></DrawerBody>;
   nm(s);
-  const e = acs(s), mp = can(...REQ.permissions), isSelf = id === session.view;
+  const e = acs(s), mp = can(...REQ.permissions), isSelf = s.userId ? s.userId === session.userId : s.n === session.view;
   // what role + personal overrides give, so we can tell which access only comes from an approved grant
   const base = effOf(s.role, s.ov, s.st), liveG = liveGrantsFor(s.n);
 
-  const edit = () => openDialog((done) => <EditAccessSheet name={id} onClose={done} onSaved={() => { reopen('staff', id); toast('Access updated. It applies immediately, including to active sessions.'); }} />);
-  const suspend = () => form({ title: 'Suspend access · ' + id, sub: 'Their role and permissions are kept; active sessions end now.',
+  const edit = () => openDialog((done) => <EditAccessSheet staff={s} onClose={done} onSaved={() => { reopen('staff', id); toast('Access updated. It applies immediately, including to active sessions.'); }} />);
+  const suspend = () => form({ title: 'Suspend access · ' + s.n, sub: 'Their role and permissions are kept; active sessions end now.',
     fields: [{ id: 'r', label: 'Reason', type: 'select', options: ['Security concern', 'Under investigation', 'Leave of absence', 'Other'], required: true }, { id: 'nt', label: 'Internal note', type: 'textarea' }, { id: 'en', label: 'Restore automatically on (optional, YYYY-MM-DD)', type: 'date' }],
     buttons: [{ label: 'Suspend access', key: 's', primary: true }],
     onSubmit: async (_k, v) => { if (!s.userId) return 'This staff record is not linked to a Wantiss account.'; await setStaffStatusBackend(s.userId, 'suspended', [String(v.r), String(v.nt)].filter(Boolean).join(': ')); await hydrateAdminState(); reopen('staff', id); toast('Access suspended. Active sessions ended.'); } });
-  const restore = () => form({ title: 'Restore access · ' + id, sub: 'Their previous role and permissions return.',
+  const restore = () => form({ title: 'Restore access · ' + s.n, sub: 'Their previous role and permissions return.',
     fields: [{ id: 'nt', label: 'Reason', type: 'textarea', required: true }], buttons: [{ label: 'Restore access', key: 's', primary: true }],
     onSubmit: async (_k, v) => { if (!s.userId) return 'This staff record is not linked to a Wantiss account.'; await setStaffStatusBackend(s.userId, 'active', String(v.nt)); await hydrateAdminState(); reopen('staff', id); toast('Access restored'); } });
-  const revoke = () => form({ title: 'Revoke all access · ' + id,
+  const revoke = () => form({ title: 'Revoke all access · ' + s.n,
     sub: 'Removes the role and all grants, ends active sessions, and unassigns open applications. Customer records and audit history remain.',
     fields: [{ id: 'r', label: 'Reason', type: 'select', options: ['Left the company', 'Security breach', 'Role ended', 'Other'], required: true }, { id: 'nt', label: 'Internal note', type: 'textarea', required: true }, { id: 'cf', label: 'Type REVOKE to confirm', type: 'text', required: true }],
     buttons: [{ label: 'Revoke all access', key: 's', primary: true }],
     onSubmit: async (_k, v) => { if (String(v.cf) !== 'REVOKE') return 'Type REVOKE to confirm.'; if (!s.userId) return 'This staff record is not linked to a Wantiss account.'; await setStaffStatusBackend(s.userId, 'revoked', [String(v.r), String(v.nt)].join(': ')); await hydrateAdminState(); reopen('staff', id); toast('All staff access revoked. Records kept.'); } });
-  const reinstate = () => form({ title: 'Reinstate · ' + id, sub: 'Starts with the role template only; old individual grants do not return.',
+  const reinstate = () => form({ title: 'Reinstate · ' + s.n, sub: 'Starts with the role template only; old individual grants do not return.',
     fields: [{ id: 'ro', label: 'Role template', type: 'select', options: Object.keys(db.ROLES), required: true }, { id: 'nt', label: 'Reason', type: 'textarea', required: true }],
     buttons: [{ label: 'Reinstate staff', key: 's', primary: true }],
     onSubmit: async (_k, v) => { if (!s.userId) return 'This staff record is not linked to a Wantiss account.'; await setStaffStatusBackend(s.userId, 'active', String(v.nt) + ' · role remains server-assigned'); await hydrateAdminState(); reopen('staff', id); toast('Staff access restored.'); } });
   const resend = () => toast('Ask a Super Admin to resend the invitation after verifying the email address.');
-  const cancel = () => form({ title: 'Cancel invitation', sub: id + ' will no longer be able to join.', fields: [], buttons: [{ label: 'Cancel invitation', key: 's', primary: true }],
+  const cancel = () => form({ title: 'Cancel invitation', sub: s.n + ' will no longer be able to join.', fields: [], buttons: [{ label: 'Cancel invitation', key: 's', primary: true }],
     onSubmit: async () => { if (!s.userId) return 'This invitation is not linked to a Wantiss account.'; await setStaffStatusBackend(s.userId, 'revoked', 'Invitation cancelled by Super Admin'); await hydrateAdminState(); reopen('staff', id); toast('Invitation cancelled'); } });
 
   const P = REQ.permissions;
@@ -81,8 +81,8 @@ export function StaffDrawer({ id, close }: { id: string; close: () => void }) {
   const rows: [string, React.ReactNode][] = [
     ['Role template', s.role], ['Service scope', s.scope.length ? s.scope.join(', ') : 'All services'], ['Temporary grants', s.until ? 'Until ' + s.until : 'None'], ['Approved grants', liveG.length ? liveG.length + ' running' : 'None running'],
     ['Sign-in', 'Same Wantiss login · MFA required'],
-    ...((s.st === 'Invited' && mp ? [['Invited email', inviteEmail(id) ?? '—'], ['Invitation code', inviteCode(id) ?? '—']] : []) as [string, string][]),
-    ['Last active', s.last], ['Open items', String(s.st === 'Active' ? openItems(id) : 0)],
+    ...((s.st === 'Invited' && mp ? [['Invited email', inviteEmail(s.n) ?? '—'], ['Invitation code', inviteCode(s.n) ?? '—']] : []) as [string, string][]),
+    ['Last active', s.last], ['Open items', String(s.st === 'Active' ? openItems(s.n) : 0)],
   ];
 
   return (
@@ -112,9 +112,8 @@ export function StaffDrawer({ id, close }: { id: string; close: () => void }) {
 }
 
 
-function EditAccessSheet({ name, onClose, onSaved }: { name: string; onClose: () => void; onSaved: () => void }) {
+function EditAccessSheet({ staff, onClose, onSaved }: { staff: StaffMember; onClose: () => void; onSaved: () => void }) {
   const { c } = useTheme();
-  const staff = staffByName(name);
   const [grants, setGrants] = useState<Awaited<ReturnType<typeof listPermissionGrants>>>([]);
   const [permission, setPermission] = useState(db.SEC[1] || 'operations');
   const [level, setLevel] = useState('view');
@@ -167,7 +166,7 @@ function EditAccessSheet({ name, onClose, onSaved }: { name: string; onClose: ()
   };
 
   return (
-    <DialogCard title={'Individual access · ' + name} onClose={onClose} maxHeight="94%">
+    <DialogCard title={'Individual access · ' + staff.n} onClose={onClose} maxHeight="94%">
       <Txt size={12} mut lh={1.4}>Expired or revoked grants no longer allow access.</Txt>
       <Field spec={{ id: 'permission', label: 'Feature or permission', type: 'select', options: permissionOptions }} value={permission} onChange={(v) => setPermission(String(v))} />
       <Field spec={{ id: 'level', label: 'Access level', type: 'select', options: ['view', 'edit', 'manage'] }} value={level} onChange={(v) => setLevel(String(v))} />

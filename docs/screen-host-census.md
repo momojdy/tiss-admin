@@ -93,3 +93,9 @@ The applicant uploaded three synthetic documents in the Consumer web export. Sta
 Opening a saved Settings version keeps Settings selected. The editor returns to the Studio section that opened it. The Editor section restores its page selection. The Overview shortcut opens Home and returns to Overview.
 
 Chromium used real local Auth sessions and the tracked CMS read policies. Content viewers could open the private Settings draft in preview mode. Content editors could start a local Settings draft with publishing disabled. Ecosystem-only staff received no private draft rows. The walk covered draft reads, editing controls and navigation. [Paired verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_CONTENT_VERIFICATION.json)
+
+## People staff and account restrictions runtime trace
+
+The access matrix and employee list now open staff records by account ID. In the isolated browser run, Super Admin opened two records with the same displayed name and read each record's own grant in the access editor. The previous export read the same grant twice.
+
+A People viewer could see their own staff record and a permitted restriction. Both Accounts and Restrictions opened the selected account. The drawer displayed the current suspension and the earlier lift, with protected actions unavailable to the viewer. [Paired verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_PEOPLE_VERIFICATION.json)

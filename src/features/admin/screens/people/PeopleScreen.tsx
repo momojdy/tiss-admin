@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, View } from 'react-native';
 import { bump, db, ui, useDb } from '../../state/db';
-import { acs, can, expireStaff, needs } from '../../state/access';
+import { acs, can, expireStaff, needs, staffRouteKey } from '../../state/access';
 import {
   ACC_TONE, accStatus, accStatusLabel, expireAccounts, levelFill, STAFF_TONE,
 } from '../../state/people';
@@ -96,7 +96,7 @@ export function PeopleScreen() {
           {l.map((s) => {
             const e = acs(s);
             return (
-              <Pressable2 key={s.n} onPress={() => open('staff', s.n)}>
+              <Pressable2 key={staffRouteKey(s)} onPress={() => open('staff', staffRouteKey(s))}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderTopColor: c.bd, paddingVertical: 5 }}>
                   <View style={{ width: 118 }}>
                     <Txt size={9.5} weight={600}>{s.n}</Txt>
@@ -132,8 +132,8 @@ export function PeopleScreen() {
         {matrix(l)}
         <Section title="Employees">
           <ListRows empty="No staff match." rows={l.map((s) => ({
-            key: s.n, main: s.n, sub: s.role + ' · ' + (s.scope.length ? s.scope.length + ' services' : 'All services') + (s.until ? ' · grants until ' + s.until : ''),
-            right: <Right><StatusPill label={s.st} tone={STAFF_TONE[s.st]} small /></Right>, onPress: () => open('staff', s.n),
+            key: staffRouteKey(s), main: s.n, sub: s.role + ' · ' + (s.scope.length ? s.scope.length + ' services' : 'All services') + (s.until ? ' · grants until ' + s.until : ''),
+            right: <Right><StatusPill label={s.st} tone={STAFF_TONE[s.st]} small /></Right>, onPress: () => open('staff', staffRouteKey(s)),
           }))} />
         </Section>
       </View>
@@ -157,7 +157,8 @@ export function PeopleScreen() {
     const test = RESTRICTION_TEST[ui.rf || 'All'];
     const ev: [(typeof db.ACC)[number], (typeof db.ACC)[number]['hist'][number]][] = [];
     db.ACC.forEach((a) => a.hist.forEach((h) => ev.push([a, h])));
-    const l = ev.filter(([a, h]) => test(h.action) && (!q || (a.n + h.action + h.txt).toLowerCase().includes(q))).reverse();
+    const l = ev.filter(([a, h]) => test(h.action) && (!q || (a.n + h.action + h.txt).toLowerCase().includes(q)))
+      .sort(([, left], [, right]) => right.when.localeCompare(left.when));
     return <ListRows empty="No events match." rows={l.map(([a, h], i) => ({ key: a.id + i, main: a.n + ' · ' + h.action, sub: h.txt + ' · ' + h.by, right: <Right>{<Txt size={10.1}>{h.when}</Txt>}</Right>, onPress: () => open('acc', a.id) }))} />;
   };
 
@@ -183,7 +184,7 @@ export function PeopleScreen() {
 
   const invitationsBody = () => (
     <ListRows empty="No pending invitations." rows={db.STAFF.filter((s) => s.st === 'Invited' || s.st === 'Cancelled').map((s) => ({
-      key: s.n, main: s.n, sub: s.role, right: <Right><StatusPill label={s.st} tone={STAFF_TONE[s.st]} small /></Right>, onPress: () => open('staff', s.n),
+      key: staffRouteKey(s), main: s.n, sub: s.role, right: <Right><StatusPill label={s.st} tone={STAFF_TONE[s.st]} small /></Right>, onPress: () => open('staff', staffRouteKey(s)),
     }))} />
   );
 
