@@ -45,4 +45,16 @@ On Admin `5e339672d4b49aeed4730e0a2cd72a758c15fd8f`, all 17 existing `npm run te
 
 Chromium rendered the actual `AuthFlow` on a 390 × 852 viewport in both appearances. The loopback fixture covered staff sign-in, invitation-only creation, password recovery entry, the sent-code form, verified reset, verified invitation display and blocked staff access. It also checked missing credentials, invalid OTP, return navigation and sign-out on missing staff access. The 14 PNGs and JSON results are included in the paired WP-02 evidence bundle.
 
-The fixture supplies isolated Auth and staff responses. Live email delivery, token redemption, staff grants, completed writes and entry into the Admin shell require their own real Auth and installed-device checks.
+The fixture supplies isolated Auth and staff responses. Live email delivery, token redemption, completed writes and installed-device behavior require separate checks.
+
+## Staff shell runtime trace
+
+The Admin export at `f9e6abf` was tested in Chromium against disposable GoTrue, PostgREST and PostgreSQL 17.6. It used the tracked staff and grant read policies, with synthetic identities and SQL-seeded grants.
+
+| Case | Observed result |
+| --- | --- |
+| Active Super Admin | Overview opened with all seven tabs visible. Analytics opened, then Overview opened again. |
+| Restricted active staff | Analytics opened as the only permitted tab and restored on reload. PostgreSQL allowed the live Analytics grant and denied Overview, expired Finance and revoked People. |
+| Suspended staff | The real Auth login returned a session, then Admin called logout and showed Staff access unavailable. Permission grants were never requested. |
+
+Two runs passed all four backend and browser checks. The test used temporary local web dependencies and covered the shell and staff read policies. Admin data snapshots and installed-device behavior remain in the runtime queue. [Paired evidence and screenshot hashes](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_STAFF_VERIFICATION.json)

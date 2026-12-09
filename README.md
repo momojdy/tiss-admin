@@ -659,7 +659,7 @@ Open **Content Studio → Feature Color Palette** to edit an existing feature’
 
 ## Master programme starting checkpoint
 
-The [Tiss Admin readiness checkpoint](README_PRODUCTION_READINESS.md#programme-checkpoint--2026-12-09) records the paired baselines and passing hosted validation. The [screen host census](docs/screen-host-census.md) lists 16 registered destinations and seven auth views with their entry gates and return paths. All 17 local Auth tests passed at `5e33967`. Installed and signed-in role walks remain open.
+The [Tiss Admin readiness checkpoint](README_PRODUCTION_READINESS.md#programme-checkpoint--2026-12-09) records the paired baselines and validation. The [screen host census](docs/screen-host-census.md) lists 16 destinations and seven Auth views. Chromium verified active Super Admin, restricted and suspended staff routing against isolated Auth and PostgreSQL. At `f9e6abf`, TypeScript and all 17 Auth tests passed. Installed and nested module walks remain open.
 
 The [Admin auth browser trace](docs/screen-host-census.md#authentication-runtime-trace) covers the seven views with isolated responses. On `96e3327`, TypeScript, 17 Auth tests and four telemetry privacy tests passed.
 
