@@ -99,7 +99,9 @@ export function ApplicationDrawer({ id, close }: { id: string; close: () => void
     const bad = requiredDocs.filter(([type]) => !serverDocs.some((doc) => doc.document_type === type && doc.status === 'verified'));
     if (docsLoading || docsError || bad.length) { form({ title: 'Cannot approve yet', fields: [], buttons: [], sub: docsLoading ? 'Loading server documents. Try again in a moment.' : docsError ? 'The server document list could not be verified. Approval is blocked until the server can be checked.' : 'Upload and verify these required documents first: ' + bad.map((x) => x[1]).join(', ') + '.' }); return; }
     form({ title: 'Approve ' + a.n, fields: [{ id: 'n', label: 'Note (optional)', type: 'textarea' }], buttons: [{ label: 'Approve', key: 's', primary: true }],
-      sub: `Service: ${a.s}. Result: Approved. The business can publish listings in this service.`,
+      sub: a.businessId
+        ? 'Approval verifies the linked business. Feature and publishing requirements still apply.'
+        : 'Approval creates the applicant’s first workspace. Feature and publishing requirements still apply.',
       onSubmit: async (_k, v) => { await reviewBusinessApplication(a.id, 'approved', String(v.n || '')); await hydrateAdminState(); closeAll(); toast('Approved · ' + a.n); } });
   };
   const reject = () => form({ title: 'Reject ' + a.n, fields: [
@@ -128,7 +130,7 @@ export function ApplicationDrawer({ id, close }: { id: string; close: () => void
       </View>
       <KeyValue rows={[['Waiting', a.age + ' day' + (a.age === 1 ? '' : 's')], ['Documents', docsText(a) + ' verified'], ...(a.businessId ? [['Business ID', a.businessId] as [string,string]] : [])]} />
       <Section title="Business link">
-        {a.businessId ? <Txt size={12} mut>Linked to the applicant-owned business shown above.</Txt> : businessesLoading ? <Txt size={12} mut>Loading applicant businesses…</Txt> : businessesError ? <Txt size={12} mut>{businessesError}</Txt> : businessCandidates.length ? <><Txt size={12} mut>Choose the exact business this application belongs to before approval.</Txt><ListRows rows={businessCandidates.map((b) => ({ key: b.business_id, main: b.business_name, sub: b.member_role, right: <AppIcon name="chevron-right" size={12} />, onPress: chooseBusiness }))} /></> : <Txt size={12} mut>No existing business membership was found. A new business workspace will be created only if this application is approved.</Txt>}
+        {a.businessId ? <Txt size={12} mut>Linked to the applicant-owned business shown above.</Txt> : businessesLoading ? <Txt size={12} mut>Loading applicant businesses…</Txt> : businessesError ? <Txt size={12} mut>{businessesError}</Txt> : businessCandidates.length ? <><Txt size={12} mut>Choose the exact business this application belongs to before approval.</Txt><ListRows rows={businessCandidates.map((b) => ({ key: b.business_id, main: b.business_name, sub: b.member_role, right: <AppIcon name="chevron-right" size={12} />, onPress: chooseBusiness }))} /></> : <Txt size={12} mut>No applicant-owned workspace is linked. Approval creates a workspace when the applicant has no existing workspace access.</Txt>}
       </Section>
       <Section title="Requirements">
         <ListRows empty={a.d.length === 0 ? "No document records are available from the server yet. Approval stays blocked until the required documents are submitted and verified." : "No documents."} rows={a.d.map((x) => ({ main: x[0], right: <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><StatusPill label={x[1]} /></View> }))} />
