@@ -24,3 +24,19 @@ WP-02 source trace at `2a91f12ebd8ec916204ad3d33b70064aa544bb2c`. The IDs below 
 | `WTX-ADMIN-HOST-A-df9911cca93f` | `konsoliss` | Service hub module dispatch. Ecosystem section plus the feature’s Super Admin requirement. Returns to the Konsoliss hub. |
 
 `NoAccess` is a shared state that can open the access request drawer or return to Overview. `NotPorted` is a shell fallback with zero missing keys in the current 16-entry map. The fallback and the role states remain in the runtime queue. [Module dispatch](../src/features/admin/screens/ecosystem/useOpenModule.ts) uses a dedicated screen for Goodies, Konsoliss and known Potssy modules and routes other modules to the shared workspace. Record-level and module-level state still needs reconciliation before an Admin page total can be reported.
+
+## Auth views and return paths
+
+One [AuthFlow host](../src/features/admin/auth/AuthFlow.tsx) renders seven conditional views. These source IDs track substantive steps and states of that host.
+
+| Census ID | View | Entry, action and return |
+| --- | --- | --- |
+| `WTX-ADMIN-AUTH-A-729d77b2a840` | Sign in | Default and return from account information, recovery and denial. Dashboard entry requires a confirmed email, active staff, accepted invitation, loaded grants and matching session. |
+| `WTX-ADMIN-AUTH-A-d18594deb3ab` | Account information | Sign in → Create your account. Explains staff invitation requirements. Back to sign in. |
+| `WTX-ADMIN-AUTH-A-055f40bde35d` | Forgot password | Sign-in link. Validates the work email and submits a recovery request. Success opens the code view. Back to sign in. |
+| `WTX-ADMIN-AUTH-A-7df543fdcbdb` | Recovery code | Sent after a recovery request. Verify the six-digit code or request another email. A verified code enters Reset. Back to sign in. |
+| `WTX-ADMIN-AUTH-A-eac01faf09be` | Accept invitation | Validated invitation link or eligible pending staff record after sign-in. Sets a password and calls the protected acceptance RPC. Returns to sign in after completion. |
+| `WTX-ADMIN-AUTH-A-56fdb5bb947e` | Reset password | Verified recovery link, recovery session or successful code check. Sets the new password, signs out and returns to sign in. |
+| `WTX-ADMIN-AUTH-A-b81773d3b735` | Blocked | Missing, inactive or expired staff at sign-in. The handler signs out before presenting the state. Back to sign in. |
+
+On Admin `5e339672d4b49aeed4730e0a2cd72a758c15fd8f`, all 17 existing `npm run test:auth` tests passed. They verify transport, link handling and dashboard restoration logic with test responses. Installed authentication interactions, active versus restricted staff shell rendering and nested module navigation remain open.
