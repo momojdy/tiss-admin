@@ -15,7 +15,7 @@ WP-02 source trace at `2a91f12ebd8ec916204ad3d33b70064aa544bb2c`. The IDs below 
 | `WTX-ADMIN-HOST-A-a1980e987516` | `people` | Dock and workspace shortcuts. People section. Leave by dock. |
 | `WTX-ADMIN-HOST-A-7d6c452f41af` | `business` | Ecosystem business records, applications drawer, and People links. The host checks the Operations section and the renderer loads the authorized Ecosystem snapshot. Directory controls open the list. The selected record returns to Ecosystem and links its applications to their exact queue records. |
 | `WTX-ADMIN-HOST-A-07be6e4dda41` | `hub` | Ecosystem service card/list, search, analytics and transaction drawer. Ecosystem section, with an additional Super Admin gate for the Konsoliss service. The Back control goes to Ecosystem. |
-| `WTX-ADMIN-HOST-A-e1cb27e6d520` | `editor` | Content Studio and the Goodies content editor shortcut. Content section. Returns to the Editor section of Content Studio. |
+| `WTX-ADMIN-HOST-A-e1cb27e6d520` | `editor` | Content Studio Overview and Editor sections, plus Goodies and Konsoliss shortcuts. Content access. Returns to the originating Studio section. The workspace shortcuts return to Editor. |
 | `WTX-ADMIN-HOST-A-c155657ab19a` | `potssy` | Service hub module dispatch with a registered Potssy module. Ecosystem section. Returns to Ecosystem. |
 | `WTX-ADMIN-HOST-A-5bdefa9676e0` | `workspace` | Service hub module dispatch for a generic service workspace. Ecosystem section. Returns to Ecosystem. |
 | `WTX-ADMIN-HOST-A-24e554c1bef8` | `goodies` | Service hub module dispatch, promotions or Goodies product notifications. Ecosystem section plus module-specific checks. Leave by dock or follow the customer editor shortcut. |
@@ -87,3 +87,9 @@ Finance Transactions (`inv`) and Finance Refunds (`rfd`) opened the same transac
 ## Paired first-workspace approval
 
 The applicant uploaded three synthetic documents in the Consumer web export. Staff acted through the Admin web export with explicitly seeded Operations edit, approval and Ecosystem view grants in the same test backend. View file fetched bytes that matched the uploaded fixture through a signed URL. Staff verified all three documents and approved the application. The Closed drawer opened the exact workspace profile, and Business Space read the same workspace through its member query. The baseline opened the list instead of the linked profile. The corrected drawer shows the profile link only for a linked business and an authorized viewer. [Evidence and screenshot hashes](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_PAIRED_APPROVAL_VERIFICATION.json)
+
+## Content Studio editor runtime trace
+
+Opening a saved Settings version keeps Settings selected. The editor returns to the Studio section that opened it. The Editor section restores its page selection. The Overview shortcut opens Home and returns to Overview.
+
+Chromium used real local Auth sessions and the tracked CMS read policies. Content viewers could open the private Settings draft in preview mode. Content editors could start a local Settings draft with publishing disabled. Ecosystem-only staff received no private draft rows. The walk covered draft reads, editing controls and navigation. [Paired verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_CONTENT_VERIFICATION.json)

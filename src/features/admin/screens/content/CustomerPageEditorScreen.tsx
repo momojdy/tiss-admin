@@ -33,6 +33,16 @@ type ContentRow = {
 };
 
 const CONTENT_KEY = 'customer_page_builder';
+const mainPages = {
+  'Authentication pages': '__auth__', 'Home page': 'home', Settings: 'settings', Me: 'me',
+  Wallet: 'wallet', Orders: 'orders', Addresses: 'addresses', Notifications: 'notifications',
+};
+const servicePages = {
+  Goodies: '__actual_goodies__', Stayz: 'stayz', Flyz: 'flyz', Konsoliss: 'konsoliss',
+  Woulib: 'woulib', Frenzies: 'frenzies', Habita: 'habita',
+};
+const pageKeysByChoice: Record<string, string> = { ...mainPages, ...servicePages };
+
 const starterModel = () => ({
   v: 5,
   pages: {
@@ -53,6 +63,8 @@ export function CustomerPageEditorScreen() {
   const { c } = useTheme();
   const { go } = useNav();
   const toast = useToast();
+  const canEdit = can(...REQ.content);
+  const [returnSection] = useState(() => ui.editorReturnSection === 'Overview' ? 'Overview' : 'Editor');
   const [rows, setRows] = useState<ContentRow[]>([]);
   const [selected, setSelected] = useState<ContentRow | null>(null);
   const [json, setJson] = useState('');
@@ -64,7 +76,7 @@ export function CustomerPageEditorScreen() {
   const [actualAuthEditor, setActualAuthEditor] = useState(false);
   const [pageStack, setPageStack] = useState<string[]>([]);
   const [elementKey, setElementKey] = useState('');
-  const [editorMode, setEditorMode] = useState<CustomerPreviewMode>('Edit');
+  const [editorMode, setEditorMode] = useState<CustomerPreviewMode>(() => canEdit ? 'Edit' : 'Preview');
   const [viewMode, setViewMode] = useState<CustomerPreviewView>('Draft');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -95,56 +107,37 @@ export function CustomerPageEditorScreen() {
     }
   }, []);
 
+  const selectPage = useCallback((choice: string) => {
+    setPageChoice(choice);
+    setPageStack([]);
+    setElementKey('');
+    setActualAuthEditor(choice === 'Authentication pages');
+    setActualGoodiesPreview(choice === 'Goodies');
+    setActualKonsolissPreview(choice === 'Konsoliss');
+    setPageKey(pageKeysByChoice[choice]);
+  }, []);
+
   useEffect(() => { void reload(); }, [reload]);
   useEffect(() => {
-    const requestedFeature = ui.editorFeature;
-    const requested = String(requestedFeature || '').toLowerCase();
-    if (requestedFeature) {
-      setActualGoodiesPreview(requested === 'goodies');
-      setActualKonsolissPreview(requested === 'konsoliss');
-      setActualAuthEditor(requested === 'auth' || requested === 'authentication');
-      if (requested === 'auth' || requested === 'authentication') {
-        setPageGroup('Main');
-        setPageChoice('Authentication pages');
-      } else if (requested === 'goodies' || requested === 'konsoliss' || requested === 'habita') {
-        setPageGroup('Services');
-        setPageChoice(requested === 'goodies' ? 'Goodies' : requested === 'habita' ? 'Habita' : 'Konsoliss');
-      } else if (requested === 'wantiss home') {
-        setPageGroup('Main');
-        setPageChoice('Home page');
-      }
-    }
-    if (!requestedFeature) return;
-    if (requested === 'auth' || requested === 'authentication' || requested === 'konsoliss' || requested === 'habita') {
-      delete ui.editorFeature;
-      return;
-    }
-    let model: Record<string, any>;
-    try { model = json ? JSON.parse(json) : starterModel(); } catch { return; }
-    const pages = model?.pages && typeof model.pages === 'object' ? model.pages : {};
-    const keys = Object.keys(pages);
-    const match = keys.find((key) => {
-      const label = (String(pages[key]?.title || '') + ' ' + key).toLowerCase();
-      if (requested === 'stayz') return label.includes('stayz') || label.includes('stays');
-      if (requested === 'wantiss home') return key === 'home';
-      return label.includes(requested);
-    });
-    if (match) {
-      setPageKey(match);
-      setPageStack([]);
-      setElementKey('');
-      delete ui.editorFeature;
-    }
-  }, [json, selected?.id]);
+    const requested = String(ui.editorFeature || '').toLowerCase();
+    delete ui.editorFeature;
+    delete ui.editorReturnSection;
+    const choice = requested === 'auth' || requested === 'authentication' ? 'Authentication pages'
+      : requested === 'wantiss home' ? 'Home page'
+      : Object.keys(pageKeysByChoice).find(label => label.toLowerCase() === requested);
+    if (!choice) return;
+    setPageGroup(Object.hasOwn(mainPages, choice) ? 'Main' : 'Services');
+    selectPage(choice);
+  }, [selectPage]);
 
   const openRow = (row: ContentRow) => {
     setSelected(row);
     setJson(JSON.stringify(row.payload, null, 2));
-    setPageKey('home');
+    setPageKey(pageKeysByChoice[pageChoice]);
     setPageStack([]);
     setElementKey('');
     setViewMode('Draft');
-    setEditorMode('Edit');
+    setEditorMode(canEdit ? 'Edit' : 'Preview');
     setError('');
     setConfirmPublish(false);
   };
@@ -155,14 +148,10 @@ export function CustomerPageEditorScreen() {
       return;
     }
     const payload: Record<string, any> = starterModel();
-    const requested = String(ui.editorFeature || '').toLowerCase();
-    const mainPageTitles: Record<string, string> = {
-      settings: 'Settings', me: 'Me', wallet: 'Wallet', orders: 'Orders',
-      addresses: 'Addresses', notifications: 'Notifications',
-    };
-    const requestedKey = Object.keys(mainPageTitles).find((key) => key === requested);
+    const key = pageKeysByChoice[pageChoice];
+    const requestedKey = key && key !== 'home' && !key.startsWith('__') ? key : '';
     if (requestedKey) {
-      const title = mainPageTitles[requestedKey];
+      const title = pageChoice;
       payload.pages[requestedKey] = {
         title,
         order: [requestedKey + '.heading'],
@@ -225,12 +214,14 @@ export function CustomerPageEditorScreen() {
     if (normalized.startsWith('svc:')) return key.slice(4);
     return String(previewPayload?.pages?.[key]?.title || key);
   };
-  const activePageKey = pageKeys.includes(pageKey) ? pageKey : pageKeys[0] || '';
+  const activePageKey = pageKeys.includes(pageKey) ? pageKey : pageKeys.find(key => (
+    key.toLowerCase() === 'svc:' + pageKey || (pageKey === 'stayz' && /^(svc:)?stays$/i.test(key))
+  )) || '';
   const page = activePageKey ? previewPayload?.pages?.[activePageKey] : null;
   const elements = page?.els && typeof page.els === 'object' ? page.els : {};
   const elementIds: string[] = (Array.isArray(page?.order) ? page.order : Object.keys(elements)).filter((id: string) => Boolean(elements[id]));
   const element = elementKey && elements[elementKey] ? elements[elementKey] : null;
-  const editable = viewMode === 'Draft' && editorMode === 'Edit' && Boolean(selected) && can(...REQ.content);
+  const editable = viewMode === 'Draft' && editorMode === 'Edit' && selected !== null && canEdit;
 
   const updatePageTitle = (value: string) => mutatePayload((model) => { model.pages[activePageKey].title = value; });
   const updateElement = (field: string, value: string) => mutatePayload((model) => {
@@ -335,7 +326,7 @@ export function CustomerPageEditorScreen() {
   return (
     <View>
       <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 4 }}>
-        <OutlineBtn onPress={() => go('content', { cs: 'Editor' })}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><AppIcon name="arrow-left" size={12} /><Txt size={10.1}>Content Studio</Txt></View></OutlineBtn>
+        <OutlineBtn onPress={() => go('content', { cs: returnSection })}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><AppIcon name="arrow-left" size={12} /><Txt size={10.1}>Content Studio</Txt></View></OutlineBtn>
         <OutlineBtn onPress={() => { void reload(); }} disabled={loading}>Refresh</OutlineBtn>
         <OutlineBtn onPress={startBlankDraft} disabled={!can(...REQ.content)}>Start blank draft</OutlineBtn>
       </View>
@@ -346,58 +337,18 @@ export function CustomerPageEditorScreen() {
           options={['Main', 'Services']}
           value={pageGroup}
           onChange={(group) => {
-            const nextGroup = group as 'Main' | 'Services';
-            setPageGroup(nextGroup);
-            const first = nextGroup === 'Main' ? 'Authentication pages' : 'Goodies';
-            setPageChoice(first);
-            if (first === 'Authentication pages') {
-              setPageKey('__auth__');
-              setActualAuthEditor(true);
-              setActualGoodiesPreview(false);
-              setActualKonsolissPreview(false);
-            } else {
-              setPageKey('__actual_goodies__');
-              setActualGoodiesPreview(true);
-              setActualAuthEditor(false);
-              setActualKonsolissPreview(false);
-            }
-            setPageStack([]);
-            setElementKey('');
+            setPageGroup(group);
+            selectPage(group === 'Main' ? 'Authentication pages' : 'Goodies');
+            setError('');
           }}
         />
         <SelectMenu
           label="Page"
-          options={pageGroup === 'Main'
-            ? ['Authentication pages', 'Home page', 'Settings', 'Me', 'Wallet', 'Orders', 'Addresses', 'Notifications']
-            : ['Goodies', 'Stayz', 'Flyz', 'Konsoliss', 'Woulib', 'Frenzies', 'Habita']}
+          options={Object.keys(pageGroup === 'Main' ? mainPages : servicePages)}
           value={pageChoice}
-          onChange={(label) => {
-            setPageChoice(label);
-            setPageStack([]);
-            setElementKey('');
-            setActualAuthEditor(label === 'Authentication pages');
-            setActualGoodiesPreview(label === 'Goodies');
-            setActualKonsolissPreview(label === 'Konsoliss');
-            const keyByLabel: Record<string, string> = {
-              'Authentication pages': '__auth__', 'Home page': 'home',
-              Settings: 'settings', Me: 'me', Wallet: 'wallet', Orders: 'orders',
-              Addresses: 'addresses', Notifications: 'notifications',
-              Goodies: '__actual_goodies__', Stayz: 'stayz', Flyz: 'flyz',
-              Konsoliss: 'konsoliss', Woulib: 'woulib', Frenzies: 'frenzies',
-            };
-            const key = keyByLabel[label] || label.toLowerCase();
-            setPageKey(key);
-            if (label !== 'Authentication pages' && label !== 'Goodies' && label !== 'Konsoliss' && label !== 'Habita') {
-              const exists = Boolean((previewPayload?.pages || {})[key]);
-              if (!exists) {
-                ui.editorFeature = key;
-                setError(label + ' has no page draft yet. Select “Start blank draft” to create one.');
-              } else {
-                setError('');
-              }
-            } else {
-              setError('');
-            }
+          onChange={(choice) => {
+            selectPage(choice);
+            setError('');
           }}
         />
       </Section>
@@ -439,7 +390,7 @@ export function CustomerPageEditorScreen() {
           <CustomerPagePreview
             payload={previewPayload}
             pageKey={activePageKey}
-            mode={viewMode === 'Published' ? 'Preview' : editorMode}
+            mode={viewMode === 'Published' || !canEdit ? 'Preview' : editorMode}
             view={viewMode}
             selectedElementKey={elementKey}
             pageStack={pageStack}
@@ -451,7 +402,7 @@ export function CustomerPageEditorScreen() {
       </Section>
       ) : null}
 
-      {!actualGoodiesPreview && !actualKonsolissPreview && !actualAuthEditor && !homeEditor && !habitaEditor && selected && viewMode === 'Draft' && editorMode === 'Edit' ? (
+      {!actualGoodiesPreview && !actualKonsolissPreview && !actualAuthEditor && !homeEditor && !habitaEditor && editable ? (
         <>
           <Section title="Page and element structure">
             {pageKeys.length ? (
