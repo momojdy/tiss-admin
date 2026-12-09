@@ -669,6 +669,8 @@ Business Records links application history by business ID and opens the exact Op
 
 Finance and Analytics use the same service directory and staff access check for links. The transaction and refund entries display pending amounts from the Finance snapshot. [Finance runtime trace](docs/screen-host-census.md#finance-and-analytics-runtime-trace)
 
+The Operations drawer opens the linked workspace by ID when the reviewer has Ecosystem view access. Both apps opened the same workspace after a reviewer verified documents and approved a synthetic applicant. [Paired approval trace](docs/screen-host-census.md#paired-first-workspace-approval)
+
 The [Admin auth browser trace](docs/screen-host-census.md#authentication-runtime-trace) covers the seven views with isolated responses. On `96e3327`, TypeScript, 17 Auth tests and four telemetry privacy tests passed.
 
 ## Sentry monitoring

@@ -33,3 +33,5 @@ Chromium and isolated Supabase verified the Ecosystem directory snapshot, three 
 The Business Records and Operations walk verified ID-based history, fresh list entry and the exact application drawer with real local document metadata. Two missing documents kept approval blocked. [Operations runtime trace](docs/screen-host-census.md#business-records-and-operations-runtime-trace)
 
 Finance Transactions and Refunds share one drawer. Isolated Supabase and Chromium verified their common pending amount and the service links from Finance and Analytics, including the Finance-only role. The drawer's former in-memory refund submission was removed. [Finance runtime trace](docs/screen-host-census.md#finance-and-analytics-runtime-trace)
+
+The paired approval run covers signed Storage read, document verification, first-workspace approval and exact workspace read-back in Admin and Business Space. [Paired approval trace](docs/screen-host-census.md#paired-first-workspace-approval) · [Programme integration](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/PROGRAMME_INTEGRATION.md)

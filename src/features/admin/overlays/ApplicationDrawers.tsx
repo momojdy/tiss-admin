@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { aud, bump, db, useDb } from '../state/db';
-import { can, session } from '../state/access';
+import { can, hasServerPermission, session } from '../state/access';
 import { REQ, useGuard } from '../state/requirements';
 import { Card, Section } from '../ui/Card';
 import { ButtonRow, OutlineBtn, Pill, Row, StatusPill } from '../ui/Controls';
@@ -168,9 +168,9 @@ export function ApplicationDrawer({ id, close }: { id: string; close: () => void
           </Card>
         )) : <Txt size={12} mut>No application documents have been submitted. Approval remains blocked until the business licence, tax ID, and owner ID are uploaded and verified.</Txt>}
       </Section>
-      <Card style={{ marginVertical: 8 }}>
-        <ListRows rows={[{ main: 'Open business profile', right: <AppIcon name="chevron-right" size={12} />, onPress: () => { closeAll(); nav.go('business'); } }]} />
-      </Card>
+      {a.businessId && hasServerPermission('ecosystem', 'view') ? <Card style={{ marginVertical: 8 }}>
+        <ListRows rows={[{ main: 'Open business profile', right: <AppIcon name="chevron-right" size={12} />, onPress: () => { closeAll(); nav.go('business', { businessId: a.businessId }); } }]} />
+      </Card> : null}
     </DrawerBody>
   );
 }
