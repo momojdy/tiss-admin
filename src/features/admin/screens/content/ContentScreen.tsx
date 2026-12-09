@@ -17,6 +17,8 @@ import { OutlineBtn, Pill, SelectMenu, StatusPill } from '../../ui/Controls';
 import { Field, useForm } from '../../ui/FormSheet';
 import { Txt } from '../../ui/Txt';
 import { FeaturePicker } from './FeaturePicker';
+import {FeaturePaletteEditor} from './FeaturePaletteEditor';
+import {FEATURE_PALETTE_KEY} from '../../featurePalette/featurePalette/contract';
 import {StickerStudio} from './StickerStudio';
 import { useTheme } from '../../theme/ThemeContext';
 import { useToast } from '../../ui/Toast';
@@ -61,7 +63,7 @@ export function ContentScreen() {
     setError('');
     try {
       const [contentResult, assetResult] = await Promise.all([
-        supabase.from('wantiss_cms_content').select('id,content_key,locale,version,status,payload,updated_at').order('updated_at', { ascending: false }).limit(300),
+        supabase.from('wantiss_cms_content').select('id,content_key,locale,version,status,payload,updated_at').neq('content_key', FEATURE_PALETTE_KEY).order('updated_at', { ascending: false }).limit(300),
         listCmsAssets().catch((error) => error instanceof Error ? error : new Error('Assets are unavailable.')),
       ]);
       if (contentResult.error) setError(contentResult.error.code === '42501' ? 'You do not have permission to view content.' : 'Content records are unavailable. Check the CMS migration and permission grants.');
@@ -88,6 +90,7 @@ export function ContentScreen() {
     ],
     buttons: [{ label: 'Save version', key: 'save', primary: true }],
     onSubmit: async (_key, values) => {
+      if (String(values.key).trim() === FEATURE_PALETTE_KEY) return 'Use the Feature Color Palette section.';
       let payload: Record<string, unknown>;
       try { payload = JSON.parse(String(values.payload || '{}')); }
       catch { return 'Content payload must be valid JSON.'; }
@@ -198,7 +201,7 @@ export function ContentScreen() {
       && (assetPlacement === 'All placements' || group.placement === assetPlacement)
       && (!assetSearch.trim() || (asset.asset_key + ' ' + asset.content_type + ' ' + group.feature + ' ' + group.placement).toLowerCase().includes(assetSearch.trim().toLowerCase()));
   });
-  const contentSections = ['Overview', 'Media', 'Banners', 'Promotions', 'Announcements', 'Calendar', 'Approvals', 'History', 'Editor', 'CMS versions', 'Stickers & Emojis'] as const;
+  const contentSections = ['Overview', 'Media', 'Banners', 'Promotions', 'Announcements', 'Calendar', 'Approvals', 'History', 'Editor', 'CMS versions', 'Stickers & Emojis', 'Feature Color Palette'] as const;
   type ContentSection = typeof contentSections[number];
   const activeSection: ContentSection = contentSections.includes(ui.cs as ContentSection) ? ui.cs as ContentSection : 'Overview';
   const changeSection = (section: ContentSection) => { ui.cs = section; bump(); };
@@ -303,6 +306,7 @@ export function ContentScreen() {
       </View> : null}
       <SelectMenu label="Section" options={contentSections} value={activeSection} onChange={changeSection} />
       {activeSection === 'Stickers & Emojis' ? <StickerStudio/> : null}
+      {activeSection === 'Feature Color Palette' ? <FeaturePaletteEditor/> : null}
 
       {activeSection === 'Overview' ? (
         <>

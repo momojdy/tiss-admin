@@ -652,3 +652,7 @@ Use the owner's approved flat Ti Wi and Mango designs with transparent backgroun
 - Staged database guard passed a rollback-only smoke test; no permanent migration, real sticker publication or application deployment has been confirmed. Consumer CI run 48114194853 failed on TS2367 in the unrelated purchase-preparation preview. Do not mark the feature production-ready.
 - Before release: verify the shared migration, permission and stale-version rejection, atomic publication and asset retention; upload actual owner-supplied PNG/ZIP files with authorized staff; test five-column separate packs, additions/reordering/hiding/removing/restoring, customer refresh without rebuilding, native Unicode, cross-role send/receive and historical rendering, favorites, retry/offline and account isolation. Run full consumer/admin regressions and installed iOS/Android acceptance. Preserve existing Goodies restrictions and do not deploy without authorization.
 
+
+## Addendum 01 · Feature Color Palette
+
+Open **Content Studio → Feature Color Palette** to edit an existing feature’s light or dark colors, preview its indicators and Quick Menu, and save a private draft. Publishing permission is required to apply a draft. Restore actions stage the selected feature’s two appearances for review and publication. See the [production-readiness handoff](README_PRODUCTION_READINESS.md) and the [shared backend contract](SHARED_BACKEND_CONTRACT.md#feature-color-palette).

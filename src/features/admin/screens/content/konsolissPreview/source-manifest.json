@@ -20,7 +20,7 @@
     "konsolissOccupancyModel.ts": "77783dad59e3caca8c0f698c1d7224218b3c122953c02b7290317af5fc631678",
     "konsolissPreviewScenarios.ts": "7803e44c244b2d05ca132aa75a64844e8038fcca8822a6d648375bd985cdc1fa",
     "useKonsolissPreviewController.ts": "214467673103f8cdc5d7ace9f688fe5d786c8956c883a5fbf912f04b2cc512f2",
-    "KonsolissQuickMenuView.tsx": "207f82bc030bbe49752d52453e2ce694bb19cb272e33dbc6e4b06ce3a4b2a675"
+    "KonsolissQuickMenuView.tsx": "aeb281076f4b56161bf040b3be3a1b9bd22e2937f9e6e04a57eb645adf868069"
   },
   "generated": {
     "konsolissHomeScreen.tsx": "ad377a97c25a0cc1800f5c8717568f5a70b5fca909d96403c0890d9bef678338",
@@ -33,6 +33,6 @@
     "konsolissPreviewScenarios.ts": "7803e44c244b2d05ca132aa75a64844e8038fcca8822a6d648375bd985cdc1fa",
     "useKonsolissPreviewController.ts": "214467673103f8cdc5d7ace9f688fe5d786c8956c883a5fbf912f04b2cc512f2",
     "ThinMenuIcon.tsx": "74aeb6821fedd825fd56e713725cec6a909156ebfbf375c3db3cf76db5dd482e",
-    "KonsolissQuickMenuView.tsx": "47a46a3952aa7887d2e6035ab2400a87f7c616286a4e6e561ed40f2bb011fbfe"
+    "KonsolissQuickMenuView.tsx": "8c2856bc6957eeaee01a5ac620913874ee8c29df56116c44ff2f07bfa7bb209a"
   }
 }

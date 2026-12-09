@@ -15,7 +15,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/GoodiesQuickMenu.tsx",
-          "sha256": "14999042acf32bd9357d1f8877a0c139f1f6e9fd9c5df5f05aad9da828248f66"
+          "sha256": "06a6821e583791b9d39e8373e4da5b05b3f12ef10ea16671d9c5daa04774b135"
         }
       ]
     },
@@ -70,6 +70,15 @@
         {
           "file": "src/features/Goodies/cacheRecovery.ts",
           "sha256": "3b05b17b36d39e9d911a6bd801315075b38646d99936249c4a4db92c7d80a850"
+        }
+      ]
+    },
+    {
+      "target": "components/GoodiesQuickMenuSurface.tsx",
+      "origins": [
+        {
+          "file": "src/features/Goodies/components/GoodiesQuickMenuSurface.tsx",
+          "sha256": "35ff438976556c76a15a77965e749d8b705e1ae985f5c09c58a7a0cb3ef691e1"
         }
       ]
     },
@@ -321,7 +330,7 @@
       "origins": [
         {
           "file": "src/features/Goodies/screens/Browse.tsx",
-          "sha256": "82e8a0e1363464762194bfcb17723945ff6a52e30db63c08d8bed02462f3e2d9"
+          "sha256": "97106af516fa15726dcfcedc4a3f7c39132133473f0d47fa149179c4a1d49626"
         }
       ]
     },

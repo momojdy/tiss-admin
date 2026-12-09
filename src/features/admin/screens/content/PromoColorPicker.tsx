@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { PanResponder, Pressable, TextInput, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Polygon, Rect, Stop } from 'react-native-svg';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -13,6 +13,7 @@ const PRESETS = [
 const SAVED_KEY = 'goodies-saved-colors-v1';
 const BORDER = '#D8D8DE';
 const INK = '#24232A';
+const MUTED_INK = '#625F68';
 
 const normalizeHex = (value: string) => {
   const raw = value.trim().replace(/^#/, '');
@@ -91,10 +92,12 @@ export function PromoColorPicker({
   value,
   onChange,
   disabled = false,
+  onHexValidityChange,
 }: {
   value: string;
   onChange: (hex: string) => void;
   disabled?: boolean;
+  onHexValidityChange?: (valid: boolean) => void;
 }) {
   const resolved = useMemo(() => {
     const preset = PRESETS.find((item) => item.label.toLowerCase() === value.toLowerCase());
@@ -128,6 +131,9 @@ export function PromoColorPicker({
     return () => { alive = false; };
   }, []);
 
+  const onValidity = useRef(onHexValidityChange);
+  onValidity.current = onHexValidityChange;
+  useEffect(() => () => onValidity.current?.(true), []);
   const current = hsvToHex(hsv);
 
   const emit = useCallback((next: Hsv) => {
@@ -136,6 +142,7 @@ export function PromoColorPicker({
     setHexText(hex.slice(1));
     setHexError('');
     lastEmitted.current = hex;
+    onValidity.current?.(true);
     onChange(hex);
   }, [onChange]);
 
@@ -155,6 +162,7 @@ export function PromoColorPicker({
     const cleaned = text.replace(/[^0-9a-fA-F]/g, '').slice(0, 6);
     setHexText(cleaned.toUpperCase());
     const normalized = cleaned.length === 3 || cleaned.length === 6 ? normalizeHex(cleaned) : null;
+    onValidity.current?.(!!normalized);
     if (normalized) { setHexError(''); lastEmitted.current = normalized; setHsv(hexToHsv(normalized)); onChange(normalized); }
     else setHexError(cleaned ? 'Enter 3 or 6 hex digits, e.g. BF008E.' : '');
   };
@@ -171,6 +179,10 @@ export function PromoColorPicker({
     try { await AsyncStorage.setItem(SAVED_KEY, JSON.stringify(next)); } catch { /* ignore */ }
   };
 
+  const gradientId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const saturationId = gradientId + '-sat';
+  const valueId = gradientId + '-val';
+  const hueId = gradientId + '-hue';
   const FIELD_H = 150;
   const hexW = Math.sqrt(3) * HEX_R;
   const gridW = hexW * (RINGS * 2 + 1) + HEX_R, gridH = 1.5 * HEX_R * (RINGS * 2) + HEX_R * 2 + 4;
@@ -183,11 +195,11 @@ export function PromoColorPicker({
         <View style={{ height: FIELD_H, borderRadius: 10, overflow: 'hidden' }} onLayout={field.onLayout} {...field.panHandlers}>
           <Svg width="100%" height="100%" pointerEvents="none">
             <Defs>
-              <LinearGradient id="sat" x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor="#FFFFFF" /><Stop offset="1" stopColor={hueHex(hsv.h)} /></LinearGradient>
-              <LinearGradient id="val" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#000000" stopOpacity="0" /><Stop offset="1" stopColor="#000000" stopOpacity="1" /></LinearGradient>
+              <LinearGradient id={saturationId} x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor="#FFFFFF" /><Stop offset="1" stopColor={hueHex(hsv.h)} /></LinearGradient>
+              <LinearGradient id={valueId} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#000000" stopOpacity="0" /><Stop offset="1" stopColor="#000000" stopOpacity="1" /></LinearGradient>
             </Defs>
-            <Rect x="0" y="0" width="100%" height="100%" fill="url(#sat)" />
-            <Rect x="0" y="0" width="100%" height="100%" fill="url(#val)" />
+            <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${saturationId})`} />
+            <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${valueId})`} />
           </Svg>
           <View pointerEvents="none" style={{ position: 'absolute', left: (hsv.s * 100) + '%', top: ((1 - hsv.v) * 100) + '%', width: 0, height: 0 }}>
             <View style={{ position: 'absolute', left: -9, top: -9, width: 18, height: 18, borderRadius: 9, borderWidth: 3, borderColor: '#FFFFFF', backgroundColor: current, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } }} />
@@ -198,11 +210,11 @@ export function PromoColorPicker({
         <View style={{ height: 22, justifyContent: 'center' }} onLayout={hue.onLayout} {...hue.panHandlers}>
           <Svg width="100%" height={12} pointerEvents="none" style={{ borderRadius: 6 }}>
             <Defs>
-              <LinearGradient id="hue" x1="0" y1="0" x2="1" y2="0">
+              <LinearGradient id={hueId} x1="0" y1="0" x2="1" y2="0">
                 {[0, 60, 120, 180, 240, 300, 360].map((d) => <Stop key={d} offset={d / 360} stopColor={hueHex(d % 360)} />)}
               </LinearGradient>
             </Defs>
-            <Rect x="0" y="0" width="100%" height="12" rx="6" fill="url(#hue)" />
+            <Rect x="0" y="0" width="100%" height="12" rx="6" fill={`url(#${hueId})`} />
           </Svg>
           <View pointerEvents="none" style={{ position: 'absolute', left: (hsv.h / 360 * 100) + '%', top: 0, width: 0, height: 22 }}>
             <View style={{ position: 'absolute', left: -9, top: 2, width: 18, height: 18, borderRadius: 9, borderWidth: 3, borderColor: '#FFFFFF', backgroundColor: hueHex(hsv.h), shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } }} />
@@ -212,10 +224,10 @@ export function PromoColorPicker({
         {/* Format and value */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={{ borderWidth: 1, borderColor: BORDER, borderRadius: 9, paddingHorizontal: 12, paddingVertical: 9, minWidth: 64 }}>
-            <Txt size={12} weight={500}>Hex</Txt>
+            <Txt size={12} weight={500} color={INK}>Hex</Txt>
           </View>
           <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: hexError ? '#C0392B' : BORDER, borderRadius: 9, paddingHorizontal: 10, backgroundColor: '#FFFFFF' }}>
-            <Txt size={12} mut>#</Txt>
+            <Txt size={12} color={MUTED_INK}>#</Txt>
             <TextInput
               value={hexText}
               onChangeText={typeHex}
@@ -234,9 +246,9 @@ export function PromoColorPicker({
 
         {/* Saved colors */}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Txt size={11} weight={600}>Saved colors:</Txt>
+          <Txt size={11} weight={600} color={INK}>Saved colors:</Txt>
           <Pressable disabled={disabled} accessibilityRole="button" accessibilityLabel="Save this color" onPress={() => { void addSaved(); }}>
-            <Txt size={11} mut>+ Add</Txt>
+            <Txt size={11} color={MUTED_INK}>+ Add</Txt>
           </Pressable>
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
@@ -255,7 +267,7 @@ export function PromoColorPicker({
             );
           })}
         </View>
-        {saved.length ? <Txt size={9} mut>Press and hold a saved color to remove it.</Txt> : null}
+        {saved.length ? <Txt size={9} color={MUTED_INK}>Press and hold a saved color to remove it.</Txt> : null}
       </View>
 
       {/* Hexagon palette */}
