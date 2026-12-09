@@ -7,7 +7,7 @@ import { useFonts, Outfit_300Light, Outfit_400Regular, Outfit_500Medium, Outfit_
 import { ThemeProvider, useTheme } from './theme/ThemeContext';
 import { ToastProvider } from './ui/Toast';
 import { OverlayProvider, useOverlay } from './ui/Overlay';
-import { NavProvider, useNav, TAB_OF, TAB_SCREENS } from './shell/Nav';
+import { NavProvider, useNav, TAB_OF, firstAccessibleTab } from './shell/Nav';
 import { Header } from './shell/Header';
 import { Tabs } from './shell/Tabs';
 import { ScreenHost } from './shell/ScreenHost';
@@ -46,7 +46,7 @@ function Frame() {
     const identity = session.userId || session.who;
     if (resolvedAccessFor.current === identity) return;
     resolvedAccessFor.current = identity;
-    const firstAllowed = TAB_SCREENS.find((id) => secLv(TAB_OF[id]) > 0);
+    const firstAllowed = firstAccessibleTab();
     if (firstAllowed && secLv(TAB_OF[screen]) === 0) go(firstAllowed);
   }, [session.who, session.userId, session.role, session.status, screen, go]);
   const { openDrawer } = useOverlay();
@@ -183,6 +183,6 @@ export function AdminApp() {
   const [loaded] = useFonts({ Outfit_300Light, Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold });
   if (!loaded) return <View style={{ flex: 1 }} />;
   return (
-    <ThemeProvider><ToastProvider><OverlayProvider><NavProvider><AuthGate /></NavProvider></OverlayProvider></ToastProvider></ThemeProvider>
+    <ThemeProvider><ToastProvider><NavProvider><OverlayProvider><AuthGate /></OverlayProvider></NavProvider></ToastProvider></ThemeProvider>
   );
 }

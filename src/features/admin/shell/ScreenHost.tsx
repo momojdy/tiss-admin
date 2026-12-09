@@ -1,12 +1,12 @@
 import { ReactNode } from 'react';
 import { View } from 'react-native';
 import { secLv, SCREEN_SECTION, rightLevel } from '../state/access';
-import { useDb } from '../state/db';
+import { TABS, useDb } from '../state/db';
 import { useRequestAccess } from '../overlays/GrantDrawers';
 import { Card } from '../ui/Card';
 import { Txt } from '../ui/Txt';
 import { OutlineBtn } from '../ui/Controls';
-import { ScreenId, useNav } from './Nav';
+import { firstAccessibleTab, ScreenId, TAB_OF, useNav } from './Nav';
 import { OperationsScreen } from '../screens/operations/OperationsScreen';
 import { EcosystemScreen } from '../screens/ecosystem/EcosystemScreen';
 import { ServiceHubScreen } from '../screens/ecosystem/ServiceHubScreen';
@@ -47,13 +47,14 @@ const SCREENS: Partial<Record<ScreenId, () => ReactNode>> = {
 function NoAccess({ sec }: { sec: number }) {
   const { go } = useNav();
   const request = useRequestAccess();
+  const destination = firstAccessibleTab();
   return (
     <Card>
       <Txt size={14} weight={500}>No access</Txt>
       <Txt size={10.6} mut style={{ marginVertical: 6 }}>Your role does not include this section. You can ask a Super Admin for access to it for a period.</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
         <OutlineBtn primary onPress={() => request({ sec })}>Request access</OutlineBtn>
-        <OutlineBtn onPress={() => go('overview')}>Go to Overview</OutlineBtn>
+        {destination ? <OutlineBtn onPress={() => go(destination)}>{'Go to ' + TABS[TAB_OF[destination]]}</OutlineBtn> : null}
       </View>
     </Card>
   );

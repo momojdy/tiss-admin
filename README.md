@@ -663,6 +663,8 @@ The [Tiss Admin readiness checkpoint](README_PRODUCTION_READINESS.md#programme-c
 
 Operations can review documents for a free B&P 2P account's first workspace. Approving an unlinked application creates the workspace when the applicant has no existing workspace access. The same review commands were verified against isolated Supabase. [Paired onboarding evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_BUSINESS_SPACE_ONBOARDING_VERIFICATION.json)
 
+The Ecosystem walk verified Grid, Table and global search into the same Stays hub, the Bookings return path and the dedicated Potssy, Goodies and Konsoliss workspaces. Access recovery now opens an authorized tab. [Ecosystem runtime trace](docs/screen-host-census.md#ecosystem-and-service-workspace-runtime-trace)
+
 The [Admin auth browser trace](docs/screen-host-census.md#authentication-runtime-trace) covers the seven views with isolated responses. On `96e3327`, TypeScript, 17 Auth tests and four telemetry privacy tests passed.
 
 ## Sentry monitoring

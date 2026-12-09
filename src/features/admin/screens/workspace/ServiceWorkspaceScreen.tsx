@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { hasServerPermission, session } from '../../state/access';
+import { canViewServiceHub, hasServerPermission, session } from '../../state/access';
 import { View } from 'react-native';
 import { db, dataMode, ui, bump, useDb } from '../../state/db';
 import { useNav } from '../../shell/Nav';
@@ -63,7 +63,7 @@ export function ServiceWorkspaceScreen() {
   const selectedRange = analyticsRanges.includes(String(ui.AR || '30D') as typeof analyticsRanges[number])
     ? String(ui.AR || '30D') as typeof analyticsRanges[number] : '30D';
 
-  if (serviceName === 'Konsoliss' && (session.role !== 'super_admin' || session.status !== 'active')) {
+  if (serviceName === 'Konsoliss' && !canViewServiceHub(serviceName)) {
     return <Card><Txt size={12}>Konsoliss operations require Super Admin access. Content editors should use Content Studio.</Txt></Card>;
   }
   return (

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { db, dataMode, useDb } from '../state/db';
-import { secLv } from '../state/access';
+import { canViewServiceHub, secLv } from '../state/access';
 import { useNav } from './Nav';
 import { useOpen } from '../overlays/registry';
 import { useOverlay } from '../ui/Overlay';
@@ -24,7 +24,7 @@ export function SearchSheet({ onClose }: { onClose: () => void }) {
     const all: Result[] = [];
     if (dataMode === 'live' && secLv(1) > 0) db.APPS.forEach((row) => all.push({ key: 'app-' + row.id, group: 'Applications', title: row.n, detail: row.id + ' · ' + row.s, open: () => { closeAll(); go('operations', { ov: 'List' }); open('app', row.id); } }));
     if (dataMode === 'live' && secLv(4) > 0) db.INV.forEach((row) => all.push({ key: 'inv-' + row.id, group: 'Transactions', title: row.id + ' · ' + row.f, detail: row.u + ' · ' + row.s, open: () => { closeAll(); go('finance', { fv: 'Transactions' }); open('inv', row.id); } }));
-    if (secLv(2) > 0) db.SVC.forEach((row) => all.push({ key: 'svc-' + row[0], group: 'Services', title: row[0], detail: row[1], open: () => { closeAll(); go('hub', { hub: row[0] }); } }));
+    db.SVC.filter(([name]) => canViewServiceHub(name)).forEach((row) => all.push({ key: 'svc-' + row[0], group: 'Services', title: row[0], detail: row[1], open: () => { closeAll(); go('hub', { hub: row[0] }); } }));
     if (dataMode === 'live' && secLv(6) > 0) {
       db.STAFF.forEach((row) => all.push({ key: 'staff-' + row.n, group: 'Staff', title: row.n, detail: row.role + ' · ' + row.st, open: () => { closeAll(); go('people', { ps: 'Staff' }); open('staff', row.n); } }));
       db.CUST.forEach((row) => all.push({ key: 'cust-' + row[0], group: 'Customers', title: row[0], detail: row[1] + ' · ' + row[2], open: () => { closeAll(); go('people', { ps: 'Customers' }); open('cust', row[0]); } }));

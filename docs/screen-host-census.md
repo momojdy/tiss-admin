@@ -6,7 +6,7 @@ WP-02 source trace at `2a91f12ebd8ec916204ad3d33b70064aa544bb2c`. The IDs below 
 
 | Census ID | Host key | Entry, access and return trace |
 | --- | --- | --- |
-| `WTX-ADMIN-HOST-A-af9993211f72` | `overview` | Initial default, dock, and No access recovery. Overview section. Leave by dock. |
+| `WTX-ADMIN-HOST-A-af9993211f72` | `overview` | Initial default and first No access recovery destination when granted. Overview section. Leave by dock. |
 | `WTX-ADMIN-HOST-A-1dbd766e66f2` | `operations` | Dock and service, business, and workspace shortcuts. Operations section. Leave by dock. |
 | `WTX-ADMIN-HOST-A-8e4e05c4d270` | `ecosystem` | Dock and return from the service hub and workspaces. Ecosystem section. Leave by dock. |
 | `WTX-ADMIN-HOST-A-0aafea622075` | `content` | Dock, customer editor return, and workspace content shortcuts. Content section. Leave by dock. The palette editor is a Content Studio section. |
@@ -23,7 +23,7 @@ WP-02 source trace at `2a91f12ebd8ec916204ad3d33b70064aa544bb2c`. The IDs below 
 | `WTX-ADMIN-HOST-A-5017ffe1e145` | `branding` | Settings → Branding & identity. Content section plus server-side branding policy. Leave by dock. |
 | `WTX-ADMIN-HOST-A-df9911cca93f` | `konsoliss` | Service hub module dispatch. Ecosystem section plus the feature’s Super Admin requirement. Returns to the Konsoliss hub. |
 
-`NoAccess` is a shared state that can open the access request drawer or return to Overview. `NotPorted` is a shell fallback with zero missing keys in the current 16-entry map. The fallback and the role states remain in the runtime queue. [Module dispatch](../src/features/admin/screens/ecosystem/useOpenModule.ts) uses a dedicated screen for Goodies, Konsoliss and known Potssy modules and routes other modules to the shared workspace. Record-level and module-level state still needs reconciliation before an Admin page total can be reported.
+`NoAccess` can open the access request drawer or return to the first authorized tab. `NotPorted` is a shell fallback with zero missing keys in the current 16-entry map. Module dispatch uses a dedicated screen for Goodies, Konsoliss and known Potssy modules and routes other modules to the shared workspace. Record-level and module-level state still needs reconciliation before an Admin page total can be reported. [Module dispatch](../src/features/admin/screens/ecosystem/useOpenModule.ts)
 
 ## Auth views and return paths
 
@@ -60,3 +60,16 @@ The Admin export at `f9e6abf` was tested in Chromium against disposable GoTrue, 
 Two runs passed all four backend and browser checks. The test used temporary local web dependencies and covered the shell and staff read policies. Admin data snapshots and installed-device behavior remain in the runtime queue. [Paired evidence and screenshot hashes](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_STAFF_VERIFICATION.json)
 
 Operations → Business applications → application details → Approve uses the existing Operations grant and requires three verified documents. The approval dialog describes whether the action creates the applicant's first workspace or verifies an existing linked business. Applicant submission, staff document review, staff approval and applicant workspace opening passed against isolated Supabase. The approval part of that test used an authenticated Operations reviewer through the Admin RPCs. [Paired first-workspace evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_BUSINESS_SPACE_ONBOARDING_VERIFICATION.json)
+
+## Ecosystem and service workspace runtime trace
+
+Chromium at 390 × 852 used signed-in local staff and the tracked Ecosystem dashboard snapshot RPC over PostgREST. The snapshot displayed one private synthetic business. An Ecosystem-only grant could read the Ecosystem snapshot. Finance and Operations snapshots were denied, and an Analytics-only grant could not read Ecosystem.
+
+| Entry or state | Browser result |
+| --- | --- |
+| Ecosystem Grid, Table and global search | Each opened the same Stays service hub. Hub Back returned to the directory with its Stays filter. |
+| Stays hub → Bookings | The generic workspace opened the Bookings module. Searching and clearing produced the expected empty states. The workspace’s Ecosystem control returned to the directory. |
+| Potssy, Goodies and Konsoliss | Campaign approvals opened Potssy’s dedicated workspace and displayed its unavailable workflow state. Goodies Overview and Konsoliss Overview opened their dedicated workspaces. Konsoliss returned through its hub. |
+| Ecosystem-only staff | Only the Ecosystem tab was visible. Konsoliss was absent from the directory and global search. Propose service and Export were hidden. The Stays Finance shortcut showed No access, and its recovery button opened Ecosystem. |
+
+The previous export closed the global search drawer without navigating to the selected service. It also exposed Konsoliss search results to Ecosystem-only staff and sent Finance access recovery to an unavailable Overview. The current navigation provider includes the drawers, service search applies the directory’s access rule, and recovery uses the first authorized tab. Analytics and transaction drawer service aliases still need populated snapshot walks. Native behavior and service data operations are outside this run. [Paired run and screenshot hashes](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_ECOSYSTEM_VERIFICATION.json)
