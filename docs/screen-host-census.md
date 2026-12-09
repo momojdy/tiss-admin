@@ -74,6 +74,8 @@ Chromium at 390 × 852 used signed-in local staff and the tracked Ecosystem dash
 
 ### Android staff role trace
 
+The Android walk exposed React Native warnings from raw labels in the Ecosystem directory. The sort, export and Business records labels now use the existing text components. TypeScript, the fresh Admin web export, seven access contracts and 26 isolated browser and backend checks passed with that change.
+
 Maestro signed in as synthetic Ecosystem staff on an Android 35 emulator. The flow filtered the directory to Stays, opened the hub, tapped Transactions matched, saw No access and returned to Ecosystem using the offered action. GoTrue and PostgREST ran against disposable PostgreSQL. All 27 paired checks passed, including 26 browser and backend scenarios. [Android role evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_ANDROID_ROLE_VERIFICATION.json)
 
 To repeat the device check, open the Admin development bundle in Expo Go on a local emulator. In a disposable source copy, point the backend at `http://127.0.0.1:5079` and disable monitoring. From the Consumer checkout, run `node scripts/test-goodies-local-api.cjs --native-bin <postgres-bin> --admin-browser-root <admin-export> --admin-repo ../tiss-admin --admin-android-serial <emulator-serial> --report <report-json>`. The driver generates the staff account and maps the emulator port to the disposable backend for the duration of the test. The verified device flow is [admin-ecosystem-expo-go.yaml](../tests/native/admin-ecosystem-expo-go.yaml).
