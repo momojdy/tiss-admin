@@ -683,6 +683,8 @@ Branding waits for its saved record before allowing edits. The isolated Admin wa
 
 Goodies and Konsoliss workspace shortcuts preserve their service selection when returning to the Content Studio editor. The isolated Goodies walk also verified Content denial for Ecosystem-only staff. [Editor runtime trace](docs/screen-host-census.md#content-studio-editor-runtime-trace)
 
+The paired marketplace preview walk verified general search, cart search, catalogue picture selection and return to the original cart. [Consumer marketplace evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_MARKETPLACE_SEARCH_VERIFICATION.json)
+
 The [Admin auth browser trace](docs/screen-host-census.md#authentication-runtime-trace) covers the seven views with isolated responses. On `96e3327`, TypeScript, 17 Auth tests and four telemetry privacy tests passed.
 
 ## Sentry monitoring

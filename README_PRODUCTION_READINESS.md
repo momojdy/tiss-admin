@@ -47,3 +47,5 @@ The People audit walk used the existing audit RPC and showed its grant boundary.
 The Branding walk verified that the editor waits for the saved record, a Super Admin publication preserves both saved image paths, and Settings-only staff stay outside the editor. The publication was read back from the isolated database and audit log. [Branding runtime trace](docs/screen-host-census.md#branding-and-identity-runtime-trace)
 
 The dedicated editor walk linked Goodies and Konsoliss workspaces to the same service in Content Studio. It also covered the existing Content access denial from Goodies. [Editor runtime trace](docs/screen-host-census.md#content-studio-editor-runtime-trace)
+
+The paired Consumer checkpoint covers general and cart-origin preview search, including usable fixed-height picture selection and return to the original cart. [Marketplace search verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_MARKETPLACE_SEARCH_VERIFICATION.json)
