@@ -59,3 +59,5 @@ The paired source census records a disposition for all 49 literal-import excepti
 The signed-in Android development flow passed through isolated Auth. It verified Stays hub entry, Finance denial and authorized recovery for Ecosystem-only staff. [Android role trace](docs/screen-host-census.md#android-staff-role-trace)
 
 The Ecosystem sort, export and Business records controls now render their existing labels through React Native text components. The updated export passed all 26 isolated browser and backend checks, and all seven access contracts passed. [Ecosystem runtime trace](docs/screen-host-census.md#ecosystem-and-service-workspace-runtime-trace)
+
+ADB verified password recovery and return on the standard Android 35 image and captured three readable app screenshots. Maestro's signed-in route evidence came from the separate ATD image. [Android visual evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ANDROID_VISUAL_VERIFICATION.json)

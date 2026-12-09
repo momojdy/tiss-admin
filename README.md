@@ -693,6 +693,8 @@ The full Buyer export verified the Stayz shortcut and return to Home through the
 
 Maestro signed in through isolated Auth and verified that Ecosystem-only staff can open the Stays hub, are denied Finance and can return to Ecosystem. [Android role trace](docs/screen-host-census.md#android-staff-role-trace)
 
+The standard Android 35 emulator captured readable sign-in, password recovery and return screens. ADB verified the two navigation actions. [Android visual evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ANDROID_VISUAL_VERIFICATION.json)
+
 The [Admin auth browser trace](docs/screen-host-census.md#authentication-runtime-trace) covers the seven views with isolated responses. On `96e3327`, TypeScript, 17 Auth tests and four telemetry privacy tests passed.
 
 ## Sentry monitoring
