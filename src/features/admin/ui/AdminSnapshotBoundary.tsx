@@ -6,7 +6,7 @@ import {Card} from './Card';
 import {OutlineBtn} from './Controls';
 import {Txt} from './Txt';
 
-const names = {operations: 'Applications', ecosystem: 'Business records', restrictions: 'Account restrictions'};
+const names = {operations: 'Applications', ecosystem: 'Business records', people: 'People records', restrictions: 'Account restrictions'};
 
 /** A failed required snapshot must not be rendered as an empty successful list. */
 export function AdminSnapshotBoundary({domain, children}: {domain: AdminSnapshotDomain; children?: ReactNode}) {

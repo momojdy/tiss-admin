@@ -42,6 +42,7 @@ export interface AccountHist { when: string; by: string; action: string; txt: st
 export interface Account {
   id: string; n: string; type: 'Customer' | 'Seller' | 'Vendor'; svc: string[]; orders: number; wallet: number; listings: number;
   r: Restriction[]; hist: AccountHist[]; appeal: number; paused: number;
+  joinedAt?: string;
 }
 export type Payout = [string, string, number, string];
 export type Settlement = [string, string, string, number, string];

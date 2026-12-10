@@ -66,7 +66,7 @@ export async function hydrateAdminState() {
     scoped('operations', () => loadAdminDomain('operations')),
     scoped('ecosystem', () => loadAdminDomain('ecosystem')),
     snapshotWithDeadline(loadAdminDomain('finance')).catch(() => []),
-    snapshotWithDeadline(loadAdminDomain('people')).catch(() => []),
+    scoped('people', () => loadAdminDomain('people')),
     snapshotWithDeadline(loadAdminDomain('support')).catch(() => []),
     snapshotWithDeadline(listStaff()).catch(() => []),
     snapshotWithDeadline(supabase.rpc('wantiss_admin_audit_read')).then(({ data, error }) => error ? [] : (data || [])).catch(() => []),
@@ -102,6 +102,7 @@ export async function hydrateAdminState() {
 
   db.ACC = profiles.map((x): Account => ({
     id: str(x.id), n: str(x.full_name || x.email || 'Account'), type: x.role === 'vendor' ? 'Vendor' : x.role === 'seller' ? 'Seller' : 'Customer',
+    joinedAt: date(x.created_at),
     svc: [], orders: 0, wallet: 0, listings: 0, r: [], hist: [], appeal: 0, paused: 0,
   }));
 

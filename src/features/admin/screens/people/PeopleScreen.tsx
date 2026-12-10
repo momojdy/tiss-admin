@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, View } from 'react-native';
 import { bump, db, ui, useDb } from '../../state/db';
-import { acs, can, expireStaff, needs, session, staffRouteKey } from '../../state/access';
+import { acs, can, expireStaff, hasServerPermission, needs, session, staffRouteKey } from '../../state/access';
 import {
   ACC_TONE, accStatus, accStatusLabel, expireAccounts, levelFill, STAFF_TONE,
 } from '../../state/people';
@@ -165,12 +165,24 @@ export function PeopleScreen() {
     return <ListRows empty="No events match." rows={l.map(([a, h], i) => ({ key: a.id + i, main: a.n + ' · ' + h.action, sub: h.txt + ' · ' + h.by, right: <Right>{<Txt size={10.1}>{h.when}</Txt>}</Right>, onPress: () => open('acc', a.id) }))} />;
   };
 
-  const customersBody = () => (
-    <ListRows empty="No customers match." rows={db.CUST.filter((x) => !q || x[0].toLowerCase().includes(q)).map((x) => ({
+  const customersBody = () => {
+    if (session.userId) {
+      const rows = db.ACC.filter(account => account.type === 'Customer' && (!q || `${account.n} ${account.id}`.toLowerCase().includes(q)));
+      const canReadRestrictions = hasServerPermission('accounts.restrict', 'view');
+      const list = <ListRows empty="No customers match." rows={rows.map(account => ({
+        key: account.id, main: account.n, sub: account.joinedAt ? 'Joined ' + account.joinedAt : undefined,
+        right: canReadRestrictions ? <Right><StatusPill label={accStatusLabel(account)} tone={ACC_TONE[accStatus(account)]} small /></Right> : <Chev />,
+        onPress: () => open('cust', account.id),
+      }))} />;
+      return <AdminSnapshotBoundary domain="people">
+        {canReadRestrictions ? <AdminSnapshotBoundary domain="restrictions">{list}</AdminSnapshotBoundary> : list}
+      </AdminSnapshotBoundary>;
+    }
+    return <ListRows empty="No customers match." rows={db.CUST.filter((x) => !q || x[0].toLowerCase().includes(q)).map((x) => ({
       key: x[0], main: x[0], sub: 'Joined ' + x[2],
       right: <Right><StatusPill label={x[1] === 'Suspended' ? 'Cancelled' : 'Active'} tone={x[1] === 'Suspended' ? 'or' : 'gr'} small /></Right>, onPress: () => open('cust', x[0]),
-    }))} />
-  );
+    }))} />;
+  };
 
   const businessesBody = () => (
     <ListRows empty="No businesses match." rows={db.APPS.filter((a) => !q || a.n.toLowerCase().includes(q)).map((a) => ({
@@ -216,7 +228,7 @@ export function PeopleScreen() {
     }
   };
 
-  const searchHint = sub === 'Requests' ? 'Search requests' : sub === 'Permissions' ? 'Search grants by person, access or file' : sub === 'Accounts' ? 'Search accounts' : sub === 'Restrictions' ? 'Search restriction history' : sub === 'Staff' ? 'Search staff' : 'Search this list';
+  const searchHint = sub === 'Requests' ? 'Search requests' : sub === 'Permissions' ? 'Search grants by person, access or file' : sub === 'Accounts' ? 'Search accounts' : sub === 'Customers' ? 'Search customers' : sub === 'Restrictions' ? 'Search restriction history' : sub === 'Staff' ? 'Search staff' : 'Search this list';
   const showSearch = sub !== 'Roles';
   const canInvite = (sub === 'Staff' || sub === 'Invitations') && mp;
 

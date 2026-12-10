@@ -79,7 +79,7 @@ Four source modules register 14 drawer keys for 13 renderers. The Transactions a
 | `case` | Service workspace support rows. The shared snapshot labels its cases `Support`, and the service directory has no `Support` workspace. Overview directs open support cases to the Operations application list. | Source-reconciled gap. Live case-detail entry and return need a shared support contract. |
 | `req` | People Requests and responses from the local access-request store. | Dormant after signed-in hydration. The signed-in request action directs users to a Super Admin. |
 | `grant` | Prototype grant and request details backed by the local grants store. | Signed-in People Permissions uses the canonical grant directory and opens the existing `staff` drawer by UUID. The legacy `grant` drawer remains disconnected from the signed-in flow. |
-| `cust` | People Customers and Search use `db.CUST`. | The hydrated customer accounts appear in Accounts through `db.ACC`. Customer drawer rows remain disconnected. |
+| `cust` | Signed-in People → Customers opens the selected customer UUID from the scoped People snapshot. | The prototype `db.CUST` path remains in Search. Signed-in global Search already opens these profiles under Accounts. |
 | `stl` | Finance Settlements uses `db.SET`. | The generic list is disconnected. Goodies settlement uses its dedicated server-backed module. |
 | `pay` | Finance Payouts uses `db.PAYO`. | The generic list is disconnected. The drawer's local approval action has no provider call. |
 | `rec` | Finance Reconciliation uses `db.RECO`. | The generic list is disconnected. The drawer's local resolution action only updates in-memory state. |
@@ -156,6 +156,10 @@ People → Audit log opened a persisted event and returned to the list. The audi
 ## People Permissions runtime trace
 
 People → Permissions reads Supabase staff grants under the existing Manage permissions gate. Chromium verified two staff records with the same name and different grant levels. Each row opened the corresponding UUID and displayed that person's grant in Edit access. Closing both drawers restored Permissions and the search. A People viewer lacked the Permissions and Requests tabs. The walk issued zero grant writes. Isolated GoTrue, PostgREST and PostgreSQL backed the run. [Paired verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_PERMISSIONS_VERIFICATION.json)
+
+## People Customers runtime trace
+
+The existing People snapshot supplies the customer list and its profile details. Chromium searched for the name shared by a synthetic buyer and vendor, opened the buyer UUID, returned to the same filter and verified the empty search result. Staff without the People grant and anonymous sessions could not read the snapshot. People-only staff could read the profile identity. Restriction status and history required the existing restriction grant. The drawer used the source-backed profile and omitted wallet and orders data that the snapshot cannot supply. Customer coverage is bounded by the existing 500-profile snapshot. [Paired verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_CUSTOMERS_VERIFICATION.json)
 
 ## Branding and identity runtime trace
 

@@ -2,7 +2,7 @@ import {permissionKey} from '../state/permissionKeys';
 import { useEffect, useState } from 'react';
 import { Pressable, Switch, View } from 'react-native';
 import { adminSnapshotStatus, bump, db, mny, TODAY, useDb } from '../state/db';
-import { acs, can, effOf, expireStaff, LN, needs, nm, RIGHTS, session, staffForRoute } from '../state/access';
+import { acs, can, effOf, expireStaff, hasServerPermission, LN, needs, nm, RIGHTS, session, staffForRoute } from '../state/access';
 import { liveGrantsFor } from '../state/grants';
 import { REQ, useGuard } from '../state/requirements';
 import {
@@ -240,7 +240,7 @@ export function useNewRole() {
     } });
 }
 
-export function AccountDrawer({ id, close }: { id: string; close: () => void }) {
+export function AccountDrawer({ id, close, customerDirectory = false }: { id: string; close: () => void; customerDirectory?: boolean }) {
   useDb();
   expireAccounts();
   const a = accById(id);
@@ -256,7 +256,7 @@ export function AccountDrawer({ id, close }: { id: string; close: () => void }) 
   const canSusp = can(...REQ.pause), canBan = can(...REQ.ban);
   const pend = db.PAYO.filter((p) => p[1] === a.n).reduce((n, p) => n + p[2], 0);
   const tx = db.INV.filter((x) => x.u === a.n);
-  const done = (msg: string) => { reopen('acc', id); toast(msg); };
+  const done = (msg: string) => { reopen(customerDirectory ? 'cust' : 'acc', id); toast(msg); };
 
   const restrict = (kind: 'Suspension' | 'Ban', only: boolean) => {
     const ban = kind === 'Ban';
@@ -386,8 +386,8 @@ export function AccountDrawer({ id, close }: { id: string; close: () => void }) 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 4, marginBottom: 8, flexWrap: 'wrap' }}>
         <StatusPill label={accStatusLabel(a)} tone={ACC_TONE[s]} /><Txt size={10.6} mut>{a.type + ' · ' + a.id}</Txt>
       </View>
-      <KeyValue rows={[['Services', a.svc.length ? a.svc.join(', ') : 'All Wantiss services'], ['Open orders', String(a.orders)], ['Wallet balance', mny(a.wallet)],
-        ...((a.type === 'Customer' ? [] : [['Pending payouts', mny(pend)], ['Listings', a.listings + ' (' + (a.paused || 0) + ' paused)']]) as [string, string][])]} />
+      {customerDirectory ? (a.joinedAt ? <KeyValue rows={[[ 'Joined', a.joinedAt ]]} /> : null) : <KeyValue rows={[['Services', a.svc.length ? a.svc.join(', ') : 'All Wantiss services'], ['Open orders', String(a.orders)], ['Wallet balance', mny(a.wallet)],
+        ...((a.type === 'Customer' ? [] : [['Pending payouts', mny(pend)], ['Listings', a.listings + ' (' + (a.paused || 0) + ' paused)']]) as [string, string][])]} />}
       <Section title="Restrictions in force">
         <ListRows empty="None." rows={a.r.map((r) => ({
           key: r.id, main: r.kind + ' · ' + scopeTxt(r), sub: r.reason + ' · ' + r.start + ' to ' + (r.end || 'until lifted') + ' · by ' + r.by,
@@ -397,9 +397,9 @@ export function AccountDrawer({ id, close }: { id: string; close: () => void }) 
         }))} />
       </Section>
       <Section title="What this means"><Txt size={12} lh={1.4}>{what}</Txt></Section>
-      <Section title="Activity">
+      {customerDirectory ? null : <Section title="Activity">
         <ListRows rows={[{ main: tx.length + ' transactions', right: <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>Open in Finance<AppIcon name="chevron-right" size={12} /></View>, onPress: () => { closeAll(); nav.go('finance', { fv: 'Transactions', fs: 'All', fq: a.n }); } }]} />
-      </Section>
+      </Section>}
       <Section title="Status history (append only)">
         <ListRows empty="No history yet." rows={a.hist.slice().reverse().map((h, i) => ({ key: String(i), main: h.action, sub: h.txt + ' · ' + h.by + (h.internal && canSusp ? ' · internal note: ' + h.internal : ''), right: h.when }))} />
       </Section>
@@ -408,6 +408,15 @@ export function AccountDrawer({ id, close }: { id: string; close: () => void }) 
 }
 
 export function CustomerDrawer({ id, close }: { id: string; close: () => void }) {
+  if (session.userId) {
+    const account = db.ACC.find(row => row.id === id && row.type === 'Customer');
+    if (!account || !hasServerPermission('people', 'view')) return null;
+    if (hasServerPermission('accounts.restrict', 'view')) return <AccountDrawer id={account.id} close={close} customerDirectory />;
+    return <DrawerBody title={account.n} onClose={close}>
+      <Txt size={10.6} mut>{account.type + ' · ' + account.id}</Txt>
+      {account.joinedAt ? <KeyValue rows={[[ 'Joined', account.joinedAt ]]} /> : null}
+    </DrawerBody>;
+  }
   const a = db.ACC.find((x) => x.n === id);
   return a ? <AccountDrawer id={a.id} close={close} /> : null;
 }
