@@ -55,6 +55,10 @@ All 16 shell keys identify page destinations and have isolated browser or Androi
 
 Chromium opened an owned notification as a staff member with `goodies.requests:view`. The Ingredient requests page displayed the isolated PostgreSQL request and disabled Approve and Save rules. The notification's read state persisted, and the Analytics dock returned to the starting workspace. An Ecosystem-only staff member could read their own notification but reached No access and returned to Ecosystem. The denied route made zero ingredient page RPC calls. Direct PostgreSQL-backed RPC checks also denied the ungranted and anonymous sessions. [Paired ingredient evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_INGREDIENT_ROUTE_VERIFICATION.json)
 
+### Product submission notification runtime trace
+
+The `goodiesProducts` notification opens the existing Product review module inside Goodies Admin. In Chromium, a staff member with `ecosystem:view` and `goodies.ops:view` opened the pending synthetic product and returned to Ecosystem. The notification's read state persisted. Approve and Reject were disabled, the tracked review RPC returned `42501` for the viewer, and the anonymous catalogue returned zero rows for the pending product. A staff member without the Ecosystem grant reached No access from their own notice and returned to Analytics. [Paired product evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_PRODUCT_NOTICE_VERIFICATION.json)
+
 ## Registered detail drawers
 
 Four source modules register 14 drawer keys for 13 renderers. The Transactions and Refunds sections pass the same invoice ID through `inv` and `rfd` into `TransactionDrawer`. Six keys have a mounted isolated runtime trace. The shell's Notifications, Search and form drawers use separate local overlay mounts. [Paired runtime register](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/RUNTIME_RECONCILIATION.json)

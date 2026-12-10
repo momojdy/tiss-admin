@@ -701,6 +701,8 @@ The shell census maps all 16 page keys to runtime traces. The Goodies ingredient
 
 The drawer census maps 14 registered keys to 13 renderers. The signed-in walk verifies the current People and Finance sections whose prototype drawer data is disconnected. [Registered drawers](docs/screen-host-census.md#registered-detail-drawers)
 
+The Goodies product-submission notification opens the pending record through Product review. Isolated Auth and PostgreSQL verified the read-only permission and the shell denial for staff without Ecosystem access. [Product review trace](docs/screen-host-census.md#product-submission-notification-runtime-trace)
+
 ## Sentry monitoring
 
 See the [configuration, verification and release notes](docs/monitoring/SENTRY.md).
