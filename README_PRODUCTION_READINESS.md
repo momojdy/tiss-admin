@@ -64,7 +64,7 @@ ADB verified password recovery and return on the standard Android 35 image and c
 
 The shell census links runtime evidence for all 16 page keys. Isolated Chromium and PostgreSQL checks verified the Ingredient requests notification, the staff view grant, foreign notification isolation, and return from both the allowed and denied routes. [Host and Auth classifications](docs/screen-host-census.md#host-and-auth-classifications) · [Ingredient requests](docs/screen-host-census.md#ingredient-request-notification-runtime-trace)
 
-The 14 registered detail drawer keys now have current source dispositions. Six have a mounted isolated trace. The latest Chromium run verified the empty People Requests, Permissions and Customers sections and the Finance return after visiting Settlements, Payouts and Reconciliation. [Registered drawers](docs/screen-host-census.md#registered-detail-drawers)
+The 14 registered detail drawer keys have current source dispositions. The Permissions register reads canonical staff grants and opens the existing staff and access drawers by UUID. Chromium verified duplicate names, read-only navigation, the restricted People view and return to Permissions. Dedicated Requests and Customers remain open. [Runtime trace](docs/screen-host-census.md#people-permissions-runtime-trace) · [Integration register](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/AGENT_WORK_REGISTER.md)
 
 The product-submission notification opened the pending Goodies record as a read-only staff member. The viewer could return to Ecosystem, and staff without its shell grant reached No access and returned to Analytics. [Product review trace](docs/screen-host-census.md#product-submission-notification-runtime-trace)
 

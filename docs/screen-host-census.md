@@ -78,7 +78,7 @@ Four source modules register 14 drawer keys for 13 renderers. The Transactions a
 | `doc` | Prototype document drawer reopen. Signed-in Operations uses the application drawer's View file action and a signed object URL. | Dormant renderer. The existing signed-file evidence covers the live application drawer. |
 | `case` | Service workspace support rows. The shared snapshot labels its cases `Support`, and the service directory has no `Support` workspace. Overview directs open support cases to the Operations application list. | Source-reconciled gap. Live case-detail entry and return need a shared support contract. |
 | `req` | People Requests and responses from the local access-request store. | Dormant after signed-in hydration. The signed-in request action directs users to a Super Admin. |
-| `grant` | People Permissions and request details backed by the local grants store. | The dedicated list is disconnected from the actual staff grants. The Staff drawer separately reads canonical account grants. |
+| `grant` | Prototype grant and request details backed by the local grants store. | Signed-in People Permissions uses the canonical grant directory and opens the existing `staff` drawer by UUID. The legacy `grant` drawer remains disconnected from the signed-in flow. |
 | `cust` | People Customers and Search use `db.CUST`. | The hydrated customer accounts appear in Accounts through `db.ACC`. Customer drawer rows remain disconnected. |
 | `stl` | Finance Settlements uses `db.SET`. | The generic list is disconnected. Goodies settlement uses its dedicated server-backed module. |
 | `pay` | Finance Payouts uses `db.PAYO`. | The generic list is disconnected. The drawer's local approval action has no provider call. |
@@ -152,6 +152,10 @@ A People viewer could see their own staff record and a permitted restriction. Bo
 People → Businesses opens the selected application's linked workspace profile by ID. Its People button restores the Businesses section. An application awaiting a workspace opens the exact Operations queue record. [Paired browser evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_PEOPLE_BUSINESS_VERIFICATION.json)
 
 People → Audit log opened a persisted event and returned to the list. The audit RPC returned zero rows to the People viewer without an audit grant. No access and Account both direct signed-in staff to a Super Admin while the durable request workflow is pending. The previous submission showed success after creating only a temporary browser record. [Audit and access evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_AUDIT_ACCESS_VERIFICATION.json)
+
+## People Permissions runtime trace
+
+People → Permissions reads Supabase staff grants under the existing Manage permissions gate. Chromium verified two staff records with the same name and different grant levels. Each row opened the corresponding UUID and displayed that person's grant in Edit access. Closing both drawers restored Permissions and the search. A People viewer lacked the Permissions and Requests tabs. The walk issued zero grant writes. Isolated GoTrue, PostgREST and PostgreSQL backed the run. [Paired verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_PERMISSIONS_VERIFICATION.json)
 
 ## Branding and identity runtime trace
 

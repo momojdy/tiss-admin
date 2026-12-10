@@ -1,12 +1,14 @@
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { bump, ui } from '../../state/db';
+import { bump, db, ui } from '../../state/db';
+import { listPermissionGrants, type PermissionGrant } from '../../lib/adminBackend';
 import {
   grantLabel, grantsByPerson, grantsByTarget, grantStats, grantStatus, GRANTS, isLive, REQ_TONE, requestLabel, REQUESTS,
 } from '../../state/grants';
 import { useOpen } from '../../overlays/registry';
 import { GrantList } from '../../overlays/GrantDrawers';
 import { Section } from '../../ui/Card';
-import { Chips, StatusPill } from '../../ui/Controls';
+import { Chips, OutlineBtn, StatusPill } from '../../ui/Controls';
 import { ListRows } from '../../ui/Lists';
 import { Txt } from '../../ui/Txt';
 import { useTheme } from '../../theme/ThemeContext';
@@ -35,12 +37,108 @@ export function RequestsBody() {
   );
 }
 
-function Tile({ value, label, tone }: { value: number; label: string; tone?: string }) {
+function Tile({ value, label, tone }: { value: number | string; label: string; tone?: string }) {
   const { c } = useTheme();
   return (
     <View style={{ width: '48.5%', backgroundColor: c.card, borderColor: c.bd, borderWidth: 1, borderRadius: 18, padding: 12 }}>
       <Txt size={20} weight={500} color={tone === 'r' && value ? c.or : undefined}>{String(value)}</Txt>
       <Txt size={9.5} mut>{label}</Txt>
+    </View>
+  );
+}
+
+type DirectoryState = { status: 'loading' | 'error' } | { status: 'ready'; rows: PermissionGrant[] };
+
+export function usePermissionDirectory(userId: string | null, enabled: boolean) {
+  const [result, setResult] = useState<{ userId: string; value: DirectoryState } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const staff = db.STAFF;
+  useEffect(() => {
+    if (!enabled || !userId) return;
+    let active = true;
+    setResult({ userId, value: { status: 'loading' } });
+    void listPermissionGrants().then(rows => {
+      if (active) setResult({ userId, value: { status: 'ready', rows } });
+    }, () => {
+      if (active) setResult({ userId, value: { status: 'error' } });
+    });
+    return () => { active = false; };
+  }, [userId, enabled, attempt, staff]);
+  const state = enabled && result?.userId === userId ? result.value : { status: 'loading' as const };
+  const rows = state.status === 'ready' ? state.rows : [];
+  const now = Date.now();
+  const status = (grant: PermissionGrant) => grant.revoked_at ? 'Revoked' : grant.expires_at && Date.parse(grant.expires_at) <= now ? 'Expired' : 'Active';
+  const running = rows.filter(grant => status(grant) === 'Active');
+  const soon = running.filter(grant => grant.expires_at && Date.parse(grant.expires_at) <= now + 3 * 86400000).length;
+  return { state, rows, running, soon, status, retry: () => setAttempt(count => count + 1) };
+}
+
+export function LivePermissionsBody({ directory }: { directory: ReturnType<typeof usePermissionDirectory> }) {
+  const open = useOpen();
+  const { c } = useTheme();
+  const { state, rows, running, soon, status, retry } = directory;
+  if (state.status === 'loading') return <Txt size={12} mut>Loading permission grants…</Txt>;
+  if (state.status === 'error') return <View accessibilityRole="alert"><Txt size={12}>Permission grants could not be loaded.</Txt><OutlineBtn onPress={retry}>Try again</OutlineBtn></View>;
+
+  const staff = new Map(db.STAFF.filter(person => person.userId).map(person => [person.userId, person]));
+  const name = (userId: string) => staff.get(userId)?.n || userId;
+  const openStaff = (userId: string) => open('staff', userId);
+  const query = String(ui.pq).trim().toLowerCase();
+  const matches = (grant: PermissionGrant) => !query || `${name(grant.staff_user_id)} ${grant.permission_key} ${grant.access_level} ${grant.reason}`.toLowerCase().includes(query);
+  const filter: string = ui.grf;
+  const grantRows = (grants: PermissionGrant[]) => grants.filter(matches).map(grant => ({
+    key: grant.id,
+    main: `${name(grant.staff_user_id)} · ${grant.permission_key} · ${grant.access_level}`,
+    sub: [grant.reason, grant.expires_at ? `Ends ${new Date(grant.expires_at).toLocaleDateString()}` : 'Permanent'].filter(Boolean).join(' · '),
+    right: <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><StatusPill label={status(grant)} tone={status(grant) === 'Active' ? 'gr' : 'grey'} small />{staff.has(grant.staff_user_id) ? <Chev /> : null}</View>,
+    onPress: staff.has(grant.staff_user_id) ? () => openStaff(grant.staff_user_id) : undefined,
+  }));
+  const byPerson = new Map<string, { total: number; live: number }>();
+  const byTarget = new Map<string, number>();
+  for (const grant of rows) {
+    const person = byPerson.get(grant.staff_user_id) ?? { total: 0, live: 0 };
+    person.total++;
+    if (status(grant) === 'Active') person.live++;
+    byPerson.set(grant.staff_user_id, person);
+    byTarget.set(grant.permission_key, (byTarget.get(grant.permission_key) ?? 0) + 1);
+  }
+  const people = [...byPerson].filter(([id]) => !query || name(id).toLowerCase().includes(query)).sort((a, b) => b[1].live - a[1].live || name(a[0]).localeCompare(name(b[0])));
+  const targets = [...byTarget].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const most = targets[0]?.[1] ?? 1;
+  const current = grantRows(running.slice().sort((a, b) => (a.expires_at || '9999').localeCompare(b.expires_at || '9999')));
+  return (
+    <View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 }}>
+        <Tile value={running.length} label="Running grants" />
+        <Tile value={running.filter(grant => !grant.expires_at).length} label="Permanent (no end date)" />
+        <Tile value={soon} label="Ending within 3 days" />
+        <Tile value="—" label="Requests waiting" tone="r" />
+      </View>
+      <Txt size={9.5} mut style={{ marginBottom: 4 }}>{`All time: ${rows.length} grants · ${rows.filter(grant => status(grant) === 'Expired').length} expired · ${rows.filter(grant => status(grant) === 'Revoked').length} revoked`}</Txt>
+      <Section title={'Running now · ' + current.length}>
+        <ListRows empty="No grants are running." rows={current} />
+        <Txt size={9.5} mut style={{ marginTop: 6 }}>Soonest to end first. Open a staff record and select Edit access to view its grants.</Txt>
+      </Section>
+      <Section title="By person">
+        <ListRows empty="No staff grants match." rows={people.map(([id, counts]) => ({
+          key: id, main: name(id), sub: `${counts.live} running · ${counts.total} in total`,
+          right: staff.has(id) ? <Chev /> : null, onPress: staff.has(id) ? () => openStaff(id) : undefined,
+        }))} />
+      </Section>
+      <Section title="Most granted">
+        {targets.length ? targets.map(([target, count]) => (
+          <View key={target} style={{ marginBottom: 7 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Txt size={10.1}>{target}</Txt><Txt size={10.1} mut>{String(count)}</Txt></View>
+            <View style={{ height: 5, borderRadius: 3, backgroundColor: c.inset, marginTop: 3, overflow: 'hidden' }}>
+              <View style={{ width: `${Math.round(count * 100 / most)}%`, height: 5, backgroundColor: c.gr }} />
+            </View>
+          </View>
+        )) : <Txt size={12} mut>Nothing granted yet.</Txt>}
+      </Section>
+      <Section title="Grant history">
+        <Chips options={GRANT_FILTERS} value={filter as (typeof GRANT_FILTERS)[number]} onChange={value => set('grf', value)} />
+        <ListRows empty="No grants match." rows={grantRows(rows.filter(grant => filter === 'All' || status(grant) === filter))} />
+      </Section>
     </View>
   );
 }

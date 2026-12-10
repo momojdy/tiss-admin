@@ -12,6 +12,7 @@ npm run typecheck
 
 ## Authentication and access
 
+- People → Permissions displays staff grants from Supabase and opens the selected staff record by account ID. The paired browser run verified exact navigation for two staff records with the same name and access denial for a People viewer. [Runtime trace](docs/screen-host-census.md#people-permissions-runtime-trace)
 - Staff sign in with Supabase Auth using an invited, email-confirmed account.
 - Staff access is checked against `wantiss_admin_staff`; inactive, revoked, expired or unaccepted invitations are rejected.
 - Permission grants are loaded from Supabase and refreshed while the app is active.

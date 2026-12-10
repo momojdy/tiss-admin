@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, View } from 'react-native';
 import { bump, db, ui, useDb } from '../../state/db';
-import { acs, can, expireStaff, needs, staffRouteKey } from '../../state/access';
+import { acs, can, expireStaff, needs, session, staffRouteKey } from '../../state/access';
 import {
   ACC_TONE, accStatus, accStatusLabel, expireAccounts, levelFill, STAFF_TONE,
 } from '../../state/people';
@@ -14,7 +14,7 @@ import { Heading } from '../../ui/Heading';
 import { AppIcon } from '../../ui/AppIcon';
 import { ListRows } from '../../ui/Lists';
 import { Txt } from '../../ui/Txt';
-import { PermissionsBody, RequestsBody } from './PermissionsPanels';
+import { LivePermissionsBody, PermissionsBody, RequestsBody, usePermissionDirectory } from './PermissionsPanels';
 import { useTheme } from '../../theme/ThemeContext';
 import type { StaffMember } from '../../data/types';
 import { AdminSnapshotBoundary } from '../../ui/AdminSnapshotBoundary';
@@ -48,6 +48,7 @@ export function PeopleScreen() {
   const mp = can(needs('Manage permissions'));
   const grantSubs = ['Requests', 'Permissions'];
   const sub: string = !mp && grantSubs.includes(ui.ps) ? 'Staff' : ui.ps;
+  const directory = usePermissionDirectory(session.userId, mp && sub === 'Permissions');
   const subs = PEOPLE_SUBS.filter((x) => mp || !grantSubs.includes(x));
   const q = String(ui.pq).toLowerCase();
 
@@ -62,10 +63,12 @@ export function PeopleScreen() {
     }
     if (sub === 'Requests' || sub === 'Permissions') {
       const g = grantStats();
+      const signedIn = Boolean(session.userId);
+      const loaded = directory.state.status === 'ready';
       return <Heading title={sub === 'Requests' ? 'Access\nrequests' : 'Permissions\nanalytics'} kpis={[
-        { icon: 'file-pen', value: g.pending, label: 'Waiting requests', tone: 'r', onPress: () => go('people', { ps: 'Requests', rqf: 'Pending' }) },
-        { icon: 'users', value: g.live, label: 'Running grants', onPress: () => go('people', { ps: 'Permissions', grf: 'Active' }) },
-        { icon: 'clock-alert', value: g.soon, label: 'Ending in 3 days', tone: 'r', onPress: () => go('people', { ps: 'Permissions', grf: 'Active' }) },
+        { icon: 'file-pen', value: signedIn ? '—' : g.pending, label: 'Waiting requests', tone: 'r', onPress: () => go('people', { ps: 'Requests', rqf: 'Pending' }) },
+        { icon: 'users', value: signedIn ? loaded ? directory.running.length : '—' : g.live, label: 'Running grants', onPress: () => go('people', { ps: 'Permissions', grf: 'Active' }) },
+        { icon: 'clock-alert', value: signedIn ? loaded ? directory.soon : '—' : g.soon, label: 'Ending in 3 days', tone: 'r', onPress: () => go('people', { ps: 'Permissions', grf: 'Active' }) },
       ]} />;
     }
     if (sub === 'Accounts' || sub === 'Restrictions') {
@@ -202,7 +205,7 @@ export function PeopleScreen() {
     switch (sub) {
       case 'Staff': return staffBody();
       case 'Requests': return <RequestsBody />;
-      case 'Permissions': return <PermissionsBody />;
+      case 'Permissions': return session.userId ? <LivePermissionsBody directory={directory} /> : <PermissionsBody />;
       case 'Accounts': return accountsBody();
       case 'Restrictions': return restrictionsBody();
       case 'Customers': return customersBody();
