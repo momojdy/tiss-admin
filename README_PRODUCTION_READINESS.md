@@ -50,7 +50,7 @@ The dedicated editor walk linked Goodies and Konsoliss workspaces to the same se
 
 The paired Consumer checkpoint covers general and cart-origin preview search, including usable fixed-height picture selection and return to the original cart. [Marketplace search verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_MARKETPLACE_SEARCH_VERIFICATION.json)
 
-The Android signed-out smoke uses Maestro against the Admin development bundle in Expo Go. Once the emulator has opened the loopback-only fixture, run `maestro --device <serial> test tests/native/admin-signed-out-expo-go.yaml`. The check covers recovery entry and return. Signed-in acceptance and usable device screenshots remain open. [Android evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_ANDROID_SMOKE.json)
+The Android signed-out smoke uses Maestro against the Admin development bundle in Expo Go. Once the emulator has opened the loopback-only fixture, run `maestro --device <serial> test tests/native/admin-signed-out-expo-go.yaml`. The check covers recovery entry and return. [Android evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_ANDROID_SMOKE.json)
 
 The paired Stayz run verified its property photo, review and existing-booking routes through the existing demo adapter. [Stayz detail evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_STAYZ_DETAIL_VERIFICATION.json)
 
@@ -61,3 +61,5 @@ The signed-in Android development flow passed through isolated Auth. It verified
 The Ecosystem sort, export and Business records controls now render their existing labels through React Native text components. The updated export passed all 26 isolated browser and backend checks, and all seven access contracts passed. [Ecosystem runtime trace](docs/screen-host-census.md#ecosystem-and-service-workspace-runtime-trace)
 
 ADB verified password recovery and return on the standard Android 35 image and captured three readable app screenshots. Maestro's signed-in route evidence came from the separate ATD image. [Android visual evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ANDROID_VISUAL_VERIFICATION.json)
+
+The shell census records 16 page keys and links runtime evidence for 15. The Goodies ingredient-request notification path is the next shell check. [Host and Auth classifications](docs/screen-host-census.md#host-and-auth-classifications)

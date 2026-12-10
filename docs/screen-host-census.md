@@ -47,6 +47,10 @@ Chromium rendered the actual `AuthFlow` on a 390 × 852 viewport in both appeara
 
 The fixture supplies isolated Auth and staff responses. Live email delivery, token redemption, completed writes and installed-device behavior require separate checks.
 
+## Host and Auth classifications
+
+All 16 shell keys identify page destinations. No access is a permission state, and Not ported is the shell's fallback state. The paired runtime register links evidence for 15 shell keys. The remaining key is `goodiesRequests`, which opens from an authorized staff notification. Auth contributes six distinct full-screen steps and one blocked state within its existing host. The earlier fixture verified the rendered invitation and reset steps, with real token redemption and email delivery assigned to their own acceptance checks. [Paired runtime register](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/RUNTIME_RECONCILIATION.json)
+
 ## Staff shell runtime trace
 
 The Admin export at `f9e6abf` was tested in Chromium against disposable GoTrue, PostgREST and PostgreSQL 17.6. It used the tracked staff and grant read policies, with synthetic identities and SQL-seeded grants.

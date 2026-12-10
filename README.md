@@ -697,6 +697,8 @@ The standard Android 35 emulator captured readable sign-in, password recovery an
 
 The [Admin auth browser trace](docs/screen-host-census.md#authentication-runtime-trace) covers the seven views with isolated responses. On `96e3327`, TypeScript, 17 Auth tests and four telemetry privacy tests passed.
 
+The shell census maps all 16 page keys. The programme register links the existing evidence and tracks the remaining Goodies ingredient-request notification route. [Host classifications](docs/screen-host-census.md#host-and-auth-classifications)
+
 ## Sentry monitoring
 
 See the [configuration, verification and release notes](docs/monitoring/SENTRY.md).
