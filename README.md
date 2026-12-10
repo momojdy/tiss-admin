@@ -703,6 +703,8 @@ The drawer census maps 14 registered keys to 13 renderers. The signed-in walk ve
 
 The Goodies product-submission notification opens the pending record through Product review. Isolated Auth and PostgreSQL verified the read-only permission and the shell denial for staff without Ecosystem access. [Product review trace](docs/screen-host-census.md#product-submission-notification-runtime-trace)
 
+The Goodies Hub route walk verified Product review, Categories and Settings and their Ecosystem returns through a read-only staff session. [Goodies Hub trace](docs/screen-host-census.md#goodies-service-hub-module-aliases)
+
 ## Sentry monitoring
 
 See the [configuration, verification and release notes](docs/monitoring/SENTRY.md).

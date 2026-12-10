@@ -67,3 +67,5 @@ The shell census links runtime evidence for all 16 page keys. Isolated Chromium 
 The 14 registered detail drawer keys now have current source dispositions. Six have a mounted isolated trace. The latest Chromium run verified the empty People Requests, Permissions and Customers sections and the Finance return after visiting Settlements, Payouts and Reconciliation. [Registered drawers](docs/screen-host-census.md#registered-detail-drawers)
 
 The product-submission notification opened the pending Goodies record as a read-only staff member. The viewer could return to Ecosystem, and staff without its shell grant reached No access and returned to Analytics. [Product review trace](docs/screen-host-census.md#product-submission-notification-runtime-trace)
+
+The Goodies Hub reached the same pending product through Product review. Categories opened Content editor and Settings opened Fees with publishing disabled for the viewer. The paired run passed all 35 checks. [Goodies Hub trace](docs/screen-host-census.md#goodies-service-hub-module-aliases)

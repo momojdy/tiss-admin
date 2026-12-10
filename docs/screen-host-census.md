@@ -59,6 +59,10 @@ Chromium opened an owned notification as a staff member with `goodies.requests:v
 
 The `goodiesProducts` notification opens the existing Product review module inside Goodies Admin. In Chromium, a staff member with `ecosystem:view` and `goodies.ops:view` opened the pending synthetic product and returned to Ecosystem. The notification's read state persisted. Approve and Reject were disabled, the tracked review RPC returned `42501` for the viewer, and the anonymous catalogue returned zero rows for the pending product. A staff member without the Ecosystem grant reached No access from their own notice and returned to Analytics. [Paired product evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_PRODUCT_NOTICE_VERIFICATION.json)
 
+### Goodies Service Hub module aliases
+
+The Goodies Hub offers ten entries into 15 module selectors. Categories opens the Content editor module. Settings opens Fees. The router also declares legacy names Products and catalog, Library and Promos. Chromium opened the same pending product from both the Hub and its notification. The Categories shortcut required Content access, and Settings opened Fees with publishing disabled for the viewer. The permitted Ecosystem dock recovered each path. [Module map](../src/features/admin/screens/ecosystem/useOpenModule.ts) · [Paired Hub evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_GOODIES_HUB_VERIFICATION.json)
+
 ## Registered detail drawers
 
 Four source modules register 14 drawer keys for 13 renderers. The Transactions and Refunds sections pass the same invoice ID through `inv` and `rfd` into `TransactionDrawer`. Six keys have a mounted isolated runtime trace. The shell's Notifications, Search and form drawers use separate local overlay mounts. [Paired runtime register](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/RUNTIME_RECONCILIATION.json)
