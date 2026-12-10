@@ -49,7 +49,11 @@ The fixture supplies isolated Auth and staff responses. Live email delivery, tok
 
 ## Host and Auth classifications
 
-All 16 shell keys identify page destinations. No access is a permission state, and Not ported is the shell's fallback state. The paired runtime register links evidence for 15 shell keys. The remaining key is `goodiesRequests`, which opens from an authorized staff notification. Auth contributes six distinct full-screen steps and one blocked state within its existing host. The earlier fixture verified the rendered invitation and reset steps, with real token redemption and email delivery assigned to their own acceptance checks. [Paired runtime register](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/RUNTIME_RECONCILIATION.json)
+All 16 shell keys identify page destinations and have isolated browser or Android runtime traces. No access is a permission state, and Not ported is the shell's fallback state. Auth contributes six distinct full-screen steps and one blocked state within its existing host. The earlier fixture verified the rendered invitation and reset steps, with real token redemption and email delivery assigned to their own acceptance checks. [Paired runtime register](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/RUNTIME_RECONCILIATION.json)
+
+### Ingredient request notification runtime trace
+
+Chromium opened an owned notification as a staff member with `goodies.requests:view`. The Ingredient requests page displayed the isolated PostgreSQL request and disabled Approve and Save rules. The notification's read state persisted, and the Analytics dock returned to the starting workspace. An Ecosystem-only staff member could read their own notification but reached No access and returned to Ecosystem. The denied route made zero ingredient page RPC calls. Direct PostgreSQL-backed RPC checks also denied the ungranted and anonymous sessions. [Paired ingredient evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_INGREDIENT_ROUTE_VERIFICATION.json)
 
 ## Staff shell runtime trace
 
