@@ -55,6 +55,29 @@ All 16 shell keys identify page destinations and have isolated browser or Androi
 
 Chromium opened an owned notification as a staff member with `goodies.requests:view`. The Ingredient requests page displayed the isolated PostgreSQL request and disabled Approve and Save rules. The notification's read state persisted, and the Analytics dock returned to the starting workspace. An Ecosystem-only staff member could read their own notification but reached No access and returned to Ecosystem. The denied route made zero ingredient page RPC calls. Direct PostgreSQL-backed RPC checks also denied the ungranted and anonymous sessions. [Paired ingredient evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_ADMIN_INGREDIENT_ROUTE_VERIFICATION.json)
 
+## Registered detail drawers
+
+Four source modules register 14 drawer keys for 13 renderers. The Transactions and Refunds sections pass the same invoice ID through `inv` and `rfd` into `TransactionDrawer`. Six keys have a mounted isolated runtime trace. The shell's Notifications, Search and form drawers use separate local overlay mounts. [Paired runtime register](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/RUNTIME_RECONCILIATION.json)
+
+| Key | Entry and return | Disposition |
+| --- | --- | --- |
+| `app` | Operations, Search and service workspace application rows. Close to the source or open the linked business profile. | Isolated runtime trace. |
+| `inv` | Finance Transactions and Wallet, search, or a service workspace record. Close to source or open the related service when permitted. | Isolated runtime trace from Finance Transactions. |
+| `rfd` | Finance Refunds to the shared transaction renderer. Close to Refunds. | Alias with its own isolated runtime trace. |
+| `staff` | People Staff, Invitations, Access Matrix and Search. Close to the originating list. | Isolated runtime trace from staff rows and matrix. |
+| `acc` | People Accounts and Restrictions, Search and service records. Close to source. | Isolated runtime trace from Accounts and Restrictions. |
+| `aud` | People Audit log. Close to the logged events. | Isolated runtime trace. |
+| `doc` | Prototype document drawer reopen. Signed-in Operations uses the application drawer's View file action and a signed object URL. | Dormant renderer. The existing signed-file evidence covers the live application drawer. |
+| `case` | Service workspace support rows. The shared snapshot labels its cases `Support`, and the service directory has no `Support` workspace. Overview directs open support cases to the Operations application list. | Source-reconciled gap. Live case-detail entry and return need a shared support contract. |
+| `req` | People Requests and responses from the local access-request store. | Dormant after signed-in hydration. The signed-in request action directs users to a Super Admin. |
+| `grant` | People Permissions and request details backed by the local grants store. | The dedicated list is disconnected from the actual staff grants. The Staff drawer separately reads canonical account grants. |
+| `cust` | People Customers and Search use `db.CUST`. | The hydrated customer accounts appear in Accounts through `db.ACC`. Customer drawer rows remain disconnected. |
+| `stl` | Finance Settlements uses `db.SET`. | The generic list is disconnected. Goodies settlement uses its dedicated server-backed module. |
+| `pay` | Finance Payouts uses `db.PAYO`. | The generic list is disconnected. The drawer's local approval action has no provider call. |
+| `rec` | Finance Reconciliation uses `db.RECO`. | The generic list is disconnected. The drawer's local resolution action only updates in-memory state. |
+
+The service hub, two service workspace branches and global search still reference `ban`, which has no drawer factory. These references use `db.BN`, which signed-in hydration clears and leaves empty. The initial notification seed also contains `gp` without a factory. Signed-in hydration clears those sample notices before the shell reads the two active Goodies notification types. [Drawer registry](../src/features/admin/overlays/registry.ts) · [Signed-in hydration](../src/features/admin/lib/hydrateAdminState.ts) · [Notification router](../src/features/admin/shell/NotificationsSheet.tsx)
+
 ## Staff shell runtime trace
 
 The Admin export at `f9e6abf` was tested in Chromium against disposable GoTrue, PostgREST and PostgreSQL 17.6. It used the tracked staff and grant read policies, with synthetic identities and SQL-seeded grants.

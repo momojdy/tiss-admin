@@ -699,6 +699,8 @@ The [Admin auth browser trace](docs/screen-host-census.md#authentication-runtime
 
 The shell census maps all 16 page keys to runtime traces. The Goodies ingredient-request notification walk verified read-only access, an ungranted staff denial and return to the permitted workspace. [Host classifications](docs/screen-host-census.md#host-and-auth-classifications) · [Ingredient requests](docs/screen-host-census.md#ingredient-request-notification-runtime-trace)
 
+The drawer census maps 14 registered keys to 13 renderers. The signed-in walk verifies the current People and Finance sections whose prototype drawer data is disconnected. [Registered drawers](docs/screen-host-census.md#registered-detail-drawers)
+
 ## Sentry monitoring
 
 See the [configuration, verification and release notes](docs/monitoring/SENTRY.md).
