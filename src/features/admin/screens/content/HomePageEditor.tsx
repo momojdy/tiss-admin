@@ -317,14 +317,14 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
     const preview = previews[key];
     return (
       <View key={key} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 10 }}>
-        {preview ? <Image source={{ uri: preview }} resizeMode="contain" style={{ width: 100, height: 64, borderRadius: 8, backgroundColor: darkAsset ? '#17131B' : '#FFFFFF' }} /> : <View style={{ width: 100, height: 64, borderRadius: 8, backgroundColor: c.inset, alignItems: 'center', justifyContent: 'center' }}><Txt size={10} mut>{darkAsset ? 'Uses light icon' : 'Built-in image'}</Txt></View>}
+        {preview ? <Image source={{ uri: preview }} resizeMode="contain" style={{ width: 100, height: 64, borderRadius: 8, backgroundColor: darkAsset ? '#17131B' : '#FFFFFF' }} /> : <View style={{ width: 100, height: 64, borderRadius: 8, backgroundColor: c.inset, alignItems: 'center', justifyContent: 'center' }}><Txt size={10} mut>{darkAsset ? 'Automatic fallback' : 'Built-in image'}</Txt></View>}
         <View style={{ flex: 1, minWidth: 160, gap: 6 }}>
           <Txt size={11}>{title}</Txt>
-          {darkAsset ? <Txt size={10} mut>Optional. Transparent 500 × 500 PNG recommended; falls back to light artwork.</Txt> : null}
+          {darkAsset ? <Txt size={10} mut>Optional. Transparent 500 × 500 PNG recommended; existing built-in icons retain their temporary dark treatment.</Txt> : null}
           <OutlineBtn onPress={() => { void uploadImage(key, 'photos'); }} disabled={!canEdit || !ready || loading || !!busy}>{busy === key ? 'Uploading…' : 'Choose from Photos / Live Photos'}</OutlineBtn>
           <OutlineBtn onPress={() => { void uploadImage(key, 'files'); }} disabled={!canEdit || !ready || loading || !!busy}>Choose from Files</OutlineBtn>
           {pending[key] ? <OutlineBtn onPress={() => { void publishImage(key); }} disabled={!canPublish || !ready || loading || !!busy}>{busy === 'publish-' + key ? 'Publishing…' : 'Publish image'}</OutlineBtn> : null}
-          {draft[key] ? <OutlineBtn onPress={() => applyDefaultImage(key)} disabled={!canEdit || !ready || loading || !!busy}>{darkAsset ? 'Use light icon instead' : 'Use built-in image'}</OutlineBtn> : null}
+          {draft[key] ? <OutlineBtn onPress={() => applyDefaultImage(key)} disabled={!canEdit || !ready || loading || !!busy}>{darkAsset ? 'Use automatic fallback' : 'Use built-in image'}</OutlineBtn> : null}
         </View>
       </View>
     );
