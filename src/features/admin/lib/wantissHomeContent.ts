@@ -110,6 +110,7 @@ export const DEFAULT_HOME_COPY: HomeCopy = { ...base };
 HOME_CATEGORIES.forEach((label) => {
   DEFAULT_HOME_COPY['cat_' + homeCategorySlug(label)] = label;
   DEFAULT_HOME_COPY['cat_' + homeCategorySlug(label) + '_asset_key'] = '';
+  DEFAULT_HOME_COPY['cat_' + homeCategorySlug(label) + '_dark_asset_key'] = '';
 });
 
 export const DEFAULT_HOME_CONTENT: HomeContent = { copy: DEFAULT_HOME_COPY, images: {} };

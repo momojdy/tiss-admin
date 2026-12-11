@@ -64,7 +64,7 @@ function targetConfig(id: string): TargetConfig | null {
     const slug = id.slice(4);
     const label = HOME_CATEGORIES.find((item) => homeCategorySlug(item) === slug);
     if (!label) return null;
-    return { title: 'Category · ' + label, fields: [f('cat_' + slug, 'Label'), ...(slug==='goodies'?['loading','unavailable','error','restricted','retry','history','close','preview_allowed'].map(key=>f('goodies_shortcut_'+key,key.replace(/_/g,' '),true)):[])], images: [{ key: 'cat_' + slug + '_asset_key', label: 'Icon' }] };
+    return { title: 'Category · ' + label, fields: [f('cat_' + slug, 'Label'), ...(slug==='goodies'?['loading','unavailable','error','restricted','retry','history','close','preview_allowed'].map(key=>f('goodies_shortcut_'+key,key.replace(/_/g,' '),true)):[])], images: [{ key: 'cat_' + slug + '_asset_key', label: 'Light mode icon' }, { key: 'cat_' + slug + '_dark_asset_key', label: 'Dark mode icon' }] };
   }
   return SINGLE[id] || null;
 }
@@ -119,6 +119,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
 
   const [mode, setMode] = useState<'Manual editor' | 'Phone preview'>('Manual editor');
   const [selected, setSelected] = useState<string | null>(null);
+  const [darkCategoryPreview, setDarkCategoryPreview] = useState(false);
   const [marketState, setMarketState] = useState<MarketCountryData | null>(null);
   const [marketPersistence, setMarketPersistence] = useState<MarketPersistenceScenario | null>(null);
 
@@ -209,7 +210,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
       let contentType = 'image/jpeg';
       let byteSize = 0;
       if (source === 'photos') {
-        const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, quality: 0.9 });
+        const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: !field.startsWith('cat_'), quality: field.startsWith('cat_') ? 1 : 0.9 });
         if (result.canceled || !result.assets?.[0]) return;
         const file = result.assets[0];
         uri = file.uri; fileName = file.fileName || fileName; contentType = file.mimeType || contentType; byteSize = file.fileSize || 0;
@@ -312,16 +313,18 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   );
 
   const imageControl = (key: string, title: string) => {
+    const darkAsset = key.endsWith('_dark_asset_key');
     const preview = previews[key];
     return (
       <View key={key} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 10 }}>
-        {preview ? <Image source={{ uri: preview }} resizeMode="contain" style={{ width: 100, height: 64, borderRadius: 8, backgroundColor: '#FFFFFF' }} /> : <View style={{ width: 100, height: 64, borderRadius: 8, backgroundColor: c.inset, alignItems: 'center', justifyContent: 'center' }}><Txt size={10} mut>Built-in image</Txt></View>}
+        {preview ? <Image source={{ uri: preview }} resizeMode="contain" style={{ width: 100, height: 64, borderRadius: 8, backgroundColor: darkAsset ? '#17131B' : '#FFFFFF' }} /> : <View style={{ width: 100, height: 64, borderRadius: 8, backgroundColor: c.inset, alignItems: 'center', justifyContent: 'center' }}><Txt size={10} mut>{darkAsset ? 'Uses light icon' : 'Built-in image'}</Txt></View>}
         <View style={{ flex: 1, minWidth: 160, gap: 6 }}>
           <Txt size={11}>{title}</Txt>
+          {darkAsset ? <Txt size={10} mut>Optional. Transparent 500 × 500 PNG recommended; falls back to light artwork.</Txt> : null}
           <OutlineBtn onPress={() => { void uploadImage(key, 'photos'); }} disabled={!canEdit || !ready || loading || !!busy}>{busy === key ? 'Uploading…' : 'Choose from Photos / Live Photos'}</OutlineBtn>
           <OutlineBtn onPress={() => { void uploadImage(key, 'files'); }} disabled={!canEdit || !ready || loading || !!busy}>Choose from Files</OutlineBtn>
           {pending[key] ? <OutlineBtn onPress={() => { void publishImage(key); }} disabled={!canPublish || !ready || loading || !!busy}>{busy === 'publish-' + key ? 'Publishing…' : 'Publish image'}</OutlineBtn> : null}
-          {draft[key] ? <OutlineBtn onPress={() => applyDefaultImage(key)} disabled={!canEdit || !ready || loading || !!busy}>Use built-in image</OutlineBtn> : null}
+          {draft[key] ? <OutlineBtn onPress={() => applyDefaultImage(key)} disabled={!canEdit || !ready || loading || !!busy}>{darkAsset ? 'Use light icon instead' : 'Use built-in image'}</OutlineBtn> : null}
         </View>
       </View>
     );
@@ -368,8 +371,9 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         <View style={{gap:6,marginTop:8}}><Txt size={10} mut>Homepage states</Txt><View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}><OutlineBtn primary={!previewState} onPress={()=>setPreviewState(undefined)}>Actual state</OutlineBtn>{HOME_VISUAL_STATES.map(state=><OutlineBtn key={state} primary={previewState===state} onPress={()=>setPreviewState(state)}>{state}</OutlineBtn>)}</View></View>
         <View style={{ alignItems: 'center', paddingVertical: 8 }}>
           <View style={{gap:5,marginBottom:8}}><Txt size={10} mut>Goodies shortcut simulation · select a state, then tap Goodies in interactive preview.</Txt><View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}>{(['allowed','loading','unavailable','restricted','error'] as const).map(state=><OutlineBtn key={state} primary={goodiesShortcutPreview===state} onPress={()=>setGoodiesShortcutPreview(state)}>{state}</OutlineBtn>)}</View></View>
+          <View style={{flexDirection:'row',gap:6,marginBottom:8,flexWrap:'wrap'}}><OutlineBtn primary={!darkCategoryPreview} onPress={()=>setDarkCategoryPreview(false)}>Light category preview</OutlineBtn><OutlineBtn primary={darkCategoryPreview} onPress={()=>setDarkCategoryPreview(true)}>Dark category preview</OutlineBtn></View>
           <PhoneFrame>
-            <HomePagePreview goodiesShortcutPreview={goodiesShortcutPreview} previewState={previewState} onPreviewStateChange={setPreviewState} copy={draft} images={phoneImages} editMode={editOnPhone} previewMarketId={effectivePreview} onPreviewMarketChange={setPreviewMarket} selected={selected} onSelect={setSelected} />
+            <HomePagePreview darkCategoryPreview={darkCategoryPreview} goodiesShortcutPreview={goodiesShortcutPreview} previewState={previewState} onPreviewStateChange={setPreviewState} copy={draft} images={phoneImages} editMode={editOnPhone} previewMarketId={effectivePreview} onPreviewMarketChange={setPreviewMarket} selected={selected} onSelect={setSelected} />
           </PhoneFrame>
         </View>
       </Section>

@@ -40,6 +40,12 @@ export function carouselEntries(width:number):CarouselEntry[]{
   return {key:item.label,item,kind:'grid',x0:(6+col)*cw,x1:col*ew,y0:0,y1:row*CAROUSEL_ROW_H};
  });
 }
+
+/** The published light asset remains the backward-compatible fallback in either mode. */
+export function categoryThemeIconSources(light:unknown,dark:unknown,original:string,isDark:boolean):string[]{
+ const sources=categoryIconSources(light,original);
+ return isDark&&typeof dark==='string'&&dark.trim()&&!sources.includes(dark)?[dark,...sources]:sources;
+}
 export function carouselFlags(value:number){return {zoneFull:value>.5,collapsedOn:value<=.3,expandedOn:value>=.15};}
 export function carouselIndicator(value:number){
  const p=Math.max(0,Math.min(1,Number.isFinite(value)?value:0));

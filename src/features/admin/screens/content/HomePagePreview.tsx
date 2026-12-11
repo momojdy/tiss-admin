@@ -64,8 +64,9 @@ function Icon({ name, size = 24, color = INK }: { name: keyof typeof ICONS; size
 }
 
 /** Home screen drawn from published-style content. In edit mode every element is tappable and rotating text stays still. */
-export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMode = false, selected = null, onSelect, previewMarketId, onPreviewMarketChange, previewState, onPreviewStateChange, goodiesShortcutPreview = 'allowed' }: {
+export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMode = false, selected = null, onSelect, previewMarketId, onPreviewMarketChange, previewState, onPreviewStateChange, goodiesShortcutPreview = 'allowed', darkCategoryPreview = false }: {
   copy?: HomeCopy;
+  darkCategoryPreview?: boolean;
   previewMarketId?: string;
   previewState?: HomeVisualState;
   goodiesShortcutPreview?: Exclude<GoodiesShortcutState,'idle'>;
@@ -120,8 +121,8 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
     const slug = homeCategorySlug(item.label);
     return (
       <View style={{ width: 78, height: 78, alignItems: 'center', paddingTop: 5 }}>
-        <HomeCategoryIcon item={item} override={images['cat_' + slug + '_asset_key']}/>
-        <Text numberOfLines={1} style={{ marginTop: 5, fontSize: 11, fontWeight: '600', color: '#3A3A3A', textAlign: 'center', width: '100%' }}>{h('cat_' + slug) || item.label}</Text>
+        <HomeCategoryIcon item={item} override={images['cat_' + slug + '_asset_key']} darkOverride={images['cat_' + slug + '_dark_asset_key']} dark={darkCategoryPreview}/>
+        <Text numberOfLines={1} style={{ marginTop: 5, fontSize: 11, fontWeight: '600', color: darkCategoryPreview ? '#F5EFF6' : '#3A3A3A', textAlign: 'center', width: '100%' }}>{h('cat_' + slug) || item.label}</Text>
       </View>
     );
   };
@@ -202,7 +203,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
 
       <HomeChannelScrollView scope={homeScrollScope(editMode?'editor-edit':'editor-preview',previewMarketId)} channel={tab} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 105 }}>
         <HomeCarouselStage
-          carousel={<CategoryCarousel p={progress} onDragActive={setScrollLocked} renderItem={(item,allowPress) => sel('cat:' + homeCategorySlug(item.label), category(item), 12,allowPress)} />}
+          carousel={<View style={{backgroundColor:darkCategoryPreview?'#17131B':'transparent'}}><CategoryCarousel p={progress} onDragActive={setScrollLocked} renderItem={(item,allowPress) => sel('cat:' + homeCategorySlug(item.label), category(item), 12,allowPress)} /></View>}
           teaser={(editMode || (showLivePromo&&eligible.teaser)) ? <Animated.View style={{ height: progress.interpolate({ inputRange: [0, 1], outputRange: [TEASER_H, 0] }), opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), overflow: 'hidden' }}>
           <View style={{ height: TEASER_H, flexDirection: 'row' }}>
             {teaser('featured', h('featured_label'), 'sparkle', '#FBEAF0', FEATURED_COLORS[tick % 3], [h('featured_caption_1'), h('featured_caption_2'), h('featured_caption_3')][tick % 3])}

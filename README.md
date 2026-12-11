@@ -710,3 +710,6 @@ The Goodies Hub route walk verified Product review, Categories and Settings and 
 ## Sentry monitoring
 
 See the [configuration, verification and release notes](docs/monitoring/SENTRY.md).
+
+### 2026-12-11 — Separate light and dark Home category artwork
+Main → Home page → Categories exposes independent Light mode icon and Dark mode icon upload slots for every existing category, in the manual editor and tap-to-edit phone preview. Each uses existing draft asset upload, publish image, save page draft, publish page and public readback verification. Light retains `cat_<slug>_asset_key`; dark uses `cat_<slug>_dark_asset_key`. Existing pages remain compatible; a missing or failed dark asset falls back to the light asset then the built-in original. The category preview buttons simulate the customer mode for the category rail only, without changing Admin appearance or customer preferences. Transparent 500×500 PNG files are recommended; the dark circle can use `#343039` → `#403747` → `#59405D` at 100% opacity on `#17131B`. No database schema changes or deployment. Actual authenticated upload/publish and device acceptance still require verification.
