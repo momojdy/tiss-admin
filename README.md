@@ -2,6 +2,10 @@
 
 Wantiss Admin is the staff operations app built with Expo, React Native and TypeScript. It uses the shared Wantiss Supabase project for staff authentication, server-managed permissions, staff records, application review and connected operational data.
 
+## Production-readiness integration · 2026-12-12
+
+WP-02 retains the verified People → Permissions and Customers paths. Agent 5 owns the remaining signed-in drawer and Admin country-entry preview work. Current paired test status is in the [production-readiness README](README_PRODUCTION_READINESS.md).
+
 ## Run
 
 ```sh

@@ -1,5 +1,9 @@
 # Tiss Admin production readiness
 
+## Integration checkpoint · 2026-12-12
+
+The refreshed paired baseline is Admin `06849d0079748351d152fab91fc8c88d1dedc217` and Consumer `1dba10bc22a31dcd66c38bcc1d69f2c9cfc9c03e`. The local paired homepage country-entry preview check passed 193 of 199 cases. Its six parity failures remain open with Agent 5. Agent 3 owns visual verification and Agent 4 owns the shared test assertions. The prior People Permissions and Customers passes remain scoped to their recorded exact revisions. [Hosted Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/48724692002) · [Shared integration handover](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/NEXT_AGENT_HANDOVER.md)
+
 ## Addendum 01 · Feature Color Palette
 
 Content Studio uses the shared Wantiss CMS for feature color publication. Editors can inspect the active palette, edit visual and HEX values by appearance, preview unread indicators, and save their own draft. Staff with publishing permission can publish a saved draft. The publication history lets staff stage a feature’s original defaults or a previously published appearance pair for a new publication.
