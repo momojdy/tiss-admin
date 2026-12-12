@@ -6,7 +6,7 @@ The refreshed paired baseline is Admin `06849d0079748351d152fab91fc8c88d1dedc217
 
 The paired Consumer browser checkpoint verified the read-only Goodies promotion list and legacy composer cancellation. The legacy promotion submission contract remains a schema dependency. Existing Admin drawer and country-entry parity gates remain assigned to Agent 5. [Consumer Promotions evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_BUSINESS_PROMOTIONS_VERIFICATION.json)
 
-The paired Business Space security check verified a private data-export support request in the open state. Admin request handling and export fulfilment remain separate acceptance work. [Consumer security evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_BUSINESS_SECURITY_VERIFICATION.json)
+The paired Business Space security check verified a private data-export support request in the open state. It also verified cancelled web security actions, revocation of a separate session belonging to the same synthetic account and the successful removal of its verified factor. Admin request handling and export fulfilment remain separate acceptance work. [Consumer security evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_BUSINESS_SECURITY_VERIFICATION.json)
 
 ## Addendum 01 · Feature Color Palette
 
