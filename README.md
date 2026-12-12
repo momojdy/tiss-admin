@@ -4,7 +4,7 @@ Wantiss Admin is the staff operations app built with Expo, React Native and Type
 
 ## Production-readiness integration · 2026-12-12
 
-WP-02 retains the verified People → Permissions and Customers paths. Agent 5 owns the remaining signed-in drawer and Admin country-entry preview work. The Consumer checkpoint now covers the signed-in Wallet group preview and signed-in Business Space Promotions. The paired Business Space browser check verified security confirmations and private data-export intake against isolated Auth and PostgreSQL. Current paired test status is in the [production-readiness README](README_PRODUCTION_READINESS.md).
+WP-02 retains the verified People → Permissions and Customers paths. Agent 5 owns the remaining signed-in drawer and Admin country-entry preview work. The Consumer checkpoint now covers the signed-in Wallet group preview and signed-in Business Space Promotions. The paired Business Space browser check verified security confirmations, private data-export intake and Vendor QR rotation against isolated Auth and PostgreSQL. Current paired test status is in the [production-readiness README](README_PRODUCTION_READINESS.md).
 
 ## Run
 

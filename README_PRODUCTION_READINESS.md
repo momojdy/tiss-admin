@@ -8,6 +8,8 @@ The paired Consumer browser checkpoint verified the read-only Goodies promotion 
 
 The paired Business Space security check verified a private data-export support request in the open state. It also verified cancelled web security actions, revocation of a separate session belonging to the same synthetic account and the successful removal of its verified factor. Admin request handling and export fulfilment remain separate acceptance work. [Consumer security evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_BUSINESS_SECURITY_VERIFICATION.json)
 
+The paired Vendor QR walk verified publication guards and rotation through the tracked issuer and resolver. The historical QR table shape and issuer eligibility remain part of WP-05. [Vendor QR evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_VENDOR_QR_VERIFICATION.json)
+
 ## Addendum 01 · Feature Color Palette
 
 Content Studio uses the shared Wantiss CMS for feature color publication. Editors can inspect the active palette, edit visual and HEX values by appearance, preview unread indicators, and save their own draft. Staff with publishing permission can publish a saved draft. The publication history lets staff stage a feature’s original defaults or a previously published appearance pair for a new publication.
