@@ -19,7 +19,9 @@ No new exclusive migration versions or shared UI reservations are confirmed. Nex
 
 ## Agent 2 · Integration
 
-Owns coordinated changes to main, shared file and migration reservations, and the release gate. Record specialist artifact receipt, exact integration commits and reruns here. The latest paired repository checkpoint before this handover records isolated Business Space password-change verification. Specialist integration acknowledgements remain pending. [Lead integration handover](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/NEXT_AGENT_HANDOVER.md)
+Agent 2 owns coordinated changes to main, file and migration reservations, and the release gate. The December 14 handover text for Agents 1, 3, 4 and 5 was received after refreshing Consumer `ca58ff2ba35d00087f3679ffe37c10bb6848d53d` and Tiss Admin `0c1fc4ee3421170502d228041d70bcce453d1d23`. It identifies the intended archives, prior verification and patch bases. Archive bytes, checksum verification by Agent 2 and patch integration remain pending. The paired Consumer checkpoint still includes the isolated Business Space password-change verification.
+
+Use this repository entry for ongoing coordination. The agent register records delivery names, expected digests, reservations and integration order. Agent 2 retains the two Wallet history data-loader sections for controlled integration. No migration version is assigned until the candidates are reviewed. [Agent work register](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/AGENT_WORK_REGISTER.md) · [Next task](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/NEXT_AGENT_HANDOVER.md)
 
 ## Agent 3 · Visual verification
 
