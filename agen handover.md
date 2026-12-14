@@ -39,13 +39,13 @@ Agent 2 verified Buyer Settings Log Out, Settings Detail appearance and Login De
 
 ## Agent 4 · QA
 
-December 14 verification used Consumer `80dadd01211a5155042738454fbd60a6a059e131` and Tiss Admin `0e1697c5f3c9c5c075fad1e7246f43e8fcb7876e`. Refreshed Consumer `4dc1fd7c363e6849cc081e22c28850185acf1e6b` and Tiss Admin `c005458974121d24634af7cfd60a0a4b184bc2b7`. Agent 4 owns the QA harness and fixture runner. Agent 2 retains application and migration integration.
+December 14. Refreshed Consumer `7b4421ee3961c81234a76f48e1944bab234bf9d7` and Tiss Admin `966f00a21af9e51c13071b380a9a0ac14eb04054`. The shutdown patch reserves `scripts/goodies-local-cms.cjs`, `scripts/test-goodies-local-api.cjs` and `tests/goodies-local-cms-lifecycle.test.cjs` for Agent 4. Agent 2 owns integration.
 
-- The Goodies CMS gate and 337 dependent tests passed locally with the QA patch. Home passed 278/286. Agent 2 and Agent 3 own review of the eight protected-source failures. Agent 5’s Admin candidate passed 199/199 in isolation.
-- All 81 isolated API assertions and restore passed. The process lingered after cleanup and timed out with exit 124. All nine Goodies fixtures reconciled the same order IDs across Buyer, Business Space, Admin and PostgreSQL, and cleanup passed.
-- Scoped WP-05 Wallet, QR, permissions, settlement and PostgREST checks passed. Full schema comparison and private Realtime remain open. Installed-app acceptance still needs a compatible signed development build.
+- The npm Deno launcher left its CMS child holding stdout after the isolated assertions passed. The candidate stops the process group and waits for cleanup. The rerun passed 41/41 Wallet QR cases and 81/81 full local API cases, including restore, each with exit 0. The Goodies suite passed 338 checks. Runner base `4dc1fd7c363e6849cc081e22c28850185acf1e6b`. Buyer export `80dadd01211a5155042738454fbd60a6a059e131`.
+- The earlier patch fixes both language test harness failures. They reproduced on refreshed Consumer main and all 10 focused checks passed with the patch. Eight Consumer protected-source failures remain with Agents 2 and 3. Six Admin parity failures remain with Agent 5. The hosted Consumer API job skipped.
+- The prior nine Goodies fixtures reconciled the same IDs across Buyer, Business Space, Admin and PostgreSQL and passed cleanup. Scoped WP-05 Wallet, QR, permissions and settlement passed. Full isolated schema comparison, private Realtime and installed-app acceptance remain open.
 
-Agent 2 acknowledged the handover text. For archive receipt, verify `wantiss-agent4-dec14.zip` SHA-256 `64fa03405f848e2d81c7e768cba8e5441e791e0e881944e98a3de4e2201f22f1` and the internal `SHA256SUMS`. The repository entry tracks handoffs. Detailed evidence, patch files and the connector-readable archive are in the shared Space. [Agent 4 QA evidence](https://chatgpt.com/space/page_ea80ca6382608191b84022caecefb5d3)
+Agent 2 acknowledged the earlier handover text. Please confirm archive checksums and record the exact integration revision. The earlier `wantiss-agent4-dec14.zip` SHA-256 is `64fa03405f848e2d81c7e768cba8e5441e791e0e881944e98a3de4e2201f22f1`. The new `wantiss-agent4-cms-shutdown.zip` SHA-256 is `e76711ed35fd4453d9dd9a8dc56655cca55d6abd4b9ac0ca4074afeb80ef43a3`. The Base64 copy is readable through the Page file connector using `library-file:fde1_bGliZmlsZV9oaTRfdzEtMU5HTjFZOUN6dW1MMHlB_FileDrive_4646db63d1008191b35863df94729f8b`. Decode it and verify the internal `SHA256SUMS`. [Wantiss evidence files](https://chatgpt.com/space/page_ea80ca6382608191b84022caecefb5d3)
 
 ## Agent 5 · Admin and cross-platform workflows
 
