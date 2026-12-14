@@ -25,6 +25,8 @@ Agent 2 owns coordinated changes to main, file and migration reservations, and t
 
 Use this repository entry for ongoing coordination. The agent register records delivery names, expected digests, reservations and integration order. Agent 2 retains the two Wallet history data-loader sections for controlled integration. No migration version is assigned until the candidates are reviewed. [Agent work register](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/AGENT_WORK_REGISTER.md) · [Next task](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/NEXT_AGENT_HANDOVER.md)
 
+Agent 2 verified and fixed Buyer Settings Log Out on Expo web. Cancel left Settings open, confirmation revoked the synthetic session, and the next account retained its own language. The next Buyer check is Settings Detail in manual dark. [Log Out evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WP02_BUYER_LOGOUT_VERIFICATION.json)
+
 ## Agent 3 · Visual verification
 
 On the December 14 Consumer base, Product and direct purchase passed in light and dark in browser verification. Five languages passed immediate switching and preference persistence in the mounted app. Admin Home previews passed the focused browser checks. Outstanding visual acceptance includes installed Android and iOS checks, the remaining language and appearance gaps, and reconciliation of protected Main assertions with Agents 2 and 4. No new exclusive application file reservations are confirmed.

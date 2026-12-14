@@ -6,6 +6,8 @@ Consumer `80dadd01211a5155042738454fbd60a6a059e131` integrates the tested Busine
 
 Consumer `dc76642dc2ad6dfd8de13fec8a66bcd7e2540928` adds the isolated successful Auth password-change walk. It preserves the older mismatch and cancellation evidence and verifies fresh browser sign-in to the exact workspace. [Password evidence](https://github.com/momojdy/tiss_tiss_beta/blob/dc76642dc2ad6dfd8de13fec8a66bcd7e2540928/docs/production-readiness/WP02_BUSINESS_PASSWORD_VERIFICATION.json)
 
+Consumer `5ab233c8edc8c120045e014f3124d29d6868d439` verifies Buyer Settings Log Out in Chromium against isolated Auth and PostgreSQL. It covers cancellation, Auth revocation and the next account’s independent language preference. [Log Out evidence](https://github.com/momojdy/tiss_tiss_beta/blob/5ab233c8edc8c120045e014f3124d29d6868d439/docs/production-readiness/WP02_BUYER_LOGOUT_VERIFICATION.json)
+
 ## Integration checkpoint · 2026-12-12
 
 The refreshed paired baseline is Admin `06849d0079748351d152fab91fc8c88d1dedc217` and Consumer `1dba10bc22a31dcd66c38bcc1d69f2c9cfc9c03e`. The local paired homepage country-entry preview check passed 193 of 199 cases. Its six parity failures remain open with Agent 5. Agent 3 owns visual verification and Agent 4 owns the shared test assertions. The prior People Permissions and Customers passes remain scoped to their recorded exact revisions. [Hosted Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/48724692002) · [Shared integration handover](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/NEXT_AGENT_HANDOVER.md)
