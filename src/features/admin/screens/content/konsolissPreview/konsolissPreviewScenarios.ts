@@ -41,7 +41,7 @@ export type PreviewScenario = {
   group: PreviewGroup;
   title: string;
   note: string;
-  /** Headline pill override (demo only). Falls back to the container status label. */
+  /** Override the scenario’s container status label. */
   pill?: string;
   purchased: number;
   sent: number;

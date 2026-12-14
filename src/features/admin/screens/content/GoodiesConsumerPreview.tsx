@@ -106,7 +106,7 @@ export function GoodiesConsumerPreview({ editMode = false, contentDraft, assetUr
     if (route === 'supdone') param = {ticket:'PREVIEW-ONLY'};
     if (route === 'ndetail') {
       param='__admin_goodies_notification_preview__';
-      S.notifs=[{id:param,t:'Sample notification',d:'Preview only. No notification was sent.',r:'promos',p:null,read:false},...S.notifs.filter((notice:any)=>notice.id!==param)] as any;
+      S.notifs=[{id:param,t:'Your favorites are back',d:'Browse your favorite stores.',r:'promos',p:null,read:false},...S.notifs.filter((notice:any)=>notice.id!==param)] as any;
     }
     if (route === 'confirm' || route === 'track') {
       const fixtureStore = '__admin_goodies_order_preview__';
@@ -116,7 +116,7 @@ export function GoodiesConsumerPreview({ editMode = false, contentDraft, assetUr
         sn: 'Sample Goodies store', lines: [{id: '__preview_item__', k: '__preview_item__', n: 'Sample item', e: '🥭', p: 5, q: 1, d: ''}],
         sub: 5, fee: 0, svc: 0, disc: 0, tip: 0, total: 5, t0: Date.now(), st: 1, rated: 0, cx: 0, pk: false,
         addr: 'Sample delivery address', ad: {t: 'Sample delivery address', apt: ''}, ph: '2025550100',
-        pay: 'cash', payl: 'Preview only', note: '', sch: 0, promo: '', alc: null};
+        pay: 'cash', payl: 'Cash', note: '', sch: 0, promo: '', alc: null};
       S.orders = [fixture, ...S.orders.filter((order: any) => order.id !== param)] as any;
     }
     if (route === 'checkout'||route==='help-pay') {
@@ -127,7 +127,7 @@ export function GoodiesConsumerPreview({ editMode = false, contentDraft, assetUr
       STB[checkoutStoreId] = {
         id: checkoutStoreId, n: 'Demo Goodies shop', c: 'groceries', e: '🛍️', bg: 'bg0',
         r: 0, rv: 0, km: 0, km0: 0, eta: '20–30', eta0: '20–30', fee: 0, min: 0,
-        pr: '', k: 'Demo store', it: [], open: 1, h: 'Open for demo', nx: 'Demo preview',
+        pr: '', k: 'Store', it: [], open: 1, h: 'Open', nx: '',
         far: false, live: true, acceptScheduledOrders: true,
       } as any;
       IT[checkoutItemId] = {
