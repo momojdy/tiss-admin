@@ -16,6 +16,8 @@ Consumer `25e98e43916ffbaf5f417fd6a7ba673b4f4c1be2` verifies owned Account ID, c
 
 Consumer `ff6c10c23803cf55d98ad6822b230c0913aa9d8e` verifies the Buyer phone country picker. Its isolated browser accepted dialing prefixes, cleared the search and draft on the applicable closes, and returned to Settings without an SMS or contact update. [Phone picker evidence](https://github.com/momojdy/tiss_tiss_beta/blob/ff6c10c23803cf55d98ad6822b230c0913aa9d8e/docs/production-readiness/WP02_BUYER_PHONE_COUNTRY_VERIFICATION.json)
 
+Consumer `f8850ba744df4838d90d9ae2833bf06b86f8cd72` verifies the Buyer Notifications error and retry behavior. Repeated isolated HTTP 503 responses kept controls unavailable. Retry then restored all four stored preferences without writing defaults. [Notifications retry evidence](https://github.com/momojdy/tiss_tiss_beta/blob/f8850ba744df4838d90d9ae2833bf06b86f8cd72/docs/production-readiness/WP02_BUYER_NOTIFICATION_RETRY_VERIFICATION.json)
+
 ## Integration checkpoint · 2026-12-12
 
 The refreshed paired baseline is Admin `06849d0079748351d152fab91fc8c88d1dedc217` and Consumer `1dba10bc22a31dcd66c38bcc1d69f2c9cfc9c03e`. The local paired homepage country-entry preview check passed 193 of 199 cases. Its six parity failures remain open with Agent 5. Agent 3 owns visual verification and Agent 4 owns the shared test assertions. The prior People Permissions and Customers passes remain scoped to their recorded exact revisions. [Hosted Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/48724692002) · [Shared integration handover](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/NEXT_AGENT_HANDOVER.md)
