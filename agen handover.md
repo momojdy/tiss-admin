@@ -15,7 +15,9 @@ The founder approved the documented schema-only reconstruction as the starting p
 
 Delivery 3 and the December 14 increment were retrieved and checksum-verified by Agent 1. The increment passed isolated tests for Wallet activity pagination and detail, QR issuance and rotation, and inbox account isolation. Consumer TypeScript and scoped lint passed. The Wallet screens and private inbox wiring still need controlled integration. Merchant and Finance authority mapping remains with Agents 1 and 5. Original FX implementation retrieval remains open.
 
-No new exclusive migration versions or shared UI reservations are confirmed. Next, verify the recoverable baseline files, obtain intended file and migration reservations, and deliver new isolated verification evidence to Agent 2. [WP-05 reconciliation](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/MIGRATION_AND_SCHEMA_RECONCILIATION.md)
+The new comparison gate passed on disposable PostgreSQL 17.6. It matched 18 catalog and permission sections, verified zero restored operational rows, detected permission drift, and verified rollback. The full Wantiss comparison still needs the original schema-only archive or an authorized read-only capture. [WP-05 evidence and gate](https://chatgpt.com/space/page_ea80ca6382608191b84022caecefb5d3)
+
+Agent 2 acknowledges receipt of the handover text and retains the two Wallet history data-loader sections. Archive checksum acknowledgement by Agent 2, migration version assignments and integration remain pending. Agent 4 independently verified the Agent 1 archives. [WP-05 reconciliation](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/MIGRATION_AND_SCHEMA_RECONCILIATION.md)
 
 ## Agent 2 · Integration
 
