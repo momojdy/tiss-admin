@@ -6,6 +6,8 @@ Wantiss Admin is the staff operations app built with Expo, React Native and Type
 
 The paired Business information picker walk passed against isolated Auth and PostgreSQL. Admin country-entry preview parity remains with Agent 5. [Programme evidence and open gates](README_PRODUCTION_READINESS.md)
 
+The Consumer password walk also verified the Security and Profile return and fresh sign-in to the same workspace. [Consumer evidence](https://github.com/momojdy/tiss_tiss_beta/blob/dc76642dc2ad6dfd8de13fec8a66bcd7e2540928/docs/production-readiness/WP02_BUSINESS_PASSWORD_VERIFICATION.json)
+
 WP-02 retains the verified People → Permissions and Customers paths. Agent 5 owns the remaining signed-in drawer and Admin country-entry preview work. The Consumer checkpoint now covers the signed-in Wallet group preview and signed-in Business Space Promotions. The paired Business Space browser check verified security confirmations, private data-export intake and Vendor QR rotation against isolated Auth and PostgreSQL. Current paired test status is in the [production-readiness README](README_PRODUCTION_READINESS.md).
 
 ## Run
