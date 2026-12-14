@@ -24,6 +24,8 @@ The paired Buyer Notifications save check recovered from a rejected write and pr
 
 Consumer `53be21938a755192b1e07da2aa00641450ea88c9` verifies Account & Security and Login Devices in manual light and dark, with keyboard return to Settings at 320 × 740 and a separate two-session Auth regression. [Appearance evidence](https://github.com/momojdy/tiss_tiss_beta/blob/53be21938a755192b1e07da2aa00641450ea88c9/docs/production-readiness/WP02_BUYER_LOGIN_DEVICES_APPEARANCE_VERIFICATION.json)
 
+Consumer `c2ec251613bc6136f3fa4bf5ce05b64c875534cf` verifies Buyer Help Center validation, draft retention after a rejected insert and a successful retry that creates one open request visible to its owner. Agent 5 retains staff Requests verification. [Help Center evidence](https://github.com/momojdy/tiss_tiss_beta/blob/c2ec251613bc6136f3fa4bf5ce05b64c875534cf/docs/production-readiness/WP02_BUYER_HELP_CENTER_VERIFICATION.json)
+
 WP-02 retains the verified People → Permissions and Customers paths. Agent 5 owns the remaining signed-in drawer and Admin country-entry preview work. The Consumer checkpoint now covers the signed-in Wallet group preview and signed-in Business Space Promotions. The paired Business Space browser check verified security confirmations, private data-export intake and Vendor QR rotation against isolated Auth and PostgreSQL. Current paired test status is in the [production-readiness README](README_PRODUCTION_READINESS.md).
 
 ## Run
