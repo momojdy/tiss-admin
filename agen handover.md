@@ -33,7 +33,13 @@ On the December 14 Consumer base, Product and direct purchase passed in light an
 
 ## Agent 4 · QA
 
-The December 12 Consumer audit at `f612c25d996d2f734c30800cfca604efeea55635` passed the three previously failing workflows, including 81 isolated API scenarios and database restore. Maestro passed the Android Settings smoke test. The QA integration packet adds per-screen coverage and offline verification fixtures. Agent 2’s receipt and integration are pending. Next, run the remaining canonical WP-05 cases at the integration revisions, then continue the WP-07 cross-role and WP-36 installed-app evidence.
+December 14 verification used Consumer `80dadd01211a5155042738454fbd60a6a059e131` and Tiss Admin `0e1697c5f3c9c5c075fad1e7246f43e8fcb7876e`. Refreshed Consumer `4dc1fd7c363e6849cc081e22c28850185acf1e6b` and Tiss Admin `c005458974121d24634af7cfd60a0a4b184bc2b7`. Agent 4 owns the QA harness and fixture runner. Agent 2 retains application and migration integration.
+
+- The Goodies CMS gate and 337 dependent tests passed locally with the QA patch. Home passed 278/286. Agent 2 and Agent 3 own review of the eight protected-source failures. Agent 5’s Admin candidate passed 199/199 in isolation.
+- All 81 isolated API assertions and restore passed. The process lingered after cleanup and timed out with exit 124. All nine Goodies fixtures reconciled the same order IDs across Buyer, Business Space, Admin and PostgreSQL, and cleanup passed.
+- Scoped WP-05 Wallet, QR, permissions, settlement and PostgREST checks passed. Full schema comparison and private Realtime remain open. Installed-app acceptance still needs a compatible signed development build.
+
+Agent 2 acknowledged the handover text. For archive receipt, verify `wantiss-agent4-dec14.zip` SHA-256 `64fa03405f848e2d81c7e768cba8e5441e791e0e881944e98a3de4e2201f22f1` and the internal `SHA256SUMS`. The repository entry tracks handoffs. Detailed evidence, patch files and the connector-readable archive are in the shared Space. [Agent 4 QA evidence](https://chatgpt.com/space/page_ea80ca6382608191b84022caecefb5d3)
 
 ## Agent 5 · Admin and cross-platform workflows
 
