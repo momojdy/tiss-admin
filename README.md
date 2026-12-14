@@ -22,6 +22,8 @@ Buyer Notifications recovered its stored preferences after an isolated read fail
 
 The paired Buyer Notifications save check recovered from a rejected write and protected a concurrent preference change. [Consumer evidence](https://github.com/momojdy/tiss_tiss_beta/blob/6d3d23e256906574a538c2e0d2ea10e19d007b3f/docs/production-readiness/WP02_BUYER_NOTIFICATION_SAVE_VERIFICATION.json)
 
+Consumer `53be21938a755192b1e07da2aa00641450ea88c9` verifies Account & Security and Login Devices in manual light and dark, with keyboard return to Settings at 320 × 740 and a separate two-session Auth regression. [Appearance evidence](https://github.com/momojdy/tiss_tiss_beta/blob/53be21938a755192b1e07da2aa00641450ea88c9/docs/production-readiness/WP02_BUYER_LOGIN_DEVICES_APPEARANCE_VERIFICATION.json)
+
 WP-02 retains the verified People → Permissions and Customers paths. Agent 5 owns the remaining signed-in drawer and Admin country-entry preview work. The Consumer checkpoint now covers the signed-in Wallet group preview and signed-in Business Space Promotions. The paired Business Space browser check verified security confirmations, private data-export intake and Vendor QR rotation against isolated Auth and PostgreSQL. Current paired test status is in the [production-readiness README](README_PRODUCTION_READINESS.md).
 
 ## Run
