@@ -20,6 +20,8 @@ The paired Buyer phone picker verified calling-code search, cancellation and ret
 
 Buyer Notifications recovered its stored preferences after an isolated read failure and Retry. [Consumer evidence](https://github.com/momojdy/tiss_tiss_beta/blob/f8850ba744df4838d90d9ae2833bf06b86f8cd72/docs/production-readiness/WP02_BUYER_NOTIFICATION_RETRY_VERIFICATION.json)
 
+The paired Buyer Notifications save check recovered from a rejected write and protected a concurrent preference change. [Consumer evidence](https://github.com/momojdy/tiss_tiss_beta/blob/6d3d23e256906574a538c2e0d2ea10e19d007b3f/docs/production-readiness/WP02_BUYER_NOTIFICATION_SAVE_VERIFICATION.json)
+
 WP-02 retains the verified People → Permissions and Customers paths. Agent 5 owns the remaining signed-in drawer and Admin country-entry preview work. The Consumer checkpoint now covers the signed-in Wallet group preview and signed-in Business Space Promotions. The paired Business Space browser check verified security confirmations, private data-export intake and Vendor QR rotation against isolated Auth and PostgreSQL. Current paired test status is in the [production-readiness README](README_PRODUCTION_READINESS.md).
 
 ## Run
