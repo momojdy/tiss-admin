@@ -12,6 +12,8 @@ Consumer `3cdaf8d164055fe8e7580dc3845a8d691b615c4c` verifies dark Language and N
 
 Consumer `bd81d2125aba2b640c9d9958653afdcee5d13b95` verifies Login Devices against two isolated Auth sessions. Confirmation revokes the other session and preserves the current session. [Login Devices evidence](https://github.com/momojdy/tiss_tiss_beta/blob/bd81d2125aba2b640c9d9958653afdcee5d13b95/docs/production-readiness/WP02_BUYER_LOGIN_DEVICES_VERIFICATION.json)
 
+Consumer `25e98e43916ffbaf5f417fd6a7ba673b4f4c1be2` verifies owned Account ID, confirmed email and linked provider readback. The browser returned to Settings without sending an identity mutation. [Identity evidence](https://github.com/momojdy/tiss_tiss_beta/blob/25e98e43916ffbaf5f417fd6a7ba673b4f4c1be2/docs/production-readiness/WP02_BUYER_ACCOUNT_IDENTITY_VERIFICATION.json)
+
 ## Integration checkpoint · 2026-12-12
 
 The refreshed paired baseline is Admin `06849d0079748351d152fab91fc8c88d1dedc217` and Consumer `1dba10bc22a31dcd66c38bcc1d69f2c9cfc9c03e`. The local paired homepage country-entry preview check passed 193 of 199 cases. Its six parity failures remain open with Agent 5. Agent 3 owns visual verification and Agent 4 owns the shared test assertions. The prior People Permissions and Customers passes remain scoped to their recorded exact revisions. [Hosted Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/48724692002) · [Shared integration handover](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/NEXT_AGENT_HANDOVER.md)

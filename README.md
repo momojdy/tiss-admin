@@ -14,6 +14,8 @@ The paired Consumer project also verified Main appearance and language selection
 
 Buyer Login Devices passed scoped other-session revocation in isolated Auth. [Consumer evidence](https://github.com/momojdy/tiss_tiss_beta/blob/bd81d2125aba2b640c9d9958653afdcee5d13b95/docs/production-readiness/WP02_BUYER_LOGIN_DEVICES_VERIFICATION.json)
 
+The paired Buyer identity check passed for two isolated accounts, each with its own ID, verified email and linked provider. [Consumer evidence](https://github.com/momojdy/tiss_tiss_beta/blob/25e98e43916ffbaf5f417fd6a7ba673b4f4c1be2/docs/production-readiness/WP02_BUYER_ACCOUNT_IDENTITY_VERIFICATION.json)
+
 WP-02 retains the verified People → Permissions and Customers paths. Agent 5 owns the remaining signed-in drawer and Admin country-entry preview work. The Consumer checkpoint now covers the signed-in Wallet group preview and signed-in Business Space Promotions. The paired Business Space browser check verified security confirmations, private data-export intake and Vendor QR rotation against isolated Auth and PostgreSQL. Current paired test status is in the [production-readiness README](README_PRODUCTION_READINESS.md).
 
 ## Run
