@@ -28,6 +28,8 @@ Consumer `8fc9f5cb445598e14d50e5322f4b984b944f42c9` verifies a rejected Buyer Re
 
 Consumer `0f94b7d3151faa394e4eb159c19c0fb5b9059e05` verifies atomic currency saves, denial and rollback, caller isolation, simultaneous writes and About return in isolated web testing. The Consumer migration awaits separately authorized rollout. [Currency and About evidence](https://github.com/momojdy/tiss_tiss_beta/blob/0f94b7d3151faa394e4eb159c19c0fb5b9059e05/docs/production-readiness/WP02_BUYER_CURRENCY_ATOMIC_VERIFICATION.json)
 
+Consumer `c1831cfc49a19083421805408be7da182acbe687` verifies Buyer address validation, owner-only reads, retry without a duplicate row, and confirmed deletion with default promotion. [Address evidence](https://github.com/momojdy/tiss_tiss_beta/blob/c1831cfc49a19083421805408be7da182acbe687/docs/production-readiness/WP02_BUYER_ADDRESSES_VERIFICATION.json)
+
 ## Integration checkpoint · 2026-12-12
 
 The refreshed paired baseline is Admin `06849d0079748351d152fab91fc8c88d1dedc217` and Consumer `1dba10bc22a31dcd66c38bcc1d69f2c9cfc9c03e`. The local paired homepage country-entry preview check passed 193 of 199 cases. Its six parity failures remain open with Agent 5. Agent 3 owns visual verification and Agent 4 owns the shared test assertions. The prior People Permissions and Customers passes remain scoped to their recorded exact revisions. [Hosted Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/48724692002) · [Shared integration handover](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/NEXT_AGENT_HANDOVER.md)

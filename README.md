@@ -30,6 +30,8 @@ Consumer `8fc9f5cb445598e14d50e5322f4b984b944f42c9` verifies a rejected Buyer Re
 
 Consumer `0f94b7d3151faa394e4eb159c19c0fb5b9059e05` verifies atomic currency saves, denial and rollback, caller isolation, simultaneous writes and About return in isolated web testing. The Consumer migration awaits separately authorized rollout. [Currency and About evidence](https://github.com/momojdy/tiss_tiss_beta/blob/0f94b7d3151faa394e4eb159c19c0fb5b9059e05/docs/production-readiness/WP02_BUYER_CURRENCY_ATOMIC_VERIFICATION.json)
 
+Consumer `c1831cfc49a19083421805408be7da182acbe687` verifies Buyer address validation, owner-only reads, retry without a duplicate row, and confirmed deletion with default promotion. [Address evidence](https://github.com/momojdy/tiss_tiss_beta/blob/c1831cfc49a19083421805408be7da182acbe687/docs/production-readiness/WP02_BUYER_ADDRESSES_VERIFICATION.json)
+
 WP-02 retains the verified People → Permissions and Customers paths. Agent 5 owns the remaining signed-in drawer and Admin country-entry preview work. The Consumer checkpoint now covers the signed-in Wallet group preview and signed-in Business Space Promotions. The paired Business Space browser check verified security confirmations, private data-export intake and Vendor QR rotation against isolated Auth and PostgreSQL. Current paired test status is in the [production-readiness README](README_PRODUCTION_READINESS.md).
 
 ## Run
