@@ -24,6 +24,8 @@ Consumer `53be21938a755192b1e07da2aa00641450ea88c9` verifies Account & Security 
 
 Consumer `c2ec251613bc6136f3fa4bf5ce05b64c875534cf` verifies Buyer Help Center validation, draft retention after a rejected insert and a successful retry that creates one open request visible to its owner. Agent 5 retains staff Requests verification. [Help Center evidence](https://github.com/momojdy/tiss_tiss_beta/blob/c2ec251613bc6136f3fa4bf5ce05b64c875534cf/docs/production-readiness/WP02_BUYER_HELP_CENTER_VERIFICATION.json)
 
+Consumer `8fc9f5cb445598e14d50e5322f4b984b944f42c9` verifies a rejected Buyer Region save, a scoped retry and an initial save that preserves legacy currency. A separate diagnostic reproduced a currency mismatch after a filtered profile write. [Region evidence](https://github.com/momojdy/tiss_tiss_beta/blob/8fc9f5cb445598e14d50e5322f4b984b944f42c9/docs/production-readiness/WP02_BUYER_REGION_PREFERENCE_VERIFICATION.json)
+
 ## Integration checkpoint · 2026-12-12
 
 The refreshed paired baseline is Admin `06849d0079748351d152fab91fc8c88d1dedc217` and Consumer `1dba10bc22a31dcd66c38bcc1d69f2c9cfc9c03e`. The local paired homepage country-entry preview check passed 193 of 199 cases. Its six parity failures remain open with Agent 5. Agent 3 owns visual verification and Agent 4 owns the shared test assertions. The prior People Permissions and Customers passes remain scoped to their recorded exact revisions. [Hosted Admin validation](https://github.com/momojdy/tiss-admin/actions/runs/48724692002) · [Shared integration handover](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/NEXT_AGENT_HANDOVER.md)
