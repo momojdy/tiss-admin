@@ -2,7 +2,9 @@
 
 Wantiss Admin is the staff operations app built with Expo, React Native and TypeScript. It uses the shared Wantiss Supabase project for staff authentication, server-managed permissions, staff records, application review and connected operational data.
 
-## Production-readiness integration · 2026-12-12
+## Production-readiness integration · 2026-12-14
+
+The paired Business information picker walk passed against isolated Auth and PostgreSQL. Admin country-entry preview parity remains with Agent 5. [Programme evidence and open gates](README_PRODUCTION_READINESS.md)
 
 WP-02 retains the verified People → Permissions and Customers paths. Agent 5 owns the remaining signed-in drawer and Admin country-entry preview work. The Consumer checkpoint now covers the signed-in Wallet group preview and signed-in Business Space Promotions. The paired Business Space browser check verified security confirmations, private data-export intake and Vendor QR rotation against isolated Auth and PostgreSQL. Current paired test status is in the [production-readiness README](README_PRODUCTION_READINESS.md).
 
