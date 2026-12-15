@@ -20,6 +20,7 @@ import { FeaturePicker } from './FeaturePicker';
 import {FeaturePaletteEditor} from './FeaturePaletteEditor';
 import {FEATURE_PALETTE_KEY} from '../../featurePalette/featurePalette/contract';
 import {StickerStudio} from './StickerStudio';
+import {CreatorDictionary} from './CreatorDictionary';
 import { useTheme } from '../../theme/ThemeContext';
 import { useToast } from '../../ui/Toast';
 
@@ -204,7 +205,7 @@ export function ContentScreen() {
       && (assetPlacement === 'All placements' || group.placement === assetPlacement)
       && (!assetSearch.trim() || (asset.asset_key + ' ' + asset.content_type + ' ' + group.feature + ' ' + group.placement).toLowerCase().includes(assetSearch.trim().toLowerCase()));
   });
-  const contentSections = ['Overview', 'Media', 'Banners', 'Promotions', 'Announcements', 'Calendar', 'Approvals', 'History', 'Editor', 'CMS versions', 'Stickers & Emojis', 'Feature Color Palette'] as const;
+  const contentSections = ['Overview', 'Media', 'Banners', 'Promotions', 'Announcements', 'Calendar', 'Approvals', 'History', 'Editor', 'Dictionary', 'CMS versions', 'Stickers & Emojis', 'Feature Color Palette'] as const;
   type ContentSection = typeof contentSections[number];
   const activeSection: ContentSection = contentSections.includes(ui.cs as ContentSection) ? ui.cs as ContentSection : 'Overview';
   const changeSection = (section: ContentSection) => { ui.cs = section; bump(); };
@@ -308,6 +309,7 @@ export function ContentScreen() {
         <OutlineBtn onPress={() => go('editor', { editorFeature: 'Wantiss home', editorReturnSection: 'Overview' })}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Txt size={10.1}>Open page editor</Txt><AppIcon name="chevron-right" size={12} /></View></OutlineBtn>
       </View> : null}
       <SelectMenu label="Section" options={contentSections} value={activeSection} onChange={changeSection} />
+      {activeSection === 'Dictionary' ? <CreatorDictionary/> : null}
       {activeSection === 'Stickers & Emojis' ? <StickerStudio/> : null}
       {activeSection === 'Feature Color Palette' ? <FeaturePaletteEditor/> : null}
 
