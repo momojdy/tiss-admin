@@ -18,7 +18,7 @@ const languages = [
   { locale: 'fr', name: 'Français', fallback: 'Créations de {nickname}' },
   { locale: 'ht', name: 'Kreyòl Ayisyen', fallback: 'Kreyasyon {nickname}' },
   { locale: 'es', name: 'Español', fallback: 'Creaciones de {nickname}' },
-  { locale: 'zh-Hans', name: '简体中文', fallback: '{nickname}的作品' },
+  { locale: 'zh-CN', name: '简体中文', fallback: '{nickname}的作品' },
 ] as const;
 type Language = typeof languages[number];
 type Version = { id: string; version: number; payload: Record<string, unknown> };
