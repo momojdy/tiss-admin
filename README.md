@@ -748,3 +748,11 @@ Main → Home page → Categories exposes independent Light mode icon and Dark m
 
 ### 2026-12-11 — Temporary dark category fallback restored
 The authored dark PNG still takes priority. Until one is published, the exact pinned built-in PNG receives the same previously approved temporary gradient mask in the consumer and Admin category preview. Custom light assets are not automatically recolored. Both upload slots and the draft/publish workflow remain unchanged. No deployment.
+
+### Wallet account controls
+
+People → Customers → Account → Wallet controls uses the existing account restriction and audit system. Staff with `accounts.restrict` at Manage can place a Wallet on hold for review and release that hold. Super Admins can also block a Wallet and reinstate it. The Wallet block action requires an internal evidence note and confirmation. Escalating a hold to a block records both changes in one transaction. The existing full-account actions remain available under the same staff roles.
+
+Wallet holds and blocks pause outgoing Wallet funds, Wallet creation, closure and replacement. Owners retain balance and activity access, and credits and refunds can still post to an existing Wallet. The server determines where a restriction applies and when it expires. The Wallet controls show their unavailable state until the shared [Wallet account controls SQL candidate](https://github.com/momojdy/tiss_tiss_beta/blob/main/supabase/operations/wallet_account_controls_candidate.sql) is approved and applied on Supabase main.
+
+Verified the Wallet RPC routing and the unavailable state in the admin transport test. Local PostgreSQL fixtures covered reviewer holds, Super Admin block and reinstatement, the audit trail and restrictions on Wallet debits.

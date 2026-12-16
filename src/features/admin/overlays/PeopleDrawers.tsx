@@ -19,7 +19,7 @@ import { Txt } from '../ui/Txt';
 import { AppIcon } from '../ui/AppIcon';
 import { useTheme } from '../theme/ThemeContext';
 import { useNav } from '../shell/Nav';
-import { inviteStaff as inviteStaffBackend, setStaffStatus as setStaffStatusBackend, grantStaffPermission as grantStaffPermissionBackend, revokeStaffPermission as revokeStaffPermissionBackend, listPermissionGrants, applyAccountRestriction as applyAccountRestrictionBackend, liftAccountRestriction as liftAccountRestrictionBackend, updateAccountRestriction as updateAccountRestrictionBackend } from '../lib/adminBackend';
+import { inviteStaff as inviteStaffBackend, setStaffStatus as setStaffStatusBackend, grantStaffPermission as grantStaffPermissionBackend, revokeStaffPermission as revokeStaffPermissionBackend, listPermissionGrants, walletAccountControlsAvailable, applyAccountRestriction as applyAccountRestrictionBackend, liftAccountRestriction as liftAccountRestrictionBackend, updateAccountRestriction as updateAccountRestrictionBackend } from '../lib/adminBackend';
 import { hydrateAdminState } from '../lib/hydrateAdminState';
 import { StaffGrants } from './GrantDrawers';
 import { AdminSnapshotBoundary } from '../ui/AdminSnapshotBoundary';
@@ -250,17 +250,34 @@ export function AccountDrawer({ id, close, customerDirectory = false }: { id: st
   const reopen = useReopen();
   const { closeAll } = useOverlay();
   const { c } = useTheme();
+  const [walletControlsReady, setWalletControlsReady] = useState(false);
+  const adminId = session.userId;
+  useEffect(() => {
+    if (!adminId || !hasServerPermission('accounts.restrict', 'manage')) return;
+    let active = true;
+    void walletAccountControlsAvailable().then(ready => {
+      if (active && session.userId === adminId) setWalletControlsReady(ready);
+    }, () => {
+      if (active) setWalletControlsReady(false);
+    });
+    return () => { active = false; };
+  }, [adminId]);
   if (adminSnapshotStatus.restrictions === 'loading' || adminSnapshotStatus.restrictions === 'error') return <DrawerBody title="Account restrictions" onClose={close}><AdminSnapshotBoundary domain="restrictions" /></DrawerBody>;
   if (!a) return null;
   const s = accStatus(a);
   const canSusp = can(...REQ.pause), canBan = can(...REQ.ban);
+  const walletRestrictions = a.r.filter(r => r.scope === 'Wallet' || r.scope === 'all');
+  const walletBlocked = walletRestrictions.some(r => r.kind === 'Ban');
+  const walletOnHold = walletRestrictions.some(r => r.kind === 'Suspension');
   const pend = db.PAYO.filter((p) => p[1] === a.n).reduce((n, p) => n + p[2], 0);
   const tx = db.INV.filter((x) => x.u === a.n);
   const done = (msg: string) => { reopen(customerDirectory ? 'cust' : 'acc', id); toast(msg); };
 
   const restrict = (kind: 'Suspension' | 'Ban', only: boolean) => {
     const ban = kind === 'Ban';
-    const scopes = only ? (a.svc.length ? a.svc : svcNames()) : ['Entire Wantiss account', ...(a.svc.length ? a.svc : svcNames())];
+    const serviceScopes = (a.svc.length ? a.svc : svcNames()).filter(scope => scope.toLowerCase() !== 'wallet');
+    const scopes = only ? serviceScopes : ['Entire Wantiss account', ...serviceScopes];
+    if (scopes.length === 0) { toast('This account has no other service to restrict.'); return; }
     form({
       title: ban ? 'Ban ' + a.n : (only ? 'Restrict one service · ' : 'Pause ') + a.n,
       sub: ban ? 'Severe action: removes access for the selected scope; orders, history and wallet balance remain, and the action is audited.'
@@ -296,35 +313,39 @@ export function AccountDrawer({ id, close, customerDirectory = false }: { id: st
       },
     });
   };
-  const restrictGoodies = (kind: 'Suspension' | 'Ban') => {
+  const restrictFeature = (kind: 'Suspension' | 'Ban', scope: 'GoodiesCustomer' | 'Wallet') => {
     const ban = kind === 'Ban';
+    const wallet = scope === 'Wallet';
+    if (wallet && !walletControlsReady) { toast('Wallet controls are unavailable on this backend.'); return; }
+    const title = wallet ? (ban ? 'Block Wallet' : 'Place Wallet on hold for review')
+      : (ban ? 'Permanently ban from Goodies' : 'Suspend Goodies access');
     if (!(ban ? canBan : canSusp)) { toast('You do not have permission for this action.'); return; }
     if (!a.id) { toast('This customer record is not linked to a Wantiss account.'); return; }
     form({
-      title: ban ? 'Permanently ban from Goodies · ' + a.n : 'Suspend Goodies access · ' + a.n,
-      sub: ban ? 'This permanently blocks this customer from Goodies only. Their Wantiss account, wallet, other features and existing order history remain.' : 'This pauses Goodies only. Their Wantiss account, wallet, other features and existing order history remain.',
+      title: title + ' · ' + a.n,
+      sub: wallet ? 'This pauses outgoing Wallet payments and transfers and prevents Wallet creation or closure. The Wallet keeps its balance and history and can receive credits and refunds.' : ban ? 'This permanently blocks this customer from Goodies only. Their Wantiss account, wallet, other features and existing order history remain.' : 'This pauses Goodies only. Their Wantiss account, wallet, other features and existing order history remain.',
       fields: [
-        {id:'rs',label:'Reason',type:'select',options:RESTRICT_REASONS,required:true},
+        {id:'rs',label:'Reason',type:'select',options:wallet?['Terms and conditions violation', ...RESTRICT_REASONS]:RESTRICT_REASONS,required:true},
         {id:'nt',label:ban?'Evidence and internal notes':'Internal notes (not shown to the customer)',type:'textarea',required:ban},
         ...(!ban?[{id:'en',label:'End date (leave empty to keep suspended until lifted)',type:'date' as const}]:[]),
-        {id:'nf',label:'Notify the customer',type:'check',value:true},
-        ...(ban?[{id:'cf',label:'Type BAN to confirm',type:'text' as const,required:true}]:[]),
+        ...(!wallet?[{id:'nf',label:'Notify the customer',type:'check' as const,value:true}]:[]),
+        ...(ban?[{id:'cf',label:wallet?'Type BLOCK to confirm':'Type BAN to confirm',type:'text' as const,required:true}]:[]),
       ],
-      buttons:[{label:ban?'Permanently ban from Goodies':'Suspend Goodies access',key:'s',primary:true}],
+      buttons:[{label:title,key:'s',primary:true}],
       onSubmit:async(_k,v)=>{
         if(!(ban?canBan:canSusp))return 'You do not have permission for this action.';
-        if(ban&&String(v.cf||'')!=='BAN')return 'Type BAN in capitals to confirm.';
+        if(ban&&String(v.cf||'')!==(wallet?'BLOCK':'BAN'))return wallet?'Type BLOCK in capitals to confirm.':'Type BAN in capitals to confirm.';
         const end=String(v.en||'');
         if(!ban&&end&&end<TODAY)return 'The end date cannot be in the past.';
         try{
           await applyAccountRestrictionBackend({
-            userId:a.id,kind,scope:'GoodiesCustomer',reason:String(v.rs),notes:String(v.nt||''),
+            userId:a.id,kind,scope,reason:String(v.rs),notes:String(v.nt||''),
             startsAt:new Date().toISOString(),endsAt:!ban&&end?new Date(end+'T23:59:59.999Z').toISOString():null,
             notifyUser:!!v.nf,
           });
           await hydrateAdminState();
-          done((ban?'Permanently banned from Goodies · ':'Goodies suspended · ')+a.n);
-        }catch(e){return e instanceof Error?e.message:'The Goodies restriction could not be saved.';}
+          done(title + ' saved · ' + a.n);
+        }catch(e){return e instanceof Error?e.message:'The restriction could not be saved.';}
       },
     });
   };
@@ -373,8 +394,8 @@ export function AccountDrawer({ id, close, customerDirectory = false }: { id: st
     <>
       {canSusp ? <OutlineBtn primary onPress={pause}>Pause account</OutlineBtn> : <Txt size={9.5} mut style={{ marginBottom: 6 }}>Pause: needs Customer support, Review staff or Super Admin</Txt>}
       {a.type !== 'Customer' && canSusp ? <OutlineBtn onPress={() => restrict('Suspension', true)}>Restrict one service</OutlineBtn> : null}
-      {a.type === 'Customer' && canSusp ? <OutlineBtn onPress={() => restrictGoodies('Suspension')}>Suspend Goodies access</OutlineBtn> : null}
-      {a.type === 'Customer' && canBan ? <OutlineBtn onPress={() => restrictGoodies('Ban')}>Permanently ban from Goodies</OutlineBtn> : null}
+      {a.type === 'Customer' && canSusp ? <OutlineBtn onPress={() => restrictFeature('Suspension', 'GoodiesCustomer')}>Suspend Goodies access</OutlineBtn> : null}
+      {a.type === 'Customer' && canBan ? <OutlineBtn onPress={() => restrictFeature('Ban', 'GoodiesCustomer')}>Permanently ban from Goodies</OutlineBtn> : null}
       {canBan ? <OutlineBtn onPress={ban}>Ban account</OutlineBtn> : <Txt size={9.5} mut style={{ marginBottom: 6 }}>Ban: Super Admin only</Txt>}
       {s === 'Banned' && canBan ? <OutlineBtn onPress={receiveAppeal}>Mark appeal received</OutlineBtn> : null}
       {s === 'In review' && canBan ? <OutlineBtn onPress={uphold}>Uphold ban</OutlineBtn> : null}
@@ -388,11 +409,25 @@ export function AccountDrawer({ id, close, customerDirectory = false }: { id: st
       </View>
       {customerDirectory ? (a.joinedAt ? <KeyValue rows={[[ 'Joined', a.joinedAt ]]} /> : null) : <KeyValue rows={[['Services', a.svc.length ? a.svc.join(', ') : 'All Wantiss services'], ['Open orders', String(a.orders)], ['Wallet balance', mny(a.wallet)],
         ...((a.type === 'Customer' ? [] : [['Pending payouts', mny(pend)], ['Listings', a.listings + ' (' + (a.paused || 0) + ' paused)']]) as [string, string][])]} />}
+      {a.type === 'Customer' && (canSusp || canBan) ? (
+        <Section title="Wallet controls">
+          {walletControlsReady ? <>
+            <StatusPill label={walletBlocked ? 'Blocked' : walletOnHold ? 'Under review' : 'Active'}
+              tone={walletBlocked ? 'or' : walletOnHold ? 'ye' : 'gr'} />
+            {canSusp && !walletBlocked && !walletOnHold ? (
+              <OutlineBtn onPress={() => restrictFeature('Suspension', 'Wallet')}>Place Wallet on hold for review</OutlineBtn>
+            ) : null}
+            {canBan && !walletBlocked && !walletRestrictions.some(r => r.scope === 'all') ? (
+              <OutlineBtn onPress={() => restrictFeature('Ban', 'Wallet')}>Block Wallet</OutlineBtn>
+            ) : null}
+          </> : <Txt size={12} mut>Wallet controls are unavailable on this backend.</Txt>}
+        </Section>
+      ) : null}
       <Section title="Restrictions in force">
         <ListRows empty="None." rows={a.r.map((r) => ({
-          key: r.id, main: r.kind + ' · ' + scopeTxt(r), sub: r.reason + ' · ' + r.start + ' to ' + (r.end || 'until lifted') + ' · by ' + r.by,
+          key: r.id, main: r.scope === 'Wallet' ? (r.kind === 'Ban' ? 'Wallet blocked' : 'Wallet under review') : r.kind + ' · ' + scopeTxt(r), sub: r.reason + ' · ' + r.start + ' to ' + (r.end || 'until lifted') + ' · by ' + r.by,
           right: r.kind === 'Suspension'
-            ? (canSusp ? <View style={{ flexDirection: 'row' }}><OutlineBtn onPress={() => editSusp(r)} style={{ marginRight: 4, marginBottom: 0 }}>Edit</OutlineBtn><OutlineBtn primary onPress={() => lift(r)} style={{ marginRight: 0, marginBottom: 0 }}>Lift</OutlineBtn></View> : undefined)
+            ? (canSusp ? <View style={{ flexDirection: 'row' }}><OutlineBtn onPress={() => editSusp(r)} style={{ marginRight: 4, marginBottom: 0 }}>Edit</OutlineBtn><OutlineBtn primary onPress={() => lift(r)} style={{ marginRight: 0, marginBottom: 0 }}>{r.scope === 'Wallet' ? 'Release hold' : 'Lift'}</OutlineBtn></View> : undefined)
             : (canBan ? <OutlineBtn primary onPress={() => lift(r)} style={{ marginRight: 0, marginBottom: 0 }}>Reinstate</OutlineBtn> : <Txt size={9.5} mut>Super Admin only</Txt>),
         }))} />
       </Section>

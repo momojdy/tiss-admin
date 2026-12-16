@@ -239,15 +239,25 @@ export async function listAccountRestrictions(): Promise<AdminAccountRestriction
   if (error) throw new Error('Account restrictions are unavailable.');
   return data || [];
 }
+export async function walletAccountControlsAvailable(): Promise<boolean> {
+  const {data, error} = await safeAdminResponse(
+    () => supabase.rpc('get_my_wallet_access_status'), 'Wallet controls are unavailable on this backend.',
+  );
+  return !error && (data === 'active' || data === 'under_review' || data === 'blocked');
+}
 export async function applyAccountRestriction(input: {
   userId: string; kind: 'Suspension' | 'Ban'; scope: string; reason: string; notes: string;
   startsAt: string; endsAt?: string | null; notifyUser: boolean;
 }) {
-  const { data, error } = await safeAdminResponse(() => supabase.rpc('wantiss_admin_apply_account_restriction', {
-    p_user_id: input.userId, p_kind: input.kind, p_scope: input.scope, p_reason: input.reason,
-    p_notes: input.notes, p_starts_at: input.startsAt, p_ends_at: input.endsAt || null,
-    p_notify_user: input.notifyUser,
-  }), 'The restriction could not be confirmed. Refresh its status before retrying.', 'You do not have permission to restrict accounts.');
+  const restriction = {
+    p_user_id: input.userId, p_kind: input.kind, p_reason: input.reason,
+    p_notes: input.notes, p_ends_at: input.endsAt || null,
+  };
+  const { data } = await safeAdminResponse(() => input.scope === 'Wallet'
+    ? supabase.rpc('wantiss_admin_apply_wallet_restriction', restriction)
+    : supabase.rpc('wantiss_admin_apply_account_restriction', {
+      ...restriction, p_scope: input.scope, p_starts_at: input.startsAt, p_notify_user: input.notifyUser,
+    }), 'The restriction could not be confirmed. Refresh its status before retrying.', 'You do not have permission to restrict accounts.');
   return String(data);
 }
 export async function liftAccountRestriction(restrictionId: string, reason: string) {

@@ -199,3 +199,29 @@ test('support status writes lock duplicate taps and require one confirmed Goodie
  await extract('screens/goodies/GoodiesAdminScreen.tsx','updateSupportTicket',{...context,supportCanEdit:false})('ticket','resolved');assert.equal(writes,1);
  const uncertain=update('ticket','resolved');finish({data:null});await uncertain;assert.match(notices.at(-1),/Could not confirm/);assert.equal(loads,1);
 });
+
+test('Wallet holds and blocks use the Wallet controls RPC and never fall back to a general account mutation',async()=>{
+ const calls=[];
+ const safeAdminResponse=async(work,fallback,denied)=>{
+  const response=await work();
+  if(response.error)throw Error(response.error.code==='42501'?denied:fallback);
+  return response;
+ };
+ const supabase={rpc:async(name,args)=>{
+  calls.push({name,args});
+  return name==='get_my_wallet_access_status'?{data:'active'}:{data:'wallet-restriction'};
+ }};
+ const apply=extract('lib/adminBackend.ts','applyAccountRestriction',{supabase,safeAdminResponse});
+ const available=extract('lib/adminBackend.ts','walletAccountControlsAvailable',{supabase,safeAdminResponse});
+ const input={userId:'wallet-owner',kind:'Suspension',scope:'Wallet',reason:'Payment risk',notes:'Review open',
+  startsAt:'2026-12-16T12:00:00Z',endsAt:null,notifyUser:false};
+ assert.equal(await available(),true);
+ assert.equal(await apply(input),'wallet-restriction');
+ assert.equal(calls[1].name,'wantiss_admin_apply_wallet_restriction');
+ assert.equal(calls[1].args.p_user_id,'wallet-owner');
+ assert.equal('p_scope' in calls[1].args,false);
+ supabase.rpc=async name=>{ calls.push({name}); return {error:{code:'PGRST202'}}; };
+ await assert.rejects(available(),/Wallet controls are unavailable/);
+ await assert.rejects(apply(input),/could not be confirmed/);
+ assert.equal(calls.at(-1).name,'wantiss_admin_apply_wallet_restriction');
+});
