@@ -355,6 +355,20 @@
     {"id":"copy_56412b443f4e","fallback":"No people in this list yet."},
     {"id":"copy_ac8991ef0101","fallback":"Load more"}
   ]},
+  {"key":"dictionary.account.social.workdrafts","group":"Social","title":"Creator Work drafts","fields":[
+    {"id":"copy_f592e6a4db3c","fallback":"Drafts"},
+    {"id":"copy_ff281d5f05b3","fallback":"Delete this draft?"},
+    {"id":"copy_19766ed6ccb2","fallback":"Cancel"},
+    {"id":"copy_e2d0a54968ea","fallback":"Delete"},
+    {"id":"copy_be54b4b25c7a","fallback":"Could not delete this draft."},
+    {"id":"copy_b5c22502f698","fallback":"Could not load Work drafts."},
+    {"id":"copy_d8b8392e2c54","fallback":"Try again"},
+    {"id":"copy_04cf56a00915","fallback":"Create a work"},
+    {"id":"copy_606209b8c3b4","fallback":"Untitled work"},
+    {"id":"copy_46495379257b","fallback":"Delete draft"},
+    {"id":"copy_e908c794ff0d","fallback":"No saved drafts"},
+    {"id":"copy_beb1197540f5","fallback":"Delete a draft to save another Work."}
+  ]},
   {"key":"dictionary.account.social.profilepublishedworks","group":"Social","title":"Creator works", "fields":[
     {"id":"copy_ed0dc9206bc7","fallback":"Could not update profile activity."},
     {"id":"copy_9c7619b8f372","fallback":"Could not load works."},

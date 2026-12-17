@@ -1,5 +1,9 @@
 # Tiss Admin production readiness
 
+Account Studio now exposes 12 Creator Work Drafts copy fields. The paired fixture verified private drafts and published copy in all five supported languages. Six PostgreSQL checks verified owner, unrelated account and Work visibility boundaries. The mounted private Drafts flow and authored translations still need acceptance. [Implementation and reproduction](https://github.com/momojdy/tiss_tiss_beta/blob/b14dd20b/handover/agent-5/dec17/CREATOR-DRAFT-COPY.md)
+
+Consumer staged its account-bound unread counter and private Realtime refresh. No Tiss Admin permission or CMS role changed with this batch. [Isolated inbox evidence](https://github.com/momojdy/tiss_tiss_beta/blob/aeb54c8a/handover/agent-2/evidence/dec17-inbox-unread-and-realtime.json)
+
 Stayz property review now confirms the exact country verification or publication result. Changing the staff account or losing the read grant closes the old selection and clears its controls. Eight focused review checks, 202 Admin parity and regression checks, and TypeScript passed. The workspace authority passed its isolated PostgreSQL check. Mounted cross-role property verification remains open. [Paired delivery](https://github.com/momojdy/tiss_tiss_beta/blob/f979011f/handover/agent-5/dec17/STAYZ-PROPERTY-READBACK.md)
 
 The mounted Business Space and Tiss Admin apps verified the same export-intake receipt in a shared disposable database. The workspace owner could read the persisted request, Support staff opened the exact receipt, and a foreign owner and staff member without Support access were denied. The drawer records intake. Export fulfillment remains open. [Paired replay](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/NEXT_AGENT_HANDOVER.md)
