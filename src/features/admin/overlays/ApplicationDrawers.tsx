@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { aud, bump, db, useDb } from '../state/db';
 import { can, hasServerPermission, session } from '../state/access';
@@ -20,7 +20,9 @@ import { useNav } from '../shell/Nav';
 import { STATUS_TONE } from '../theme/tokens';
 import { findById } from '../lib/findById';
 
-const NM = ['Business licence', 'Tax ID', 'Owner ID'];
+const REQUIRED_DOCUMENTS = [
+  ['business_licence', 'Business licence'], ['tax_id', 'Tax ID'], ['owner_id', 'Owner ID'],
+] as const;
 export const docsText = (a: { d: [string, string][] }) => a.d.filter((x) => x[1] === 'verified').length + ' of 3 docs';
 
 /** Shared by the application and document drawers: log, audit, close drawers, refresh, confirm. */
@@ -34,6 +36,11 @@ function useFinish() {
 
 export function ApplicationDrawer({ id, close }: { id: string; close: () => void }) {
   useDb();
+  const staffId = session.userId;
+  return <ApplicationReviewDrawer key={JSON.stringify([staffId, id])} id={id} staffId={staffId} close={close} />;
+}
+
+function ApplicationReviewDrawer({ id, staffId, close }: { id: string; staffId: string | null; close: () => void }) {
   const a = findById(db.APPS, id);
   const form = useForm();
   const open = useOpen();
@@ -45,77 +52,107 @@ export function ApplicationDrawer({ id, close }: { id: string; close: () => void
   const [docsLoading, setDocsLoading] = useState(true);
   const [docsError, setDocsError] = useState('');
   const [businessCandidates, setBusinessCandidates] = useState<ApplicantBusiness[]>([]);
-  const [businessesLoading, setBusinessesLoading] = useState(false);
+  const [businessesLoading, setBusinessesLoading] = useState(true);
   const [businessesError, setBusinessesError] = useState('');
-  useEffect(() => {
-    let alive = true;
+  const [businessesAttempt, setBusinessesAttempt] = useState(0);
+  const active = useRef(false);
+  const docsRequest = useRef(0);
+  const reloadServerDocs = useCallback(async () => {
+    const request = ++docsRequest.current;
     setDocsLoading(true); setDocsError('');
-    listBusinessApplicationDocuments(id).then((docs) => { if (alive) setServerDocs(docs); })
-      .catch((error) => { if (alive) setDocsError(error instanceof Error ? error.message : 'Documents could not be loaded.'); })
-      .finally(() => { if (alive) setDocsLoading(false); });
-    return () => { alive = false; };
-  }, [id]);
+    const canCommit = () => active.current && session.userId === staffId && docsRequest.current === request;
+    try {
+      const docs = await listBusinessApplicationDocuments(id);
+      if (!Array.isArray(docs) || docs.some(doc => doc?.application_id !== id)) throw new Error('Documents could not be loaded for this application.');
+      if (canCommit()) setServerDocs(docs);
+    } catch (error) {
+      if (canCommit()) setDocsError(error instanceof Error ? error.message : 'Documents could not be loaded.');
+    } finally {
+      if (canCommit()) setDocsLoading(false);
+    }
+  }, [id, staffId]);
+  useEffect(() => {
+    active.current = true;
+    void reloadServerDocs();
+    return () => {
+      active.current = false;
+      docsRequest.current += 1;
+    };
+  }, [reloadServerDocs]);
   useEffect(() => {
     let alive = true;
     if (!a?.userId || a.businessId) { setBusinessCandidates([]); setBusinessesLoading(false); return; }
-    setBusinessesLoading(true); setBusinessesError('');
-    listApplicationBusinesses(id).then((items) => { if (alive) setBusinessCandidates(items); })
+    setBusinessesLoading(true); setBusinessesError(''); setBusinessCandidates([]);
+    listApplicationBusinesses(id).then((items) => {
+      if (!Array.isArray(items) || items.some(item => !item?.business_id)) throw new Error('Applicant businesses could not be loaded.');
+      if (alive && session.userId === staffId) setBusinessCandidates(items);
+    })
       .catch((error) => { if (alive) setBusinessesError(error instanceof Error ? error.message : 'Applicant businesses could not be loaded.'); })
       .finally(() => { if (alive) setBusinessesLoading(false); });
     return () => { alive = false; };
-  }, [id, a?.userId, a?.businessId]);
-  const reloadServerDocs = async () => {
-    setDocsLoading(true); setDocsError('');
-    try { setServerDocs(await listBusinessApplicationDocuments(id)); }
-    catch (error) { setDocsError(error instanceof Error ? error.message : 'Documents could not be loaded.'); }
-    finally { setDocsLoading(false); }
-  };
-  if (!a) return null;
+  }, [id, staffId, a?.userId, a?.businessId, businessesAttempt]);
+  if (!a) return <DrawerBody title="Business application" onClose={close}><Txt size={12} mut>Application unavailable.</Txt></DrawerBody>;
+  const stillReviewing = () => active.current && session.userId === staffId;
   const closed = a.st >= 3;
   const status = db.STG[a.st] || a.s || 'Pending review';
+  const documentsReady = !docsLoading && !docsError;
+  const businessLookupReady = !!a.userId && !businessesLoading && !businessesError;
+  const required = REQUIRED_DOCUMENTS.map(([type, label]) => ({
+    type, label, status: serverDocs.find(doc => doc.document_type === type)?.status ?? 'missing',
+  }));
 
   const chooseBusiness = () => {
     if (!can(...REQ.review)) { toast('You do not have permission to link applications.'); return; }
+    if (!businessLookupReady) return;
     const options = businessCandidates.map((b) => `${b.business_name} · ${b.business_id}`);
     if (!options.length) return;
     form({ title: 'Link application to business', fields: [{ id: 'business', label: 'Applicant-owned business', type: 'select', options, required: true, value: options[0] }], buttons: [{ label: 'Link business', key: 's', primary: true }],
       sub: 'Choose the exact business this application belongs to. The system will not guess from the applicant’s other memberships.',
       onSubmit: async (_k, v) => {
+        if (!stillReviewing()) return 'Reopen this application before linking a business.';
         const selected = businessCandidates.find((b) => `${b.business_name} · ${b.business_id}` === String(v.business));
         if (!selected) return 'Choose a valid business workspace.';
-        try { await assignApplicationBusiness(id, selected.business_id); await hydrateAdminState(); closeAll(); open('app', id); toast('Application linked to ' + selected.business_name); }
+        try {
+          await assignApplicationBusiness(id, selected.business_id);
+          if (stillReviewing()) await hydrateAdminState();
+          if (stillReviewing()) { closeAll(); open('app', id); toast('Application linked to ' + selected.business_name); }
+        }
         catch (error) { return error instanceof Error ? error.message : 'The business could not be linked.'; }
       } });
   };
+  const submitReview = async (decision: Parameters<typeof reviewBusinessApplication>[1], note: string, message: string, finalRejection = false) => {
+    if (!stillReviewing()) return 'Reopen this application before submitting a review.';
+    await reviewBusinessApplication(id, decision, note, finalRejection);
+    if (stillReviewing()) await hydrateAdminState();
+    if (stillReviewing()) { closeAll(); toast(message); }
+  };
   const startReview = () => form({ title: 'Start application review · ' + a.n, fields: [{ id: 'n', label: 'Internal review note (optional)', type: 'textarea' }], buttons: [{ label: 'Start review', key: 's', primary: true }],
-    onSubmit: async (_k, v) => { await reviewBusinessApplication(a.id, 'in_review', String(v.n || '')); await hydrateAdminState(); closeAll(); toast('Review started · ' + a.n); } });
+    onSubmit: (_k, v) => submitReview('in_review', String(v.n || ''), 'Review started · ' + a.n) });
   const requestInfo = () => form({ title: 'Request information · ' + a.n, fields: [{ id: 'm', label: 'Message to applicant', type: 'textarea', required: true }], buttons: [{ label: 'Send request', key: 's', primary: true }], sub: 'The applicant can upload or replace documents and resubmit the application.',
-    onSubmit: async (_k, v) => { await reviewBusinessApplication(a.id, 'needs_info', String(v.m)); await hydrateAdminState(); closeAll(); toast('Information requested · ' + a.n); } });
+    onSubmit: (_k, v) => submitReview('needs_info', String(v.m), 'Information requested · ' + a.n) });
   const approve = () => {
-    if (!a.businessId && businessCandidates.length) { form({ title: 'Business link required', fields: [], buttons: [], sub: 'This applicant has multiple business memberships. Link this application to the correct business before approving it.' }); return; }
-    const requiredDocs: [BusinessApplicationDocument['document_type'], string][] = [
-      ['business_licence', 'Business licence'], ['tax_id', 'Tax ID'], ['owner_id', 'Owner ID'],
-    ];
-    const bad = requiredDocs.filter(([type]) => !serverDocs.some((doc) => doc.document_type === type && doc.status === 'verified'));
-    if (docsLoading || docsError || bad.length) { form({ title: 'Cannot approve yet', fields: [], buttons: [], sub: docsLoading ? 'Loading server documents. Try again in a moment.' : docsError ? 'The server document list could not be verified. Approval is blocked until the server can be checked.' : 'Upload and verify these required documents first: ' + bad.map((x) => x[1]).join(', ') + '.' }); return; }
+    if (!a.businessId && !businessLookupReady) { form({ title: 'Cannot approve yet', fields: [], buttons: [], sub: 'Check the applicant’s business list before approving this application.' }); return; }
+    if (!a.businessId && businessCandidates.length) { form({ title: 'Business link required', fields: [], buttons: [], sub: 'Link this application to the applicant’s correct business before approving it.' }); return; }
+    const bad = required.filter(doc => doc.status !== 'verified');
+    if (!documentsReady || bad.length) { form({ title: 'Cannot approve yet', fields: [], buttons: [], sub: docsLoading ? 'Loading server documents. Try again in a moment.' : docsError ? 'The server document list could not be verified. Approval is blocked until the server can be checked.' : 'Upload and verify these required documents first: ' + bad.map(doc => doc.label).join(', ') + '.' }); return; }
     form({ title: 'Approve ' + a.n, fields: [{ id: 'n', label: 'Note (optional)', type: 'textarea' }], buttons: [{ label: 'Approve', key: 's', primary: true }],
       sub: a.businessId
         ? 'Approval verifies the linked business. Feature and publishing requirements still apply.'
         : 'Approval creates the applicant’s first workspace. Feature and publishing requirements still apply.',
-      onSubmit: async (_k, v) => { await reviewBusinessApplication(a.id, 'approved', String(v.n || '')); await hydrateAdminState(); closeAll(); toast('Approved · ' + a.n); } });
+      onSubmit: (_k, v) => submitReview('approved', String(v.n || ''), 'Approved · ' + a.n) });
   };
   const reject = () => form({ title: 'Reject ' + a.n, fields: [
     { id: 'r', label: 'Reason', type: 'select', options: ['Documents invalid', 'Out of scope', 'Fraud risk', 'Other'], required: true },
     { id: 'm', label: 'Message to applicant', type: 'textarea', required: true },
     { id: 'f', label: 'Final rejection (applicant cannot resubmit)', type: 'check' }],
     buttons: [{ label: 'Reject', key: 's', primary: true }], sub: 'The applicant is notified with your message.',
-    onSubmit: async (_k, v) => { await reviewBusinessApplication(a.id, 'rejected', String(v.r) + ': ' + String(v.m), !!v.f); await hydrateAdminState(); closeAll(); toast((v.f ? 'Rejected permanently · ' : 'Rejected · ') + a.n); } });
+    onSubmit: (_k, v) => submitReview('rejected', String(v.r) + ': ' + String(v.m), (v.f ? 'Rejected permanently · ' : 'Rejected · ') + a.n, !!v.f) });
 
 
   const edit = can(...REQ.review), approveOk = can(...REQ.approve);
   const actions = closed ? null : (
     <>
-      {!a.businessId && businessCandidates.length && edit ? <OutlineBtn onPress={guard(REQ.review, chooseBusiness)}>Link business</OutlineBtn> : null}
+      {!a.businessId && businessLookupReady && businessCandidates.length && edit ? <OutlineBtn onPress={guard(REQ.review, chooseBusiness)}>Link business</OutlineBtn> : null}
       {(a.st === 0 || a.st === 2) && edit ? <OutlineBtn onPress={guard(REQ.review, startReview)}>Start review</OutlineBtn> : null}
       {(a.st === 0 || a.st === 1) && edit ? <OutlineBtn onPress={guard(REQ.review, requestInfo)}>Request info</OutlineBtn> : null}
       {approveOk ? <OutlineBtn primary onPress={guard(REQ.approve, approve)}>Approve</OutlineBtn> : null}
@@ -128,15 +165,31 @@ export function ApplicationDrawer({ id, close }: { id: string; close: () => void
         <StatusPill label={status} tone={STATUS_TONE[db.STG[a.st] || a.s] || STATUS_TONE.pending} />
         <Txt size={10.6} mut>{a.id + ' · ' + a.s}</Txt>
       </View>
-      <KeyValue rows={[['Waiting', a.age + ' day' + (a.age === 1 ? '' : 's')], ['Documents', docsText(a) + ' verified'], ...(a.businessId ? [['Business ID', a.businessId] as [string,string]] : [])]} />
+      <KeyValue rows={[['Waiting', a.age + ' day' + (a.age === 1 ? '' : 's')], ['Documents', documentsReady
+        ? required.filter(doc => doc.status === 'verified').length + ' of 3 docs verified'
+        : docsLoading ? 'Loading…' : 'Unavailable'], ...(a.businessId ? [['Business ID', a.businessId] as [string,string]] : [])]} />
       <Section title="Business link">
-        {a.businessId ? <Txt size={12} mut>Linked to the applicant-owned business shown above.</Txt> : businessesLoading ? <Txt size={12} mut>Loading applicant businesses…</Txt> : businessesError ? <Txt size={12} mut>{businessesError}</Txt> : businessCandidates.length ? <><Txt size={12} mut>Choose the exact business this application belongs to before approval.</Txt><ListRows rows={businessCandidates.map((b) => ({ key: b.business_id, main: b.business_name, sub: b.member_role, right: <AppIcon name="chevron-right" size={12} />, onPress: chooseBusiness }))} /></> : <Txt size={12} mut>No applicant-owned workspace is linked. Approval creates a workspace when the applicant has no existing workspace access.</Txt>}
+        {a.businessId ? <Txt size={12} mut>Linked to the applicant-owned business shown above.</Txt>
+          : !a.userId ? <Txt size={12} mut>Applicant details are unavailable.</Txt>
+          : businessesLoading ? <Txt size={12} mut>Loading applicant businesses…</Txt>
+          : businessesError ? <View accessibilityRole="alert">
+            <Txt size={12}>{businessesError}</Txt>
+            <OutlineBtn onPress={() => setBusinessesAttempt(attempt => attempt + 1)}>Retry business lookup</OutlineBtn>
+          </View>
+          : businessCandidates.length ? <><Txt size={12} mut>Choose the exact business this application belongs to before approval.</Txt><ListRows rows={businessCandidates.map((b) => ({ key: b.business_id, main: b.business_name, sub: b.member_role, right: <AppIcon name="chevron-right" size={12} />, onPress: chooseBusiness }))} /></>
+          : <Txt size={12} mut>No applicant-owned workspace is linked. Approval creates a workspace when the applicant has no existing workspace access.</Txt>}
       </Section>
       <Section title="Requirements">
-        <ListRows empty={a.d.length === 0 ? "No document records are available from the server yet. Approval stays blocked until the required documents are submitted and verified." : "No documents."} rows={a.d.map((x) => ({ main: x[0], right: <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><StatusPill label={x[1]} /></View> }))} />
+        {documentsReady ? <ListRows rows={required.map(doc => ({
+          key: doc.type, main: doc.label,
+          right: <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><StatusPill label={doc.status} /></View>,
+        }))} /> : <Txt size={12} mut>{docsLoading ? 'Checking document status…' : 'Document status unavailable.'}</Txt>}
       </Section>
       <Section title="Server-submitted documents">
-        {docsLoading ? <Txt size={12} mut>Loading application documents…</Txt> : docsError ? <Txt size={12} color="#B42318">{docsError}</Txt> : serverDocs.length ? serverDocs.map((doc) => (
+        {docsLoading ? <Txt size={12} mut>Loading application documents…</Txt> : docsError ? <View accessibilityRole="alert">
+          <Txt size={12} color="#B42318">{docsError}</Txt>
+          <OutlineBtn onPress={() => void reloadServerDocs()}>Retry documents</OutlineBtn>
+        </View> : serverDocs.length ? serverDocs.map((doc) => (
           <Card key={doc.id} style={{ marginBottom: 8 }}>
             <Row>
               <View style={{ flex: 1 }}>
@@ -148,20 +201,29 @@ export function ApplicationDrawer({ id, close }: { id: string; close: () => void
             </Row>
             <ButtonRow>
               <OutlineBtn onPress={async () => {
-                try { const url = await getBusinessApplicationDocumentUrl(doc.storage_path); await Linking.openURL(url); }
-                catch (error) { toast(error instanceof Error ? error.message : 'Could not open document.'); }
+                if (!stillReviewing()) return;
+                try {
+                  const url = await getBusinessApplicationDocumentUrl(doc.storage_path);
+                  if (stillReviewing()) await Linking.openURL(url);
+                } catch (error) { if (stillReviewing()) toast(error instanceof Error ? error.message : 'Could not open document.'); }
               }}>View file</OutlineBtn>
               {edit && doc.status !== 'verified' ? <OutlineBtn primary onPress={async () => {
-                try { await setBusinessApplicationDocumentStatus(doc.id, 'verified'); await reloadServerDocs(); toast('Document verified'); }
-                catch (error) { toast(error instanceof Error ? error.message : 'Could not verify document.'); }
+                if (!stillReviewing()) return;
+                try {
+                  await setBusinessApplicationDocumentStatus(doc.id, 'verified');
+                  if (stillReviewing()) await reloadServerDocs();
+                  if (stillReviewing()) toast('Document verified');
+                } catch (error) { if (stillReviewing()) toast(error instanceof Error ? error.message : 'Could not verify document.'); }
               }}>Verify</OutlineBtn> : null}
               {edit ? <OutlineBtn onPress={() => form({
                 title: 'Request replacement document',
                 fields: [{ id: 'r', label: 'Reason (required)', type: 'textarea', required: true, maxLength: 1000 }],
                 buttons: [{ label: 'Request replacement', key: 's', primary: true }],
                 onSubmit: async (_k, v) => {
+                  if (!stillReviewing()) return 'Reopen this application before reviewing its documents.';
                   await setBusinessApplicationDocumentStatus(doc.id, 'rejected', String(v.r));
-                  await reloadServerDocs(); toast('Replacement requested');
+                  if (stillReviewing()) await reloadServerDocs();
+                  if (stillReviewing()) toast('Replacement requested');
                 },
               })}>Request replacement</OutlineBtn> : null}
             </ButtonRow>
@@ -178,8 +240,7 @@ export function ApplicationDrawer({ id, close }: { id: string; close: () => void
 export function DocumentDrawer({ id: v, close }: { id: string; close: () => void }) {
   useDb();
   const [id, i] = v.split(':');
-  const a = findById(db.APPS, id)!;
-  const d = a.d[+i];
+  const a = findById(db.APPS, id);
   const form = useForm();
   const open = useOpen();
   const guard = useGuard();
@@ -187,7 +248,17 @@ export function DocumentDrawer({ id: v, close }: { id: string; close: () => void
   const { c } = useTheme();
   const { closeAll } = useOverlay();
   const [zoom, setZoom] = useState(1);
-  const res = (st: string, msg: string) => { d[1] = st as never; a.log.push(['Today', msg + ' · ' + d[0]]); aud(msg + ' · ' + a.n, session.view); closeAll(); bump(); open('app', id); open('doc', v); toast(msg); };
+  const openApplication = () => { closeAll(); open('app', id); };
+  if (session.userId) return <DrawerBody title="Application document" onClose={close}
+    actions={a ? <OutlineBtn onPress={openApplication}>Open application</OutlineBtn> : null}>
+    <Txt size={12} mut>{a ? 'Use the application to view and review its submitted documents.' : 'Application unavailable.'}</Txt>
+  </DrawerBody>;
+  const d = a?.d[+i];
+  if (!a || !d) return <DrawerBody title="Application document" onClose={close}><Txt size={12} mut>Document unavailable.</Txt></DrawerBody>;
+  const res = (st: string, msg: string) => {
+    if (session.userId) return 'Use the application to review its submitted documents.';
+    d[1] = st as never; a.log.push(['Today', msg + ' · ' + d[0]]); aud(msg + ' · ' + a.n, session.view); closeAll(); bump(); open('app', id); open('doc', v); toast(msg);
+  };
   const reject = () => form({ title: 'Reject ' + d[0], fields: [{ id: 'r', label: 'Reason', type: 'textarea', required: true }], buttons: [{ label: 'Reject document', key: 's', primary: true }], sub: 'The applicant sees this reason.', onSubmit: () => res('rejected', 'Document rejected') });
   const download = async () => {
     const ok = await shareText(`${a.id}-${d[0].replace(/ /g, '-')}.txt`, `Document: ${d[0]}\nBusiness: ${a.n}\nStatus: ${d[1]}\n`);
@@ -199,7 +270,7 @@ export function DocumentDrawer({ id: v, close }: { id: string; close: () => void
       {edit ? <OutlineBtn primary onPress={guard(REQ.review, () => res('verified', 'Document verified'))}>Verify</OutlineBtn> : null}
       {edit ? <OutlineBtn onPress={guard(REQ.review, reject)}>Reject</OutlineBtn> : null}
       {edit ? <OutlineBtn onPress={guard(REQ.review, () => res('missing', 'Replacement requested'))}>Request replacement</OutlineBtn> : null}
-      <OutlineBtn onPress={() => { closeAll(); open('app', id); }}>Open application</OutlineBtn>
+      <OutlineBtn onPress={openApplication}>Open application</OutlineBtn>
     </>
   );
   return (
@@ -215,7 +286,7 @@ export function DocumentDrawer({ id: v, close }: { id: string; close: () => void
         <Pill onPress={() => setZoom((z) => Math.min(2, z + 0.25))}>+ Zoom</Pill>
         <Pill onPress={download}><View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}><AppIcon name="download" size={12} />Download</View></Pill>
       </View>
-      <KeyValue rows={[['Version', 'v1'], ['Uploaded', a.log[0][0]], ['Expiry', d[1] === 'expired' ? 'Expired Oct 1' : 'Oct 2027'], ['Reviewer notes', d[1] === 'rejected' ? 'Rejected earlier' : 'None']]} />
+      <KeyValue rows={[['Version', 'v1'], ['Uploaded', a.log[0]?.[0] ?? '—'], ['Expiry', d[1] === 'expired' ? 'Expired Oct 1' : 'Oct 2027'], ['Reviewer notes', d[1] === 'rejected' ? 'Rejected earlier' : 'None']]} />
     </DrawerBody>
   );
 }

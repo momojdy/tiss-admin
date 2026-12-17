@@ -1,5 +1,7 @@
 # Tiss Admin production readiness
 
+Application review now waits for a current workspace lookup and the exact application’s document rows. Failed reads can retry, and stale signed-file responses are discarded. Six targeted source-state checks and TypeScript passed. [Candidate and verification](https://github.com/momojdy/tiss_tiss_beta/blob/03e50935/handover/agent-5/dec17/APPLICATION-REVIEW.md)
+
 Signed-in My Access now reads grants for the current staff UUID and distinguishes retryable errors from an empty list. The Requests and role-template views show their current availability. Ten local staff checks and TypeScript passed, including tracked owner and administrator RLS. [Implementation and reproduction](https://github.com/momojdy/tiss_tiss_beta/blob/14424c30/handover/agent-5/dec17/STAFF-ACCESS.md)
 
 The paired Account Studio and Creator dictionary changes passed 32 isolated CMS and operations checks, including actual draft and publish RPCs in disposable PostgreSQL. The Creator preflight detects a version already changed before review. Simultaneous changes after the preflight still depend on the server transaction contract. [Verification](https://github.com/momojdy/tiss_tiss_beta/blob/7d97910c/handover/agent-5/dec17/CMS-PUBLICATION.md)
