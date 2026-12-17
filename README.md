@@ -927,11 +927,15 @@ The shared database now enforces ownership limits on direct grants and role chan
 
 ## Merchant Manager and General moderation
 
+The [General listing requirements audit](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/LISTING_REQUIREMENTS_AUDIT.md) covers merchant authoring, buyer presentation, returns and warranties. General market return policy remains managed in the existing Tiss Admin contract.
+
 The selected General pilot merchant can publish complete listings directly in Business Space and the private Merchant Manager. Shared migration `20261217174120` ties direct publication to an explicit, expiring merchant and market grant. The existing General review queue remains available for other grants. The shared database rollback suite passed for setup-state merchants, grant isolation, direct publication, buyer-scoped storefront access and merchant-confirmed withdrawal. The Admin application uses its existing interface and staff permissions. [Paired implementation and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/MERCHANT_MANAGER.md)
 
 The Merchant Manager connector has a tested sign-in handoff fix for browser redirects and reloads. It uses the same merchant identity and catalogue permissions. [Updated connection instructions](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/MERCHANT_MANAGER.md#connect-privately)
 
 Merchant Manager can stage detailed Taobao shop exports as private General drafts in batches of ten. Shared migration `20261217185722` supports Taobao shop export identifiers. Shared database rollback checks verify supplier identity retention, duplicate protection and merchant isolation. Staff access and the pilot publication controls use their existing contracts. [Bulk draft workflow](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/MERCHANT_MANAGER.md#general-and-apify-tools)
+
+The CEEKAY private pilot uses the Haïti market. Shared migration `20261217211602` and Merchant Manager version 10 support confirmed cover uploads, concise retail titles, and moving unavailable pilot listings to the merchant's authorized market through the existing catalogue workflow. General listings now use the Wantiss shopping cards in For you and the storefront. Admin TypeScript and three General suites passed. Shared rollback checks covered merchant scope, active inventory safeguards and the pilot grant. [Consumer listing requirements and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/LISTING_REQUIREMENTS_AUDIT.md)
 
 ## Goodies direct product publication
 
