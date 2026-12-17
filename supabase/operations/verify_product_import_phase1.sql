@@ -1,3 +1,4 @@
+-- Phase 2 adds the ordinary General activation prerequisite; enable it only in rollback fixture.
 -- Run as database owner against the primary Wantiss database only BEFORE pilot rollout.
 -- All mutations are inside a single transaction and rolled back. No provider or payment calls.
 -- Existing users are used only as simulated JWT subjects; no existing account/business is edited.
@@ -42,6 +43,7 @@ begin
 
   perform set_config('request.jwt.claim.sub',owner_id::text,true);
   perform set_config('request.jwt.claims',jsonb_build_object('sub',owner_id,'role','authenticated')::text,true);
+  perform public.activate_feature(b,'general');
   result:=public.wantiss_import_get_access(b);
   if result->>'access_status'<>'not_approved' or result->>'applications_enabled'<>'false' then raise exception 'Default status mismatch'; end if;
   begin perform public.wantiss_import_get_access(other_business); raise exception 'Cross-business status allowed'; exception when insufficient_privilege then null; end;

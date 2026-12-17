@@ -82,7 +82,7 @@ export function EcosystemScreen() {
                 <View><Txt size={9.5} mut>Activity</Txt><Txt size={10.1} weight={500}>—</Txt></View>
                 <View><Txt size={9.5} mut>Queue</Txt><Txt size={10.1} weight={500}>—</Txt></View>
               </View>
-              <Txt size={9.5} mut style={{ marginTop: 8 }}>{s[0] === 'Goodies' ? 'Open Goodies operations' : 'Not connected yet'}</Txt>
+              <Txt size={9.5} mut style={{ marginTop: 8 }}>{s[0] === 'General' ? 'Review imports & allowances' : s[0] === 'Goodies' ? 'Open Goodies operations' : 'Not connected yet'}</Txt>
               <View style={{ flexDirection: 'row' }}><Pill>{pre ? 'Pre-order' : 'Directory status · ' + s[5]}</Pill></View>
             </View>
           </Pressable>

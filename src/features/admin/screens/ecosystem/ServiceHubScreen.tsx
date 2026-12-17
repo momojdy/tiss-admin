@@ -1,3 +1,4 @@
+import { GeneralImportAdminScreen } from '../general/GeneralImportAdminScreen';
 import { View } from 'react-native';
 import { canViewServiceHub } from '../../state/access';
 import { db, ui, useDb } from '../../state/db';
@@ -20,6 +21,9 @@ export function ServiceHubScreen() {
   const selectedHub = db.SVC.find((row) => row[0] === ui.hub);
   const service = selectedHub ?? db.SVC[0];
   const serviceName = service[0];
+  if (serviceName === 'General') {
+    return canViewServiceHub(serviceName) ? <GeneralImportAdminScreen /> : <Card><Txt size={12}>General import operations require an explicit importer permission.</Txt></Card>;
+  }
   if (serviceName === 'Konsoliss' && !canViewServiceHub(serviceName)) {
     return <Card><Txt size={12}>Konsoliss operations are restricted to Super Admin. Authorized content editors can edit Konsoliss under Content Studio.</Txt></Card>;
   }

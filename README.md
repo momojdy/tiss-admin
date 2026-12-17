@@ -817,3 +817,8 @@ Content Studio → Editor → Wallet includes the Remittance category and MoneyG
 ## Product Import — Phase 1 foundation (2026-12-17)
 
 The Taobao/1688 merchant importer foundation is installed on the main Wantiss Supabase project and remains **disabled**. Nine private RLS tables and four guarded RPCs separate special merchant review from subscriptions, quota/byte limits and provider budgets. The existing app UI, feature catalogs, Wallet and checkout are untouched. No Apify request, billing activation, deployment, or merchant grant. See [Phase 1 contract and verification](docs/product-import/PHASE_1.md); the two recorded migrations are shared and must not be replayed on production. Rollback SQL and real-role denial tests passed; Expo lint/typecheck could not run locally without dependencies. Phase 2 needs separate authorization.
+
+
+## Product Import — Phase 2 General activation and access administration (2026-12-17)
+
+General is a self-service Vendor Dashboard feature independent of restricted supplier import access. Tiss Admin Ecosystem → General controls review, trial allowances, draft plan versions and provider budgets using scoped permissions. Shared migrations 20261217103003 and 20261217103351 are installed. Phase 2 rollback, Phase 1 regression, real-role denials and six repository contract/value checks passed. Extraction, applications and both platforms remain disabled; no real grant, Apify run, payment or deployment. Local lint/typecheck unavailable (missing dependencies); native acceptance not tested. See [Phase 2 contract and verification](docs/product-import/PHASE_2.md). Stop before Phase 3.

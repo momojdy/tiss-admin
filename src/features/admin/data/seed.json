@@ -795,6 +795,16 @@
       "#f6cfc2"
     ],
     [
+      "General",
+      "Physical products",
+      "—",
+      "—",
+      0,
+      "Setup",
+      0,
+      "#dce4ea"
+    ],
+    [
       "Stays",
       "Hourly and overnight",
       "38",
@@ -2841,6 +2851,10 @@
     ]
   ],
   "RIGHTS": [
+    "Review General import requests",
+    "Manage General import allowances",
+    "Manage General import plans",
+    "Manage General import budgets",
     "Approve submissions",
     "Publish content",
     "Issue refunds",

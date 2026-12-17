@@ -1,0 +1,210 @@
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { hasServerPermission, session } from '../../state/access';
+import { useDb } from '../../state/db';
+import { useNav } from '../../shell/Nav';
+import { Card, Section } from '../../ui/Card';
+import { Heading } from '../../ui/Heading';
+import { Btn, Chips, OutlineBtn, Pill, Row, SearchInput, StatusPill } from '../../ui/Controls';
+import { useForm, type FieldSpec, type FormValues } from '../../ui/FormSheet';
+import { Txt } from '../../ui/Txt';
+import { useToast } from '../../ui/Toast';
+import { importerRpc, integer, listGeneralImport, operationUuid, SECTION_PERMISSION, showUsd, usdMicros,
+  type BudgetRow, type BudgetView, type ImportSection, type ListResult, type MerchantRow, type PlanRow, type QuotaRow, type RequestRow } from './generalImportApi';
+
+const SECTIONS = Object.keys(SECTION_PERMISSION) as ImportSection[];
+const FILTERS: Record<ImportSection, readonly string[]> = {
+  Requests: ['submitted', 'all', 'needs_info', 'approved', 'rejected'], Allowances: ['all', 'approved', 'suspended', 'revoked'],
+  Plans: ['all'], Budgets: ['all'],
+};
+const PAGE_LIMIT = 25;
+const label = (s: string) => s.replaceAll('_', ' ');
+const reasonField: FieldSpec = { id: 'reason', label: 'Reason (audit log)', type: 'textarea', required: true, maxLength: 500 };
+const numField = (id: string, name: string, value?: number): FieldSpec => ({ id, label: name, type: 'number', required: true, value: value ?? null });
+const limitFields = (q?: QuotaRow | PlanRow | null): FieldSpec[] => [
+  numField('imports', 'Product imports', q?.import_limit), numField('refreshes', 'Source refreshes', q?.refresh_limit),
+  numField('uploads', 'Upload count', q?.upload_limit), numField('bytes', 'Upload bytes', q ? ('bytes_limit' in q ? q.bytes_limit : q.upload_bytes_limit) : undefined),
+  numField('attempts', 'Attempt limit', q?.attempt_limit), numField('concurrency', 'Concurrent operations', q?.concurrency_limit),
+];
+function parseLimits(v: FormValues, trial: boolean) {
+  return {
+    p_import_limit: integer(v.imports, 'Product imports', trial ? 1 : 0, 1000000),
+    p_refresh_limit: integer(v.refreshes, 'Refreshes', 0, 1000000), p_upload_limit: integer(v.uploads, 'Uploads', 0, 1000000),
+    p_bytes_limit: integer(v.bytes, 'Upload bytes', 0, 1000000000000), p_attempt_limit: integer(v.attempts, 'Attempts', trial ? 1 : 0, 1000000),
+    p_concurrency_limit: integer(v.concurrency, 'Concurrency', 1, 100),
+  };
+}
+const getReason = (v: FormValues) => { const r = String(v.reason || '').trim(); if (r.length < 3 || r.length > 500) throw new Error('Enter an audit reason (3–500 characters).'); return r; };
+const utcDay = () => new Date().toISOString().slice(0, 10);
+const dateText = (value: string) => new Date(value).toLocaleString();
+
+export function GeneralImportAdminScreen() {
+  useDb();
+  const { go } = useNav(), form = useForm(), toast = useToast();
+  const allowedSections = SECTIONS.filter(key => hasServerPermission(SECTION_PERMISSION[key], 'view'));
+  const [selected, setSelected] = useState<ImportSection>('Requests');
+  const section = allowedSections.includes(selected) ? selected : allowedSections[0];
+  const [filter, setFilter] = useState('submitted'), [draftSearch, setDraftSearch] = useState(''), [search, setSearch] = useState('');
+  const activeFilter = section && FILTERS[section].includes(filter) ? filter : 'all';
+  const [page, setPage] = useState(0), [revision, setRevision] = useState(0);
+  const identity = session.userId ?? '';
+  const key = JSON.stringify([identity, section, activeFilter, search, page, revision]);
+  const [response, setResponse] = useState<{ key: string; data: ListResult | null; error: string | null } | null>(null);
+  useEffect(() => {
+    if (!section || !identity) return;
+    const controller = new AbortController(); let active = true;
+    listGeneralImport(section, activeFilter, search, page, PAGE_LIMIT, controller.signal).then(data => {
+      if (active) setResponse({ key, data, error: null });
+    }).catch(e => { if (active) setResponse({ key, data: null, error: e instanceof Error ? e.message : 'Could not load General.' }); });
+    return () => { active = false; controller.abort(); };
+  }, [key, section, identity, activeFilter, search, page]);
+  const current = response?.key === key ? response : null;
+  const busy = !current;
+  const data = current?.data ?? null;
+  const refresh = () => setRevision(v => v + 1);
+  const manage = !!section && hasServerPermission(SECTION_PERMISSION[section], 'manage');
+  const selectSection = (value: ImportSection) => { setSelected(value); setFilter(FILTERS[value][0]); setPage(0); setDraftSearch(''); setSearch(''); };
+  const submit = async (name: string, args: Record<string, unknown>, success: string) => {
+    await importerRpc(name, args); refresh(); toast(success);
+  };
+  const review = (r: RequestRow, decision: 'approved' | 'needs_info' | 'rejected') => form({
+    title: label(decision) + ' · ' + r.business_name, sub: 'This changes only General import access, not business verification or feature activation. Approval grants no allowance.',
+    fields: [reasonField], buttons: [{ label: 'Confirm review', key: 'save', primary: true }],
+    onSubmit: async (_, v) => submit('wantiss_import_review_request', { p_request_id: r.id, p_decision: decision, p_reason: getReason(v) }, 'Review saved'),
+  });
+  const changeAccess = (r: RequestRow, status: 'approved' | 'suspended' | 'revoked') => form({
+    title: (status === 'approved' ? 'Restore' : status === 'suspended' ? 'Suspend' : 'Revoke') + ' import access',
+    sub: status === 'revoked' ? 'Revocation is final in this phase. General feature activation is not changed.' : 'Existing General activation and allowance records remain separate.',
+    fields: [reasonField], buttons: [{ label: 'Confirm change', key: 'save', primary: true }],
+    onSubmit: async (_, v) => submit('wantiss_import_set_access', { p_business_id: r.business_id, p_status: status, p_reason: getReason(v) }, 'Import access updated'),
+  });
+  const grant = (r: MerchantRow) => {
+    const operation = operationUuid();
+    form({ title: 'Grant trial · ' + r.business_name, sub: 'Applies to this business only. No charge or paid subscription is created.',
+      fields: [numField('days', 'Days (1–366)'), ...limitFields(), reasonField], buttons: [{ label: 'Grant trial', key: 'save', primary: true }],
+      onSubmit: async (_, v) => submit('wantiss_import_admin_grant_trial', { p_business_id: r.business_id, p_grant_key: operation,
+        p_days: integer(v.days, 'Days', 1, 366), ...parseLimits(v, true), p_reason: getReason(v) }, 'Trial granted'),
+    });
+  };
+  const adjust = (r: MerchantRow, q: QuotaRow) => form({ title: 'Adjust trial · ' + r.business_name, sub: 'Absolute limits, not additive amounts. Used and reserved units are preserved.',
+    fields: [...limitFields(q), reasonField], buttons: [{ label: 'Save limits', key: 'save', primary: true }],
+    onSubmit: async (_, v) => submit('wantiss_import_admin_adjust_trial', { p_quota_id: q.id, ...parseLimits(v, false), p_reason: getReason(v) }, 'Allowance updated'),
+  });
+  const revoke = (r: MerchantRow, q: QuotaRow) => form({ title: 'Revoke trial · ' + r.business_name, sub: 'This ends the trial entitlement without deleting usage records or the merchant approval.',
+    fields: [reasonField], buttons: [{ label: 'Revoke trial', key: 'save', primary: true }],
+    onSubmit: async (_, v) => submit('wantiss_import_admin_revoke_trial', { p_quota_id: q.id, p_reason: getReason(v) }, 'Trial revoked'),
+  });
+  const createPlan = (p?: PlanRow) => {
+    const operation = operationUuid();
+    form({ title: p ? 'Create new plan version' : 'Create draft plan', sub: 'Terms are versioned. This does not make a subscription purchasable or charge any merchant.',
+      fields: [
+        { id: 'code', label: 'Plan code (e.g. starter)', type: 'text', required: true, maxLength: 50, value: p?.plan_code },
+        { id: 'name', label: 'Display name', type: 'text', required: true, maxLength: 100, value: p?.display_name },
+        numField('price', 'Price in currency minor units', p?.price_minor), { id: 'currency', label: 'Currency (ISO code)', type: 'text', required: true, maxLength: 3, value: p?.currency },
+        { id: 'interval', label: 'Billing interval (months)', type: 'select', options: ['1', '12'], required: true, value: p?.interval_months },
+        ...limitFields(p), numField('skus', 'Maximum SKUs per product', p?.max_skus), numField('assets', 'Maximum assets per product', p?.max_assets), reasonField,
+      ], buttons: [{ label: 'Save draft version', key: 'save', primary: true }],
+      onSubmit: async (_, v) => {
+        const code = String(v.code || '').trim().toLowerCase(), currency = String(v.currency || '').trim().toUpperCase();
+        if (!/^[a-z][a-z0-9_]{1,49}$/.test(code) || !/^[A-Z]{3}$/.test(currency)) return 'Enter a valid plan code and three-letter currency.';
+        await submit('wantiss_import_admin_create_plan', { p_plan_id: operation, p_plan_code: code, p_display_name: String(v.name || '').trim(),
+          p_price_minor: integer(v.price, 'Price', 0, 1000000000000), p_currency: currency, p_interval_months: integer(v.interval, 'Interval', 1, 12),
+          ...parseLimits(v, false), p_max_skus: integer(v.skus, 'SKUs', 1, 10000), p_max_assets: integer(v.assets, 'Assets', 1, 10000), p_reason: getReason(v) }, 'Draft plan version saved');
+      },
+    });
+  };
+  const policy = (b: BudgetView) => form({ title: 'Application policy', sub: 'Opening applications lets verified General owners apply. It cannot activate extraction or a supplier platform.',
+    fields: [{ id: 'open', label: 'Accept import applications', type: 'check', value: b.settings.applications_enabled },
+      { id: 'cost', label: 'Maximum operation cost (USD)', type: 'text', required: true, value: showUsd(b.settings.max_operation_cost_microusd) }, reasonField],
+    buttons: [{ label: 'Save policy', key: 'save', primary: true }],
+    onSubmit: async (_, v) => submit('wantiss_import_admin_set_policy', { p_applications_enabled: v.open === true, p_max_operation_cost_microusd: usdMicros(v.cost), p_reason: getReason(v) }, 'Application policy saved'),
+  });
+  const budget = (kind: 'day' | 'month', row?: BudgetRow) => form({ title: (row ? 'Edit ' : 'Configure ') + kind + ' budget', sub: 'UTC periods. Founder reserve is unavailable to merchants; existing spend and reservations stay intact.',
+    fields: [{ id: 'date', label: 'Period start (UTC YYYY-MM-DD)', type: 'date', required: true, value: row?.period_start ?? (kind === 'day' ? utcDay() : utcDay().slice(0, 7) + '-01') },
+      { id: 'cap', label: 'Total budget (USD)', type: 'text', required: true, value: row ? showUsd(row.cap_microusd) : undefined },
+      { id: 'reserve', label: 'Founder reserve (USD)', type: 'text', required: true, value: row ? showUsd(row.founder_reserve_microusd) : undefined }, reasonField],
+    buttons: [{ label: 'Save budget', key: 'save', primary: true }],
+    onSubmit: async (_, v) => {
+      const date = String(v.date || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || (row && date !== row.period_start)) return 'Enter a valid period; editing cannot change its date.';
+      await submit('wantiss_import_admin_set_budget', { p_kind: kind, p_period_start: date, p_cap_microusd: usdMicros(v.cap), p_founder_reserve_microusd: usdMicros(v.reserve), p_reason: getReason(v) }, 'Budget saved');
+    },
+  });
+
+  if (!section) return <Card><Txt>General import access is restricted.</Txt></Card>;
+  const count = Array.isArray(data) ? data.length : data?.budgets.length ?? 0;
+  return <View>
+    <Row><OutlineBtn onPress={() => go('ecosystem')}>Back</OutlineBtn><Txt mut>Ecosystem / General</Txt></Row>
+    <Heading title="General" sub="Physical products · Import administration" />
+    <Chips options={allowedSections} value={section} onChange={selectSection} />
+    {FILTERS[section].length > 1 ? <Chips options={FILTERS[section]} value={activeFilter} onChange={v => { setFilter(v); setPage(0); }} /> : null}
+    <Row wrap>
+      {section !== 'Budgets' ? <><SearchInput value={draftSearch} onChangeText={setDraftSearch} placeholder={section === 'Plans' ? 'Search plans' : 'Search business or vendor ID'} /><OutlineBtn disabled={busy} onPress={() => { setSearch(draftSearch.trim().slice(0, 160)); setPage(0); }}>Search</OutlineBtn></> : null}
+      <OutlineBtn disabled={busy} onPress={refresh}>Refresh</OutlineBtn>
+      {section === 'Plans' && manage ? <Btn disabled={busy || !!current?.error} onPress={() => createPlan()}>Create draft plan</Btn> : null}
+    </Row>
+    {busy ? <Card><ActivityIndicator /><Txt mut>Loading General records…</Txt></Card> : current?.error ? <Card><Txt>{current.error}</Txt><OutlineBtn onPress={refresh}>Retry</OutlineBtn></Card> : <>
+      {section === 'Requests' && Array.isArray(data) ? (data as RequestRow[]).map(r => <Section key={r.id} title={r.business_name} right={<StatusPill label={label(r.status)} />}>
+        <Txt mut size={10}>{r.vendor_id || r.business_id} · {r.verification} · {dateText(r.created_at)}</Txt>
+        <Txt size={12} style={{ marginTop: 7 }}>{r.purpose}</Txt>
+        <Txt mut size={11}>{r.platforms.join(', ')} · {r.estimated_monthly_imports.toLocaleString()} planned imports/month</Txt>
+        <Txt mut size={11}>Rights declaration: {r.rights_acknowledged ? 'Confirmed' : 'Not confirmed'} · destination: General</Txt>
+        {r.decision_reason ? <Txt size={11} style={{ marginTop: 5 }}>Decision: {r.decision_reason}</Txt> : null}
+        {r.access_status ? <Txt size={11}>Import access: {label(r.access_status)}{r.access_reason ? ' · ' + r.access_reason : ''}</Txt> : null}
+        {manage && !r.self_business && r.status === 'submitted' ? <Row wrap style={{ marginTop: 8 }}>
+          <Btn disabled={r.verification !== 'verified'} onPress={() => review(r, 'approved')}>Approve</Btn>
+          <OutlineBtn onPress={() => review(r, 'needs_info')}>Request information</OutlineBtn><OutlineBtn onPress={() => review(r, 'rejected')}>Reject</OutlineBtn>
+        </Row> : null}
+        {manage && !r.self_business && r.status === 'approved' && r.access_status !== 'revoked' ? <Row wrap style={{ marginTop: 8 }}>
+          {r.access_status === 'suspended' ? <OutlineBtn disabled={r.verification !== 'verified'} onPress={() => changeAccess(r, 'approved')}>Restore</OutlineBtn> : r.access_status === 'approved' ? <OutlineBtn onPress={() => changeAccess(r, 'suspended')}>Suspend</OutlineBtn> : null}
+          {r.access_status ? <OutlineBtn onPress={() => changeAccess(r, 'revoked')}>Revoke</OutlineBtn> : null}
+        </Row> : null}
+      </Section>) : null}
+      {section === 'Allowances' && Array.isArray(data) ? (data as MerchantRow[]).map(r => {
+        const q = r.quota;
+        return <Section key={r.business_id} title={r.business_name} right={<StatusPill label={label(r.access_status)} />}>
+          <Txt mut size={10}>{r.vendor_id || r.business_id} · {r.verification}</Txt>
+          {q ? <View style={{ marginTop: 7, gap: 4 }}>
+            <Txt size={11}>{label(q.source)} · {r.active_period ? 'Current' : 'Inactive'} · ends {dateText(q.ends_at)}</Txt>
+            <Txt mut size={11}>Imports: {q.import_used} used + {q.import_reserved} reserved / {q.import_limit}</Txt>
+            <Txt mut size={11}>Refreshes: {q.refresh_used} + {q.refresh_reserved} / {q.refresh_limit}</Txt>
+            <Txt mut size={11}>Uploads: {q.upload_used} + {q.upload_reserved} / {q.upload_limit}</Txt>
+            <Txt mut size={11}>Bytes: {q.bytes_used} + {q.bytes_reserved} / {q.bytes_limit}</Txt>
+            <Txt mut size={11}>Attempts: {q.attempt_used} / {q.attempt_limit} · concurrency {q.concurrency_limit}</Txt>
+          </View> : <Txt mut>No allowance assigned.</Txt>}
+          {manage && !r.self_business ? <Row wrap style={{ marginTop: 8 }}>
+            {r.access_status === 'approved' && r.verification === 'verified' && !r.active_period ? <Btn onPress={() => grant(r)}>Grant trial</Btn> : null}
+            {q?.source === 'trial' && r.active_period && r.access_status === 'approved' ? <OutlineBtn onPress={() => adjust(r, q)}>Adjust limits</OutlineBtn> : null}
+            {q?.source === 'trial' && !q.revoked_at && r.active_period ? <OutlineBtn onPress={() => revoke(r, q)}>Revoke trial</OutlineBtn> : null}
+          </Row> : null}
+        </Section>;
+      }) : null}
+      {section === 'Plans' && Array.isArray(data) ? (data as PlanRow[]).map(p => <Section key={p.id} title={p.display_name + ' · v' + p.version} right={<StatusPill label={p.available ? 'Available' : 'Draft'} />}>
+        <Txt mut size={11}>{p.plan_code} · {p.price_minor} {p.currency} minor units / {p.interval_months} month(s)</Txt>
+        <Txt size={11}>Imports {p.import_limit} · Refreshes {p.refresh_limit} · Uploads {p.upload_limit}</Txt>
+        <Txt size={11}>Bytes {p.upload_bytes_limit} · Attempts {p.attempt_limit} · Concurrent {p.concurrency_limit}</Txt>
+        <Txt size={11}>SKUs {p.max_skus} · Assets {p.max_assets}</Txt>
+        {manage ? <OutlineBtn style={{ marginTop: 8 }} onPress={() => createPlan(p)}>New version</OutlineBtn> : null}
+      </Section>) : null}
+      {section === 'Budgets' && data && !Array.isArray(data) ? <>
+        <Section title="Application policy">
+          <Txt size={11}>Applications: {data.settings.applications_enabled ? 'Open' : 'Closed'}</Txt><Txt size={11}>Extraction: {data.settings.imports_enabled ? 'Enabled' : 'Disabled'}</Txt>
+          <Txt mut size={11}>Operation cost cap: ${showUsd(data.settings.max_operation_cost_microusd)} USD</Txt>
+          {manage ? <OutlineBtn style={{ marginTop: 8 }} onPress={() => policy(data)}>Edit policy</OutlineBtn> : null}
+        </Section>
+        <Section title="Provider budgets" right={<Pill>USD · UTC</Pill>}>
+          {manage ? <Row wrap><OutlineBtn onPress={() => budget('day')}>Configure day</OutlineBtn><OutlineBtn onPress={() => budget('month')}>Configure month</OutlineBtn></Row> : null}
+          <Txt mut size={11}>Day and month ceilings both apply. No Apify charges are initiated by this screen.</Txt>
+        </Section>
+        {data.budgets.map(b => <Section key={b.kind + ':' + b.period_start} title={label(b.kind) + ' · ' + b.period_start}>
+          <Txt size={11}>Cap ${showUsd(b.cap_microusd)} · Founder reserve ${showUsd(b.founder_reserve_microusd)}</Txt>
+          <Txt size={11}>Spent ${showUsd(b.spent_microusd)} · Reserved ${showUsd(b.reserved_microusd)}</Txt>
+          <Txt size={11}>Remaining ${showUsd(Math.max(0, b.cap_microusd - b.founder_reserve_microusd - b.spent_microusd - b.reserved_microusd))}</Txt>
+          {manage && b.period_start >= (b.kind === 'day' ? utcDay() : utcDay().slice(0, 7) + '-01') ? <OutlineBtn onPress={() => budget(b.kind, b)}>Edit</OutlineBtn> : null}
+        </Section>)}
+      </> : null}
+      {!count ? <Card><Txt mut>{section === 'Budgets' ? 'No budgets configured.' : 'No records match this view.'}</Txt></Card> : null}
+      <Row>{page > 0 ? <OutlineBtn onPress={() => setPage(v => v - 1)}>Previous</OutlineBtn> : null}{count === PAGE_LIMIT ? <OutlineBtn onPress={() => setPage(v => v + 1)}>Next</OutlineBtn> : null}</Row>
+    </>}
+  </View>;
+}

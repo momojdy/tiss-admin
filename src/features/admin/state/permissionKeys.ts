@@ -1,5 +1,9 @@
 /** Keep UI labels aligned with the keys and minimum levels enforced by RPCs. */
 const keys: Record<string, {key: string; minimum: number}> = {
+  'Review General import requests': {key: 'importer.access.review', minimum: 3},
+  'Manage General import allowances': {key: 'importer.usage.adjust', minimum: 3},
+  'Manage General import plans': {key: 'importer.plans.manage', minimum: 3},
+  'Manage General import budgets': {key: 'importer.provider.manage', minimum: 3},
   'Content': {key: 'content.manage', minimum: 1},
   'Manage content': {key: 'content.manage', minimum: 2},
   'Publish content': {key: 'content.publish', minimum: 3},
