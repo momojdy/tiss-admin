@@ -1,5 +1,7 @@
 # Tiss Admin production readiness
 
+Wantiss and Tiss Admin share one engineering handover on Consumer main. The December 17 audit recorded the country-entry preview parity failure at Admin `d3a4adb007e359e528747a16744d7dd4b96a2be6`. Agent 5 retains its correction and deliverable ownership. [Repository handover](https://github.com/momojdy/tiss_tiss_beta/blob/07be47418d2b6386b441de4b28d1e43b79ab6aa8/handover/README.md) · [Audited CI](https://github.com/momojdy/tiss-admin/actions/runs/49973361988)
+
 ## Integration checkpoint · 2026-12-14
 
 Consumer `80dadd01211a5155042738454fbd60a6a059e131` integrates the tested Business information pickers from baseline `611a25d382f7a9b31853327e028ea5ef0162e98d`. The Consumer web picker walk verified search, cancellation and return without changing contact data. At Admin baseline `f6b3a3d108e265c110b74eddc316f6109b4ca9a3`, hosted validation still fails the Main homepage country-entry preview parity step. Admin implementation and remaining drawer evidence retain Agent 5 ownership. [Picker evidence](https://github.com/momojdy/tiss_tiss_beta/blob/80dadd01211a5155042738454fbd60a6a059e131/docs/production-readiness/WP02_BUSINESS_INFORMATION_PICKER_VERIFICATION.json) · [Admin CI](https://github.com/momojdy/tiss-admin/actions/runs/48944031925)

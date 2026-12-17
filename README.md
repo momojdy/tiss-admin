@@ -1,5 +1,7 @@
 # Wantiss Admin
 
+Wantiss and Tiss Admin share one engineering handover on Consumer main. The December 17 audit recorded the country-entry preview parity failure at Admin `d3a4adb007e359e528747a16744d7dd4b96a2be6`. Agent 5 retains its correction and deliverable ownership. [Repository handover](https://github.com/momojdy/tiss_tiss_beta/blob/07be47418d2b6386b441de4b28d1e43b79ab6aa8/handover/README.md) · [Audited CI](https://github.com/momojdy/tiss-admin/actions/runs/49973361988)
+
 Wantiss Admin is the staff operations app built with Expo, React Native and TypeScript. It uses the shared Wantiss Supabase project for staff authentication, server-managed permissions, staff records, application review and connected operational data.
 
 ## Production-readiness integration · 2026-12-14
