@@ -18,7 +18,7 @@ const EXPANDED_H = CAROUSEL_EXPANDED_H;
 const EASE_OUT_CUBIC = Easing.bezier(...CAROUSEL_EASING);
 
 /** `p` is shared with the teaser cards: 0 = collapsed row, 1 = full grid. */
-export function CategoryCarousel({ p, renderItem, onDragActive }: { p: Animated.Value; renderItem: (item: CategoryBrand,allowPress:()=>boolean) => ReactNode; onDragActive: (active: boolean) => void }) {
+export function CategoryCarousel({ p, renderItem, onDragActive, backgroundColor }: { p: Animated.Value; renderItem: (item: CategoryBrand,allowPress:()=>boolean) => ReactNode; onDragActive: (active: boolean) => void; backgroundColor: string }) {
   const ew = WIDTH / COLUMNS;
   const value = useRef(0);
   const dragCb = useRef(onDragActive);
@@ -52,27 +52,29 @@ export function CategoryCarousel({ p, renderItem, onDragActive }: { p: Animated.
   const dotColor = p.interpolate({ inputRange: [0, 1], outputRange: ['#E0E0E0', MAGENTA] });
 
   return (
-    <Animated.View testID="home-category-carousel" style={{ width: WIDTH, height, overflow: 'hidden' }}>
-      <View ref={gesture.surfaceRef} {...gesture.panHandlers} onTouchStart={gesture.touchStart} style={{ position: 'absolute', left: 0, top: 0, width: WIDTH, height: flags.zoneFull ? EXPANDED_CONTENT_H : ROW_H }}>
-        {entries.map((entry) => {
-          const translateX = p.interpolate({ inputRange: [0, 1], outputRange: [entry.x0, entry.x1] });
-          const translateY = p.interpolate({ inputRange: [0, 1], outputRange: [0, entry.y1] });
-          let opacity: Animated.AnimatedInterpolation<number> | number;
-          let active = true;
-          if (entry.kind === 'collapsed') { opacity = p.interpolate({ inputRange: [0, 0.5], outputRange: [1, 0], extrapolate: 'clamp' }); active = flags.collapsedOn; }
-          else if (entry.kind === 'stays') opacity = 1;
-          else { opacity = p.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' }); active = flags.expandedOn; }
-          return (
-            <Animated.View key={entry.key} pointerEvents={active ? 'box-none' : 'none'} accessibilityElementsHidden={!active} importantForAccessibility={active?'auto':'no-hide-descendants'} style={{ position: 'absolute', left: 0, top: 0, width: ew, height: ROW_H, opacity, transform: [{ translateX }, { translateY }] }}>
-              {renderItem(entry.item,gesture.allowPress)}
-            </Animated.View>
-          );
-        })}
-      </View>
-      <Animated.View testID="home-category-indicator" pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: INDICATOR_H, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', opacity: indOpacity, transform: [{ translateY: indY }] }}>
-        <Animated.View style={{ width: 14, height: 4, marginHorizontal: 2, borderRadius: 2, backgroundColor: lineColor }} />
-        <Animated.View style={{ width: 6, height: 6, marginHorizontal: 2, borderRadius: 3, backgroundColor: dotColor }} />
+    <View style={{ backgroundColor }}>
+      <Animated.View testID="home-category-carousel" style={{ width: WIDTH, height, overflow: 'hidden' }}>
+        <View ref={gesture.surfaceRef} {...gesture.panHandlers} onTouchStart={gesture.touchStart} style={{ position: 'absolute', left: 0, top: 0, width: WIDTH, height: flags.zoneFull ? EXPANDED_CONTENT_H : ROW_H }}>
+          {entries.map((entry) => {
+            const translateX = p.interpolate({ inputRange: [0, 1], outputRange: [entry.x0, entry.x1] });
+            const translateY = p.interpolate({ inputRange: [0, 1], outputRange: [0, entry.y1] });
+            let opacity: Animated.AnimatedInterpolation<number> | number;
+            let active = true;
+            if (entry.kind === 'collapsed') { opacity = p.interpolate({ inputRange: [0, 0.5], outputRange: [1, 0], extrapolate: 'clamp' }); active = flags.collapsedOn; }
+            else if (entry.kind === 'stays') opacity = 1;
+            else { opacity = p.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' }); active = flags.expandedOn; }
+            return (
+              <Animated.View key={entry.key} pointerEvents={active ? 'box-none' : 'none'} accessibilityElementsHidden={!active} importantForAccessibility={active?'auto':'no-hide-descendants'} style={{ position: 'absolute', left: 0, top: 0, width: ew, height: ROW_H, opacity, transform: [{ translateX }, { translateY }] }}>
+                {renderItem(entry.item,gesture.allowPress)}
+              </Animated.View>
+            );
+          })}
+        </View>
+        <Animated.View testID="home-category-indicator" pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: INDICATOR_H, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', opacity: indOpacity, transform: [{ translateY: indY }] }}>
+          <Animated.View style={{ width: 14, height: 4, marginHorizontal: 2, borderRadius: 2, backgroundColor: lineColor }} />
+          <Animated.View style={{ width: 6, height: 6, marginHorizontal: 2, borderRadius: 3, backgroundColor: dotColor }} />
+        </Animated.View>
       </Animated.View>
-    </Animated.View>
+    </View>
   );
 }

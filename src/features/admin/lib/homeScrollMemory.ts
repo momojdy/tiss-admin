@@ -18,6 +18,7 @@ export function createHomeScrollMemory(){
       if(active!==token||!Number.isFinite(y)||!Number.isFinite(contentHeight)||!Number.isFinite(viewportHeight)||viewportHeight<=0||contentHeight<0)return false;
       offsets.set(channel,boundedHomeOffset(y,contentHeight,viewportHeight));return true;
     },
+    reset(token:symbol,channel:HomeChannelId){if(active===token)offsets.set(channel,0);},
     deactivate(token:symbol){if(active===token)active=undefined;},
   };
 }
@@ -41,6 +42,7 @@ export function createHomeScrollActivation(memory:HomeScrollMemory,scope:string,
     content(height:number){if(Number.isFinite(height)&&height>=0){content=height;restore();}},
     scroll(y:number){if(alive&&recording)memory.save(token,channel,y,content,viewport);},
     userScroll(y:number){if(!alive||viewport<=0||content<0)return;cancel?.();restored=true;recording=true;memory.save(token,channel,y,content,viewport);},
+    returnToTop(){if(!alive)return;cancel?.();restored=true;recording=false;memory.reset(token,channel);move(0);cancel=schedule(()=>{if(alive)recording=true;});},
     dispose(){alive=false;cancel?.();memory.deactivate(token);},
   };
 }

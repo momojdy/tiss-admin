@@ -203,7 +203,7 @@ export function HomePagePreview({ copy = DEFAULT_HOME_COPY, images = {}, editMod
 
       <HomeChannelScrollView scope={homeScrollScope(editMode?'editor-edit':'editor-preview',previewMarketId)} channel={tab} scrollEnabled={!scrollLocked} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 105 }}>
         <HomeCarouselStage
-          carousel={<View style={{backgroundColor:darkCategoryPreview?'#17131B':'transparent'}}><CategoryCarousel p={progress} onDragActive={setScrollLocked} renderItem={(item,allowPress) => sel('cat:' + homeCategorySlug(item.label), category(item), 12,allowPress)} /></View>}
+          carousel={<CategoryCarousel p={progress} onDragActive={setScrollLocked} backgroundColor={darkCategoryPreview ? '#17131B' : 'transparent'} renderItem={(item,allowPress) => sel('cat:' + homeCategorySlug(item.label), category(item), 12,allowPress)} />}
           teaser={(editMode || (showLivePromo&&eligible.teaser)) ? <Animated.View style={{ height: progress.interpolate({ inputRange: [0, 1], outputRange: [TEASER_H, 0] }), opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), overflow: 'hidden' }}>
           <View style={{ height: TEASER_H, flexDirection: 'row' }}>
             {teaser('featured', h('featured_label'), 'sparkle', '#FBEAF0', FEATURED_COLORS[tick % 3], [h('featured_caption_1'), h('featured_caption_2'), h('featured_caption_3')][tick % 3])}
