@@ -840,3 +840,8 @@ Billing is intentionally dormant; Starter $4.99/100 imports, Growth $14.99/500 a
 
 See [General phases 4–8 implementation, verification and release gates](docs/general-import/PHASES_4_TO_8.md).
 
+
+
+### Verification follow-up (17 December 2026)
+- Main Supabase rollback assertions re-run after publication controls and passed. All 27 importer-private tables have RLS; no direct anon/authenticated/service_role table grants. Advisor reports intentional no-policy/private-table and authenticated SECURITY DEFINER RPC notices (role checks and fixed search paths retained); no scoped unindexed-FK warnings. Existing indices not yet used because pilot dormant.
+- General validation CI: consumer targeted TypeScript, Node fixtures, isolated Deno compilation and JPEG tests passed (run 50041199567). Admin targeted Node contracts passed (50040838759); full admin typecheck and Android/iOS bundles passed (50040838505). Whole consumer typecheck/build remains blocked by pre-existing unrelated SkinArchivePreview.tsx:104 parse error; no unrelated changes made. Device and real user media, provider, payment, refund and fulfillment tests not performed. All operational settings still disabled, no provider credits spent or charges, no production app/Edge release.
