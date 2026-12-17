@@ -812,3 +812,8 @@ Content Studio → Editor → Wallet → Top-up directory and filters exposes th
 ### 2026-12-17 — Wallet remittance preview copy
 
 Content Studio → Editor → Wallet includes the Remittance category and MoneyGram and Western Union claim-preview labels. The preview stores no claim data. Provider onboarding, claim verification and settlement require a separate integration.
+
+
+## Product Import — Phase 1 foundation (2026-12-17)
+
+The Taobao/1688 merchant importer foundation is installed on the main Wantiss Supabase project and remains **disabled**. Nine private RLS tables and four guarded RPCs separate special merchant review from subscriptions, quota/byte limits and provider budgets. The existing app UI, feature catalogs, Wallet and checkout are untouched. No Apify request, billing activation, deployment, or merchant grant. See [Phase 1 contract and verification](docs/product-import/PHASE_1.md); the two recorded migrations are shared and must not be replayed on production. Rollback SQL and real-role denial tests passed; Expo lint/typecheck could not run locally without dependencies. Phase 2 needs separate authorization.
