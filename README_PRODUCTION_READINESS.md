@@ -1,5 +1,7 @@
 # Tiss Admin production readiness
 
+Wallet identity and withdrawal review keep signed document reads and decisions tied to the current reviewer and case. Scoped tests verified revoked grants, queue switches, uncertain decisions, and the applicable tier readback in disposable PostgreSQL. Fourteen focused cases, seventeen Auth checks and TypeScript passed. Hosted review availability and operational approval remain open. [Wallet review evidence](https://github.com/momojdy/tiss_tiss_beta/blob/e8500b9f/handover/agent-5/dec17/WALLET-REVIEW-SCOPE.md)
+
 Finance shows transaction totals and lists after the staff snapshot has loaded. A failed read now offers retry, and the volume chart is limited to preview until history is connected. Nine focused snapshot and action-queue checks, 45 access and settlement regressions, and TypeScript passed. [Finance snapshot evidence](https://github.com/momojdy/tiss_tiss_beta/blob/d6a31fd5/handover/agent-5/dec17/FINANCE-SNAPSHOT.md)
 
 Application review now waits for a current workspace lookup and the exact application’s document rows. Failed reads can retry, and stale signed-file responses are discarded. Six targeted source-state checks and TypeScript passed. [Candidate and verification](https://github.com/momojdy/tiss_tiss_beta/blob/03e50935/handover/agent-5/dec17/APPLICATION-REVIEW.md)

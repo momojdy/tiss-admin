@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Linking, TextInput, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { supabase } from '../../lib/supabase';
+import { hasServerPermission, session } from '../../state/access';
+import { useDb } from '../../state/db';
 import { Card, Section } from '../../ui/Card';
 import { OutlineBtn, SelectMenu } from '../../ui/Controls';
 import { useForm } from '../../ui/FormSheet';
@@ -14,13 +16,42 @@ const reviewKinds = ['Identity', 'Withdrawal limits'] as const;
 type Factor = { id: string; uri?: string; secret?: string };
 
 export function WalletReviews() {
+  useDb();
+  const owner = session.userId;
   const [kind, setKind] = useState<ReviewKind>('Withdrawal limits');
+  if (!owner || !hasServerPermission('wallet.kyc.review', 'manage')) return null;
+
+  return <Section title="Wallet document reviews">
+    <SelectMenu label="Review type" options={reviewKinds} value={kind} onChange={setKind} />
+    <WalletReviewQueue key={`${owner}:${kind}`} owner={owner} kind={kind} />
+  </Section>;
+}
+
+function reviewFromRow(input: unknown, identity: boolean): Review {
+  if (!input || typeof input !== 'object') throw new Error('Wallet review data is unavailable');
+  const row = input as Record<string, unknown>;
+  const id = identity ? row.case_id : row.review_id;
+  const member = row.member_id;
+  const date = row.submitted_at;
+  const paths = identity ? row.files : [row.document_path];
+  if (typeof id !== 'string' || !id || typeof member !== 'string' || !member || typeof date !== 'string'
+    || !Number.isFinite(Date.parse(date)) || !Array.isArray(paths)
+    || paths.some(path => typeof path !== 'string' || !path.startsWith(`${member}/${id}/`) || path === `${member}/${id}/`)) {
+    throw new Error('Wallet review data is unavailable');
+  }
+  return { id, member, date, paths, legalName: identity && typeof row.legal_name === 'string' ? row.legal_name : undefined };
+}
+
+function WalletReviewQueue({owner, kind}: {owner: string; kind: ReviewKind}) {
   const [rows, setRows] = useState<Review[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'unavailable' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
   const form = useForm();
   const toast = useToast();
   const opening = useRef(false);
+  const deciding = useRef(false);
+  const mounted = useRef(false);
+  const generation = useRef(0);
   const [factor, setFactor] = useState<Factor | null>(null);
   const [code, setCode] = useState('');
   const [mfaBusy, setMfaBusy] = useState(false);
@@ -28,14 +59,29 @@ export function WalletReviews() {
   const [mfaError, setMfaError] = useState('');
   const identity = kind === 'Identity';
   const bucket = identity ? 'wallet-identity-documents' : 'wallet-source-of-funds';
+  const isCurrent = () => mounted.current && generation.current === attempt
+    && session.userId === owner && hasServerPermission('wallet.kyc.review', 'manage');
+  const refresh = () => {
+    if (!isCurrent()) return;
+    generation.current += 1;
+    setRows([]);
+    setState('loading');
+    setNeedsMfa(false);
+    setAttempt(generation.current);
+  };
+
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
-    setRows([]);
-    setState('loading');
+    const canRead = () => !controller.signal.aborted && isCurrent();
     void (async () => {
+      if (!canRead()) return;
       const level = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (controller.signal.aborted) return;
+      if (!canRead()) return;
       if (level.error) { setState('error'); return; }
       if (level.data.currentLevel !== 'aal2') {
         setNeedsMfa(true);
@@ -45,86 +91,100 @@ export function WalletReviews() {
       setNeedsMfa(false);
       const { data, error } = await supabase.rpc(identity ? 'list_wallet_identity_reviews' : 'list_wallet_withdrawal_reviews')
         .abortSignal(controller.signal);
-        if (controller.signal.aborted) return;
-        if (error || !Array.isArray(data)) {
-          setState(error?.code === 'PGRST202' || error?.code === '42883' ? 'unavailable' : 'error');
-          return;
-        }
-        setRows(data.map(row => identity
-          ? { id: row.case_id, member: row.member_id, date: row.submitted_at, legalName: row.legal_name, paths: row.files }
-          : { id: row.review_id, member: row.member_id, date: row.submitted_at, paths: [row.document_path] }));
-        setState('ready');
-      })().catch(() => { if (!controller.signal.aborted) setState('error'); });
+      if (!canRead()) return;
+      if (error || !Array.isArray(data)) {
+        setState(error?.code === 'PGRST202' || error?.code === '42883' ? 'unavailable' : 'error');
+        return;
+      }
+      setRows(data.map(row => reviewFromRow(row, identity)));
+      setState('ready');
+    })().catch(() => { if (canRead()) setState('error'); });
     return () => controller.abort();
   }, [identity, attempt]);
 
   async function verifyReviewer() {
-    if (mfaBusy) return;
+    if (!isCurrent() || mfaBusy) return;
     setMfaBusy(true);
     setMfaError('');
     try {
       if (factor) {
         const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+        if (!isCurrent()) return;
         if (error) throw error;
         setFactor(null);
         setCode('');
-        setAttempt(previous => previous + 1);
+        refresh();
         return;
       }
       const { data, error } = await supabase.auth.mfa.listFactors();
+      if (!isCurrent()) return;
       if (error || !data) throw error;
       if (data.totp[0]) { setFactor({ id: data.totp[0].id }); return; }
       const old = data.all.find(item => item.factor_type === 'totp'
         && item.status === 'unverified' && item.friendly_name === 'Wantiss Admin reviews');
       if (old) {
         const { error: cleanup } = await supabase.auth.mfa.unenroll({ factorId: old.id });
+        if (!isCurrent()) return;
         if (cleanup) throw cleanup;
       }
       const enrolled = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Wantiss Admin reviews', issuer: 'Wantiss Admin' });
+      if (!isCurrent()) return;
       if (enrolled.error || !enrolled.data?.totp) throw enrolled.error;
       setFactor({ id: enrolled.data.id, uri: enrolled.data.totp.uri, secret: enrolled.data.totp.secret });
     } catch {
-      setMfaError('Could not confirm your authenticator. Check the code or restart setup.');
-    } finally { setMfaBusy(false); }
+      if (isCurrent()) setMfaError('Could not confirm your authenticator. Check the code or restart setup.');
+    } finally { if (mounted.current && session.userId === owner) setMfaBusy(false); }
   }
 
   async function openDocument(path: string) {
-    if (opening.current) return;
+    if (!isCurrent() || opening.current) return;
     opening.current = true;
     try {
       const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 60);
+      if (!isCurrent()) return;
       if (error || !data?.signedUrl) throw error;
       await Linking.openURL(data.signedUrl);
     } catch {
-      toast('Could not open the private document. Confirm reviewer access and MFA.');
+      if (isCurrent()) toast('Could not open the private document. Confirm reviewer access and MFA.');
     } finally { opening.current = false; }
   }
 
   function decide(row: Review, approval: boolean) {
+    if (!isCurrent()) return;
     form({
       title: approval ? 'Approve ' + kind.toLowerCase() : 'Reject ' + kind.toLowerCase(),
       sub: identity ? 'Record the document authenticity and liveness review reference.'
-        : approval ? 'Approve the 500,000 HTG limit after reviewing the proof of source of funds.'
+        : approval ? 'Approve the enhanced withdrawal tier after reviewing the proof of source of funds. The current Wallet policy determines the limit.'
         : 'Record why this proof of source of funds did not satisfy the review.',
       fields: [{ id: 'reference', label: 'Review reference', type: 'text', required: true }],
       buttons: [{ label: approval ? 'Approve review' : 'Reject review', key: 'confirm', primary: true }],
       onSubmit: async (_button, values) => {
+        if (!isCurrent()) return 'Review access changed. Reopen the request to continue.';
+        if (deciding.current) return 'A review decision is already being submitted.';
         const reference = String(values.reference ?? '').trim();
         if (!reference || reference.length > 200) return 'Enter a review reference of up to 200 characters.';
-        const { error } = await supabase.rpc(identity ? 'decide_wallet_identity' : 'decide_wallet_withdrawal_review', {
-          [identity ? 'p_case_id' : 'p_review']: row.id,
-          p_decision: approval ? 'approved' : 'rejected',
-          p_reference: reference,
-        });
-        if (error) return 'Could not confirm the decision. Check reviewer access and MFA.';
-        setAttempt(previous => previous + 1);
-        toast(approval ? 'Review approved.' : 'Review rejected.');
+        deciding.current = true;
+        const failure = 'Could not confirm the decision. Reopen the request after the queue refreshes.';
+        try {
+          const { error } = await supabase.rpc(identity ? 'decide_wallet_identity' : 'decide_wallet_withdrawal_review', {
+            [identity ? 'p_case_id' : 'p_review']: row.id,
+            p_decision: approval ? 'approved' : 'rejected',
+            p_reference: reference,
+          });
+          if (!isCurrent()) return 'Review access changed. Check the queue before submitting again.';
+          refresh();
+          if (error) return failure;
+          toast(approval ? 'Review approved.' : 'Review rejected.');
+        } catch {
+          refresh();
+          return failure;
+        }
+        finally { deciding.current = false; }
       },
     });
   }
 
-  return <Section title="Wallet document reviews">
-    <SelectMenu label="Review type" options={reviewKinds} value={kind} onChange={setKind} />
+  return <>
     {state === 'loading' ? <Txt mut>Loading reviews…</Txt> : null}
     {state === 'unavailable' ? <Txt mut>This review queue is awaiting backend rollout.</Txt> : null}
     {state === 'error' && needsMfa ? <Card style={{ gap: 8 }}>
@@ -138,7 +198,7 @@ export function WalletReviews() {
       {mfaError ? <Txt>{mfaError}</Txt> : null}
       <OutlineBtn primary disabled={mfaBusy || (!!factor && code.length !== 6)}
         onPress={() => void verifyReviewer()}>{factor ? 'Verify authenticator' : 'Continue with authenticator'}</OutlineBtn>
-    </Card> : state === 'error' ? <OutlineBtn onPress={() => setAttempt(previous => previous + 1)}>Retry loading reviews</OutlineBtn> : null}
+    </Card> : state === 'error' ? <OutlineBtn onPress={refresh}>Retry loading reviews</OutlineBtn> : null}
     {state === 'ready' && rows.length === 0 ? <Txt mut>No submitted reviews.</Txt> : null}
     {state === 'ready' ? rows.map(row => <Card key={row.id} style={{ gap: 8 }}>
       <Txt weight={600}>{row.legalName || 'Wantiss member'} · {row.member}</Txt>
@@ -151,5 +211,5 @@ export function WalletReviews() {
         <OutlineBtn primary onPress={() => decide(row, true)}>Approve</OutlineBtn>
       </View>
     </Card>) : null}
-  </Section>;
+  </>;
 }
