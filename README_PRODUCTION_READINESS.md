@@ -1,5 +1,7 @@
 # Tiss Admin production readiness
 
+Account Studio exposes the Business Space data export intake messages. The mounted workspace stored and displayed the exact Support request reference through isolated Auth and PostgreSQL. The paired tests verified foreign-account denial. Export fulfillment still requires its approved procedure. [Paired evidence](https://github.com/momojdy/tiss_tiss_beta/blob/439a09af/handover/agent-5/dec17/BUSINESS-EXPORT-INTAKE.md)
+
 Finance → Refunds includes the read-only money-request exception view under the existing Finance grant. It shows authorized payment references and amounts, and offers retry for an unavailable page. Nineteen focused Admin cases, isolated SQL permission and rollback checks, and TypeScript passed. The paired Account Studio fields cover the quoted payment messages. Hosted activation and provider refunds are separate. [Implementation and reproduction](https://github.com/momojdy/tiss_tiss_beta/blob/435c727f/handover/agent-5/dec17/MONEY-REQUEST-EXCEPTIONS.md)
 
 The Feature Color Palette editor now reloads after an uncertain save or publish, preserves unconfirmed colors and confirms publication against the returned version. Six editor cases, the real isolated PostgreSQL contract and Admin TypeScript passed. This change used synthetic palettes and left hosted publication outside the run. [Implementation and reproduction](https://github.com/momojdy/tiss_tiss_beta/blob/0afbc1a3/handover/agent-5/dec17/FEATURE-PALETTE-WRITE-RECOVERY.md)
