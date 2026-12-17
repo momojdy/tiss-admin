@@ -4583,6 +4583,50 @@
       {
         "id": "copy_0a12b92ce789",
         "fallback": "No activity yet"
+      },
+      {
+        "id": "vendor_update_registration",
+        "fallback": "Update your registration documents"
+      },
+      {
+        "id": "vendor_register_business",
+        "fallback": "Register your business to earn the Verified badge"
+      },
+      {
+        "id": "vendor_register",
+        "fallback": "Register"
+      },
+      {
+        "id": "vendor_financial_summary_unavailable",
+        "fallback": "Financial summary unavailable."
+      },
+      {
+        "id": "vendor_sales_hint",
+        "fallback": "Sales appear here after your first completed order."
+      },
+      {
+        "id": "vendor_features_hint",
+        "fallback": "Set up a Goodies restaurant or explore other features."
+      },
+      {
+        "id": "vendor_explore_features",
+        "fallback": "Explore features"
+      },
+      {
+        "id": "vendor_longer_range",
+        "fallback": "Try a longer range."
+      },
+      {
+        "id": "vendor_physical_products",
+        "fallback": "Physical products"
+      },
+      {
+        "id": "vendor_latest_updates",
+        "fallback": "Latest updates"
+      },
+      {
+        "id": "vendor_activity_hint",
+        "fallback": "Orders, refunds and payouts appear here."
       }
     ]
   },
@@ -5603,6 +5647,53 @@
       {
         "id": "screen_98374648",
         "fallback": "Dismiss membership menu"
+      }
+    ]
+  },
+  {
+    "key": "dictionary.account.me.wardrobeimportpreview",
+    "group": "Me",
+    "title": "Wardrobe media import",
+    "fields": [
+      {
+        "id": "screen_d2cc6118",
+        "fallback": "Dismiss media source"
+      },
+      {
+        "id": "screen_24d76083",
+        "fallback": "Upload from album"
+      },
+      {
+        "id": "screen_8b458ff5",
+        "fallback": "Take a photo"
+      },
+      {
+        "id": "screen_35afca3b",
+        "fallback": "Cancel"
+      },
+      {
+        "id": "screen_f801acb5",
+        "fallback": "Choose photos"
+      },
+      {
+        "id": "screen_f27c8ff4",
+        "fallback": "Wardrobe photo {number}"
+      },
+      {
+        "id": "screen_c5cbb443",
+        "fallback": "Retake"
+      },
+      {
+        "id": "screen_abbd21e9",
+        "fallback": "Simulate capture"
+      },
+      {
+        "id": "screen_bffcfe79",
+        "fallback": "Import photos"
+      },
+      {
+        "id": "screen_16abb73d",
+        "fallback": "Edit wardrobe details"
       }
     ]
   }
