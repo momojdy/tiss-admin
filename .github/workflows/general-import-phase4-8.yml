@@ -1,0 +1,20 @@
+name: General import phases 4–8 validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/features/admin/screens/general/**'
+      - 'src/features/admin/state/**'
+      - 'src/features/admin/data/seed.json'
+      - 'tests/general-import-phase*.test.cjs'
+      - '.github/workflows/general-import-phase4-8.yml'
+  workflow_dispatch:
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/general-import-phase2.test.cjs tests/general-import-phase3.test.cjs tests/general-import-phase4-8.test.cjs

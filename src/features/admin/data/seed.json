@@ -2855,6 +2855,7 @@
     "Manage General import allowances",
     "Manage General import plans",
     "Manage General import budgets",
+    "Review General products",
     "Approve submissions",
     "Publish content",
     "Issue refunds",
@@ -2874,3 +2875,4 @@
     "Other"
   ]
 }
+

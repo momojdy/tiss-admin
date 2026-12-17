@@ -2,10 +2,10 @@ import { supabase } from '../../lib/supabase';
 
 export const SECTION_PERMISSION = {
   Requests: 'importer.access.review', Allowances: 'importer.usage.adjust',
-  Plans: 'importer.plans.manage', Budgets: 'importer.provider.manage', Jobs: 'importer.provider.manage',
+  Plans: 'importer.plans.manage', Budgets: 'importer.provider.manage', Jobs: 'importer.provider.manage', Moderation: 'importer.moderation.review', Rollout: 'importer.provider.manage',
 } as const;
 export type ImportSection = keyof typeof SECTION_PERMISSION;
-const API_SECTION = { Requests: 'requests', Allowances: 'merchants', Plans: 'plans', Budgets: 'budgets', Jobs: 'jobs' } as const;
+const API_SECTION = { Requests: 'requests', Allowances: 'merchants', Plans: 'plans', Budgets: 'budgets', Jobs: 'jobs', Moderation: 'moderation', Rollout: 'rollout' } as const;
 export type RequestRow = {
   id: string; business_id: string; business_name: string; vendor_id: string | null; verification: string;
   platforms: string[]; purpose: string; estimated_monthly_imports: number; rights_acknowledged: boolean;
@@ -30,7 +30,9 @@ export type PlanRow = {
 export type BudgetRow = { kind: 'day' | 'month'; period_start: string; cap_microusd: number; founder_reserve_microusd: number; reserved_microusd: number; spent_microusd: number };
 export type BudgetView = { settings: { applications_enabled: boolean; imports_enabled: boolean; taobao_enabled: boolean; '1688_enabled': boolean; max_operation_cost_microusd: number }; budgets: BudgetRow[] };
 export type JobRow = { id: string; business_id: string; business_name: string; platform: 'taobao' | '1688'; source_product_id: string; state: string; attempt_no: number; cache_hit: boolean; cancellation_requested: boolean; error_code: string | null; created_at: string; updated_at: string; reservation_state: string; reserved_cap_microusd: number; actual_cost_microusd: number | null };
-export type ListResult = RequestRow[] | MerchantRow[] | PlanRow[] | JobRow[] | BudgetView;
+export type ReviewRow = {id:string;draft_id:string;business_id:string;business_name:string;title:string;description:string;category:string;currency:string;price_minor:number;compare_at_minor:number|null;stock:number|null;sku_count:number;skus:{name:string;price_minor:number;stock:number}[];rights_confirmed:boolean;market_id:string;weight_grams:number|null;status:string;created_at:string};
+export type ReadinessRow={id:string;key:string;value:string};
+export type ListResult = ReviewRow[] | ReadinessRow[] | RequestRow[] | MerchantRow[] | PlanRow[] | JobRow[] | BudgetView;
 
 const ERROR_MAP: Record<string, string> = {
   IMPORT_ADMIN_PERMISSION_REQUIRED: 'This action requires the corresponding General importer permission.',
@@ -59,7 +61,14 @@ export async function importerRpc<T = unknown>(name: string, args: Record<string
   return data as T;
 }
 export async function listGeneralImport(section: ImportSection, filter: string, search: string, page: number, limit: number, signal?: AbortSignal): Promise<ListResult> {
-  const result = section === 'Jobs'
+  if (section === 'Rollout') {
+    const result=await importerRpc<Record<string,string|number|boolean>>('wantiss_general_admin_readiness',{},signal);
+    if(!result||typeof result!=='object'||Array.isArray(result))throw new Error('Readiness unavailable.');
+    return Object.entries(result).map(([key,value])=>({id:key,key,value:String(value)}));
+  }
+  const result = section === 'Moderation'
+    ? await importerRpc<ReviewRow[]>('wantiss_general_admin_review_queue',{p_offset:page*limit,p_limit:limit},signal)
+    : section === 'Jobs'
     ? await importerRpc<ListResult>('wantiss_import_admin_jobs', { p_offset: page * limit, p_limit: limit }, signal)
     : await importerRpc<ListResult>('wantiss_import_admin_list', { p_section: API_SECTION[section], p_filter: filter, p_search: search, p_offset: page * limit, p_limit: limit }, signal);
   if (section === 'Budgets' ? !result || Array.isArray(result) || !result.settings || !Array.isArray(result.budgets) : !Array.isArray(result)) {
@@ -82,3 +91,10 @@ export function usdMicros(value: string | boolean | undefined) {
   return n;
 }
 export const showUsd = (micros: number) => (micros / 1000000).toFixed(6).replace(/\.?0+$/, '') || '0';
+
+
+export async function reviewMedia(id:string):Promise<{id:string;url:string|null}[]> {
+  const {data,error}=await supabase.functions.invoke('wantiss-general-media',{body:{action:'review',review_id:id}});
+  if(error||!Array.isArray(data?.assets))throw new Error('Private review media service unavailable.');
+  return data.assets;
+}
