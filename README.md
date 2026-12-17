@@ -937,6 +937,12 @@ Merchant Manager can stage detailed Taobao shop exports as private General draft
 
 The CEEKAY private pilot uses the Haïti market. Shared migration `20261217211602` and Merchant Manager version 10 support confirmed cover uploads, concise retail titles, and moving unavailable pilot listings to the merchant's authorized market through the existing catalogue workflow. General listings now use the Wantiss shopping cards in For you and the storefront. Admin TypeScript and three General suites passed. Shared rollback checks covered merchant scope, active inventory safeguards and the pilot grant. [Consumer listing requirements and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/LISTING_REQUIREMENTS_AUDIT.md)
 
+Shared migration `20261217213830` supports additional General markets from the merchant product editor. The markets share listing identity and inventory and retain their own delivery rates and pilot access rules. Rollback checks passed for delivery readiness, merchant isolation, review rules and checkout isolation. [Market selection and delivery](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/CATALOGUE_PILOT.md#additional-selling-markets)
+
+Shared migration `20261217215236` connects buyer search and New Arrivals to authorized General listings. Rollback checks verify matching, first-publication age and private catalogue visibility. General Group Buy remains a design preview. [Buyer discovery and Group Buy](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/LISTING_REQUIREMENTS_AUDIT.md#buyer-discovery-and-group-buy)
+
+Shared migration `20261217220100` and Merchant Manager Edge version 12 allow existing private pilot reference products to gain verified catalogue photographs. Rollback checks covered merchant scope, stock restrictions, idempotency and published gallery continuity.
+
 ## Goodies direct product publication
 
 Goodies merchants use the existing product availability control to publish stocked products directly. Tiss Admin's Product review screen shows drafts and listing availability, and staff with existing Goodies permissions can restrict or restore listings. The shared database enforces staff restrictions after merchant edits and notifies the merchant. Shared rollback checks, Admin TypeScript, and four targeted Goodies navigation, recovery and Home contract checks passed. Native acceptance is pending. [Shared migrations and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/README.md#goodies-direct-publication)
