@@ -1,21 +1,20 @@
 import { View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { aud, bump, db, mny, useDb } from '../state/db';
-import { can, canViewServiceHub, serviceHubName, session } from '../state/access';
-import { REQ, useGuard } from '../state/requirements';
+import { db, mny, useDb } from '../state/db';
+import { canViewServiceHub, serviceHubName } from '../state/access';
 import { Section } from '../ui/Card';
 import { OutlineBtn, StatusPill } from '../ui/Controls';
-import { useForm } from '../ui/FormSheet';
-import { KeyValue, ListRows } from '../ui/Lists';
+import { ListRows } from '../ui/Lists';
 import { DrawerBody, useOverlay } from '../ui/Overlay';
 import { useToast } from '../ui/Toast';
 import { Txt } from '../ui/Txt';
 import { AppIcon } from '../ui/AppIcon';
 import { useTheme } from '../theme/ThemeContext';
 import { shareCsv } from '../lib/csv';
-import { drawers, useOpen } from './registry';
+import { drawers } from './registry';
 import { useNav } from '../shell/Nav';
 import { findById } from '../lib/findById';
+import { FinanceAvailabilityNotice } from '../screens/finance/FinanceAvailabilityNotice';
 
 
 function Receipt({ id }: { id: string }) {
@@ -86,62 +85,12 @@ export function TransactionDrawer({ id, close }: { id: string; close: () => void
   );
 }
 
-function RecordDrawer({ title, status, rows, extra, actions, close }: { title: string; status: string; rows: [string, string][]; extra?: React.ReactNode; actions?: React.ReactNode; close: () => void }) {
-  return (
-    <DrawerBody title={title} onClose={close} actions={actions}>
-      <View style={{ marginTop: 4, marginBottom: 8, flexDirection: 'row' }}><StatusPill label={status} /></View>
-      <KeyValue rows={rows} />
-      {extra}
-    </DrawerBody>
-  );
-}
-
-export function SettlementDrawer({ id, close }: { id: string; close: () => void }) {
-  const s = db.SET[+id];
-  const open = useOpen();
-  const nav = useNav();
-  const { closeAll } = useOverlay();
-  return (
-    <RecordDrawer title={s[0]} status={s[4]} close={close} rows={[['Provider group', s[1]], ['Period', s[2]], ['Amount', mny(s[3])]]}
-      extra={<Section title="Included transactions"><ListRows rows={db.INV.filter((x) => x.s === 'Completed').slice(0, 3).map((x) => ({ main: x.id + ' · ' + x.f, right: <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Txt>{mny(x.a)}</Txt><AppIcon name="chevron-right" size={12} /></View>, onPress: () => open('inv', x.id) }))} /></Section>}
-      actions={s[4] === 'Discrepancy' ? <OutlineBtn onPress={() => { closeAll(); nav.go('finance', { fv: 'Reconciliation' }); }}>Open reconciliation</OutlineBtn> : null} />
-  );
-}
-
-export function PayoutDrawer({ id, close }: { id: string; close: () => void }) {
-  useDb();
-  const p = db.PAYO[+id];
-  const form = useForm();
-  const guard = useGuard();
-  const toast = useToast();
-  const { closeAll } = useOverlay();
-  const review = () => form({ title: 'Review payout', fields: [{ id: 'n', label: 'Decision note', type: 'textarea', required: true }], buttons: [{ label: 'Approve payout', key: 's', primary: true }],
-    sub: p[1] + ' · ' + mny(p[2]) + '. The result shows once the payment provider confirms.',
-    onSubmit: () => { closeAll(); aud('Payout approved for processing · ' + p[0], session.view); toast('Sent for processing. Status stays pending until confirmed.'); } });
-  return (
-    <RecordDrawer title={p[0]} status={p[3]} close={close} rows={[['Recipient', p[1]], ['Amount', mny(p[2])]]}
-      extra={p[3] === 'Failed' ? <Section title="Failure reason"><Txt size={12}>The payout account was rejected. Ask the business to update payout details.</Txt></Section> : null}
-      actions={p[3] === 'Pending' && can(...REQ.money) ? <OutlineBtn primary onPress={guard(REQ.money, review)}>Review payout</OutlineBtn> : null} />
-  );
-}
-
-export function ReconciliationDrawer({ id, close }: { id: string; close: () => void }) {
-  useDb();
-  const r = db.RECO[+id];
-  const form = useForm();
-  const guard = useGuard();
-  const toast = useToast();
-  const { closeAll } = useOverlay();
-  const resolve = () => form({ title: 'Resolve ' + r.id, fields: [{ id: 'n', label: 'Resolution note', type: 'textarea', required: true }], buttons: [{ label: 'Resolve', key: 's', primary: true }], sub: 'The resolution is recorded.',
-    onSubmit: () => { r.st = 'Resolved'; aud('Reconciliation resolved · ' + r.id, session.view); closeAll(); bump(); toast('Exception resolved'); } });
-  return (
-    <RecordDrawer title={r.id + ' · ' + r.t} status={r.st} close={close} rows={[['Wantiss record', mny(r.a)], ['Other side', mny(r.b)], ['Difference', mny(r.a - r.b)]]}
-      actions={r.st === 'Open' && can(...REQ.money) ? <OutlineBtn primary onPress={guard(REQ.money, resolve)}>Mark resolved</OutlineBtn> : null} />
-  );
+function UnavailableFinanceDrawer({ title, close }: { title: string; close: () => void }) {
+  return <DrawerBody title={title} onClose={close}><FinanceAvailabilityNotice /></DrawerBody>;
 }
 
 drawers.inv = (id, close) => <TransactionDrawer id={id} close={close} />;
-drawers.stl = (id, close) => <SettlementDrawer id={id} close={close} />;
-drawers.pay = (id, close) => <PayoutDrawer id={id} close={close} />;
-drawers.rec = (id, close) => <ReconciliationDrawer id={id} close={close} />;
+drawers.stl = (_id, close) => <UnavailableFinanceDrawer title="Settlement" close={close} />;
+drawers.pay = (_id, close) => <UnavailableFinanceDrawer title="Payout" close={close} />;
+drawers.rec = (_id, close) => <UnavailableFinanceDrawer title="Reconciliation exception" close={close} />;
 drawers.rfd = (id, close) => <TransactionDrawer id={id} close={close} />;

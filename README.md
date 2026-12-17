@@ -1,5 +1,7 @@
 # Wantiss Admin
 
+Unconnected generic Finance sections and signed-in staff Requests now surface their availability directly. Targeted regression verified six cases, including the existing Wallet editor, dedicated Goodies settlement and preview-only Requests. Admin TypeScript passed. Operational Requests and generic reconciliation still need approved authorities. [Agent 5 delivery](https://github.com/momojdy/tiss_tiss_beta/blob/be250c3b/handover/agent-5/AGENT_HANDOVER.md)
+
 The generated Goodies editor catalogues cover 1,918 fields, 73 groups and 34 routes. The Konsoliss preview now mirrors the current Consumer bottom-navigation source and stays isolated from customer operations. Local source sync, 12 Konsoliss assertions, isolated PostgreSQL checks, Admin TypeScript and 199 Home parity assertions passed. [Paired generator](https://github.com/momojdy/tiss_tiss_beta/commit/f4a4ff5f1fc3fc09c7790d1f2c31d0be53c7178a)
 
 Wantiss and Tiss Admin share one engineering handover on Consumer main. The December 17 audit recorded the country-entry preview parity failure at Admin `d3a4adb007e359e528747a16744d7dd4b96a2be6`. Agent 5 retains its correction and deliverable ownership. [Repository handover](https://github.com/momojdy/tiss_tiss_beta/blob/07be47418d2b6386b441de4b28d1e43b79ab6aa8/handover/README.md) · [Audited CI](https://github.com/momojdy/tiss-admin/actions/runs/49973361988)

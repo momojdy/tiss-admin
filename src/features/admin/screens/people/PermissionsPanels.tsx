@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { bump, db, ui } from '../../state/db';
+import { session } from '../../state/access';
 import { listPermissionGrants, type PermissionGrant } from '../../lib/adminBackend';
 import {
   grantLabel, grantsByPerson, grantsByTarget, grantStats, grantStatus, GRANTS, isLive, REQ_TONE, requestLabel, REQUESTS,
@@ -20,6 +21,13 @@ const GRANT_FILTERS = ['All', 'Active', 'Expired', 'Revoked'] as const;
 
 export function RequestsBody() {
   const open = useOpen();
+  if (session.userId) {
+    return <Section title="Staff access requests">
+      <Txt size={12} mut accessibilityLiveRegion="polite">
+        The staff request queue is unavailable. Staff can contact a Super Admin for access changes.
+      </Txt>
+    </Section>;
+  }
   const q = String(ui.pq).toLowerCase();
   const f: string = ui.rqf;
   const l = REQUESTS.filter((r) => (f === 'All' || r.st === f) && (!q || (r.by + ' ' + requestLabel(r) + ' ' + r.item).toLowerCase().includes(q)));

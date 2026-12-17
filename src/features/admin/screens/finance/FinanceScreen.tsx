@@ -1,11 +1,11 @@
 import { WalletPolicyEditor } from './WalletPolicyEditor';
+import { FinanceAvailabilityNotice } from './FinanceAvailabilityNotice';
 import {GoodiesSettlementAdmin} from '../goodies/GoodiesSettlementAdmin';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { bump, db, mny, ui, useDb } from '../../state/db';
-import { can, session } from '../../state/access';
+import { can } from '../../state/access';
 import { REQ, useGuard } from '../../state/requirements';
-import { aud } from '../../state/db';
 import { useNav } from '../../shell/Nav';
 import { useOpen } from '../../overlays/registry';
 import { Card, CardTitle, Section } from '../../ui/Card';
@@ -113,17 +113,15 @@ export function FinanceScreen() {
     body = <Section title="Wallet ledger"><ListRows rows={db.INV.filter((x) => /Top up|refund|Adjustment/i.test(x.f)).map((x) => ({ key: x.id, main: x.id + ' · ' + x.f, sub: x.u + ' · ' + x.d, right: right(x.s, (/refund|Debit|Fee/i.test(x.f) ? '−' : '+') + mny(x.a)), onPress: () => open('inv', x.id) }))} /></Section>;
   } else if (ui.fv === 'Refunds') {
     body = <Section title="Refund requests and outcomes"><ListRows rows={db.INV.filter((x) => x.rq || x.s === 'Refunded' || x.s === 'Refund pending' || x.ref).map((x) => ({ key: x.id, main: x.id + ' · ' + x.u, sub: x.rq ? 'Requested ' + mny(x.rq) + ' of ' + mny(x.a) : 'Refunded ' + mny(x.ref || x.a), right: right(x.rq ? 'Pending' : x.s === 'Refunded' ? 'Refunded' : 'Refund pending', 'navigate'), onPress: () => open(x.rq ? 'rfd' : 'inv', x.id) }))} /></Section>;
-  } else if (ui.fv === 'Settlements') {
-    body = <Section title="Settlements"><ListRows rows={db.SET.map((s, i) => ({ key: s[0], main: s[0], sub: s[1] + ' · ' + s[2], right: right(s[4], mny(s[3])), onPress: () => open('stl', String(i)) }))} /></Section>;
-  } else if (ui.fv === 'Payouts') {
-    body = <Section title="Payouts"><ListRows rows={db.PAYO.map((s, i) => ({ key: s[0], main: s[0], sub: s[1], right: right(s[3], mny(s[2])), onPress: () => open('pay', String(i)) }))} /></Section>;
-  } else {
-    body = <Section title="Reconciliation exceptions"><ListRows rows={db.RECO.map((r, i) => ({ key: r.id, main: r.id + ' · ' + r.t, right: right(r.st, 'navigate'), onPress: () => open('rec', String(i)) }))} /></Section>;
+  } else if (ui.fv === 'Settlements' || ui.fv === 'Payouts' || ui.fv === 'Reconciliation') {
+    const title = ui.fv === 'Reconciliation' ? 'Reconciliation exceptions' : ui.fv;
+    body = <Section title={title}><FinanceAvailabilityNotice /></Section>;
   }
 
+  const unavailable = ui.fv === 'Settlements' || ui.fv === 'Payouts' || ui.fv === 'Reconciliation';
   return (
     <View>
-      <Heading title="Money & Transactions" kpis={ui.fv==='Goodies settlement'?[]:[
+      <Heading title="Money & Transactions" kpis={unavailable || ui.fv === 'Goodies settlement' ? [] : [
         { icon: 'wallet', value: mny(sum(cs)), label: 'Completed', onPress: () => go('finance', { fv: 'Transactions', fs: 'Completed' }) },
         { icon: 'clock-alert', value: mny(sum(ps)), label: 'Pending settlement', onPress: () => go('finance', { fv: 'Transactions', fs: 'Pending' }) },
         { icon: 'shield-alert', value: mny(sum(fl)), label: 'Failed or flagged', tag: fl.length + ' to review', tone: 'r', onPress: () => go('finance', { fv: 'Transactions', fs: 'Failed' }) },
