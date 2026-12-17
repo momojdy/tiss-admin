@@ -1,5 +1,7 @@
 # Wantiss Admin
 
+The Consumer General editor displays staged Apify supplier photos and facts privately. The shared media service requires workspace access, recorded source selection and rights confirmation before attaching a supplier JPEG. The shared rollback checks passed. Tiss Admin keeps the existing moderation and business review screens. [Supplier preview verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/CATALOGUE_PILOT.md#first-live-taobao-run)
+
 Highshop’s workspace is open for General and Goodies while its business application remains pending. The existing Admin review and document checks apply to business verification. Approval updates the same workspace. Highshop has a private General draft and a complimentary lifetime Merchant Manager grant. Admin TypeScript and General contracts passed. [Catalogue eligibility and evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/CATALOGUE_PILOT.md)
 
 The private Merchant Manager sign-in uses a durable owner-only Site. Complimentary lifetime connector access uses a revocable workspace grant with an Admin audit record. [Connection and catalogue status](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/MERCHANT_MANAGER.md)
