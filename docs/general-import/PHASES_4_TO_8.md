@@ -1,5 +1,9 @@
 # Wantiss General product import — phases 4–8 (17 December 2026)
 
+## Highshop catalogue follow-up
+
+Highshop’s first Business Space application is pending in Tiss Admin. Staff process it through the existing business application and document workflow. The named direct-publication grant supports merchant-controlled General listing publication, including via the private Merchant Manager. A separate setting on that grant allows signed-in shoppers in the approved market to browse those listings with checkout disabled. The business review and optional General moderation queue continue to use their current permissions. Shared rollback checks exercised direct publication, public catalogue and storefront reads, media authorization, grant revocation and the checkout boundary. The admin application passed its General contracts, authentication, full TypeScript, Konsoliss and Home parity checks, and Expo Android and iOS bundling. Native-device acceptance is pending. [Consumer implementation and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/CATALOGUE_PILOT.md)
+
 ## Goal and boundaries
 Merchants self-activate General like other Business Space features. Importing from Taobao/1688 is separately reviewed by Wantiss and allowed only for approved, verified owner/admin, an active bounded allowance, pilot allowlist, configured provider cap and platform/global flags. Merchant can paste a supplier link and edit a private physical-product draft; retail pricing, discounts, inventory and responsibilities belong to the merchant, not the supplier. No Goodies/Globiz/Stayz/Wallet UI redesign, new wallet, or replacement of preview tables. Changes on main only; this is staged implementation, not approval to launch.
 
