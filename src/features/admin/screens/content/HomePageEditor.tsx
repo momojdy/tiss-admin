@@ -3,7 +3,7 @@ import { Image, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import { supabase } from '../../lib/supabase';
-import { listCmsAssets, publishCmsAsset, publishCmsVersion, saveCmsVersion, uploadCmsAsset } from '../../lib/adminBackend';
+import { createAssetUploadId, listCmsAssets, publishCmsAsset, publishCmsVersion, saveCmsVersion, uploadCmsAsset } from '../../lib/adminBackend';
 import { fetchPublishedWantissContent } from '../../lib/wantissCms';
 import { DEFAULT_HOME_COPY, DEFAULT_CHANNEL_ORDER, parseHomeChannelOrder, HOME_CATEGORIES, HOME_CONTENT_KEY, HOME_MARKET_GROUPS, homeMarketEligibility, parseHomeMarketIds, buildHomeContent, homeCategorySlug, mergeHomeCopy, type HomeCopy } from '../../lib/wantissHomeContent';
 import { homeEditorRequest } from '../../lib/homeEditorRequest';
@@ -86,6 +86,13 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   const [draft, setDraft] = useState<HomeCopy>(DEFAULT_HOME_COPY);
   const [row, setRow] = useState<CmsRow | null>(null);
   const [pending, setPending] = useState<Record<string, string>>({});
+  const [missing, setMissing] = useState<string[]>([]);
+  const [unconfirmed, setUnconfirmed] = useState<string[]>([]);
+  const uncertainImages = useRef(new Set<string>());
+  const artworkSlots = useRef({draft, pending});
+  artworkSlots.current = {draft, pending};
+  const artworkGrants = useRef({canEdit, canPublish});
+  artworkGrants.current = {canEdit, canPublish};
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [baseline, setBaseline] = useState('');
   const [loading, setLoading] = useState(true);
@@ -164,7 +171,8 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         const next = mergeHomeCopy(latest?.payload);
 
         const found = new Map<string, AssetRow>();
-        Object.keys(next).filter((field) => field.endsWith('_asset_key') && next[field]).forEach((field) => {
+        const imageFields = Object.keys(next).filter(field => field.endsWith('_asset_key') && next[field]);
+        imageFields.forEach((field) => {
           const match = usable.filter((asset) => asset.asset_key === next[field]).sort((a, b) => Number(b.status === 'published') - Number(a.status === 'published'))[0];
           if (match) found.set(field, match);
         });
@@ -179,10 +187,13 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
           (signed || []).forEach((item: any) => { if (item?.path && item?.signedUrl) byPath.set(item.path, item.signedUrl); });
           found.forEach((asset, field) => { const url = byPath.get(asset.storage_path); if (url) nextPreviews[field] = url; });
         }
-        return {latest,next,nextPending,nextPreviews};
+        return {latest,next,nextPending,nextPreviews,missing:imageFields.filter(field => !found.has(field))};
       });
       if(!gate.current.live||gate.current.load!==controller||controller.signal.aborted)return;
       setRow(loaded.latest);setDraft(loaded.next);setBaseline(JSON.stringify(loaded.next));setSelected(null);setPending(loaded.nextPending);setPreviews(loaded.nextPreviews);
+      setMissing(loaded.missing);
+      uncertainImages.current.clear();
+      setUnconfirmed([]);
       gate.current.ready=true;setReady(true);
     } catch (e) {
       if(gate.current.live&&gate.current.load===controller)setError(e instanceof Error ? e.message : 'Home page content could not be loaded.');
@@ -201,10 +212,54 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   };
   const switchMode = (next: 'Manual editor' | 'Phone preview') => { setMode(next); setSelected(null); };
 
-  const uploadImage = async (field: string, source: 'photos' | 'files') => {
-    if (!canEdit || busy) return;
-    setError(''); setNotice('');
+  const mayEditArtwork = (grant: 'canEdit' | 'canPublish') => artworkGrants.current[grant]
+    && gate.current.live && gate.current.ready && !gate.current.load && !gate.current.mutation;
+
+  const artworkOperation = async (
+    label: string, grant: 'canEdit' | 'canPublish',
+    operation: (context: {signal: AbortSignal; sameOwner: () => Promise<boolean>}) => Promise<void>,
+  ) => {
+    if (!mayEditArtwork(grant)) return;
+    const controller = new AbortController();
+    gate.current.mutation = controller;
+    const current = () => gate.current.live && gate.current.mutation === controller && !controller.signal.aborted;
+    const canContinue = () => current() && artworkGrants.current[grant];
+    const readOwner = () => homeEditorRequest(controller.signal, async () => {
+      const {data, error} = await supabase.auth.getUser();
+      if (error || !data.user?.id) throw new Error('Sign in before changing Home artwork.');
+      return data.user.id;
+    });
+
+    setBusy(label);setError('');setNotice('');
     try {
+      // Web pickers must open during the original button press.
+      const ownerAtStart = readOwner().catch(() => null);
+      if (!canContinue()) return;
+      const sameOwner = async () => {
+        const owner = await ownerAtStart;
+        if (!canContinue()) return false;
+        if (!owner) throw new Error('Sign in before changing Home artwork.');
+        return await readOwner() === owner && canContinue();
+      };
+      await operation({signal: controller.signal, sameOwner});
+    } catch (e) {
+      if (canContinue()) setError(e instanceof Error ? e.message : 'The image change could not be confirmed.');
+    } finally {
+      if (gate.current.mutation === controller) {
+        gate.current.mutation = undefined;
+        if (gate.current.live) setBusy('');
+      }
+    }
+  };
+
+  const clearArtworkRecovery = (field: string) => {
+    uncertainImages.current.delete(field);
+    setUnconfirmed(fields => fields.filter(value => value !== field));
+    setMissing(fields => fields.filter(value => value !== field));
+  };
+
+  const uploadImage = (field: string, source: 'photos' | 'files') =>
+    artworkOperation(field, 'canEdit', async ({signal, sameOwner}) => {
       let uri = '';
       let fileName = field + '-home-asset';
       let contentType = 'image/jpeg';
@@ -220,41 +275,68 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         const file = result.assets[0];
         uri = file.uri; fileName = file.name || fileName; contentType = file.mimeType || contentType; byteSize = file.size || 0;
       }
+      if (!await sameOwner()) return;
       if (!byteSize) {
-        const response = await fetch(uri);
+        const response = await fetch(uri, {signal});
         if (!response.ok) throw new Error('The selected image could not be read. Choose another image.');
         byteSize = (await response.blob()).size;
+        if (!await sameOwner()) return;
       }
       if (!byteSize) throw new Error('The selected image size could not be read. Choose another image.');
       if (!IMAGE_TYPES.includes(contentType)) throw new Error('Choose a JPEG, PNG, WebP, or GIF image. If your photo is HEIC/HEIF, export it as JPEG first.');
-      setBusy(field);
-      const assetKey = 'wantiss.home.' + field + '.' + crypto.randomUUID();
-      const id = await uploadCmsAsset({ key: assetKey, uri, fileName, contentType, byteSize, altText: { en: 'Home page image' }, status: 'draft' });
-      setPending((current) => ({ ...current, [field]: id }));
-      setPreviews((current) => ({ ...current, [field]: uri }));
-      update(field, assetKey);
+      const assetKey = 'wantiss.home.' + field + '.' + createAssetUploadId();
+      const id = await homeEditorRequest(signal, () => uploadCmsAsset({
+        key: assetKey, uri, fileName, contentType, byteSize, altText: {en: 'Home page image'}, status: 'draft',
+      }));
+      if (!await sameOwner()) return;
+      setPending(current => ({...current, [field]: id}));
+      setPreviews(current => ({...current, [field]: uri}));
+      setDraft(current => ({...current, [field]: assetKey}));
+      clearArtworkRecovery(field);
       setNotice('Image uploaded as a private draft. Publish the image, then save and publish the page.');
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'The selected image could not be uploaded.');
-    } finally { setBusy(''); }
-  };
+    });
 
-  const publishImage = async (field: string) => {
-    const id = pending[field];
-    if (!id || !canPublish || busy) return;
-    setBusy('publish-' + field); setError(''); setNotice('');
-    try {
-      await publishCmsAsset(id);
-      setPending((current) => { const next = { ...current }; delete next[field]; return next; });
-      setNotice('Image published. Save and publish the page to make it live.');
-    } catch (e) { setError(e instanceof Error ? e.message : 'The image could not be published.'); }
-    finally { setBusy(''); }
+  const publishImage = (field: string) => {
+    const id = pending[field], key = draft[field];
+    const sameSlot = () => artworkSlots.current.pending[field] === id && artworkSlots.current.draft[field] === key;
+    if (!id || !key || !sameSlot()) return;
+    return artworkOperation('publish-' + field, 'canPublish', async ({signal, sameOwner}) => {
+      if (!await sameOwner() || !sameSlot()) return;
+      const checking = uncertainImages.current.has(field);
+      try {
+        if (!checking) {
+          uncertainImages.current.add(field);
+          setUnconfirmed(Array.from(uncertainImages.current));
+          await homeEditorRequest(signal, () => publishCmsAsset(id));
+        }
+        if (!await sameOwner()) return;
+        const {data, error: readError} = await homeEditorRequest(signal, requestSignal =>
+          supabase.from('wantiss_cms_assets').select('id,asset_key,status')
+            .eq('id', id).eq('asset_key', key).abortSignal(requestSignal).maybeSingle());
+        if (!await sameOwner()) return;
+        if (readError || data?.id !== id || data.asset_key !== key) throw new Error('Image status unavailable.');
+        if (checking && data.status === 'draft') {
+          clearArtworkRecovery(field);
+          setNotice('This image is still a private draft. You can publish it now.');
+          return;
+        }
+        if (data.status !== 'published') throw new Error('Image publication was not confirmed.');
+        setPending(current => { const next = {...current}; delete next[field]; return next; });
+        clearArtworkRecovery(field);
+        setNotice('Image published. Save and publish the page to make it live.');
+      } catch {
+        throw new Error('Image publication could not be confirmed. Check its status before trying again.');
+      }
+    });
   };
 
   const applyDefaultImage = (field: string) => {
-    update(field, '');
-    setPending((current) => { const next = { ...current }; delete next[field]; return next; });
-    setPreviews((current) => { const next = { ...current }; delete next[field]; return next; });
+    if (!mayEditArtwork('canEdit')) return;
+    setDraft(current => ({...current, [field]: ''}));
+    setNotice('');
+    setPending(current => { const next = {...current}; delete next[field]; return next; });
+    setPreviews(current => { const next = {...current}; delete next[field]; return next; });
+    clearArtworkRecovery(field);
   };
 
   const save = async () => {
@@ -278,7 +360,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
   };
 
   const publish = async () => {
-    if (!row || row.status !== 'draft' || !canPublish || busy || !gate.current.ready || gate.current.load || gate.current.mutation || dirty || pendingFields.length || catalogue.status !== 'ready' || !scopesValid || !channelsValid || !targetedCopyReady) return;
+    if (!row || row.status !== 'draft' || !canPublish || busy || !gate.current.ready || gate.current.load || gate.current.mutation || dirty || pendingFields.length || missing.length || catalogue.status !== 'ready' || !scopesValid || !channelsValid || !targetedCopyReady) return;
     const controller=new AbortController();gate.current.mutation=controller;
     setBusy('publish'); setError(''); setNotice('');
     try {
@@ -317,13 +399,13 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
     const preview = previews[key];
     return (
       <View key={key} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 10 }}>
-        {preview ? <Image source={{ uri: preview }} resizeMode="contain" style={{ width: 100, height: 64, borderRadius: 8, backgroundColor: darkAsset ? '#17131B' : '#FFFFFF' }} /> : <View style={{ width: 100, height: 64, borderRadius: 8, backgroundColor: c.inset, alignItems: 'center', justifyContent: 'center' }}><Txt size={10} mut>{darkAsset ? 'Automatic fallback' : 'Built-in image'}</Txt></View>}
+        {preview ? <Image source={{ uri: preview }} resizeMode="contain" style={{ width: 100, height: 64, borderRadius: 8, backgroundColor: darkAsset ? '#17131B' : '#FFFFFF' }} /> : <View style={{ width: 100, height: 64, borderRadius: 8, backgroundColor: c.inset, alignItems: 'center', justifyContent: 'center' }}><Txt size={10} mut>{draft[key] ? 'Preview unavailable' : darkAsset ? 'Automatic fallback' : 'Built-in image'}</Txt></View>}
         <View style={{ flex: 1, minWidth: 160, gap: 6 }}>
           <Txt size={11}>{title}</Txt>
           {darkAsset ? <Txt size={10} mut>Optional. Transparent 500 × 500 PNG recommended; existing built-in icons retain their temporary dark treatment.</Txt> : null}
           <OutlineBtn onPress={() => { void uploadImage(key, 'photos'); }} disabled={!canEdit || !ready || loading || !!busy}>{busy === key ? 'Uploading…' : 'Choose from Photos / Live Photos'}</OutlineBtn>
           <OutlineBtn onPress={() => { void uploadImage(key, 'files'); }} disabled={!canEdit || !ready || loading || !!busy}>Choose from Files</OutlineBtn>
-          {pending[key] ? <OutlineBtn onPress={() => { void publishImage(key); }} disabled={!canPublish || !ready || loading || !!busy}>{busy === 'publish-' + key ? 'Publishing…' : 'Publish image'}</OutlineBtn> : null}
+          {pending[key] ? <OutlineBtn onPress={() => { void publishImage(key); }} disabled={!canPublish || !ready || loading || !!busy}>{busy === 'publish-' + key ? 'Checking image…' : unconfirmed.includes(key) ? 'Check image status' : 'Publish image'}</OutlineBtn> : null}
           {draft[key] ? <OutlineBtn onPress={() => applyDefaultImage(key)} disabled={!canEdit || !ready || loading || !!busy}>{darkAsset ? 'Use automatic fallback' : 'Use built-in image'}</OutlineBtn> : null}
         </View>
       </View>
@@ -458,10 +540,11 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
           <OutlineBtn onPress={() => { if(!gate.current.mutation)void load(); }} disabled={loading || !!busy}>Reload</OutlineBtn>
           <OutlineBtn primary onPress={() => { void save(); }} disabled={!canEdit || !ready || !!busy || loading || catalogue.status !== 'ready' || !scopesValid || !channelsValid || (!dirty && !!row)}>{busy === 'save' ? 'Saving…' : 'Save private draft'}</OutlineBtn>
-          <OutlineBtn onPress={() => { void publish(); }} disabled={!row || row.status !== 'draft' || !canPublish || !ready || !!busy || loading || dirty || pendingFields.length > 0 || catalogue.status !== 'ready' || !scopesValid || !channelsValid || !targetedCopyReady}>{busy === 'publish' ? 'Publishing…' : 'Publish page'}</OutlineBtn>
+          <OutlineBtn onPress={() => { void publish(); }} disabled={!row || row.status !== 'draft' || !canPublish || !ready || !!busy || loading || dirty || pendingFields.length > 0 || missing.length > 0 || catalogue.status !== 'ready' || !scopesValid || !channelsValid || !targetedCopyReady}>{busy === 'publish' ? 'Publishing…' : 'Publish page'}</OutlineBtn>
         </View>
         {!targetedCopyReady ? <Txt size={10} color={c.or}>Replace the sample promotional amounts, captions and messages before publishing targeted placements. Untargeted placements stay hidden.</Txt> : null}
         {dirty ? <Txt size={10} color={c.or} style={{ marginTop: 7 }}>You have unsaved edits. Save a draft before publishing.</Txt> : null}
+        {missing.length ? <Txt size={10} color={c.or}>Replace unavailable artwork or restore the fallback before publishing the page.</Txt> : null}
         {pendingFields.length ? <Txt size={10} color={c.or} style={{ marginTop: 7 }}>Publish the uploaded image{pendingFields.length > 1 ? 's' : ''} before publishing the page.</Txt> : null}
       </Section>
     </View>
