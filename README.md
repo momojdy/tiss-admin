@@ -918,3 +918,7 @@ Shared migration `20261217165536` applies the five-workspace limit and duplicate
 ### Store ownership cleanup
 
 The shared database now enforces ownership limits on direct grants and role changes through migration `20261217170306`. The authorized cleanup archived 33 unused duplicate stores and recorded recovery details in the existing admin audit log under `duplicate_store_archived`. No registered account exceeded five stores in the verification readback. The General pilot store and the Goodies store with a paid order were retained. The shared database rollback suite passed.
+
+## Merchant Manager and General moderation
+
+The private Merchant Manager sends product revisions to the existing General queue. An active, unrestricted merchant can publish an approved General revision without a verified-business badge. The product moderation and pilot visibility checks still apply. The shared database rollback suite passed for setup-state merchants, approval, scoped buyer visibility and merchant-confirmed withdrawal. No Admin UI or staff permissions changed. [Paired implementation and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/MERCHANT_MANAGER.md)

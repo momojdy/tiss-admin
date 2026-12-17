@@ -78,3 +78,7 @@ Verified consumer revision `b4894886d89998bea81f73753fc1e20e004a9924`: [General 
 ## Catalogue-first follow-up
 
 Shared migration `20261217161745_wantiss_general_restricted_catalogue_pilot.sql` introduces independently expiring merchant publication and buyer visibility grants. The existing Tiss Admin General moderation screen and `importer.moderation.review` permission remain the operational review path. Photo reads use the authenticated media service from the submitted revision. The Admin application requires no new migration. The live pilot still needs the founder's designated reviewer, merchant, buyers and authorized listing. See the [paired consumer runbook](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/CATALOGUE_PILOT.md).
+
+## Merchant Manager follow-up
+
+The existing General review queue handles requests submitted through the private Merchant Manager. General publication depends on product approval, current merchant permissions and catalogue rollout. Business verification remains separate from publication. See the [Merchant Manager runbook](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/MERCHANT_MANAGER.md).
