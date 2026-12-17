@@ -9,9 +9,13 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;
 
-function reviewHarness({ canVerify = true, writeError = null, awaitingReview = false, published = false, coverMeasured } = {}) {
+function reviewHarness({ canVerify = true, writeError = null, awaitingReview = false, published = false, coverMeasured, keepStale = false } = {}) {
   const values = [], effects = [], queued = [], calls = [];
-  let cursor = 0, saved = false;
+  let cursor = 0, verification = null, moderation = awaitingReview ? 'in_review' : 'published';
+  let allowed = canVerify;
+  let mayRead = true;
+  let mountedKey;
+  const session = {userId: 'synthetic-reviewer'};
   const react = {
     useState(initial) {
       const i = cursor++;
@@ -35,17 +39,26 @@ function reviewHarness({ canVerify = true, writeError = null, awaitingReview = f
       return { abortSignal: async () => ({ data: {
         markets: [{ id: 'market', code: 'HT', name: 'Haiti' }],
         properties: [{ id: 'listing', name: 'Property', location: 'Fixture address', latitude: 18, longitude: -72,
-          published, moderation_status: awaitingReview ? 'in_review' : 'published', location_version: 'version', verification_id: saved ? 'review' : null,
-          country_code: saved ? 'HT' : null, source_eligible: saved, cover_measured: coverMeasured }],
+          published, moderation_status: moderation, location_version: 'version', verification_id: verification,
+          market_id: verification ? 'market' : null, country_code: verification ? 'HT' : null,
+          source_eligible: published && !!verification, cover_measured: coverMeasured }],
       }, error: null }) };
     }
-    if (!writeError) saved = args.p_market !== null;
-    return Promise.resolve({ error: writeError });
+    if (!writeError && !keepStale) {
+      if (name === 'wantiss_stayz_verify_country_v1') verification = args.p_market === null ? null : 'review-' + calls.length;
+      if (name === 'wantiss_stayz_review_decision_v1') {
+        published = args.p_publish;
+        moderation = published ? 'published' : 'paused';
+      }
+    }
+    const result = Promise.resolve({error: writeError});
+    return Object.assign(result, {abortSignal: () => result});
   };
-  const element = (type, props) => ({ type, props });
+  const element = (type, props, key) => ({ type, props, key });
   const modules = {
     react, 'react/jsx-runtime': { jsx: element, jsxs: element }, 'react-native': { View: 'View', Image: 'Image' },
-    '../../lib/supabase': { supabase: { rpc } }, '../../state/access': { hasServerPermission: () => canVerify }, '../../ui/Card': { Section: 'Section' },
+    '../../lib/supabase': { supabase: { rpc } }, '../../state/access': { session, hasServerPermission: (_key, level) => level === 'view' ? mayRead : allowed },
+    '../../state/db': { useDb: () => {} }, '../../ui/Card': { Section: 'Section' },
     '../../ui/Controls': { OutlineBtn: 'Button', Row: 'Row', SelectMenu: 'SelectMenu' },
     '../../ui/Lists': { ListRows: 'ListRows' }, '../../ui/Txt': { Txt: 'Text' },
   };
@@ -53,11 +66,21 @@ function reviewHarness({ canVerify = true, writeError = null, awaitingReview = f
   new Function('require', 'module', 'exports', compiled)(name => modules[name], module, module.exports);
   const render = () => {
     cursor = 0;
-    const view = module.exports.StayzCountryReview();
+    const root = module.exports.StayzCountryReview();
+    if (root.key !== mountedKey) {
+      effects.forEach(effect => effect.cleanup?.());
+      values.length = 0;
+      effects.length = 0;
+      mountedKey = root.key;
+    }
+    const view = typeof root.type === 'function' ? root.type(root.props) : root;
     queued.splice(0).forEach(effect => effect());
     return view;
   };
-  return { calls, render, async load() { render(); await new Promise(setImmediate); return render(); } };
+  return {
+    calls, render, session, revoke() { allowed = false; }, denyRead() { mayRead = false; },
+    async load() { render(); await new Promise(setImmediate); return render(); },
+  };
 }
 
 function nodes(node) {
@@ -80,7 +103,15 @@ test('staff can verify a physical country and reopen the saved property', async 
     name: 'wantiss_stayz_verify_country_v1',
     args: { p_listing: 'listing', p_version: 'version', p_previous: null, p_market: 'market' },
   });
-  assert.equal(row(await review.load()).right, 'HT');
+  const verified = await review.load();
+  assert.equal(row(verified).right, 'HT');
+  assert.ok(nodes(verified).some(node => node.props.children === 'Property country verified.'));
+  button(verified, 'Clear verification').props.onPress();
+  const cleared = await review.load();
+  assert.deepEqual(review.calls.findLast(call => call.name === 'wantiss_stayz_verify_country_v1').args,
+    {p_listing: 'listing', p_version: 'version', p_previous: 'review-2', p_market: null});
+  assert.equal(row(cleared).right, 'Country unverified');
+  assert.ok(nodes(cleared).some(node => node.props.children === 'Property country verification cleared.'));
 });
 
 test('view-only staff see status without verification controls', async () => {
@@ -88,6 +119,21 @@ test('view-only staff see status without verification controls', async () => {
   row(await review.load()).onPress();
   assert.equal(picker(review.render()), undefined);
   assert.equal(button(review.render(), 'Verify country'), undefined);
+});
+
+test('changing accounts or losing the read grant clears the selected property before another read', async () => {
+  const review = reviewHarness();
+  row(await review.load()).onPress();
+  assert.ok(picker(review.render()));
+  review.session.userId = 'next-reviewer';
+  assert.equal(picker(review.render()), undefined);
+  assert.equal(nodes(review.render()).some(node => node.props.children === 'Fixture address'), false);
+  row(await review.load()).onPress();
+  assert.ok(picker(review.render()));
+  review.denyRead();
+  const denied = review.render();
+  assert.equal(picker(denied), undefined);
+  assert.ok(nodes(denied).some(node => node.props.children === 'Ecosystem access is required.'));
 });
 
 test('a conflicting verification is shown as a reload requirement', async () => {
@@ -98,18 +144,26 @@ test('a conflicting verification is shown as a reload requirement', async () => 
   assert.ok(nodes(review.render()).some(node => node.props.children === 'This property changed. Reload before reviewing it again.'));
 });
 
-test('Admin confirms source approval and withdrawal through the same versioned decision', async () => {
-  for (const publish of [true, false]) {
-    const review = reviewHarness({ awaitingReview: publish, published: !publish });
+test('Admin confirms source approval, rejection and withdrawal through the same versioned decision', async () => {
+  for (const {publish, withdrawn, action, confirmation, notice} of [
+    {publish: true, withdrawn: false, action: 'Approve property',
+      confirmation: 'Confirm publication', notice: 'Property published in Stayz.'},
+    {publish: false, withdrawn: false, action: 'Reject submission',
+      confirmation: 'Confirm rejection', notice: 'Submission rejected.'},
+    {publish: false, withdrawn: true, action: 'Withdraw property',
+      confirmation: 'Confirm withdrawal', notice: 'Property withdrawn from Stayz.'},
+  ]) {
+    const review = reviewHarness({ awaitingReview: !withdrawn, published: withdrawn });
     row(await review.load()).onPress();
-    const first = button(review.render(), publish ? 'Approve property' : 'Withdraw property');
+    const first = button(review.render(), action);
     first.props.onPress();
     assert.equal(review.calls.length, 1);
-    await button(review.render(), publish ? 'Confirm publication' : 'Confirm withdrawal').props.onPress();
+    await button(review.render(), confirmation).props.onPress();
     assert.deepEqual(review.calls[1], {
       name: 'wantiss_stayz_review_decision_v1',
       args: { p_listing: 'listing', p_version: 'version', p_publish: publish },
     });
+    assert.ok(nodes(await review.load()).some(node => node.props.children === notice));
   }
 });
 
@@ -119,5 +173,37 @@ test('Admin labels cover measurement separately from property publication', asyn
     row(await review.load()).onPress();
     assert.ok(nodes(review.render()).some(node => node.props.children === label));
     assert.ok(button(review.render(), 'Approve property'));
+  }
+});
+
+
+test('a lost Stayz decision refresh cannot report success or restart a stale confirmation', async () => {
+  const review = reviewHarness({ awaitingReview: true, keepStale: true });
+  row(await review.load()).onPress();
+  button(review.render(), 'Approve property').props.onPress();
+  const confirm = button(review.render(), 'Confirm publication').props.onPress;
+  confirm();
+  const uncertain = await review.load();
+  assert.ok(nodes(uncertain).some(node => node.props.children ===
+    'The change could not be confirmed. Reload the property to check its current status.'));
+  assert.ok(!nodes(uncertain).some(node => node.props.children === 'Property published in Stayz.'));
+  assert.equal(button(uncertain, 'Confirm publication'), undefined);
+  confirm();
+  assert.equal(review.calls.filter(call => call.name === 'wantiss_stayz_review_decision_v1').length, 1);
+  uncertain.props.right.props.onPress();
+  row(await review.load()).onPress();
+  assert.ok(button(review.render(), 'Approve property'));
+});
+
+test('an old Stayz confirmation cannot use a replaced staff account or revoked grant', async () => {
+  for (const change of [review => { review.session.userId = 'next-staff'; }, review => review.revoke()]) {
+    const review = reviewHarness({ awaitingReview: true });
+    row(await review.load()).onPress();
+    button(review.render(), 'Approve property').props.onPress();
+    const confirm = button(review.render(), 'Confirm publication').props.onPress;
+    change(review);
+    confirm();
+    await review.load();
+    assert.equal(review.calls.filter(call => call.name === 'wantiss_stayz_review_decision_v1').length, 0);
   }
 });

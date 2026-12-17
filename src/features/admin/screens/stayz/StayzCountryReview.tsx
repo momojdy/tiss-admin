@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Image, View } from 'react-native';
 import { supabase } from '../../lib/supabase';
-import { hasServerPermission } from '../../state/access';
+import { hasServerPermission, session } from '../../state/access';
+import { useDb } from '../../state/db';
 import { Section } from '../../ui/Card';
 import { OutlineBtn, Row, SelectMenu } from '../../ui/Controls';
 import { ListRows } from '../../ui/Lists';
@@ -17,6 +18,7 @@ type Property = {
   moderation_status: string;
   location_version: string;
   verification_id: string | null;
+  market_id: string | null;
   country_code: string | null;
   source_eligible: boolean;
   published: boolean;
@@ -31,7 +33,38 @@ const PAGE_SIZE = 20;
 const propertyPhoto = /^https:\/\/ycbirmgppwavorwudlrv\.supabase\.co\/storage\/v1\/object\/public\/listing-photos\/[a-f0-9-]+\/[a-f0-9-]+\/photos\/[a-zA-Z0-9_.-]+\.(?:jpe?g|png|webp)$/;
 const marketLabel = (market: Market) => market.name + ' (' + market.code + ')';
 
+async function readReviewPage(after: string | null, signal: AbortSignal): Promise<ReviewPage> {
+  const {data, error} = await supabase.rpc('wantiss_stayz_country_review_v1', {p_after: after}).abortSignal(signal);
+  const markets: unknown = data?.markets;
+  const properties: unknown = data?.properties;
+  if (error || !Array.isArray(markets) || !Array.isArray(properties)
+    || !markets.every(market => market && typeof market.id === 'string'
+      && typeof market.code === 'string' && typeof market.name === 'string')
+    || !properties.every(property => property && typeof property.id === 'string'
+      && typeof property.name === 'string' && typeof property.moderation_status === 'string'
+      && typeof property.location_version === 'string' && typeof property.published === 'boolean'
+      && typeof property.source_eligible === 'boolean'
+      && (property.location === null || typeof property.location === 'string')
+      && (property.latitude === null || Number.isFinite(property.latitude))
+      && (property.longitude === null || Number.isFinite(property.longitude))
+      && (property.verification_id === null || typeof property.verification_id === 'string')
+      && (property.market_id === null || typeof property.market_id === 'string')
+      && (property.country_code === null || typeof property.country_code === 'string'))) {
+    throw new Error('Could not load Stayz properties.');
+  }
+  return {markets, properties};
+}
+
 export function StayzCountryReview() {
+  useDb();
+  const owner = session.userId;
+  if (!owner || !hasServerPermission('ecosystem', 'view')) {
+    return <Section title="Property country review"><Txt mut>Ecosystem access is required.</Txt></Section>;
+  }
+  return <StayzCountryReviewSession key={owner} owner={owner} />;
+}
+
+function StayzCountryReviewSession({ owner }: { owner: string }) {
   const [after, setAfter] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
   const [page, setPage] = useState<ReviewPage | null>(null);
@@ -41,31 +74,48 @@ export function StayzCountryReview() {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [decision, setDecision] = useState<boolean>();
+  const [needsReload, setNeedsReload] = useState(false);
   const busyRef = useRef(false);
+  const blocked = useRef(false);
+  const mounted = useRef(false);
+  const scope = JSON.stringify([owner, after, revision]);
+  const selection = useRef<{scope: string; property: Property | null} | null>(null);
+  const receiptRead = useRef<AbortController | null>(null);
+  selection.current = {scope, property};
+
+  const mayReadNow = () => mounted.current && !!owner && session.userId === owner
+    && hasServerPermission('ecosystem', 'view');
+  const mayWriteNow = () => mayReadNow() && hasServerPermission('ecosystem', 'edit')
+    && hasServerPermission('content.publish', 'manage');
 
   useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      receiptRead.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!owner || !hasServerPermission('ecosystem', 'view')) return;
     const controller = new AbortController();
+    const current = () => session.userId === owner && selection.current?.scope === scope
+      && hasServerPermission('ecosystem', 'view');
     const deadline = setTimeout(() => {
       controller.abort();
-      setError('Could not load Stayz properties.');
+      if (current()) setError('Could not load Stayz properties.');
     }, 10000);
-    void (async () => {
-      try {
-        const { data, error: failure } = await supabase.rpc('wantiss_stayz_country_review_v1', { p_after: after }).abortSignal(controller.signal);
-        if (controller.signal.aborted) return;
-        if (failure || !Array.isArray(data?.markets) || !Array.isArray(data?.properties)) {
-          setError('Could not load Stayz properties.');
-          return;
-        }
+    void readReviewPage(after, controller.signal).then(data => {
+      if (!controller.signal.aborted && current()) {
         setPage(data);
-      } catch {
-        if (!controller.signal.aborted) setError('Could not load Stayz properties.');
-      } finally {
-        clearTimeout(deadline);
+        blocked.current = false;
+        setNeedsReload(false);
       }
-    })();
+    }, () => {
+      if (!controller.signal.aborted && current()) setError('Could not load Stayz properties.');
+    }).finally(() => clearTimeout(deadline));
     return () => { clearTimeout(deadline); controller.abort(); };
-  }, [after, revision]);
+  }, [after, owner, scope]);
 
   const properties = page?.properties.slice(0, PAGE_SIZE) ?? [];
   const market = page?.markets.find(option => marketLabel(option) === country);
@@ -73,67 +123,92 @@ export function StayzCountryReview() {
   const mayVerify = hasServerPermission('ecosystem', 'edit') && hasServerPermission('content.publish', 'manage');
 
   const reload = (cursor: string | null = after) => {
+    if (busyRef.current) return;
+    selection.current = null;
     setPage(null);
     setProperty(null);
     setCountry('');
     setDecision(undefined);
     setError('');
+    setNotice('');
     setAfter(cursor);
     setRevision(value => value + 1);
   };
 
-  const save = async (marketId: string | null) => {
-    if (!property || !mayVerify || busyRef.current) return;
+  const write = async (
+    target: Property, request: (signal: AbortSignal) => PromiseLike<{error: {code?: string} | null}>,
+    matches: (row: Property) => boolean, success: string, conflict: string,
+  ) => {
+    const current = () => mayWriteNow() && selection.current?.scope === scope
+      && selection.current.property === target;
+    if (!current() || busyRef.current || blocked.current) return;
+
     busyRef.current = true;
     setBusy(true);
     setError('');
     setNotice('');
+    let failureText = 'The change could not be confirmed. Reload the property to check its current status.';
+    const controller = new AbortController();
+    receiptRead.current = controller;
+    const deadline = setTimeout(() => controller.abort(), 10000);
     try {
-      const { error: failure } = await supabase.rpc('wantiss_stayz_verify_country_v1', {
-        p_listing: property.id,
-        p_version: property.location_version,
-        p_previous: property.verification_id,
-        p_market: marketId,
-      });
+      const {error: failure} = await request(controller.signal);
+      if (!current()) return;
+      if (controller.signal.aborted) throw new Error(failureText);
       if (failure) {
-        setError(failure.code === '40001' ? 'This property changed. Reload before reviewing it again.' : 'Could not save country verification.');
-        return;
+        if (failure.code === '40001') failureText = conflict;
+        throw new Error(failureText);
       }
-      reload();
-      setNotice(marketId ? 'Property country verified.' : 'Property country verification cleared.');
+      const data = await readReviewPage(after, controller.signal);
+      if (!current()) return;
+      const saved = data.properties.find(row => row.id === target.id);
+      if (controller.signal.aborted || !saved || !matches(saved)) throw new Error(failureText);
+      selection.current = {scope, property: saved};
+      setPage(data);
+      setProperty(saved);
+      setCountry('');
+      setDecision(undefined);
+      setNotice(success);
     } catch {
-      setError('The save could not be confirmed. Reload the property to check its status.');
+      if (current()) {
+        blocked.current = true;
+        setNeedsReload(true);
+        setError(failureText);
+      }
     } finally {
+      clearTimeout(deadline);
+      if (receiptRead.current === controller) receiptRead.current = null;
       busyRef.current = false;
-      setBusy(false);
+      if (mayReadNow()) setBusy(false);
     }
   };
 
-  const reviewPublication = async (publish: boolean) => {
-    if (!property || !mayVerify || busyRef.current) return;
-    busyRef.current = true;
-    setBusy(true);
-    setError('');
-    setNotice('');
-    try {
-      const { error: failure } = await supabase.rpc('wantiss_stayz_review_decision_v1', {
-        p_listing: property.id,
-        p_version: property.location_version,
-        p_publish: publish,
-      });
-      if (failure) {
-        setError(failure.code === '40001' ? 'This property changed. Reload to review it again.' : 'Could not record the property decision.');
-        return;
-      }
-      const withdrawn = property.published;
-      reload();
-      setNotice(publish ? 'Property published in Stayz.' : withdrawn ? 'Property withdrawn from Stayz.' : 'Submission rejected.');
-    } catch {
-      setError('The decision could not be confirmed. Reload the property to check its status.');
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
-    }
+  const save = (marketId: string | null) => {
+    if (!property || (marketId !== null && (!market || market.id !== marketId))) return;
+    return write(property, signal => supabase.rpc('wantiss_stayz_verify_country_v1', {
+      p_listing: property.id,
+      p_version: property.location_version,
+      p_previous: property.verification_id,
+      p_market: marketId,
+    }).abortSignal(signal), row => row.location_version === property.location_version && (marketId === null
+      ? row.verification_id === null && row.country_code === null
+      : row.market_id === marketId && row.country_code === market?.code
+        && !!row.verification_id && row.verification_id !== property.verification_id),
+    marketId ? 'Property country verified.' : 'Property country verification cleared.',
+    'This property changed. Reload before reviewing it again.');
+  };
+
+  const reviewPublication = (publish: boolean) => {
+    if (!property) return;
+    const withdrawn = property.published;
+    return write(property, signal => supabase.rpc('wantiss_stayz_review_decision_v1', {
+      p_listing: property.id,
+      p_version: property.location_version,
+      p_publish: publish,
+    }).abortSignal(signal), row => publish ? row.published && row.moderation_status === 'published'
+      : !row.published && (row.moderation_status === 'paused' || (!withdrawn && row.moderation_status === 'rejected')),
+    publish ? 'Property published in Stayz.' : withdrawn ? 'Property withdrawn from Stayz.' : 'Submission rejected.',
+    'This property changed. Reload to review it again.');
   };
 
   return (
@@ -148,6 +223,7 @@ export function StayzCountryReview() {
           right: item.country_code || 'Country unverified',
           onPress: () => {
             if (busyRef.current) return;
+            selection.current = {scope, property: item};
             setProperty(item);
             setCountry('');
             setDecision(undefined);
@@ -164,7 +240,7 @@ export function StayzCountryReview() {
           {property.currency && property.overnight_price !== undefined
             ? <Txt>{property.currency} {property.overnight_price} per night</Txt> : null}
           <Row wrap>
-            {(property.photos ?? []).map((uri, index) => typeof uri === 'string' && propertyPhoto.test(uri)
+            {(Array.isArray(property.photos) ? property.photos : []).map((uri, index) => typeof uri === 'string' && propertyPhoto.test(uri)
               ? <Image key={uri + index} source={{ uri }} accessibilityLabel={'Property photo ' + (index + 1)}
                   style={{ width: 86, height: 86, borderRadius: 8 }} /> : null)}
           </Row>
@@ -173,7 +249,7 @@ export function StayzCountryReview() {
             : <Txt>{property.cover_measured ? 'Home cover measured' : 'Home cover awaiting measurement'}</Txt>}
           <Txt>{property.country_code ? 'Verified country · ' + property.country_code : 'Country unverified'}</Txt>
           <Txt>{property.source_eligible ? 'Meets listing and country requirements' : 'Ineligible for homepage listings'}</Txt>
-          {mayVerify && page ? (
+          {mayVerify && page && !needsReload ? (
             <>
               <SelectMenu label="Verified physical country" options={page.markets.map(marketLabel)} value={country} onChange={setCountry} />
               <Row wrap>
