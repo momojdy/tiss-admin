@@ -782,3 +782,7 @@ Content Studio → Editor → Wallet exposes copy for the Wallet method director
 ### 2026-12-17 — Top-up directory copy
 
 Content Studio → Editor → Wallet → Top-up directory and filters exposes the consumer category tabs, search states, filter labels and navigation copy. The Finance Wallet policy continues to supply payment terms.
+
+### 2026-12-17 — Wallet remittance preview copy
+
+Content Studio → Editor → Wallet includes the Remittance category and MoneyGram and Western Union claim-preview labels. The preview stores no claim data. Provider onboarding, claim verification and settlement require a separate integration.

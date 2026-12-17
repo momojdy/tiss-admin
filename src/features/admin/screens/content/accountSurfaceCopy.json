@@ -445,6 +445,32 @@
     {"id":"copy_wallet_send_scan","fallback":"Scan or upload a QR code"},
     {"id":"copy_wallet_send_link","fallback":"Paste a Wallet link"}
   ]},
+  {"key":"dictionary.account.wallet.walletremittancescreen","group":"Wallet","title":"Remittance claim preview", "fields":[
+    {"id":"remit_purpose_family","fallback":"Family support"},
+    {"id":"remit_purpose_education","fallback":"Education"},
+    {"id":"remit_purpose_medical","fallback":"Medical or emergency expenses"},
+    {"id":"remit_purpose_aid","fallback":"Charity or aid"},
+    {"id":"remit_purpose_other","fallback":"Other"},
+    {"id":"remit_purpose","fallback":"Purpose of remittance"},
+    {"id":"remit_birth_country","fallback":"Country of birth"},
+    {"id":"remit_reference","fallback":"Reference number"},
+    {"id":"remit_mtcn","fallback":"MTCN"},
+    {"id":"remit_reference_hint","fallback":"Enter the 8-digit reference number."},
+    {"id":"remit_mtcn_hint","fallback":"Enter the 10-digit Money Transfer Control Number."},
+    {"id":"remit_amount","fallback":"Expected amount (USD)"},
+    {"id":"remit_select_required","fallback":"Choose an option to continue."},
+    {"id":"remit_select_purpose","fallback":"Select a purpose"},
+    {"id":"remit_select_country","fallback":"Select a country"},
+    {"id":"remit_search_countries","fallback":"Search countries"},
+    {"id":"remit_country_no_results","fallback":"No countries match your search."},
+    {"id":"remit_review_title","fallback":"Review sample claim"},
+    {"id":"remit_title","fallback":"International remittance"},
+    {"id":"remit_preview_notice","fallback":"Preview only. Use sample details. Claims are currently unavailable."},
+    {"id":"remit_amount_error","fallback":"Enter an amount greater than zero with up to two decimal places."},
+    {"id":"remit_sample","fallback":"Use sample details"},
+    {"id":"remit_done","fallback":"Done"},
+    {"id":"remit_next","fallback":"Next"}
+  ]},
   {"key":"dictionary.account.wallet.wallettopupdirectory","group":"Wallet","title":"Top-up directory and filters", "fields":[
     {"id":"topup_category_all","fallback":"All"},
     {"id":"topup_category_cards","fallback":"Cards"},
@@ -466,7 +492,10 @@
     {"id":"topup_filter_all_methods","fallback":"All methods"},
     {"id":"topup_filter_availability","fallback":"Availability"},
     {"id":"topup_filters_reset","fallback":"Reset"},
-    {"id":"topup_filters_apply","fallback":"Apply filters"}
+    {"id":"topup_filters_apply","fallback":"Apply filters"},
+    {"id":"topup_category_remittance","fallback":"Remittance"},
+    {"id":"topup_tab_wallets","fallback":"Wallets"},
+    {"id":"topup_remittance_partners","fallback":"Remittance partners"}
   ]},
   {"key":"dictionary.account.wallet.walletfundingscreen","group":"Wallet","title":"Funding and Utility", "fields":[
     {"id":"copy_388869915477","fallback":"Credit or debit card"},
@@ -500,7 +529,8 @@
     {"id":"copy_wallet_funding_total","fallback":"Total to pay"},
     {"id":"copy_wallet_funding_edit","fallback":"Edit amount"},
     {"id":"copy_wallet_funding_help_body","fallback":"Choose a method to see its minimum and fee. You can review the total before you pay."},
-    {"id":"copy_wallet_funding_where","fallback":"Where to withdraw"}
+    {"id":"copy_wallet_funding_where","fallback":"Where to withdraw"},
+    {"id":"copy_wallet_remittance_preview","fallback":"Claim preview"}
   ]},
   {"key":"dictionary.account.wallet.walletwithdrawallimit","group":"Wallet","title":"Withdrawal limits and review", "fields":[
     {"id":"copy_15247bed1d02","fallback":"Withdrawal limit"},
