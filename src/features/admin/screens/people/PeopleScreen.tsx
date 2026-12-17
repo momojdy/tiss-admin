@@ -1,3 +1,4 @@
+import { WalletReviews } from './WalletReviews';
 import { Pressable, ScrollView, View } from 'react-native';
 import { bump, db, ui, useDb } from '../../state/db';
 import { acs, can, expireStaff, hasServerPermission, needs, session, staffRouteKey } from '../../state/access';
@@ -20,7 +21,7 @@ import type { StaffMember } from '../../data/types';
 import { AdminSnapshotBoundary } from '../../ui/AdminSnapshotBoundary';
 
 /** Requests and Permissions are for people who can manage permissions (Super Admin); everyone else asks from Account. */
-export const PEOPLE_SUBS = ['Staff', 'Requests', 'Permissions', 'Accounts', 'Restrictions', 'Customers', 'Businesses', 'Roles', 'Invitations', 'Audit log'] as const;
+export const PEOPLE_SUBS = ['Staff', 'Requests', 'Permissions', 'Accounts', 'Restrictions', 'Customers', 'Wallet reviews', 'Businesses', 'Roles', 'Invitations', 'Audit log'] as const;
 const STAFF_STATUS = ['All', 'Active', 'Suspended', 'Revoked', 'Invited'] as const;
 const ACCOUNT_TYPES = ['All', 'Customer', 'Seller', 'Vendor'] as const;
 const ACCOUNT_STATUS = ['All', 'Active', 'Suspended', 'Restricted', 'Banned', 'In review'] as const;
@@ -47,9 +48,10 @@ export function PeopleScreen() {
   const set = (k: string, v: unknown) => { ui[k] = v; bump(); };
   const mp = can(needs('Manage permissions'));
   const grantSubs = ['Requests', 'Permissions'];
-  const sub: string = !mp && grantSubs.includes(ui.ps) ? 'Staff' : ui.ps;
+  const canReviewWallet = hasServerPermission('wallet.kyc.review', 'manage');
+  const sub: string = (!mp && grantSubs.includes(ui.ps)) || (!canReviewWallet && ui.ps === 'Wallet reviews') ? 'Staff' : ui.ps;
   const directory = usePermissionDirectory(session.userId, mp && sub === 'Permissions');
-  const subs = PEOPLE_SUBS.filter((x) => mp || !grantSubs.includes(x));
+  const subs = PEOPLE_SUBS.filter(x => (mp || !grantSubs.includes(x)) && (canReviewWallet || x !== 'Wallet reviews'));
   const q = String(ui.pq).toLowerCase();
 
   const count = (st: string) => db.STAFF.filter((s) => s.st === st).length;
@@ -236,6 +238,7 @@ export function PeopleScreen() {
     <View>
       {header()}
       <SelectMenu label="People section" options={subs} value={sub as (typeof PEOPLE_SUBS)[number]} onChange={(v) => set('ps', v)} />
+      {sub === 'Wallet reviews' && canReviewWallet ? <WalletReviews /> : null}
       {sub === 'Staff' ? (
         <>
           <Chips options={STAFF_STATUS} value={ui.sst} onChange={(v) => set('sst', v)} />

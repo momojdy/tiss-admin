@@ -756,3 +756,11 @@ People → Customers → Account → Wallet controls uses the existing account r
 Wallet holds and blocks pause outgoing Wallet funds, Wallet creation, closure and replacement. Owners retain balance and activity access, and credits and refunds can still post to an existing Wallet. The server determines where a restriction applies and when it expires. The Wallet controls show their unavailable state until the shared [Wallet account controls SQL candidate](https://github.com/momojdy/tiss_tiss_beta/blob/main/supabase/operations/wallet_account_controls_candidate.sql) is approved and applied on Supabase main.
 
 Verified the Wallet RPC routing and the unavailable state in the admin transport test. Local PostgreSQL fixtures covered reviewer holds, Super Admin block and reinstatement, the audit trail and restrictions on Wallet debits.
+
+### 2026-12-17 — Me, Social, Wallet and Business Space integration
+
+Content Studio → Editor exposes Me, Settings, Addresses, Social, Wallet and Vendor. The account dictionary has 44 screen groups and 700 interface fields shared with the consumer repository. Editors can save a draft and publishers can publish by screen and language. Published versions flow through the existing Wantiss CMS endpoint. The editor changes presentation. Account data, permissions, privacy rules, fees and payout limits come from their backend services.
+
+People → Wallet reviews provides separate queues for identity and higher withdrawal limits. Staff need the **Review Wallet documents** permission and authenticator MFA. Source-of-funds documents use short-lived private links. Approvals and rejections require a recorded review reference. Government ID and selfie approval is required before the member can request the 500,000 HTG tier. The standard limit is 50,000 HTG per rolling 24 hours across consumer withdrawal methods. The identity and withdrawal review RPCs await main Supabase rollout.
+
+Admin TypeScript passed. The targeted suite passed 39 of 40 tests. The Goodies preview provenance check still expects a different source hash from the separate consumer checkout. The review UI has not handled a live document.

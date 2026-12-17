@@ -1,3 +1,4 @@
+import { AccountSurfaceCopyEditor } from './AccountSurfaceCopyEditor';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { supabase } from '../../lib/supabase';
@@ -35,7 +36,7 @@ type ContentRow = {
 const CONTENT_KEY = 'customer_page_builder';
 const mainPages = {
   'Authentication pages': '__auth__', 'Home page': 'home', Settings: 'settings', Me: 'me',
-  Wallet: 'wallet', Orders: 'orders', Addresses: 'addresses', Notifications: 'notifications',
+  Wallet: 'wallet', Social: '__social_copy__', Vendor: '__vendor_copy__', Orders: 'orders', Addresses: 'addresses', Notifications: 'notifications',
 };
 const servicePages = {
   Goodies: '__actual_goodies__', Stayz: 'stayz', Flyz: 'flyz', Konsoliss: 'konsoliss',
@@ -320,6 +321,9 @@ export function CustomerPageEditorScreen() {
   };
 
   const homeEditor = pageGroup === 'Main' && pageChoice === 'Home page';
+  const copyGroup = pageChoice === 'Social' || pageChoice === 'Vendor' || pageChoice === 'Wallet'
+    ? pageChoice : ['Me', 'Settings', 'Addresses'].includes(pageChoice) ? 'Me' : null;
+  const copyOnly = pageChoice === 'Social' || pageChoice === 'Vendor';
   const habitaEditor = pageGroup === 'Services' && pageChoice === 'Habita';
   const fieldStyle = { borderWidth: 1, borderColor: c.bd, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 8, marginTop: 5, marginBottom: 8, color: c.ink, backgroundColor: c.card, fontSize: 11 } as const;
 
@@ -328,7 +332,7 @@ export function CustomerPageEditorScreen() {
       <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 4 }}>
         <OutlineBtn onPress={() => go('content', { cs: returnSection })}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><AppIcon name="arrow-left" size={12} /><Txt size={10.1}>Content Studio</Txt></View></OutlineBtn>
         <OutlineBtn onPress={() => { void reload(); }} disabled={loading}>Refresh</OutlineBtn>
-        <OutlineBtn onPress={startBlankDraft} disabled={!can(...REQ.content)}>Start blank draft</OutlineBtn>
+        {!copyOnly ? <OutlineBtn onPress={startBlankDraft} disabled={!can(...REQ.content)}>Start blank draft</OutlineBtn> : null}
       </View>
       <Heading title="Customer page editor" />
       <Section title="Page selection">
@@ -357,10 +361,11 @@ export function CustomerPageEditorScreen() {
       {actualGoodiesPreview ? <GoodiesEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /> : null}
       {actualKonsolissPreview ? <Suspense fallback={<Card><Txt size={11}>Loading Konsoliss editor…</Txt></Card>}><KonsolissEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /></Suspense> : null}
       {actualAuthEditor ? <AuthPageEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /> : null}
+      {copyGroup ? <AccountSurfaceCopyEditor key={pageChoice} initialGroup={copyGroup} /> : null}
       {homeEditor ? <HomePageEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /> : null}
       {habitaEditor ? <HabitaHomeEditor canEdit={can(...REQ.content)} canPublish={can(...REQ.publish)} /> : null}
 
-      {!actualGoodiesPreview && !actualKonsolissPreview && !actualAuthEditor && !homeEditor && !habitaEditor ? (
+      {!actualGoodiesPreview && !actualKonsolissPreview && !actualAuthEditor && !homeEditor && !habitaEditor && !copyOnly ? (
       <Section title="Live customer phone preview" right={<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
         <View style={{ width: 172 }}>
           <SelectMenu
@@ -402,7 +407,7 @@ export function CustomerPageEditorScreen() {
       </Section>
       ) : null}
 
-      {!actualGoodiesPreview && !actualKonsolissPreview && !actualAuthEditor && !homeEditor && !habitaEditor && editable ? (
+      {!actualGoodiesPreview && !actualKonsolissPreview && !actualAuthEditor && !homeEditor && !habitaEditor && !copyOnly && editable ? (
         <>
           <Section title="Page and element structure">
             {pageKeys.length ? (

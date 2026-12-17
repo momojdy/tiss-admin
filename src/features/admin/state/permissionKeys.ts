@@ -6,6 +6,7 @@ const keys: Record<string, {key: string; minimum: number}> = {
   'Archive content': {key: 'content.archive', minimum: 3},
   'Manage assets': {key: 'content.assets', minimum: 2},
   'Manage permissions': {key: 'staff.manage', minimum: 3},
+  'Review Wallet documents': {key: 'wallet.kyc.review', minimum: 3},
   'Pause accounts': {key: 'accounts.restrict', minimum: 3},
   'Issue refunds': {key: 'finance.refund', minimum: 3},
   'Read audit log': {key: 'audit.read', minimum: 1},

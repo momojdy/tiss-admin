@@ -1,3 +1,4 @@
+import { AccountSurfaceCopyEditor } from './AccountSurfaceCopyEditor';
 import { useCallback, useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
@@ -32,7 +33,7 @@ type ContentRow = {
 };
 const customerFeatures = ['Goodies', 'Stayz', 'Flyz', 'Konsoliss', 'Woulib', 'Frenzies', 'Habita'] as const;
 const editorPagesByGroup: Record<string, string[]> = {
-  Main: ['Authentication pages', 'Home page', 'Settings', 'Me', 'Wallet', 'Orders', 'Addresses', 'Notifications'],
+  Main: ['Authentication pages', 'Home page', 'Settings', 'Me', 'Social', 'Wallet', 'Vendor', 'Orders', 'Addresses', 'Notifications'],
   Services: [...customerFeatures],
 };
 const editorTarget = (page: string) => page === 'Authentication pages' ? 'Auth' : page === 'Home page' ? 'Wantiss home' : page;
@@ -309,7 +310,7 @@ export function ContentScreen() {
         <OutlineBtn onPress={() => go('editor', { editorFeature: 'Wantiss home', editorReturnSection: 'Overview' })}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Txt size={10.1}>Open page editor</Txt><AppIcon name="chevron-right" size={12} /></View></OutlineBtn>
       </View> : null}
       <SelectMenu label="Section" options={contentSections} value={activeSection} onChange={changeSection} />
-      {activeSection === 'Dictionary' ? <CreatorDictionary/> : null}
+      {activeSection === 'Dictionary' ? <><CreatorDictionary/><AccountSurfaceCopyEditor/></> : null}
       {activeSection === 'Stickers & Emojis' ? <StickerStudio/> : null}
       {activeSection === 'Feature Color Palette' ? <FeaturePaletteEditor/> : null}
 
