@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
-import { aud, bump, db, useDb } from '../state/db';
+import { aud, bump, dataMode, db, useDb } from '../state/db';
 import { can, hasServerPermission, session } from '../state/access';
 import { REQ, useGuard } from '../state/requirements';
 import { Card, Section } from '../ui/Card';
@@ -13,7 +13,7 @@ import { Txt } from '../ui/Txt';
 import { AppIcon } from '../ui/AppIcon';
 import { useTheme } from '../theme/ThemeContext';
 import { shareText } from '../lib/csv';
-import { assignApplicationBusiness, getBusinessApplicationDocumentUrl, listApplicationBusinesses, listBusinessApplicationDocuments, reviewBusinessApplication, setBusinessApplicationDocumentStatus, type ApplicantBusiness, type BusinessApplicationDocument } from '../lib/adminBackend';
+import { assignApplicationBusiness, getBusinessApplicationDocumentUrl, listApplicationBusinesses, listBusinessApplicationDocuments, loadAdminDomain, reviewBusinessApplication, setBusinessApplicationDocumentStatus, type ApplicantBusiness, type BusinessApplicationDocument } from '../lib/adminBackend';
 import { hydrateAdminState } from '../lib/hydrateAdminState';
 import { drawers, useOpen } from './registry';
 import { useNav } from '../shell/Nav';
@@ -293,11 +293,70 @@ export function DocumentDrawer({ id: v, close }: { id: string; close: () => void
 
 export function CaseDrawer({ id, close }: { id: string; close: () => void }) {
   useDb();
-  const cs = db.CASES.find((x) => x.id === id)!;
+  const owner = session.userId;
+  if (owner && hasServerPermission('support', 'view')) {
+    return <SupportRequestDrawer key={`${owner}:${id}`} id={id} owner={owner} close={close} />;
+  }
+  if (owner || dataMode === 'live') {
+    return <DrawerBody title="Support request" onClose={close}>
+      <Txt size={12} mut>Support access is required to open this request.</Txt>
+    </DrawerBody>;
+  }
+  return <PrototypeCaseDrawer id={id} close={close} />;
+}
+
+type SupportRequestRead = { state: 'loading' | 'failed' | 'unavailable' } | {
+  state: 'ready'; subject: string; status: string; message: string; createdAt: string; requester: string;
+};
+
+function SupportRequestDrawer({ id, owner, close }: { id: string; owner: string; close: () => void }) {
+  const [read, setRead] = useState<SupportRequestRead>({ state: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    const mayRead = () => active && session.userId === owner && hasServerPermission('support', 'view');
+    if (!mayRead()) return;
+    void loadAdminDomain('support').then(rows => {
+      if (!mayRead()) return;
+      const row = rows.find(item => item?.id === id);
+      if (!row) { setRead({ state: 'unavailable' }); return; }
+      if (typeof row.subject !== 'string' || typeof row.status !== 'string' || typeof row.message !== 'string'
+        || typeof row.created_at !== 'string' || !Number.isFinite(Date.parse(row.created_at))) {
+        setRead({ state: 'failed' });
+        return;
+      }
+      setRead({ state: 'ready', subject: row.subject, status: row.status, message: row.message,
+        createdAt: row.created_at, requester: typeof row.email === 'string' ? row.email : '' });
+    }).catch(() => { if (mayRead()) setRead({ state: 'failed' }); });
+    return () => { active = false; };
+  }, [id, owner, attempt]);
+
+  return <DrawerBody title="Support request" onClose={close}>
+    {read.state === 'loading' ? <Txt size={12} mut accessibilityLiveRegion="polite">Loading support request…</Txt> : null}
+    {read.state === 'failed' ? <View accessibilityRole="alert" style={{ gap: 8 }}>
+      <Txt size={12}>The support request could not be loaded.</Txt>
+      <OutlineBtn onPress={() => { setRead({ state: 'loading' }); setAttempt(previous => previous + 1); }}>Try again</OutlineBtn>
+    </View> : null}
+    {read.state === 'unavailable' ? <Txt size={12} mut>This support request is unavailable in the current snapshot.</Txt> : null}
+    {read.state === 'ready' ? <>
+      <Txt weight={600}>{read.subject}</Txt>
+      <StatusPill label={read.status.replace(/_/g, ' ').replace(/^./, letter => letter.toUpperCase())} />
+      <KeyValue rows={[
+        ['Reference', id], ['Submitted', new Date(read.createdAt).toLocaleString()],
+        ...(read.requester ? [['Requester', read.requester] as [string, string]] : []),
+      ]} />
+      <Section title="Request message"><Txt selectable>{read.message}</Txt></Section>
+    </> : null}
+  </DrawerBody>;
+}
+
+function PrototypeCaseDrawer({ id, close }: { id: string; close: () => void }) {
+  const cs = db.CASES.find((x) => x.id === id);
   const form = useForm();
   const guard = useGuard();
   const toast = useToast();
   const { closeAll } = useOverlay();
+  if (!cs) return <DrawerBody title="Support request" onClose={close}><Txt size={12} mut>This support request is unavailable.</Txt></DrawerBody>;
   const assignMe = () => { cs.o = session.view; aud('Case assigned · ' + id, session.view); closeAll(); bump(); toast('Case ' + id + ' assigned to you'); };
   const resolve = () => form({ title: 'Resolve ' + id, fields: [{ id: 'r', label: 'Resolution summary', type: 'textarea', required: true }], buttons: [{ label: 'Resolve', key: 's', primary: true }],
     onSubmit: () => { cs.st = 'Resolved'; aud('Case resolved · ' + id, session.view); closeAll(); bump(); toast('Case ' + id + ' resolved'); } });

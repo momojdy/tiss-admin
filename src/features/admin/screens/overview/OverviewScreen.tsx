@@ -1,6 +1,8 @@
 import { Pressable, View } from 'react-native';
 import { useState } from 'react';
 import { db, ui, bump, mny, useDb, dataMode } from '../../state/db';
+import { hasServerPermission } from '../../state/access';
+import { useOpen } from '../../overlays/registry';
 import { useNav } from '../../shell/Nav';
 import { useTheme } from '../../theme/ThemeContext';
 import { Card, CardTitle, Section } from '../../ui/Card';
@@ -50,6 +52,7 @@ export function OverviewScreen() {
   useDb();
   const { c } = useTheme();
   const { go } = useNav();
+  const open = useOpen();
   const prototypeSnapshot = dataMode === 'prototype';
   // Never present fixture rows as live operational metrics.
   const waiting = prototypeSnapshot ? [] : db.APPS.filter((app) => app.st < 3);
@@ -86,7 +89,12 @@ export function OverviewScreen() {
     ...failed.slice(0, 1).map((tx) => ({ key: tx.id, title: 'Failed transaction', sub: tx.f + ' · ' + tx.u, right: mny(tx.a), action: () => go('finance', { fv: 'Transactions', fs: 'Failed' }) })),
     ...overdue.slice(0, 2).map((app) => ({ key: app.id, title: 'Application waiting ' + app.age + 'd', sub: app.n + ' · ' + app.s, right: app.o === 'Unassigned' ? 'Unassigned' : app.o, action: () => go('operations', { ov: 'List' }) })),
     ...refunds.slice(0, 1).map((tx) => ({ key: 'refund-' + tx.id, title: 'Refund needs review', sub: tx.u + ' · ' + tx.id, right: mny(tx.rq || tx.a), action: () => go('finance', { fv: 'Refunds' }) })),
-    ...(prototypeSnapshot ? [] : db.CASES.filter((item) => item.st !== 'Resolved').slice(0, 1)).map((item) => ({ key: item.id, title: item.st === 'Escalated' ? 'Escalated support case' : 'Open support case', sub: item.svc + ' · ' + item.t, right: item.o || 'Unassigned', action: () => go('operations') })),
+    ...(prototypeSnapshot || !hasServerPermission('support', 'view') ? [] : db.CASES
+      .filter(item => !['resolved', 'closed'].includes(item.st.toLowerCase())).slice(0, 1)).map(item => ({
+      key: item.id, title: item.st.toLowerCase() === 'escalated' ? 'Escalated support case' : 'Open support case',
+      sub: item.svc + ' · ' + item.t, right: 'View request',
+      action: () => { if (hasServerPermission('support', 'view')) open('case', item.id); },
+    })),
   ].slice(0, 5);
 
   return (
