@@ -1,5 +1,7 @@
 # Tiss Admin production readiness
 
+Account Studio now manages eleven Wallet Activity and History copy fields. Paired tests verified that drafts stayed private and that exact published copy read back in all five supported locales from isolated PostgreSQL. [Implementation and verification](https://github.com/momojdy/tiss_tiss_beta/blob/8f7a82b5/handover/agent-5/dec17/WALLET-ACTIVITY-COPY.md)
+
 Wallet policy edits now recheck the staff grant, account and policy revision before saving. An uncertain save requires a fresh read. Twenty-four Admin checks and TypeScript passed. Disposable PostgreSQL verified a single audited write during a concurrent revision conflict and denied a role without permission. [Wallet policy evidence](https://github.com/momojdy/tiss_tiss_beta/blob/2e3ebcd1/handover/agent-5/dec17/WALLET-POLICY-EDITOR.md)
 
 Wallet identity and withdrawal review keep signed document reads and decisions tied to the current reviewer and case. Scoped tests verified revoked grants, queue switches, uncertain decisions, and the applicable tier readback in disposable PostgreSQL. Fourteen focused cases, seventeen Auth checks and TypeScript passed. Hosted review availability and operational approval remain open. [Wallet review evidence](https://github.com/momojdy/tiss_tiss_beta/blob/e8500b9f/handover/agent-5/dec17/WALLET-REVIEW-SCOPE.md)
