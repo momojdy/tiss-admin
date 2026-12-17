@@ -81,4 +81,4 @@ Shared migration `20261217161745_wantiss_general_restricted_catalogue_pilot.sql`
 
 ## Merchant Manager follow-up
 
-The existing General review queue handles requests submitted through the private Merchant Manager. General publication depends on product approval, current merchant permissions and catalogue rollout. Business verification remains separate from publication. See the [Merchant Manager runbook](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/MERCHANT_MANAGER.md).
+Shared migration `20261217174120` allows the selected private Merchant Manager account to publish directly through the named General pilot grant. Direct publications have no staff review record and remain visible only to the authorized pilot buyers. The existing General review queue still handles review for merchants without direct pilot grants. Shared rollback verification covered both paths and confirmed buyer storefront scope. [Merchant Manager runbook](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/MERCHANT_MANAGER.md)

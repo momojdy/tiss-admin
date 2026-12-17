@@ -273,7 +273,7 @@ export function GoodiesAdminScreen() {
     await runMutation(item.id,async current=>{
       const {error}=await goodiesRequest('goodies_admin_review_product',{p_product_id:item.id,p_status:status,p_note:status==='rejected'?reason.trim():null});
       if(!current())return;
-      if(error)toast('Could not complete this request. Please try again.');else{setRejection(null);toast(status==='approved'?'Product approved':'Product rejected');await reload();}
+      if(error)toast('Could not complete this request. Please try again.');else{setRejection(null);toast(status==='approved'?'Listing restored':'Listing restricted');await reload();}
     });
   };
   const saveFees=async()=>{
@@ -338,7 +338,7 @@ export function GoodiesAdminScreen() {
       <View testID="goodies-overview-summary" style={{borderTopWidth:1,borderColor:c.bd,paddingTop:16,marginTop:16}}>
         <Text size={12} weight={500} style={{marginBottom:12}}>Marketplace</Text>
         <View style={{flexDirection:'row',flexWrap:'wrap',rowGap:12}}>
-          {Object.entries({Stores:dashboard.stats.stores??0,'Live stores':dashboard.stats.live_stores??0,Products:dashboard.stats.products??0,'Awaiting review':dashboard.stats.pending_products??0,Orders:dashboard.stats.orders??0,'Open orders':dashboard.stats.open_orders??0}).map(([k,v])=><View key={k} style={{width:'33.333%',paddingRight:8}}><Text style={labelStyle}>{k}</Text><Text size={20} weight={400}>{String(v)}</Text></View>)}
+          {Object.entries({Stores:dashboard.stats.stores??0,'Live stores':dashboard.stats.live_stores??0,Products:dashboard.stats.products??0,Drafts:dashboard.stats.pending_products??0,Orders:dashboard.stats.orders??0,'Open orders':dashboard.stats.open_orders??0}).map(([k,v])=><View key={k} style={{width:'33.333%',paddingRight:8}}><Text style={labelStyle}>{k}</Text><Text size={20} weight={400}>{String(v)}</Text></View>)}
         </View>
         <View style={{flexDirection:'row',justifyContent:'space-between',gap:10,backgroundColor:c.inset,borderRadius:12,padding:10,marginTop:16}}><Text mut>Gross order value</Text><Text weight={500}>{money(dashboard.stats.gross_total)}</Text></View>
       </View>
@@ -354,12 +354,12 @@ export function GoodiesAdminScreen() {
       </View>)}
     </>:null}
     {module==='Product review'&&!loading&&!loadError?<>
-      <Text style={{fontSize:12,color:c.mut,marginBottom:10}}>New vendor products remain hidden from customers until approved.</Text>
-      {!dashboard.products.length?<Text style={labelStyle}>No products submitted yet.</Text>:dashboard.products.map(p=><View key={p.id} style={cardStyle}>
-        <View style={{flexDirection:'row',justifyContent:'space-between'}}><Text style={valueStyle}>{p.name}</Text><Text style={{fontSize:11,fontFamily:fonts[500],color:p.review_status==='pending'?c.or:p.review_status==='approved'?c.gr:c.or}}>{p.review_status}</Text></View>
+      <Text style={{fontSize:12,color:c.mut,marginBottom:10}}>Vendors publish their own products. Restricted listings stay unavailable.</Text>
+      {!dashboard.products.length?<Text style={labelStyle}>No products yet.</Text>:dashboard.products.map(p=><View key={p.id} style={cardStyle}>
+        <View style={{flexDirection:'row',justifyContent:'space-between'}}><Text style={valueStyle}>{p.name}</Text><Text style={{fontSize:11,fontFamily:fonts[500],color:p.is_available?c.gr:c.or}}>{p.review_status==='rejected'?'Restricted':p.review_status==='pending'?'Draft':p.is_available?'Available':'Hidden'}</Text></View>
         <Text style={labelStyle}>{p.store_name||'Store'} · {money(p.price)} · Stock {p.stock}</Text>
         {p.description?<Text style={{fontSize:12,color:c.mut,marginBottom:8}}>{p.description}</Text>:null}
-        {p.review_status==='pending'?<View style={{flexDirection:'row',gap:8}}><Pressable disabled={!canOperate||!!busy} onPress={()=>void reviewProduct(p,'approved')} style={{...btn(c.inset),flex:1}}><Text style={{fontFamily:fonts[500],color:c.gr}}>Approve</Text></Pressable><Pressable disabled={!canOperate||!!busy} onPress={()=>setRejection({item:p,reason:''})} style={{...btn(c.inset),flex:1}}><Text style={{fontFamily:fonts[500],color:c.or}}>Reject</Text></Pressable></View>:null}
+        {p.review_status==='rejected'?<Pressable disabled={!canOperate||!!busy||p.stock<1} onPress={()=>void reviewProduct(p,'approved')} style={btn(c.inset)}><Text style={{fontFamily:fonts[500],color:c.gr}}>Restore listing</Text></Pressable>:<Pressable disabled={!canOperate||!!busy} onPress={()=>setRejection({item:p,reason:''})} style={btn(c.inset)}><Text style={{fontFamily:fonts[500],color:c.or}}>Restrict listing</Text></Pressable>}
       </View>)}
     </>:null}
     {module==='Customer reviews'?<>
