@@ -774,3 +774,7 @@ Saving requires a reason. Supabase records the staff member, reason, and before-
 ### 2026-12-17 — Wallet Contacts, Insights and closure copy
 
 Content Studio → Editor → Wallet includes the search and empty states for Contacts, cash-flow labels and refresh feedback for Insights, and the shorter closure warning and Support link. The closure warning uses new editor fields so earlier published text about replacement QR and account numbers does not override it. Wallet balances and report calculations come from Supabase.
+
+### 2026-12-17 — Wallet payment entry copy
+
+Content Studio → Editor → Wallet exposes copy for the Wallet method directory, funding details, withdrawal limits entry, Send recipient options, and the receiving QR shown under Request. Admin Finance still supplies the minimums and fees from the Wallet policy.
