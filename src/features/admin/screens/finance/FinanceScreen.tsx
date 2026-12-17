@@ -1,3 +1,4 @@
+import { WalletPolicyEditor } from './WalletPolicyEditor';
 import {GoodiesSettlementAdmin} from '../goodies/GoodiesSettlementAdmin';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -89,7 +90,7 @@ export function FinanceScreen() {
   const right = (label: string, extra?: string) => (<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{extra === 'navigate' ? <AppIcon name="chevron-right" size={12} /> : extra ? <Txt size={10.1}>{extra}</Txt> : null}<StatusPill label={label} /></View>);
 
   let body;
-  if (ui.fv === 'Goodies settlement') {body=<GoodiesSettlementAdmin/>;} else if (ui.fv === 'Transactions') {
+  if (ui.fv === 'Wallet policy') { body = <WalletPolicyEditor />; } else if (ui.fv === 'Goodies settlement') {body=<GoodiesSettlementAdmin/>;} else if (ui.fv === 'Transactions') {
     body = (
       <>
         <Card>
@@ -127,7 +128,7 @@ export function FinanceScreen() {
         { icon: 'clock-alert', value: mny(sum(ps)), label: 'Pending settlement', onPress: () => go('finance', { fv: 'Transactions', fs: 'Pending' }) },
         { icon: 'shield-alert', value: mny(sum(fl)), label: 'Failed or flagged', tag: fl.length + ' to review', tone: 'r', onPress: () => go('finance', { fv: 'Transactions', fs: 'Failed' }) },
       ]} />
-      <SelectMenu label="Financial area" options={['Transactions', 'Wallet', 'Refunds', 'Settlements', 'Payouts', 'Reconciliation', 'Goodies settlement'] as const} value={ui.fv} onChange={(v) => set('fv', v)} />
+      <SelectMenu label="Financial area" options={['Transactions', 'Wallet', 'Wallet policy', 'Refunds', 'Settlements', 'Payouts', 'Reconciliation', 'Goodies settlement'] as const} value={ui.fv} onChange={(v) => set('fv', v)} />
       {body}
     </View>
   );

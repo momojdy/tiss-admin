@@ -764,3 +764,9 @@ Content Studio → Editor exposes Me, Settings, Addresses, Social, Wallet and Ve
 People → Wallet reviews provides separate queues for identity and higher withdrawal limits. Staff need the **Review Wallet documents** permission and authenticator MFA. Source-of-funds documents use short-lived private links. Approvals and rejections require a recorded review reference. Government ID and selfie approval is required before the member can request the 500,000 HTG tier. The standard limit is 50,000 HTG per rolling 24 hours across consumer withdrawal methods. The identity and withdrawal review RPCs await main Supabase rollout.
 
 Admin TypeScript passed. The targeted suite passed 39 of 40 tests. The Goodies preview provenance check still expects a different source hash from the separate consumer checkout. The review UI has not handled a live document.
+
+### 2026-12-17 — Finance Wallet policy
+
+Finance → Wallet policy lets staff with **Manage Wallet policy** update the standard and enhanced 24-hour withdrawal limits, the fee added to withdrawals, and the minimum and percentage fee for mobile-money, digital-wallet, bank-transfer, and Stripe card top-ups. Mobile-money and digital-wallet minimums use HTG. Bank and Stripe card minimums use USD. The enhanced tier still requires verified identity and approved source-of-funds review.
+
+Saving requires a reason. Supabase records the staff member, reason, and before-and-after values in the admin audit log. A stale editor must reload before saving. The current policy is stored on Supabase main. Staged funding and withdrawal reservations preserve their quoted fees across subsequent policy edits.
