@@ -89,6 +89,7 @@ export async function listPermissionGrants(userId?: string): Promise<PermissionG
 export async function loadAdminDomain(domain: AdminDomain): Promise<Record<string, unknown>[]> {
   const { data, error } = await supabase.rpc('wantiss_admin_dashboard_snapshot', { p_domain: domain });
   if (error) throw new Error(error.code === '42501' ? 'You do not have permission to view this data.' : 'Admin data is unavailable.');
+  if (domain === 'finance' && !Array.isArray(data?.items)) throw new Error('Finance data is unavailable.');
   return Array.isArray(data?.items) ? data.items : [];
 }
 export interface ApplicantBusiness { business_id: string; business_name: string; member_role: string }

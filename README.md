@@ -1,5 +1,7 @@
 # Wantiss Admin
 
+Finance shows transaction totals and lists after the staff snapshot has loaded. A failed read now offers retry, and the volume chart is limited to preview until history is connected. Nine focused snapshot and action-queue checks, 45 access and settlement regressions, and TypeScript passed. [Finance snapshot evidence](https://github.com/momojdy/tiss_tiss_beta/blob/d6a31fd5/handover/agent-5/dec17/FINANCE-SNAPSHOT.md)
+
 Application review now waits for a current workspace lookup and the exact application’s document rows. Failed reads can retry, and stale signed-file responses are discarded. Six targeted source-state checks and TypeScript passed. [Candidate and verification](https://github.com/momojdy/tiss_tiss_beta/blob/03e50935/handover/agent-5/dec17/APPLICATION-REVIEW.md)
 
 Signed-in My Access now reads grants for the current staff UUID and distinguishes retryable errors from an empty list. The Requests and role-template views show their current availability. Ten local staff checks and TypeScript passed, including tracked owner and administrator RLS. [Implementation and reproduction](https://github.com/momojdy/tiss_tiss_beta/blob/14424c30/handover/agent-5/dec17/STAFF-ACCESS.md)

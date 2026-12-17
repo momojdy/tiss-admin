@@ -65,7 +65,7 @@ export async function hydrateAdminState() {
   const [applications, businesses, transactions, profiles, support, staff, audit, restrictions] = await Promise.all([
     scoped('operations', () => loadAdminDomain('operations')),
     scoped('ecosystem', () => loadAdminDomain('ecosystem')),
-    snapshotWithDeadline(loadAdminDomain('finance')).catch(() => []),
+    scoped('finance', () => loadAdminDomain('finance')),
     scoped('people', () => loadAdminDomain('people')),
     snapshotWithDeadline(loadAdminDomain('support')).catch(() => []),
     snapshotWithDeadline(listStaff()).catch(() => []),

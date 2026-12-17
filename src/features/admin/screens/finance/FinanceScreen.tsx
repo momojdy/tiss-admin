@@ -3,11 +3,12 @@ import { FinanceAvailabilityNotice } from './FinanceAvailabilityNotice';
 import {GoodiesSettlementAdmin} from '../goodies/GoodiesSettlementAdmin';
 import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { bump, db, mny, ui, useDb } from '../../state/db';
+import { adminSnapshotStatus, bump, dataMode, db, mny, ui, useDb } from '../../state/db';
 import { can, hasServerPermission, session } from '../../state/access';
 import { REQ, useGuard } from '../../state/requirements';
 import { useNav } from '../../shell/Nav';
 import { useOpen } from '../../overlays/registry';
+import { AdminSnapshotBoundary } from '../../ui/AdminSnapshotBoundary';
 import { Card, CardTitle, Section } from '../../ui/Card';
 import { Btn, Chips, Pill, Row, SearchInput, SelectMenu, StatusPill } from '../../ui/Controls';
 import { useForm } from '../../ui/FormSheet';
@@ -40,6 +41,11 @@ export function FinanceScreen() {
   const toast = useToast();
   const { c } = useTheme();
   const owner = session.userId;
+  const liveFinance = Boolean(owner) || dataMode === 'live';
+  const snapshotReady = !liveFinance || adminSnapshotStatus.finance === 'ready';
+  const withSnapshot = (content: React.ReactNode) => liveFinance
+    ? <AdminSnapshotBoundary domain="finance">{content}</AdminSnapshotBoundary>
+    : content;
   const transactionTab = ui.fv === 'Transactions';
   const mayReadActions = hasServerPermission('finance.view', 'view');
   const mayReviewActions = hasServerPermission('finance.approve', 'manage');
@@ -133,22 +139,26 @@ export function FinanceScreen() {
             </Txt>
           )}
         </Card>
-        <Card>
+        {liveFinance ? <Card>
+          <CardTitle title="Wallet volume" />
+          <Txt size={12} mut>Wallet volume history is unavailable.</Txt>
+        </Card> : <Card>
           <CardTitle title="Wallet volume" right={['6M', '12M'].map((m) => <Pill key={m} on={ui.fm === m} onPress={() => set('fm', m)}>{m}</Pill>)} />
           <LineChart vals={ui.fm === '6M' ? [30, 60, 45, 12, 5, 35, 125] : [20, 40, 55, 70, 50, 80, 95, 60, 75, 90, 110, 125]} color={c.gr} max={200} dash />
-        </Card>
-        <Card>
+        </Card>}
+        {withSnapshot(<Card>
           <CardTitle title="Transactions" right={can(...REQ.money) ? <Btn onPress={guard(REQ.money, manual)}>+ Manual entry</Btn> : undefined} />
+          {liveFinance && <Txt size={11} mut>Totals and filters use the recent transaction snapshot.</Txt>}
           <Chips options={['All', 'Completed', 'Pending', 'Failed', 'Refunds'] as const} value={ui.fs} onChange={(v) => set('fs', v)} />
           <Row><SearchInput value={ui.fq} onChangeText={(v) => set('fq', v)} placeholder="Search reference, feature, user" /></Row>
           {txTable()}
-        </Card>
+        </Card>)}
       </>
     );
   } else if (ui.fv === 'Wallet') {
-    body = <Section title="Wallet ledger"><ListRows rows={db.INV.filter((x) => /Top up|refund|Adjustment/i.test(x.f)).map((x) => ({ key: x.id, main: x.id + ' · ' + x.f, sub: x.u + ' · ' + x.d, right: right(x.s, (/refund|Debit|Fee/i.test(x.f) ? '−' : '+') + mny(x.a)), onPress: () => open('inv', x.id) }))} /></Section>;
+    body = withSnapshot(<Section title="Wallet ledger"><ListRows rows={db.INV.filter((x) => /Top up|refund|Adjustment/i.test(x.f)).map((x) => ({ key: x.id, main: x.id + ' · ' + x.f, sub: x.u + ' · ' + x.d, right: right(x.s, (/refund|Debit|Fee/i.test(x.f) ? '−' : '+') + mny(x.a)), onPress: () => open('inv', x.id) }))} /></Section>);
   } else if (ui.fv === 'Refunds') {
-    body = <Section title="Refund requests and outcomes"><ListRows rows={db.INV.filter((x) => x.rq || x.s === 'Refunded' || x.s === 'Refund pending' || x.ref).map((x) => ({ key: x.id, main: x.id + ' · ' + x.u, sub: x.rq ? 'Requested ' + mny(x.rq) + ' of ' + mny(x.a) : 'Refunded ' + mny(x.ref || x.a), right: right(x.rq ? 'Pending' : x.s === 'Refunded' ? 'Refunded' : 'Refund pending', 'navigate'), onPress: () => open(x.rq ? 'rfd' : 'inv', x.id) }))} /></Section>;
+    body = withSnapshot(<Section title="Refund requests and outcomes"><ListRows rows={db.INV.filter((x) => x.rq || x.s === 'Refunded' || x.s === 'Refund pending' || x.ref).map((x) => ({ key: x.id, main: x.id + ' · ' + x.u, sub: x.rq ? 'Requested ' + mny(x.rq) + ' of ' + mny(x.a) : 'Refunded ' + mny(x.ref || x.a), right: right(x.rq ? 'Pending' : x.s === 'Refunded' ? 'Refunded' : 'Refund pending', 'navigate'), onPress: () => open(x.rq ? 'rfd' : 'inv', x.id) }))} /></Section>);
   } else if (ui.fv === 'Settlements' || ui.fv === 'Payouts' || ui.fv === 'Reconciliation') {
     const title = ui.fv === 'Reconciliation' ? 'Reconciliation exceptions' : ui.fv;
     body = <Section title={title}><FinanceAvailabilityNotice /></Section>;
@@ -157,10 +167,10 @@ export function FinanceScreen() {
   const unavailable = ui.fv === 'Settlements' || ui.fv === 'Payouts' || ui.fv === 'Reconciliation';
   return (
     <View>
-      <Heading title="Money & Transactions" kpis={unavailable || ui.fv === 'Goodies settlement' ? [] : [
+      <Heading title="Money & Transactions" kpis={!snapshotReady || unavailable || ui.fv === 'Goodies settlement' ? [] : [
         { icon: 'wallet', value: mny(sum(cs)), label: 'Completed', onPress: () => go('finance', { fv: 'Transactions', fs: 'Completed' }) },
-        { icon: 'clock-alert', value: mny(sum(ps)), label: 'Pending settlement', onPress: () => go('finance', { fv: 'Transactions', fs: 'Pending' }) },
-        { icon: 'shield-alert', value: mny(sum(fl)), label: 'Failed or flagged', tag: fl.length + ' to review', tone: 'r', onPress: () => go('finance', { fv: 'Transactions', fs: 'Failed' }) },
+        { icon: 'clock-alert', value: mny(sum(ps)), label: liveFinance ? 'Pending' : 'Pending settlement', onPress: () => go('finance', { fv: 'Transactions', fs: 'Pending' }) },
+        { icon: 'shield-alert', value: mny(sum(fl)), label: liveFinance ? 'Failed' : 'Failed or flagged', tag: fl.length + ' to review', tone: 'r', onPress: () => go('finance', { fv: 'Transactions', fs: 'Failed' }) },
       ]} />
       <SelectMenu label="Financial area" options={['Transactions', 'Wallet', 'Wallet policy', 'Refunds', 'Settlements', 'Payouts', 'Reconciliation', 'Goodies settlement'] as const} value={ui.fv} onChange={(v) => set('fv', v)} />
       {body}
