@@ -8,7 +8,11 @@ test('editor, measurement controls and source-generated homepage have parseable 
 test('generated preview files and images exactly match their recorded source hashes',()=>{
  const manifest=JSON.parse(fs.readFileSync(path.join(preview,'source-manifest.json'),'utf8'));assert.ok(Object.keys(manifest.generated).length>=9);
  for(const [file,hash] of Object.entries(manifest.generated))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(preview,file))).digest('hex'),hash,file);
- const consumer=process.env.KONSOLISS_CONSUMER_ROOT||path.resolve(root,'../consumer');if(fs.existsSync(consumer))for(const [file,hash] of Object.entries(manifest.sources)){const target=file.startsWith('assets/')?path.join(consumer,'src/assets/konsoliss',file.slice(7)):path.join(consumer,'src/screens/Konsoliss',file);assert.equal(crypto.createHash('sha256').update(fs.readFileSync(target)).digest('hex'),hash,file);}
+ const consumer=process.env.KONSOLISS_CONSUMER_ROOT||path.resolve(root,'../consumer');
+ if(fs.existsSync(consumer))for(const [file,hash] of Object.entries(manifest.sources)){
+  const target=file.startsWith('shared/')?path.join(consumer,'src',file):file.startsWith('assets/')?path.join(consumer,'src/assets/konsoliss',file.slice(7)):path.join(consumer,'src/screens/Konsoliss',file);
+  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(target)).digest('hex'),hash,file);
+ }
 });
 test('phone preview dependency graph has no live customer queries, storage or support writes',()=>{
  function visit(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,entry.name);if(entry.isDirectory())visit(full);else if(/\.tsx?$/.test(full)){const source=fs.readFileSync(full,'utf8');assert.doesNotMatch(source,/supabase\.|fetch\(|from ['"].*\/supabase['"]/,full);}}}visit(preview);

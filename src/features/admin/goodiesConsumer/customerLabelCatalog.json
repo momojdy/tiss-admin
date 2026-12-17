@@ -190,16 +190,10 @@
     ]
   },
   {
-    "id": "lbl.accountEdit",
-    "text": "Edit",
-    "pages": [
-      "Addresses"
-    ]
-  },
-  {
     "id": "lbl.accountEditAddress",
     "text": "Edit address",
     "pages": [
+      "Shared components",
       "Addresses"
     ]
   },
@@ -396,7 +390,7 @@
     "id": "lbl.accountWantissDefault",
     "text": "Wantiss default",
     "pages": [
-      "Addresses"
+      "Shared components"
     ]
   },
   {
@@ -669,25 +663,11 @@
     ]
   },
   {
-    "id": "lbl.actionWalletCreateFailed",
-    "text": "Could not create your Wantiss wallet. Please try again.",
-    "pages": [
-      "Shared actions and validation"
-    ]
-  },
-  {
     "id": "lbl.actionWalletInsufficient",
     "text": "Insufficient Wantiss wallet balance. Add funds or choose a saved card or cash.",
     "pages": [
       "Shared actions and validation",
       "Shared components"
-    ]
-  },
-  {
-    "id": "lbl.actionWalletReady",
-    "text": "Wantiss wallet is ready",
-    "pages": [
-      "Shared actions and validation"
     ]
   },
   {
@@ -804,7 +784,7 @@
   },
   {
     "id": "lbl.addcard.dbb87a7e89",
-    "text": "Add New Card",
+    "text": "Add a card",
     "pages": [
       "Add card"
     ]
@@ -2280,13 +2260,6 @@
     ]
   },
   {
-    "id": "lbl.checkoutChange",
-    "text": "Change",
-    "pages": [
-      "Checkout"
-    ]
-  },
-  {
     "id": "lbl.checkoutChanged",
     "text": "Your checkout changed. Review the current items and total before trying again.",
     "pages": [
@@ -2714,13 +2687,6 @@
     ]
   },
   {
-    "id": "lbl.cms.1586f89c0499",
-    "text": "Add address",
-    "pages": [
-      "Checkout"
-    ]
-  },
-  {
     "id": "lbl.cms.159703b671cc",
     "text": "Delivered by the store · ",
     "pages": [
@@ -2949,13 +2915,6 @@
     "text": "Could not update the Goodies delivery address.",
     "pages": [
       "Addresses"
-    ]
-  },
-  {
-    "id": "lbl.cms.2c1905767c95",
-    "text": "Select a saved address to continue.",
-    "pages": [
-      "Checkout"
     ]
   },
   {
@@ -3216,7 +3175,7 @@
     "id": "lbl.cms.445ce73a4a49",
     "text": "GOODIES",
     "pages": [
-      "Addresses"
+      "Shared components"
     ]
   },
   {
@@ -3509,13 +3468,6 @@
     ]
   },
   {
-    "id": "lbl.cms.5f5052920c34",
-    "text": "Delivery address",
-    "pages": [
-      "Checkout"
-    ]
-  },
-  {
     "id": "lbl.cms.60f2f9167a32",
     "text": "Min. ",
     "pages": [
@@ -3569,13 +3521,6 @@
     "text": "Remove my shared cart item",
     "pages": [
       "Group orders"
-    ]
-  },
-  {
-    "id": "lbl.cms.6795bcf3e74a",
-    "text": "Choose a delivery address",
-    "pages": [
-      "Checkout"
     ]
   },
   {
@@ -3754,13 +3699,6 @@
     ]
   },
   {
-    "id": "lbl.cms.7ac9ab914a13",
-    "text": "Creating…",
-    "pages": [
-      "Payment methods"
-    ]
-  },
-  {
     "id": "lbl.cms.7b49bfc70d42",
     "text": "What went wrong?",
     "pages": [
@@ -3793,13 +3731,6 @@
     "text": "Create wallet",
     "pages": [
       "Checkout"
-    ]
-  },
-  {
-    "id": "lbl.cms.7f7b502a8d5a",
-    "text": "GOODIES",
-    "pages": [
-      "Sheets · addr"
     ]
   },
   {
@@ -3861,13 +3792,6 @@
   {
     "id": "lbl.cms.84b73ab53834",
     "text": "Enter group invite code",
-    "pages": [
-      "Group orders"
-    ]
-  },
-  {
-    "id": "lbl.cms.85133da20cde",
-    "text": " · Default",
     "pages": [
       "Group orders"
     ]
@@ -6091,7 +6015,7 @@
   },
   {
     "id": "lbl.languageSyncFailed",
-    "text": "Language changed on this device, but your account preference could not be saved. Please retry in Wantiss Settings.",
+    "text": "Language preference could not be saved. Please try again in Wantiss Settings.",
     "pages": [
       "Shared state messages"
     ]
@@ -8142,8 +8066,7 @@
       "Cart",
       "Checkout",
       "Order tracking",
-      "Order history",
-      "Shared account addresses"
+      "Order history"
     ]
   },
   {
@@ -8158,6 +8081,13 @@
     "text": "Your review is awaiting approval.",
     "pages": [
       "Review sheet"
+    ]
+  },
+  {
+    "id": "lbl.reviewProfileUnavailable",
+    "text": "This profile is unavailable.",
+    "pages": [
+      "Shop · shared"
     ]
   },
   {
@@ -8874,22 +8804,8 @@
     ]
   },
   {
-    "id": "lbl.sharedAddressContactFallback",
-    "text": "Checkout contact",
-    "pages": [
-      "Shared account addresses"
-    ]
-  },
-  {
     "id": "lbl.sharedAddressLoadFailed",
     "text": "Could not load your saved addresses and Goodies contact numbers. Please retry.",
-    "pages": [
-      "Shared account addresses"
-    ]
-  },
-  {
-    "id": "lbl.sharedAddressNumbersHint",
-    "text": "Use these numbers at Goodies checkout.",
     "pages": [
       "Shared account addresses"
     ]
@@ -9518,13 +9434,6 @@
     "text": "Read store reviews",
     "pages": [
       "Sheets · sinfo"
-    ]
-  },
-  {
-    "id": "lbl.sheetAutoCKTN2B",
-    "text": "Wantiss default",
-    "pages": [
-      "Sheets · addr"
     ]
   },
   {
@@ -13591,6 +13500,62 @@
     ]
   },
   {
+    "id": "lbl.wallet.closeExchangeInfo",
+    "text": "Close exchange information",
+    "pages": [
+      "Payment methods"
+    ]
+  },
+  {
+    "id": "lbl.wallet.currency",
+    "text": "Wallet currency",
+    "pages": [
+      "Payment methods"
+    ]
+  },
+  {
+    "id": "lbl.wallet.estimatedBalanceNotice",
+    "text": "Estimated balance. Your Wallet balance stays in USD.",
+    "pages": [
+      "Payment methods"
+    ]
+  },
+  {
+    "id": "lbl.wallet.exchangeInfoDone",
+    "text": "Got it",
+    "pages": [
+      "Payment methods"
+    ]
+  },
+  {
+    "id": "lbl.wallet.exchangeMarginInfo",
+    "text": "About the exchange margin",
+    "pages": [
+      "Payment methods"
+    ]
+  },
+  {
+    "id": "lbl.wallet.exchangeRateExplanation",
+    "text": "Wantiss includes a 0.77% margin in the exchange rate to help cover conversion costs and protect against rate changes. The converted balance is for reference. Your Wallet balance stays in USD.",
+    "pages": [
+      "Payment methods"
+    ]
+  },
+  {
+    "id": "lbl.wallet.exchangeRateTitle",
+    "text": "About the exchange rate",
+    "pages": [
+      "Payment methods"
+    ]
+  },
+  {
+    "id": "lbl.wallet.hideBalance",
+    "text": "Hide balance",
+    "pages": [
+      "Payment methods"
+    ]
+  },
+  {
     "id": "lbl.wallet.loadFailed",
     "text": "Could not load wallet. Tap to retry.",
     "pages": [
@@ -13600,6 +13565,20 @@
   {
     "id": "lbl.wallet.missing",
     "text": "No wallet found for this account.",
+    "pages": [
+      "Payment methods"
+    ]
+  },
+  {
+    "id": "lbl.wallet.retry",
+    "text": "Retry wallet balance",
+    "pages": [
+      "Payment methods"
+    ]
+  },
+  {
+    "id": "lbl.wallet.showBalance",
+    "text": "Show balance",
     "pages": [
       "Payment methods"
     ]
