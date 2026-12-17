@@ -1,5 +1,7 @@
 # Tiss Admin production readiness
 
+Account Studio binds draft and publish forms to the selected surface, language, staff account and revision. It reloads the current content after an uncertain save and asks the editor to reopen the form. Thirty-seven scoped checks and Admin TypeScript passed, including isolated locale publication and revoked permissions. Concurrent changes after the client preflight still depend on the server contract. [Implementation and reproduction](https://github.com/momojdy/tiss_tiss_beta/blob/a64e33bb/handover/agent-5/dec17/ACCOUNT-STUDIO-FORM-SCOPE.md)
+
 Account Studio now manages eleven Wallet Activity and History copy fields. Paired tests verified that drafts stayed private and that exact published copy read back in all five supported locales from isolated PostgreSQL. [Implementation and verification](https://github.com/momojdy/tiss_tiss_beta/blob/8f7a82b5/handover/agent-5/dec17/WALLET-ACTIVITY-COPY.md)
 
 Wallet policy edits now recheck the staff grant, account and policy revision before saving. An uncertain save requires a fresh read. Twenty-four Admin checks and TypeScript passed. Disposable PostgreSQL verified a single audited write during a concurrent revision conflict and denied a role without permission. [Wallet policy evidence](https://github.com/momojdy/tiss_tiss_beta/blob/2e3ebcd1/handover/agent-5/dec17/WALLET-POLICY-EDITOR.md)
