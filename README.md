@@ -943,6 +943,8 @@ Shared migration `20261217215236` connects buyer search and New Arrivals to auth
 
 Shared migration `20261217220100` and Merchant Manager Edge version 12 allow existing private pilot reference products to gain verified catalogue photographs. Rollback checks covered merchant scope, stock restrictions, idempotency and published gallery continuity.
 
+Merchant Manager version 13 keeps the submitted gallery order while reporting per-image failures across bounded uploads. Consumer Deno checks passed.
+
 ## Goodies direct product publication
 
 Goodies merchants use the existing product availability control to publish stocked products directly. Tiss Admin's Product review screen shows drafts and listing availability, and staff with existing Goodies permissions can restrict or restore listings. The shared database enforces staff restrictions after merchant edits and notifies the merchant. Shared rollback checks, Admin TypeScript, and four targeted Goodies navigation, recovery and Home contract checks passed. Native acceptance is pending. [Shared migrations and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/README.md#goodies-direct-publication)
