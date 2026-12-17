@@ -949,6 +949,8 @@ The consumer Showcase now scrolls through published General products using the e
 
 Catalogue cards load one signed cover per product. The buyer's full gallery and the Admin review gallery keep their existing access controls. Isolated media validation passed.
 
+The Haïti pilot verification counted 633 published private CEEKAY listings and 3,162 stored gallery photos. The additional market selections are pending delivery coverage, and General payment capabilities remain inactive. [Catalogue verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/CATALOGUE_PILOT.md#ceekay-catalogue-verification)
+
 ## Goodies direct product publication
 
 Goodies merchants use the existing product availability control to publish stocked products directly. Tiss Admin's Product review screen shows drafts and listing availability, and staff with existing Goodies permissions can restrict or restore listings. The shared database enforces staff restrictions after merchant edits and notifies the merchant. Shared rollback checks, Admin TypeScript, and four targeted Goodies navigation, recovery and Home contract checks passed. Native acceptance is pending. [Shared migrations and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/README.md#goodies-direct-publication)
