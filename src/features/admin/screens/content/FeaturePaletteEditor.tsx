@@ -3,6 +3,7 @@ import {Modal, TextInput, View} from 'react-native';
 import {supabase} from '../../lib/supabase';
 import {publishCmsVersion, saveCmsVersion} from '../../lib/adminBackend';
 import {hasServerPermission, session} from '../../state/access';
+import {useDb} from '../../state/db';
 import {Section} from '../../ui/Card';
 import {OutlineBtn, SelectMenu} from '../../ui/Controls';
 import {Txt} from '../../ui/Txt';
@@ -34,6 +35,14 @@ const labels: Record<ColorField, string> = {
 
 type Version = PublishedPalette & {id: string};
 
+function samePalette(a: PaletteDocument, b: PaletteDocument) {
+  return a.baseVersion === b.baseVersion && choices.every(([feature]) => (['light', 'dark'] as const).every(mode => {
+    const first = a.features[feature]?.[mode];
+    const second = b.features[feature]?.[mode];
+    return first?.menuOpacity === second?.menuOpacity && colorFields.every(field => first?.[field] === second?.[field]);
+  }));
+}
+
 function parseVersion(row: {id: string; version: number; payload: unknown}): Version {
   const parsed = decodePublishedPalette(row);
   if (!parsed) throw new Error('A stored feature palette could not be validated.');
@@ -55,6 +64,7 @@ async function loadHistory(before?: number) {
 }
 
 export function FeaturePaletteEditor() {
+  useDb();
   const owner = session.userId;
   const canView = hasServerPermission('content.manage', 'view');
   if (!owner || !canView) return <Section title="Feature Color Palette"><Txt size={12}>Content viewing access is required.</Txt></Section>;
@@ -80,46 +90,66 @@ export function PaletteWorkspace({owner, canEdit, canPublish}: {
   const [dirty,setDirty] = useState(false);
   const [message,setMessage] = useState('');
   const [error,setError] = useState('');
+  const [needsReload,setNeedsReload] = useState(false);
+  const [draftChanged,setDraftChanged] = useState(false);
   const [opacity,setOpacity] = useState<string|null>(null);
   const [invalidHex,setInvalidHex] = useState<Set<ColorField>>(() => new Set());
   const [menu,setMenu] = useState(false);
   const request = useRef(false);
+  const active = useRef(false);
+  const recoveryRequired = useRef(false);
   const {c} = useTheme();
   const reducedMotion = useReducedMotion();
 
-  const reload = useCallback(async (afterPublish = false) => {
+  const isCurrent = useCallback(() => active.current && owner === session.userId
+    && hasServerPermission('content.manage', 'view'), [owner]);
+
+  const reload = useCallback(async ({publication, preserve}: {
+    publication?:Version; preserve?:{payload:PaletteDocument; previousDraftId?:string};
+  } = {}) => {
     const [live, saved, past] = await Promise.all([
       paletteQuery().eq('status','published').maybeSingle(),
       paletteQuery().eq('status','draft').eq('created_by',owner).order('version',{ascending:false}).limit(1).maybeSingle(),
       loadHistory(),
     ]);
-    if (live.error || saved.error) throw new Error(live.error?.message ?? saved.error?.message);
+    if (!isCurrent()) return;
+    if (live.error || saved.error) throw new Error('Palette data is unavailable.');
     const nextPublished = live.data ? parseVersion(live.data) : DEFAULT_PALETTE;
+    if (publication && nextPublished.version < publication.version) throw new Error('Publication is not confirmed.');
     const stored = saved.data ? parseVersion(saved.data) : null;
-    const nextDraft = stored && stored.version > nextPublished.version && !afterPublish ? stored : null;
+    const nextDraft = stored && stored.version > nextPublished.version && !publication ? stored : null;
+    const unsaved = preserve && (!nextDraft || !samePalette(nextDraft.payload, preserve.payload)) ? preserve.payload : null;
     setPublished(nextPublished);
     setDraft(nextDraft);
-    setWorking(nextDraft?.payload ?? {...nextPublished.payload, baseVersion: nextPublished.version});
+    setWorking(unsaved ?? nextDraft?.payload ?? {...nextPublished.payload, baseVersion: nextPublished.version});
     setHistory(past);
     setHasMore(past.length === pageSize);
-    setDirty(false);
+    setDirty(Boolean(unsaved));
+    setDraftChanged(Boolean(unsaved && nextDraft && nextDraft.id !== preserve?.previousDraftId));
     setOpacity(null);
     setInvalidHex(new Set());
+    recoveryRequired.current = false;
+    setNeedsReload(false);
     setLoaded(true);
-  }, [owner]);
+    return nextPublished.version;
+  }, [isCurrent, owner]);
 
-  const run = useCallback(async (operation: () => Promise<unknown>) => {
-    if (request.current) return;
+  const run = useCallback(async (operation: () => Promise<unknown>, failure = 'The palette could not be loaded.') => {
+    if (!isCurrent() || request.current) return;
     request.current = true;
     setError('');
     setMessage('');
     setBusy(true);
     try { await operation(); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : 'The palette operation could not be confirmed.'); }
-    finally { request.current = false; setBusy(false); }
-  }, []);
+    catch { if (isCurrent()) setError(failure); }
+    finally { request.current = false; if (isCurrent()) setBusy(false); }
+  }, [isCurrent]);
 
-  useEffect(() => { void run(reload); }, [run,reload]);
+  useEffect(() => {
+    active.current = true;
+    void run(reload);
+    return () => { active.current = false; };
+  }, [run,reload]);
 
   const current = (showPublished ? published.payload : working).features[feature]?.[mode] ?? {};
   const defaults = defaultMenu(feature,mode);
@@ -134,7 +164,7 @@ export function PaletteWorkspace({owner, canEdit, canPublish}: {
   };
   const color = (field: ColorField) => current[field] ??
     (field.includes('Indicator') || field.startsWith('unread') ? indicator(current,field,indicatorDefaults[field]) : indicatorDefaults[field]);
-  const disabled = busy || !loaded || !canEdit || showPublished;
+  const disabled = busy || !loaded || !canEdit || showPublished || needsReload || draftChanged;
   const opacityValid = opacity === null || (/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(opacity) && Number(opacity) <= 1);
   const inputsValid = opacityValid && invalidHex.size === 0;
   const baseMatches = working.baseVersion === published.version;
@@ -160,21 +190,46 @@ export function PaletteWorkspace({owner, canEdit, canPublish}: {
     setShowPublished(false);
     setMessage('Restored in the editor. Save a private draft, then publish to apply.');
   };
-  const save = () => run(async () => {
-    if (!inputsValid || !baseMatches) return;
-    const id = await saveCmsVersion({key:FEATURE_PALETTE_KEY, locale:FEATURE_PALETTE_LOCALE, payload:working});
-    const {data,error:lookupError} = await paletteQuery().eq('id',id).single();
-    if (lookupError) throw new Error('Draft save could not be confirmed. Reload before retrying.');
-    setDraft(parseVersion(data));
-    setDirty(false);
-    setMessage('Private draft saved.');
-  });
-  const publish = () => run(async () => {
-    if (!draft || dirty || !baseMatches) return;
-    await publishCmsVersion(draft.id);
-    await reload(true);
-    setMessage('Feature palette published.');
-  });
+  const canSaveNow = () => isCurrent() && !disabled && !recoveryRequired.current && inputsValid && baseMatches
+    && hasServerPermission('content.manage', 'edit');
+
+  const write = (operation: () => Promise<void>, failure: string) => run(async () => {
+    try { await operation(); }
+    catch (cause) {
+      if (isCurrent()) {
+        recoveryRequired.current = true;
+        setNeedsReload(true);
+      }
+      throw cause;
+    }
+  }, failure);
+
+  const save = () => {
+    if (!canSaveNow() || !dirty) return;
+    return write(async () => {
+      const id = await saveCmsVersion({key:FEATURE_PALETTE_KEY, locale:FEATURE_PALETTE_LOCALE, payload:working});
+      if (!isCurrent()) return;
+      const {data,error:lookupError} = await paletteQuery().eq('id',id).single();
+      if (!isCurrent()) return;
+      if (lookupError || !data || data.id !== id) throw new Error('Draft data is unavailable.');
+      const saved = parseVersion(data);
+      if (!samePalette(saved.payload, working)) throw new Error('The stored draft does not match this edit.');
+      setDraft(saved);
+      setDirty(false);
+      setMessage('Private draft saved.');
+    }, 'Draft save could not be confirmed. Reload palettes before saving again.');
+  };
+
+  const publish = () => {
+    if (!draft || dirty || !canSaveNow() || !canPublish || !hasServerPermission('content.publish','manage')) return;
+    return write(async () => {
+      await publishCmsVersion(draft.id);
+      if (!isCurrent()) return;
+      const version = await reload({publication:draft});
+      if (version === undefined || !isCurrent()) return;
+      setMessage(version === draft.version ? 'Feature palette published.' : 'A newer palette is now published.');
+    }, 'Publication could not be confirmed. Reload palettes before publishing again.');
+  };
 
   const publishDisabled = disabled || !canPublish || !draft || dirty || !baseMatches || !inputsValid;
   const surface = mode === 'dark' ? '#18141B' : '#FFFFFF';
@@ -190,10 +245,12 @@ export function PaletteWorkspace({owner, canEdit, canPublish}: {
   return (
     <View>
       <Section title="Feature Color Palette">
-        <Txt size={12} mut accessibilityLiveRegion="polite">{loaded ? (published.version ? 'Published version '+published.version : 'Original defaults are published in the app.') : 'Loading feature palette…'}</Txt>
+        <Txt size={12} mut accessibilityLiveRegion="polite">{loaded ? (published.version ? 'Published version '+published.version : 'The app uses the original palette defaults.') : 'Loading feature palette…'}</Txt>
         {error ? <Txt size={12} color={c.or} accessibilityRole="alert">{error}</Txt> : null}
         {message ? <Txt size={12} accessibilityLiveRegion="polite">{message}</Txt> : null}
-        {!loaded || error ? <OutlineBtn disabled={busy} onPress={()=>{void run(reload);}}>Reload palettes</OutlineBtn> : null}
+        {!loaded || error || needsReload ? <OutlineBtn disabled={busy} onPress={()=>{void run(()=>reload({
+          preserve:dirty?{payload:working,previousDraftId:draftChanged?undefined:draft?.id}:undefined,
+        }));}}>Reload palettes</OutlineBtn> : null}
         {loaded && <>
           <SelectMenu label="Feature" options={choices.map(([, label])=>label)} value={features[feature]} onChange={label=>{
             const next=choices.find(([, name])=>name===label);
@@ -263,8 +320,14 @@ export function PaletteWorkspace({owner, canEdit, canPublish}: {
         {!showPublished && canEdit && <Section title="Draft and publication">
           {!!invalidHex.size && <Txt size={12} color={c.or}>Correct the HEX value before saving.</Txt>}
           {!baseMatches && <Txt size={12} color={c.or}>This draft is based on an older publication. Start from the current published palette before saving.</Txt>}
-          {canEdit && <OutlineBtn disabled={busy} onPress={()=>{
-            setWorking({...published.payload,baseVersion:published.version});setDraft(null);setDirty(false);setOpacity(null);setInvalidHex(new Set());
+          {draftChanged && draft ? <>
+            <Txt size={12} color={c.or}>A different draft is saved. Load it or start from the published palette before saving.</Txt>
+            <OutlineBtn disabled={busy || needsReload} onPress={()=>{
+              setWorking(draft.payload);setDirty(false);setDraftChanged(false);setOpacity(null);setInvalidHex(new Set());
+            }}>Load saved draft</OutlineBtn>
+          </> : null}
+          {canEdit && <OutlineBtn disabled={busy || needsReload} onPress={()=>{
+            setWorking({...published.payload,baseVersion:published.version});setDraft(null);setDirty(false);setDraftChanged(false);setOpacity(null);setInvalidHex(new Set());
           }}>Start from published</OutlineBtn>}
           <OutlineBtn disabled={disabled || !baseMatches} onPress={()=>restore()}>Restore original defaults for {features[feature]}</OutlineBtn>
           <OutlineBtn primary disabled={disabled || !dirty || !inputsValid || !baseMatches} onPress={()=>{void save();}}>Save private draft</OutlineBtn>
@@ -279,8 +342,8 @@ export function PaletteWorkspace({owner, canEdit, canPublish}: {
           {history.length===0 && !published.version && <Txt size={12} mut>No administrative publications yet.</Txt>}
           {hasMore && <OutlineBtn disabled={busy} onPress={()=>{void run(async ()=>{
             const page=await loadHistory(history.at(-1)?.version);
-            setHistory([...history,...page]);setHasMore(page.length===pageSize);
-          });}}>Load earlier versions</OutlineBtn>}
+            if (isCurrent()) {setHistory([...history,...page]);setHasMore(page.length===pageSize);}
+          }, 'Earlier palette versions could not be loaded.');}}>Load earlier versions</OutlineBtn>}
         </Section>
       </>}
     </View>
