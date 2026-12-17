@@ -445,6 +445,29 @@
     {"id":"copy_wallet_send_scan","fallback":"Scan or upload a QR code"},
     {"id":"copy_wallet_send_link","fallback":"Paste a Wallet link"}
   ]},
+  {"key":"dictionary.account.wallet.wallettopupdirectory","group":"Wallet","title":"Top-up directory and filters", "fields":[
+    {"id":"topup_category_all","fallback":"All"},
+    {"id":"topup_category_cards","fallback":"Cards"},
+    {"id":"topup_category_banks","fallback":"Banks"},
+    {"id":"topup_category_wallets","fallback":"Mobile & wallets"},
+    {"id":"topup_search","fallback":"Search top-up methods"},
+    {"id":"topup_search_clear","fallback":"Clear search"},
+    {"id":"topup_filters_open","fallback":"Filter top-up methods"},
+    {"id":"topup_list_heading","fallback":"Top-up methods"},
+    {"id":"topup_no_results","fallback":"No methods match your search or filters."},
+    {"id":"topup_results_reset","fallback":"Reset search and filters"},
+    {"id":"topup_other_methods","fallback":"Other ways to top up"},
+    {"id":"topup_availability_all","fallback":"Any availability"},
+    {"id":"topup_availability_available","fallback":"Available"},
+    {"id":"topup_availability_unavailable","fallback":"Currently unavailable"},
+    {"id":"topup_filters_title","fallback":"Top-up filters"},
+    {"id":"topup_filter_category","fallback":"Method category"},
+    {"id":"topup_filter_methods","fallback":"Payment methods"},
+    {"id":"topup_filter_all_methods","fallback":"All methods"},
+    {"id":"topup_filter_availability","fallback":"Availability"},
+    {"id":"topup_filters_reset","fallback":"Reset"},
+    {"id":"topup_filters_apply","fallback":"Apply filters"}
+  ]},
   {"key":"dictionary.account.wallet.walletfundingscreen","group":"Wallet","title":"Funding and Utility", "fields":[
     {"id":"copy_388869915477","fallback":"Credit or debit card"},
     {"id":"copy_aa86c818d8e3","fallback":"Top-up amount in USD"},
@@ -477,7 +500,6 @@
     {"id":"copy_wallet_funding_total","fallback":"Total to pay"},
     {"id":"copy_wallet_funding_edit","fallback":"Edit amount"},
     {"id":"copy_wallet_funding_help_body","fallback":"Choose a method to see its minimum and fee. You can review the total before you pay."},
-    {"id":"copy_wallet_funding_how","fallback":"How to top up"},
     {"id":"copy_wallet_funding_where","fallback":"Where to withdraw"}
   ]},
   {"key":"dictionary.account.wallet.walletwithdrawallimit","group":"Wallet","title":"Withdrawal limits and review", "fields":[

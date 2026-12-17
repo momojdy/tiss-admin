@@ -778,3 +778,7 @@ Content Studio → Editor → Wallet includes the search and empty states for Co
 ### 2026-12-17 — Wallet payment entry copy
 
 Content Studio → Editor → Wallet exposes copy for the Wallet method directory, funding details, withdrawal limits entry, Send recipient options, and the receiving QR shown under Request. Admin Finance still supplies the minimums and fees from the Wallet policy.
+
+### 2026-12-17 — Top-up directory copy
+
+Content Studio → Editor → Wallet → Top-up directory and filters exposes the consumer category tabs, search states, filter labels and navigation copy. The Finance Wallet policy continues to supply payment terms.
