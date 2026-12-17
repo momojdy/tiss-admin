@@ -18,3 +18,11 @@ test('plan and monthly lifetime controls use guarded admin RPCs and preserve bil
  assert.match(ui,/p_mode: 'monthly'/); assert.match(ui,/Used and reserved units are preserved/);
  assert.doesNotMatch(ui,/activate_billing|stripe\.com|create_payment_intent/);
 });
+
+
+test('Commerce staff permissions, market policy, order evidence and top-up terms use scoped RPCs',()=>{
+ const ui=read('screens/general/GeneralCommerceAdmin.tsx'),access=read('state/access.ts'),keys=read('state/permissionKeys.ts');
+ for(const k of ['general.orders.manage','general.promotions.manage']){assert.ok(access.includes(k));assert.ok(keys.includes(k));assert.ok(ui.includes(k));}
+ for(const n of ['wantiss_general_admin_market_policy','wantiss_general_order_action','wantiss_general_set_promotion','wantiss_import_admin_save_topup_pack'])assert.ok(ui.includes(n));
+ assert.match(ui,/finance.refund/);assert.doesNotMatch(ui,/activate_checkout|activate_billing|service_role/);
+});

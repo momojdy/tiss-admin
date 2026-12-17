@@ -1,3 +1,4 @@
+import {GeneralCommerceAdmin} from './GeneralCommerceAdmin';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, View } from 'react-native';
 import { hasServerPermission, session } from '../../state/access';
@@ -96,7 +97,7 @@ export function GeneralImportAdminScreen() {
   });
   const grantLifetime = (r: MerchantRow) => {
     const operation = operationUuid();
-    form({ title: 'Grant lifetime access · ' + r.business_name, sub: 'Free lifetime access with a capped monthly allowance, renewed on the first UTC day of each month. Additional paid top-ups are deferred. No charge.',
+    form({ title: 'Grant lifetime access · ' + r.business_name, sub: 'Free lifetime access with a capped monthly allowance, renewed on the first UTC day of each month. Additional top-ups expire at monthly renewal and payment remains gated. No charge.',
       fields: [...limitFields(), reasonField], buttons: [{ label: 'Grant lifetime', key: 'save', primary: true }],
       onSubmit: async (_, v) => submit('wantiss_import_admin_grant_lifetime', { p_business_id: r.business_id, p_grant_id: operation, p_mode: 'monthly', ...parseLimits(v, true), p_reason: getReason(v) }, 'Lifetime access granted'),
     });
@@ -171,11 +172,12 @@ export function GeneralImportAdminScreen() {
     },
   });
 
-  if (!section) return <Card><Txt>General import access is restricted.</Txt></Card>;
+  if (!section) return <View><Row><OutlineBtn onPress={()=>go('ecosystem')}>Back</OutlineBtn><Txt mut>Ecosystem / General</Txt></Row><GeneralCommerceAdmin/></View>;
   const count = Array.isArray(data) ? data.length : data?.budgets.length ?? 0;
   return <View>
     <Row><OutlineBtn onPress={() => go('ecosystem')}>Back</OutlineBtn><Txt mut>Ecosystem / General</Txt></Row>
     <Heading title="General" sub="Physical products · Import administration" />
+    <GeneralCommerceAdmin/>
     <Chips options={allowedSections} value={section} onChange={selectSection} />
     {FILTERS[section].length > 1 ? <Chips options={FILTERS[section]} value={activeFilter} onChange={v => { setFilter(v); setPage(0); }} /> : null}
     <Row wrap>
@@ -292,4 +294,5 @@ function ProductReview({row:r,manage,onDecision}:{row:ReviewRow;manage:boolean;o
     {manage?<Row wrap><OutlineBtn disabled={!allVisible} onPress={()=>onDecision('approved')}>Approve product</OutlineBtn><OutlineBtn onPress={()=>onDecision('rejected')}>Reject product</OutlineBtn></Row>:null}
   </Section>;
 }
+
 

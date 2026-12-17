@@ -3,6 +3,8 @@ const keys: Record<string, {key: string; minimum: number}> = {
   'Review General import requests': {key: 'importer.access.review', minimum: 3},
   'Manage General import allowances': {key: 'importer.usage.adjust', minimum: 3},
   'Manage General import plans': {key: 'importer.plans.manage', minimum: 3},
+  'Manage General orders': {key: 'general.orders.manage', minimum: 3},
+  'Manage General promotions': {key: 'general.promotions.manage', minimum: 3},
   'Review General products': {key: 'importer.moderation.review', minimum: 3},
   'Manage General import budgets': {key: 'importer.provider.manage', minimum: 3},
   'Content': {key: 'content.manage', minimum: 1},
@@ -20,4 +22,5 @@ const keys: Record<string, {key: string; minimum: number}> = {
 export const permissionKey = (label: string) => keys[label]?.key || label.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
 export const requiredPermissionLevel = (label: string) => keys[label]?.minimum || 1;
 export const superAdminOnlyRight = (label: string) => label === 'Ban accounts';
+
 
