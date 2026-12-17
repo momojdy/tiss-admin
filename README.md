@@ -770,3 +770,7 @@ Admin TypeScript passed. The targeted suite passed 39 of 40 tests. The Goodies p
 Finance → Wallet policy lets staff with **Manage Wallet policy** update the standard and enhanced 24-hour withdrawal limits, the fee added to withdrawals, and the minimum and percentage fee for mobile-money, digital-wallet, bank-transfer, and Stripe card top-ups. Mobile-money and digital-wallet minimums use HTG. Bank and Stripe card minimums use USD. The enhanced tier still requires verified identity and approved source-of-funds review.
 
 Saving requires a reason. Supabase records the staff member, reason, and before-and-after values in the admin audit log. A stale editor must reload before saving. The current policy is stored on Supabase main. Staged funding and withdrawal reservations preserve their quoted fees across subsequent policy edits.
+
+### 2026-12-17 — Wallet Contacts, Insights and closure copy
+
+Content Studio → Editor → Wallet includes the search and empty states for Contacts, cash-flow labels and refresh feedback for Insights, and the shorter closure warning and Support link. The closure warning uses new editor fields so earlier published text about replacement QR and account numbers does not override it. Wallet balances and report calculations come from Supabase.

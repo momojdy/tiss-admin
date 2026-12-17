@@ -507,17 +507,24 @@
     {"id":"copy_708ad7b7e0a3","fallback":"Contacts could not load."},
     {"id":"copy_d8b8392e2c54","fallback":"Try again"},
     {"id":"copy_ac8991ef0101","fallback":"Load more"},
-    {"id":"copy_a1085d7eaeea","fallback":"No Wantiss friends yet."}
+    {"id":"copy_a1085d7eaeea","fallback":"No Wantiss friends yet."},
+    {"id":"copy_wallet_contacts_friend","fallback":"Wantiss friend"},
+    {"id":"copy_wallet_contacts_search","fallback":"Search contacts"},
+    {"id":"copy_wallet_contacts_clear","fallback":"Clear search"},
+    {"id":"copy_wallet_contacts_none","fallback":"No matching contacts."}
   ]},
   {"key":"dictionary.account.wallet.walletinsightsscreen","group":"Wallet","title":"Wallet insights", "fields":[
     {"id":"copy_b5f22b00eccd","fallback":"Wallet insights"},
-    {"id":"copy_f8f03fb441b8","fallback":"Last 30 days"},
     {"id":"copy_8e0d3721fb31","fallback":"Money in"},
     {"id":"copy_77cd5be37f34","fallback":"Money out"},
     {"id":"copy_5dcf575bb57f","fallback":"Completed USD transactions"},
     {"id":"copy_d0b393bba831","fallback":"Wallet insights could not load."},
     {"id":"copy_d8b8392e2c54","fallback":"Try again"},
-    {"id":"copy_9749044d8c80","fallback":"View recent activity"}
+    {"id":"copy_9749044d8c80","fallback":"View recent activity"},
+    {"id":"copy_wallet_insights_days","fallback":"days"},
+    {"id":"copy_wallet_insights_cash_flow","fallback":"Cash flow"},
+    {"id":"copy_wallet_insights_empty","fallback":"No completed activity in this period."},
+    {"id":"copy_wallet_insights_stale","fallback":"Could not refresh. Showing the last available totals."}
   ]},
   {"key":"dictionary.account.wallet.walletidentityscreen","group":"Wallet","title":"Identity verification", "fields":[
     {"id":"copy_b207ae38ab70","fallback":"Identity verification"},
@@ -533,11 +540,8 @@
     {"id":"copy_4660a983366f","fallback":"Please wait…"}
   ]},
   {"key":"dictionary.account.wallet.walletlifecyclescreen","group":"Wallet","title":"Wallet closure and replacement", "fields":[
-    {"id":"copy_680868e2eae2","fallback":"Your new Wallet starts at zero with a new number, a new QR code and empty activity."},
     {"id":"copy_b76f555ca857","fallback":"Closing this Wallet is permanent"},
-    {"id":"copy_1114314416f6","fallback":"You can close your Wallet and open one replacement only once per Wantiss ID. The old Wallet cannot be restored. The replacement has a new number and QR code and starts with empty activity."},
     {"id":"copy_64689d41e426","fallback":"Checking your Wallet…"},
-    {"id":"copy_b2778ff41064","fallback":"Online Wallet closure has not been enabled yet."},
     {"id":"copy_375fc4b724b1","fallback":"Why are you closing your Wallet?"},
     {"id":"copy_23eff41321a4","fallback":"Your reason"},
     {"id":"copy_d01072610320","fallback":"Tell us why"},
@@ -549,7 +553,14 @@
     {"id":"copy_7951c77a35b4","fallback":"Back to verification setup"},
     {"id":"copy_4660a983366f","fallback":"Please wait…"},
     {"id":"copy_156725b90e15","fallback":"Continue with authenticator"},
-    {"id":"copy_0c3fbdd06ef4","fallback":"Close Wallet"}
+    {"id":"copy_0c3fbdd06ef4","fallback":"Close Wallet"},
+    {"id":"copy_wallet_lifecycle_new_balance","fallback":"Your new Wallet starts with a zero balance."},
+    {"id":"copy_wallet_lifecycle_replacement","fallback":"You can open one new Wallet after closing this one."},
+    {"id":"copy_wallet_lifecycle_unavailable","fallback":"Wallet closure is currently unavailable."},
+    {"id":"copy_wallet_lifecycle_check_failed","fallback":"Could not check your Wallet."},
+    {"id":"copy_wallet_lifecycle_support","fallback":"Contact Support"},
+    {"id":"copy_d8b8392e2c54","fallback":"Try again"},
+    {"id":"copy_0f660a06f09e","fallback":"Delete Wallet"}
   ]},
   {"key":"dictionary.account.wallet.walletsettingsscreen","group":"Wallet","title":"Wallet account", "fields":[
     {"id":"copy_a3ce857f5952","fallback":"Wallet account"},
@@ -577,7 +588,8 @@
     {"id":"copy_2a5a1b4d5265","fallback":"Close wallet QR"},
     {"id":"copy_016865fe85f8","fallback":"Your wallet QR"},
     {"id":"copy_448bbc7c5c75","fallback":"Your wallet QR is not available yet."},
-    {"id":"copy_db88b0c615b6","fallback":"Open Wallet QR"}
+    {"id":"copy_db88b0c615b6","fallback":"Open Wallet QR"},
+    {"id":"copy_wallet_account_retry","fallback":"Wallet could not load. Try again."}
   ]},
   {"key":"dictionary.account.wallet.walletpersonalinfoscreen","group":"Wallet","title":"Wallet account details", "fields":[
     {"id":"copy_17be95e1a188","fallback":"Account details"},
