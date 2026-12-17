@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { publishCmsVersion, saveCmsVersion } from '../../lib/adminBackend';
 import { supabase } from '../../lib/supabase';
@@ -23,6 +23,20 @@ const languages = [
 type Language = typeof languages[number];
 type Version = { id: string; version: number; payload: Record<string, unknown> };
 
+async function loadVersions(language: Language, signal?: AbortSignal) {
+  async function latest(status: 'draft' | 'published') {
+    const query = supabase.from('wantiss_cms_content').select('id,version,payload')
+      .eq('content_key', contentKey).eq('locale', language.locale).eq('status', status)
+      .order('version', { ascending: false }).limit(1);
+    const { data, error } = await (signal ? query.abortSignal(signal) : query).maybeSingle();
+    if (error) throw error;
+    return data as Version | null;
+  }
+
+  const [draft, live] = await Promise.all([latest('draft'), latest('published')]);
+  return { language, draft: draft && draft.version > (live?.version ?? 0) ? draft : null, live };
+}
+
 function titleValue(locale: string, value: unknown) {
   if (typeof value !== 'string') return null;
   const title = value.trim();
@@ -40,29 +54,20 @@ export function CreatorDictionary() {
   const [rows, setRows] = useState<{ language: Language; draft: Version | null; live: Version | null }[]>([]);
   const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
   const [revision, setRevision] = useState(0);
+  const submitting = useRef(false);
   const reload = useCallback(() => setRevision(current => current + 1), []);
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
     setStatus('loading');
-    const latest = async (language: Language, status: 'draft' | 'published') => {
-      const { data, error } = await supabase.from('wantiss_cms_content').select('id,version,payload')
-        .eq('content_key', contentKey).eq('locale', language.locale).eq('status', status)
-        .order('version', { ascending: false }).limit(1).abortSignal(signal).maybeSingle();
-      if (error) throw error;
-      return data as Version | null;
-    };
-    void Promise.all(languages.map(async language => {
-      const [draft, live] = await Promise.all([latest(language, 'draft'), latest(language, 'published')]);
-      return { language, draft: draft && draft.version > (live?.version ?? 0) ? draft : null, live };
-    })).then(result => {
+    void Promise.all(languages.map(language => loadVersions(language, signal))).then(result => {
       if (!signal.aborted) { setRows(result); setStatus('ready'); }
     }).catch(() => { if (!signal.aborted) setStatus('error'); });
     return () => controller.abort();
   }, [revision]);
 
-  function edit(language: Language, current: string) {
+  function edit(language: Language, base: Version | null, current: string) {
     form({
       title: 'Friend’s Works title · ' + language.name,
       sub: 'Keep {nickname} once. This title refers to artwork and other creations on a member’s profile.',
@@ -73,12 +78,22 @@ export function CreatorDictionary() {
         if (!value) return language.locale === 'ht'
           ? 'Use kreyasyon and keep {nickname} exactly once.'
           : 'Enter up to 120 characters and keep {nickname} exactly once.';
+        if (submitting.current) return 'A translation update is already in progress.';
+        submitting.current = true;
         try {
-          await saveCmsVersion({ key: contentKey, locale: language.locale, payload: { [field]: value } });
+          const { draft, live } = await loadVersions(language);
+          const latest = draft ?? live;
+          if (latest?.id !== base?.id) {
+            reload();
+            return 'This translation changed. Reopen the editor before saving.';
+          }
+          await saveCmsVersion({ key: contentKey, locale: language.locale, payload: { ...latest?.payload, [field]: value } });
           reload();
           toast('Translation draft saved.');
         } catch (error) {
           return error instanceof Error ? error.message : 'Could not save this translation.';
+        } finally {
+          submitting.current = false;
         }
       },
     });
@@ -93,12 +108,21 @@ export function CreatorDictionary() {
       fields: [],
       buttons: [{ label: 'Publish', key: 'publish', primary: true }],
       onSubmit: async () => {
+        if (submitting.current) return 'A translation update is already in progress.';
+        submitting.current = true;
         try {
+          const current = await loadVersions(language);
+          if (current.draft?.id !== draft.id) {
+            reload();
+            return 'This draft changed. Reopen the editor before publishing.';
+          }
           await publishCmsVersion(draft.id);
           reload();
           toast('Translation published.');
         } catch (error) {
           return error instanceof Error ? error.message : 'Could not publish this translation.';
+        } finally {
+          submitting.current = false;
         }
       },
     });
@@ -122,7 +146,7 @@ export function CreatorDictionary() {
         <Txt mut>{published ? 'Live · Version ' + live?.version : 'In-app translation'}</Txt>
         {draft ? <Txt mut>{staged ? 'Draft · ' + staged : 'Draft needs correction'}</Txt> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {editAllowed ? <OutlineBtn onPress={() => edit(language, current)}>Edit translation</OutlineBtn> : null}
+          {editAllowed ? <OutlineBtn onPress={() => edit(language, draft ?? live, current)}>Edit translation</OutlineBtn> : null}
           {publishAllowed && draft && staged ? <OutlineBtn primary onPress={() => publish(language, draft)}>Publish draft</OutlineBtn> : null}
         </View>
       </Card>;

@@ -1,5 +1,7 @@
 # Wantiss Admin
 
+Account Studio now lists the shared Wallet and Utility copy fields. Chinese preserves the app option and uses `zh-CN` for existing CMS drafts and publication. The Creator editor checks for a changed version before save or publish. [Isolated paired verification](https://github.com/momojdy/tiss_tiss_beta/blob/7d97910c/handover/agent-5/dec17/CMS-PUBLICATION.md)
+
 The financial action queue now distinguishes missing access, loading, a failed read and a confirmed empty result. Ten targeted queue and operations cases and TypeScript passed. The existing signed-in permissions still govern viewing and review. [Candidate and commands](https://github.com/momojdy/tiss_tiss_beta/blob/6eff5727/handover/agent-5/AGENT_HANDOVER.md)
 
 Unconnected generic Finance sections and signed-in staff Requests now surface their availability directly. Targeted regression verified six cases, including the existing Wallet editor, dedicated Goodies settlement and preview-only Requests. Admin TypeScript passed. Operational Requests and generic reconciliation still need approved authorities. [Agent 5 delivery](https://github.com/momojdy/tiss_tiss_beta/blob/be250c3b/handover/agent-5/AGENT_HANDOVER.md)

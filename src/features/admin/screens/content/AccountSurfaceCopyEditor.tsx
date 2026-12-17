@@ -12,9 +12,15 @@ import { Txt } from '../../ui/Txt';
 import registry from './accountSurfaceCopy.json';
 
 const groups = ['Me', 'Social', 'Wallet', 'Vendor'] as const;
-const languages = ['en', 'fr', 'ht', 'es', 'zh-CN'] as const;
+const languages = ['en', 'fr', 'ht', 'es', 'zh-Hans'] as const;
 type Version = { id: string; version: number; payload: Record<string, unknown> };
-type ViewState = { key: string; locale: string; draft: Version | null; published: Version | null };
+type ViewState = {
+  key: string;
+  locale: string;
+  draft: Version | null;
+  published: Version | null;
+  referenceChinese: Version | null;
+};
 type Field = { id: string; fallback: string };
 
 async function latest(key: string, locale: string, status: 'draft' | 'published', signal?: AbortSignal) {
@@ -29,6 +35,10 @@ function text(value: unknown, fallback: string) {
   return typeof value === 'string' && value.trim() ? value : fallback;
 }
 
+function storageLocale(locale: (typeof languages)[number]) {
+  return locale === 'zh-Hans' ? 'zh-CN' : locale;
+}
+
 export function AccountSurfaceCopyEditor({ initialGroup = 'Me' }: { initialGroup?: (typeof groups)[number] }) {
   const [group, setGroup] = useState<(typeof groups)[number]>(initialGroup);
   const [selection, setSelection] = useState('');
@@ -41,6 +51,7 @@ export function AccountSurfaceCopyEditor({ initialGroup = 'Me' }: { initialGroup
   const pages = registry.filter(item => item.group === group);
   const page = pages.find(item => item.title === selection) ?? pages[0];
   const key = page.key;
+  const cmsLocale = storageLocale(locale);
   const current = version?.key === key && version.locale === locale ? version : null;
   const draft = current?.draft && current.draft.version > (current.published?.version ?? 0) ? current.draft : null;
   const form = useForm();
@@ -53,12 +64,21 @@ export function AccountSurfaceCopyEditor({ initialGroup = 'Me' }: { initialGroup
     const controller = new AbortController();
     setFailed(false);
     setVersion(null);
-    void Promise.all([latest(key, locale, 'draft', controller.signal), latest(key, locale, 'published', controller.signal)])
-      .then(([draftRow, published]) => {
-        if (!controller.signal.aborted) setVersion({ key, locale, draft: draftRow, published });
+    const signal = controller.signal;
+    const readReferenceChinese = async () => {
+      if (locale !== 'zh-Hans') return null;
+      const [referenceDraft, referencePublished] = await Promise.all([
+        latest(key, 'zh-Hans', 'draft', signal),
+        latest(key, 'zh-Hans', 'published', signal),
+      ]);
+      return referenceDraft && referenceDraft.version > (referencePublished?.version ?? 0) ? referenceDraft : referencePublished;
+    };
+    void Promise.all([latest(key, cmsLocale, 'draft', signal), latest(key, cmsLocale, 'published', signal), readReferenceChinese()])
+      .then(([draftRow, published, referenceChinese]) => {
+        if (!signal.aborted) setVersion({ key, locale, draft: draftRow, published, referenceChinese });
       }).catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
-  }, [key, locale, attempt]);
+  }, [key, locale, cmsLocale, attempt]);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -79,7 +99,7 @@ export function AccountSurfaceCopyEditor({ initialGroup = 'Me' }: { initialGroup
         if (writing.current) return 'A save is already in progress.';
         writing.current = true;
         try {
-          const [latestDraft, live] = await Promise.all([latest(key, locale, 'draft'), latest(key, locale, 'published')]);
+          const [latestDraft, live] = await Promise.all([latest(key, cmsLocale, 'draft'), latest(key, cmsLocale, 'published')]);
           const staged = latestDraft && latestDraft.version > (live?.version ?? 0) ? latestDraft : live;
           const draftValue = draft?.payload[field.id] ?? current?.published?.payload[field.id];
           if (staged?.payload[field.id] !== draftValue) {
@@ -87,7 +107,7 @@ export function AccountSurfaceCopyEditor({ initialGroup = 'Me' }: { initialGroup
             return 'This field changed in another editor. Reopen it before saving.';
           }
           const payload = { ...staged?.payload, [field.id]: next };
-          await saveCmsVersion({ key, locale, payload });
+          await saveCmsVersion({ key, locale: cmsLocale, payload });
           setAttempt(previous => previous + 1);
           toast('Account copy draft saved.');
         } catch { return 'Could not save this draft.'; }
@@ -104,7 +124,7 @@ export function AccountSurfaceCopyEditor({ initialGroup = 'Me' }: { initialGroup
       buttons: [{ label: 'Publish', key: 'publish', primary: true }],
       onSubmit: async () => {
         try {
-          const latestDraft = await latest(key, locale, 'draft');
+          const latestDraft = await latest(key, cmsLocale, 'draft');
           if (latestDraft?.id !== row.id) return 'A newer draft exists. Reload before publishing.';
           await publishCmsVersion(row.id);
           setAttempt(previous => previous + 1);
@@ -129,10 +149,12 @@ export function AccountSurfaceCopyEditor({ initialGroup = 'Me' }: { initialGroup
         {filtered.slice(0, fieldLimit).map(field => {
           const published = text(current.published?.payload[field.id], field.fallback);
           const staged = text(draft?.payload[field.id], published);
+          const reference = text(current.referenceChinese?.payload[field.id], '');
           return <Card key={field.id}>
             <Txt mut size={11}>{field.fallback}</Txt>
             <Txt>{published}</Txt>
             {staged !== published ? <Txt mut>Draft · {staged}</Txt> : null}
+            {reference && reference !== staged ? <Txt mut>Reference zh-Hans · {reference}</Txt> : null}
             {editAllowed ? <OutlineBtn onPress={() => edit(field, staged)}>Edit text</OutlineBtn> : null}
           </Card>;
         })}

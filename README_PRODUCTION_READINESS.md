@@ -1,5 +1,7 @@
 # Tiss Admin production readiness
 
+The paired Account Studio and Creator dictionary changes passed 32 isolated CMS and operations checks, including actual draft and publish RPCs in disposable PostgreSQL. The Creator preflight detects a version already changed before review. Simultaneous changes after the preflight still depend on the server transaction contract. [Verification](https://github.com/momojdy/tiss_tiss_beta/blob/7d97910c/handover/agent-5/dec17/CMS-PUBLICATION.md)
+
 The financial action queue now distinguishes missing access, loading, a failed read and a confirmed empty result. Ten targeted queue and operations cases and TypeScript passed. The existing signed-in permissions still govern viewing and review. [Candidate and commands](https://github.com/momojdy/tiss_tiss_beta/blob/6eff5727/handover/agent-5/AGENT_HANDOVER.md)
 
 Unconnected generic Finance sections and signed-in staff Requests now surface their availability directly. Targeted regression verified six cases, including the existing Wallet editor, dedicated Goodies settlement and preview-only Requests. Admin TypeScript passed. Operational Requests and generic reconciliation still need approved authorities. [Agent 5 delivery](https://github.com/momojdy/tiss_tiss_beta/blob/be250c3b/handover/agent-5/AGENT_HANDOVER.md)
