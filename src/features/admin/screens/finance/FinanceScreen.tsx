@@ -1,10 +1,10 @@
 import { WalletPolicyEditor } from './WalletPolicyEditor';
 import { FinanceAvailabilityNotice } from './FinanceAvailabilityNotice';
 import {GoodiesSettlementAdmin} from '../goodies/GoodiesSettlementAdmin';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { bump, db, mny, ui, useDb } from '../../state/db';
-import { can } from '../../state/access';
+import { can, hasServerPermission, session } from '../../state/access';
 import { REQ, useGuard } from '../../state/requirements';
 import { useNav } from '../../shell/Nav';
 import { useOpen } from '../../overlays/registry';
@@ -22,6 +22,10 @@ import { listFinancialActions, requestFinancialAction, reviewFinancialAction, ty
 
 const sum = (a: { a: number }[]) => a.reduce((n, x) => n + x.a, 0);
 
+type FinancialActionRead = { owner: string | null } & (
+  { state: 'loading' | 'failed' } | { state: 'ready'; actions: AdminFinancialAction[] }
+);
+
 export const txRows = () => {
   const q = String(ui.fq).toLowerCase();
   return db.INV.filter((x) => (ui.fs === 'All' || (ui.fs === 'Refunds' ? x.rq || x.s === 'Refunded' || x.s === 'Refund pending' : x.s === ui.fs)) && (!q || (x.id + x.f + x.u).toLowerCase().includes(q)));
@@ -35,9 +39,28 @@ export function FinanceScreen() {
   const guard = useGuard();
   const toast = useToast();
   const { c } = useTheme();
-  const [financialActions, setFinancialActions] = useState<AdminFinancialAction[]>([]);
-  const refreshFinancialActions = async () => { try { setFinancialActions(await listFinancialActions()); } catch { setFinancialActions([]); } };
-  useEffect(() => { void refreshFinancialActions(); }, [ui.fv]);
+  const owner = session.userId;
+  const transactionTab = ui.fv === 'Transactions';
+  const mayReadActions = hasServerPermission('finance.view', 'view');
+  const mayReviewActions = hasServerPermission('finance.approve', 'manage');
+  const [actionRead, setActionRead] = useState<FinancialActionRead>({ owner, state: 'loading' });
+  const actionReadId = useRef(0);
+  const refreshFinancialActions = async () => {
+    if (session.userId !== owner || ui.fv !== 'Transactions' || !hasServerPermission('finance.view', 'view')) return;
+    const readId = ++actionReadId.current;
+    const canCommit = () => actionReadId.current === readId && session.userId === owner;
+    setActionRead({ owner, state: 'loading' });
+    try {
+      const actions = await listFinancialActions();
+      if (canCommit()) setActionRead({ owner, state: 'ready', actions });
+    } catch {
+      if (canCommit()) setActionRead({ owner, state: 'failed' });
+    }
+  };
+  useEffect(() => {
+    if (transactionTab && mayReadActions) void refreshFinancialActions();
+    return () => { actionReadId.current += 1; };
+  }, [owner, transactionTab, mayReadActions]);
   const set = (k: string, v: unknown) => { ui[k] = v; bump(); };
   const cs = db.INV.filter((x) => x.s === 'Completed'), ps = db.INV.filter((x) => x.s === 'Pending'), fl = db.INV.filter((x) => x.s === 'Failed');
 
@@ -73,12 +96,15 @@ export function FinanceScreen() {
       } catch (e) { return e instanceof Error ? e.message : 'Financial action could not be reviewed.'; }
     },
   });
-  const actionRows = financialActions.map((action) => ({
+  const right = (label: string, extra?: string) => (<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{extra === 'navigate' ? <AppIcon name="chevron-right" size={12} /> : extra ? <Txt size={10.1}>{extra}</Txt> : null}<StatusPill label={label} /></View>);
+  const currentActionRead = actionRead.owner === owner ? actionRead : null;
+  const actionRows = (currentActionRead?.state === 'ready' ? currentActionRead.actions : []).map((action) => ({
     key: action.id,
     main: (action.action_type === 'refund_request' ? 'Refund request' : 'Wallet adjustment') + ' · ' + mny(action.amount),
     sub: action.target_user_id + ' · ' + action.reason,
-    right: right(action.status === 'pending_provider' ? 'Provider action required' : action.status, 'navigate'),
-    onPress: () => { if (action.status === 'pending') reviewAction(action); },
+    right: right(action.status === 'pending_provider' ? 'Provider action required' : action.status,
+      mayReviewActions && action.status === 'pending' ? 'navigate' : undefined),
+    onPress: mayReviewActions && action.status === 'pending' ? () => reviewAction(action) : undefined,
   }));
   const txTable = () => {
     const r = txRows();
@@ -87,15 +113,25 @@ export function FinanceScreen() {
         rows={r.map((x) => ({ key: x.id, onPress: () => open('inv', x.id), cells: [x.id, <View key="f"><Txt size={9.5}>{x.f}</Txt><Small>{x.u}</Small></View>, <View key="d"><Txt size={9.5}>{x.d}</Txt><Small>{x.n}</Small></View>, <Txt key="a" size={9.5} weight={500}>{mny(x.a)}</Txt>, <StatusPill key="s" label={x.s} small />] }))} />
     ) : <Txt size={12} mut align="center" style={{ paddingVertical: 14 }}>No transactions match these filters.</Txt>;
   };
-  const right = (label: string, extra?: string) => (<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{extra === 'navigate' ? <AppIcon name="chevron-right" size={12} /> : extra ? <Txt size={10.1}>{extra}</Txt> : null}<StatusPill label={label} /></View>);
 
   let body;
   if (ui.fv === 'Wallet policy') { body = <WalletPolicyEditor />; } else if (ui.fv === 'Goodies settlement') {body=<GoodiesSettlementAdmin/>;} else if (ui.fv === 'Transactions') {
     body = (
       <>
         <Card>
-          <CardTitle title="Financial action requests" right={can(...REQ.money) ? <Btn onPress={() => void refreshFinancialActions()}>Refresh</Btn> : undefined} />
-          {actionRows.length ? <ListRows rows={actionRows} /> : <Txt size={12} mut align="center" style={{ paddingVertical: 12 }}>No financial action requests.</Txt>}
+          <CardTitle title="Financial action requests" right={mayReadActions ? (
+            <Btn disabled={currentActionRead?.state === 'loading'} onPress={() => void refreshFinancialActions()}>
+              {currentActionRead?.state === 'failed' ? 'Retry' : 'Refresh'}
+            </Btn>
+          ) : undefined} />
+          {mayReadActions && currentActionRead?.state === 'ready' && actionRows.length ? <ListRows rows={actionRows} /> : (
+            <Txt size={12} mut align="center" accessibilityLiveRegion="polite" style={{ paddingVertical: 12 }}>
+              {!mayReadActions ? 'Viewing financial action requests requires Finance access.'
+                : currentActionRead?.state === 'ready' ? 'No financial action requests.'
+                : currentActionRead?.state === 'failed' ? 'Financial action requests could not be loaded.'
+                : 'Loading financial action requests…'}
+            </Txt>
+          )}
         </Card>
         <Card>
           <CardTitle title="Wallet volume" right={['6M', '12M'].map((m) => <Pill key={m} on={ui.fm === m} onPress={() => set('fm', m)}>{m}</Pill>)} />

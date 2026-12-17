@@ -1,5 +1,7 @@
 # Wantiss Admin
 
+The financial action queue now distinguishes missing access, loading, a failed read and a confirmed empty result. Ten targeted queue and operations cases and TypeScript passed. The existing signed-in permissions still govern viewing and review. [Candidate and commands](https://github.com/momojdy/tiss_tiss_beta/blob/6eff5727/handover/agent-5/AGENT_HANDOVER.md)
+
 Unconnected generic Finance sections and signed-in staff Requests now surface their availability directly. Targeted regression verified six cases, including the existing Wallet editor, dedicated Goodies settlement and preview-only Requests. Admin TypeScript passed. Operational Requests and generic reconciliation still need approved authorities. [Agent 5 delivery](https://github.com/momojdy/tiss_tiss_beta/blob/be250c3b/handover/agent-5/AGENT_HANDOVER.md)
 
 The generated Goodies editor catalogues cover 1,918 fields, 73 groups and 34 routes. The Konsoliss preview now mirrors the current Consumer bottom-navigation source and stays isolated from customer operations. Local source sync, 12 Konsoliss assertions, isolated PostgreSQL checks, Admin TypeScript and 199 Home parity assertions passed. [Paired generator](https://github.com/momojdy/tiss_tiss_beta/commit/f4a4ff5f1fc3fc09c7790d1f2c31d0be53c7178a)
