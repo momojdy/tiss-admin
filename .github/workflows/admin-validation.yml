@@ -37,6 +37,8 @@ jobs:
           cache: npm
           cache-dependency-path: tiss-admin/package-lock.json
       - run: npm ci
+      - name: Verify General import job monitor contract
+        run: node --test tests/general-import-phase3.test.cjs
       - name: Main homepage country entry preview parity
         env:
           HOME_CONSUMER_ROOT: ${{ github.workspace }}/konsoliss-consumer

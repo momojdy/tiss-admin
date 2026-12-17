@@ -822,3 +822,12 @@ The Taobao/1688 merchant importer foundation is installed on the main Wantiss Su
 ## Product Import — Phase 2 General activation and access administration (2026-12-17)
 
 General is a self-service Vendor Dashboard feature independent of restricted supplier import access. Tiss Admin Ecosystem → General controls review, trial allowances, draft plan versions and provider budgets using scoped permissions. Shared migrations 20261217103003 and 20261217103351 are installed. Phase 2 rollback, Phase 1 regression, real-role denials and six repository contract/value checks passed. Extraction, applications and both platforms remain disabled; no real grant, Apify run, payment or deployment. Local lint/typecheck unavailable (missing dependencies); native acceptance not tested. See [Phase 2 contract and verification](docs/product-import/PHASE_2.md). Stop before Phase 3.
+
+
+## Wantiss General product importer — goal and Phase 3 (2026-12-17)
+
+Goal: verified merchants activate General themselves, obtain separate importer approval and an allowance, paste Taobao/Tmall/1688 product links, edit photos/descriptions/variants and set their own prices, then publish General physical products. Paid allowances will fund provider cost without changing existing Wallet, checkout or unrelated features.
+
+Completed: Phase 1 access/quota/budget foundation; Phase 2 self-service General and admin review/allowances/draft plans; Phase 3 canonical links, three Apify adapters, durable private jobs/attempts/cache, fenced dispatch, one bounded fallback, cost accounting and read-only admin Jobs monitor. Shared migration 20261217104743 applied. 12 worker fixtures and 1 admin contract test passed; rollback database/real role tests and Phase 2 regression passed. Zero live provider calls or paid credits; worker not deployed or scheduled, no secret configured. Applications and extraction remain disabled, no actual allowances or subscription charges. Full Deno/Expo checks via CI; native device/live provider acceptance not yet verified.
+
+Remaining: Phase 4 enrichment/translation, SKU and price normalization, private media and editable drafts; Phase 5 mobile paste, short-link resolution, progress and editor; Phase 6 verified paid plans and sandbox billing; Phase 7 General catalogue/publication, checkout/fulfillment; Phase 8 controlled provider validation and rollout, with founder-approved caps, real applications/allowances/billing and deployment last. [Full Phase 3 handover, safety and verification](docs/product-import/PHASE_3.md). Stop before Phase 4.

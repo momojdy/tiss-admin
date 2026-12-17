@@ -2,10 +2,10 @@ import { supabase } from '../../lib/supabase';
 
 export const SECTION_PERMISSION = {
   Requests: 'importer.access.review', Allowances: 'importer.usage.adjust',
-  Plans: 'importer.plans.manage', Budgets: 'importer.provider.manage',
+  Plans: 'importer.plans.manage', Budgets: 'importer.provider.manage', Jobs: 'importer.provider.manage',
 } as const;
 export type ImportSection = keyof typeof SECTION_PERMISSION;
-const API_SECTION = { Requests: 'requests', Allowances: 'merchants', Plans: 'plans', Budgets: 'budgets' } as const;
+const API_SECTION = { Requests: 'requests', Allowances: 'merchants', Plans: 'plans', Budgets: 'budgets', Jobs: 'jobs' } as const;
 export type RequestRow = {
   id: string; business_id: string; business_name: string; vendor_id: string | null; verification: string;
   platforms: string[]; purpose: string; estimated_monthly_imports: number; rights_acknowledged: boolean;
@@ -29,7 +29,8 @@ export type PlanRow = {
 };
 export type BudgetRow = { kind: 'day' | 'month'; period_start: string; cap_microusd: number; founder_reserve_microusd: number; reserved_microusd: number; spent_microusd: number };
 export type BudgetView = { settings: { applications_enabled: boolean; imports_enabled: boolean; taobao_enabled: boolean; '1688_enabled': boolean; max_operation_cost_microusd: number }; budgets: BudgetRow[] };
-export type ListResult = RequestRow[] | MerchantRow[] | PlanRow[] | BudgetView;
+export type JobRow = { id: string; business_id: string; business_name: string; platform: 'taobao' | '1688'; source_product_id: string; state: string; attempt_no: number; cache_hit: boolean; cancellation_requested: boolean; error_code: string | null; created_at: string; updated_at: string; reservation_state: string; reserved_cap_microusd: number; actual_cost_microusd: number | null };
+export type ListResult = RequestRow[] | MerchantRow[] | PlanRow[] | JobRow[] | BudgetView;
 
 const ERROR_MAP: Record<string, string> = {
   IMPORT_ADMIN_PERMISSION_REQUIRED: 'This action requires the corresponding General importer permission.',
@@ -58,7 +59,9 @@ export async function importerRpc<T = unknown>(name: string, args: Record<string
   return data as T;
 }
 export async function listGeneralImport(section: ImportSection, filter: string, search: string, page: number, limit: number, signal?: AbortSignal): Promise<ListResult> {
-  const result = await importerRpc<ListResult>('wantiss_import_admin_list', { p_section: API_SECTION[section], p_filter: filter, p_search: search, p_offset: page * limit, p_limit: limit }, signal);
+  const result = section === 'Jobs'
+    ? await importerRpc<ListResult>('wantiss_import_admin_jobs', { p_offset: page * limit, p_limit: limit }, signal)
+    : await importerRpc<ListResult>('wantiss_import_admin_list', { p_section: API_SECTION[section], p_filter: filter, p_search: search, p_offset: page * limit, p_limit: limit }, signal);
   if (section === 'Budgets' ? !result || Array.isArray(result) || !result.settings || !Array.isArray(result.budgets) : !Array.isArray(result)) {
     throw new Error('General importer data was unavailable. Refresh to retry.');
   }

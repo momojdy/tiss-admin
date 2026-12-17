@@ -10,12 +10,12 @@ import { useForm, type FieldSpec, type FormValues } from '../../ui/FormSheet';
 import { Txt } from '../../ui/Txt';
 import { useToast } from '../../ui/Toast';
 import { importerRpc, integer, listGeneralImport, operationUuid, SECTION_PERMISSION, showUsd, usdMicros,
-  type BudgetRow, type BudgetView, type ImportSection, type ListResult, type MerchantRow, type PlanRow, type QuotaRow, type RequestRow } from './generalImportApi';
+  type BudgetRow, type BudgetView, type ImportSection, type JobRow, type ListResult, type MerchantRow, type PlanRow, type QuotaRow, type RequestRow } from './generalImportApi';
 
 const SECTIONS = Object.keys(SECTION_PERMISSION) as ImportSection[];
 const FILTERS: Record<ImportSection, readonly string[]> = {
   Requests: ['submitted', 'all', 'needs_info', 'approved', 'rejected'], Allowances: ['all', 'approved', 'suspended', 'revoked'],
-  Plans: ['all'], Budgets: ['all'],
+  Plans: ['all'], Budgets: ['all'], Jobs: ['all'],
 };
 const PAGE_LIMIT = 25;
 const label = (s: string) => s.replaceAll('_', ' ');
@@ -139,7 +139,7 @@ export function GeneralImportAdminScreen() {
     <Chips options={allowedSections} value={section} onChange={selectSection} />
     {FILTERS[section].length > 1 ? <Chips options={FILTERS[section]} value={activeFilter} onChange={v => { setFilter(v); setPage(0); }} /> : null}
     <Row wrap>
-      {section !== 'Budgets' ? <><SearchInput value={draftSearch} onChangeText={setDraftSearch} placeholder={section === 'Plans' ? 'Search plans' : 'Search business or vendor ID'} /><OutlineBtn disabled={busy} onPress={() => { setSearch(draftSearch.trim().slice(0, 160)); setPage(0); }}>Search</OutlineBtn></> : null}
+      {section !== 'Budgets' && section !== 'Jobs' ? <><SearchInput value={draftSearch} onChangeText={setDraftSearch} placeholder={section === 'Plans' ? 'Search plans' : 'Search business or vendor ID'} /><OutlineBtn disabled={busy} onPress={() => { setSearch(draftSearch.trim().slice(0, 160)); setPage(0); }}>Search</OutlineBtn></> : null}
       <OutlineBtn disabled={busy} onPress={refresh}>Refresh</OutlineBtn>
       {section === 'Plans' && manage ? <Btn disabled={busy || !!current?.error} onPress={() => createPlan()}>Create draft plan</Btn> : null}
     </Row>
@@ -185,6 +185,13 @@ export function GeneralImportAdminScreen() {
         <Txt size={11}>Bytes {p.upload_bytes_limit} · Attempts {p.attempt_limit} · Concurrent {p.concurrency_limit}</Txt>
         <Txt size={11}>SKUs {p.max_skus} · Assets {p.max_assets}</Txt>
         {manage ? <OutlineBtn style={{ marginTop: 8 }} onPress={() => createPlan(p)}>New version</OutlineBtn> : null}
+      </Section>) : null}
+      {section === 'Jobs' && Array.isArray(data) ? (data as JobRow[]).map(j => <Section key={j.id} title={j.business_name} right={<StatusPill label={label(j.state)} />}>
+        <Txt mut size={10}>{j.platform} · {j.source_product_id} · {dateText(j.created_at)}</Txt>
+        <Txt size={11}>{j.cache_hit ? 'Cache hit' : 'Attempt ' + j.attempt_no} · {j.reservation_state}{j.cancellation_requested ? ' · Cancellation requested' : ''}</Txt>
+        <Txt size={11}>Reserved cap: ${showUsd(j.reserved_cap_microusd)} · Actual: {j.actual_cost_microusd === null ? 'Unconfirmed' : showUsd(j.actual_cost_microusd) + ' USD'}</Txt>
+        {j.error_code ? <Txt mut size={11}>{label(j.error_code)}</Txt> : null}
+        {j.state === 'reconcile' ? <Txt size={11}>Reconciliation required. No automatic redispatch; reservation is held. Job: {j.id}</Txt> : null}
       </Section>) : null}
       {section === 'Budgets' && data && !Array.isArray(data) ? <>
         <Section title="Application policy">
