@@ -240,6 +240,19 @@ export async function listAccountRestrictions(): Promise<AdminAccountRestriction
   if (error) throw new Error('Account restrictions are unavailable.');
   return data || [];
 }
+export async function readWalletRestriction(id: string, userId: string) {
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return null;
+  const {data} = await safeAdminResponse(
+    () => supabase.from('wantiss_admin_account_restrictions')
+      .select('id,target_user_id,scope,kind,status,ends_at').eq('id', id)
+      .eq('target_user_id', userId).eq('scope', 'Wallet').maybeSingle(),
+    'Wallet restriction status could not be loaded.',
+  );
+  return data?.id === id && data.target_user_id === userId && data.scope === 'Wallet'
+    && (data.kind === 'Suspension' || data.kind === 'Ban') && (data.status === 'active' || data.status === 'lifted')
+    && (data.ends_at === null || (typeof data.ends_at === 'string' && Number.isFinite(Date.parse(data.ends_at)))) ? data : null;
+}
+
 export async function walletAccountControlsAvailable(): Promise<boolean> {
   const {data, error} = await safeAdminResponse(
     () => supabase.rpc('get_my_wallet_access_status'), 'Wallet controls are unavailable on this backend.',

@@ -19,11 +19,12 @@ import { Txt } from '../ui/Txt';
 import { AppIcon } from '../ui/AppIcon';
 import { useTheme } from '../theme/ThemeContext';
 import { useNav } from '../shell/Nav';
-import { inviteStaff as inviteStaffBackend, setStaffStatus as setStaffStatusBackend, grantStaffPermission as grantStaffPermissionBackend, revokeStaffPermission as revokeStaffPermissionBackend, listPermissionGrants, walletAccountControlsAvailable, applyAccountRestriction as applyAccountRestrictionBackend, liftAccountRestriction as liftAccountRestrictionBackend, updateAccountRestriction as updateAccountRestrictionBackend } from '../lib/adminBackend';
+import { inviteStaff as inviteStaffBackend, setStaffStatus as setStaffStatusBackend, grantStaffPermission as grantStaffPermissionBackend, revokeStaffPermission as revokeStaffPermissionBackend, listPermissionGrants, applyAccountRestriction as applyAccountRestrictionBackend, liftAccountRestriction as liftAccountRestrictionBackend, updateAccountRestriction as updateAccountRestrictionBackend } from '../lib/adminBackend';
 import { hydrateAdminState } from '../lib/hydrateAdminState';
 import { StaffGrants } from './GrantDrawers';
 import { AdminSnapshotBoundary } from '../ui/AdminSnapshotBoundary';
 import { drawers, useReopen } from './registry';
+import {useWalletRestrictionScope} from './useWalletRestrictionScope';
 import type { Restriction, StaffMember } from '../data/types';
 
 const secTone = (lv: number) => (lv === 0 ? 'grey' : lv === 1 ? '#d6e6d9' : 'gr');
@@ -250,18 +251,7 @@ export function AccountDrawer({ id, close, customerDirectory = false }: { id: st
   const reopen = useReopen();
   const { closeAll } = useOverlay();
   const { c } = useTheme();
-  const [walletControlsReady, setWalletControlsReady] = useState(false);
-  const adminId = session.userId;
-  useEffect(() => {
-    if (!adminId || !hasServerPermission('accounts.restrict', 'manage')) return;
-    let active = true;
-    void walletAccountControlsAvailable().then(ready => {
-      if (active && session.userId === adminId) setWalletControlsReady(ready);
-    }, () => {
-      if (active) setWalletControlsReady(false);
-    });
-    return () => { active = false; };
-  }, [adminId]);
+  const walletControls = useWalletRestrictionScope(id);
   if (adminSnapshotStatus.restrictions === 'loading' || adminSnapshotStatus.restrictions === 'error') return <DrawerBody title="Account restrictions" onClose={close}><AdminSnapshotBoundary domain="restrictions" /></DrawerBody>;
   if (!a) return null;
   const s = accStatus(a);
@@ -316,7 +306,8 @@ export function AccountDrawer({ id, close, customerDirectory = false }: { id: st
   const restrictFeature = (kind: 'Suspension' | 'Ban', scope: 'GoodiesCustomer' | 'Wallet') => {
     const ban = kind === 'Ban';
     const wallet = scope === 'Wallet';
-    if (wallet && !walletControlsReady) { toast('Wallet controls are unavailable on this backend.'); return; }
+    if (wallet && a.id === session.userId) { toast('You cannot restrict your own Wallet.'); return; }
+    if (wallet && !walletControls.canBegin(kind)) { toast('Refresh Wallet status before continuing.'); return; }
     const title = wallet ? (ban ? 'Block Wallet' : 'Place Wallet on hold for review')
       : (ban ? 'Permanently ban from Goodies' : 'Suspend Goodies access');
     if (!(ban ? canBan : canSusp)) { toast('You do not have permission for this action.'); return; }
@@ -338,11 +329,16 @@ export function AccountDrawer({ id, close, customerDirectory = false }: { id: st
         const end=String(v.en||'');
         if(!ban&&end&&end<TODAY)return 'The end date cannot be in the past.';
         try{
-          await applyAccountRestrictionBackend({
+          const endsAt = !ban && end ? new Date(end+'T23:59:59.999Z').toISOString() : null;
+          const apply = () => applyAccountRestrictionBackend({
             userId:a.id,kind,scope,reason:String(v.rs),notes:String(v.nt||''),
-            startsAt:new Date().toISOString(),endsAt:!ban&&end?new Date(end+'T23:59:59.999Z').toISOString():null,
-            notifyUser:!!v.nf,
+            startsAt:new Date().toISOString(),endsAt,notifyUser:!!v.nf,
           });
+          if (wallet) {
+            if (a.id === session.userId) return 'You cannot restrict your own Wallet.';
+            return walletControls.run(apply, {kind, status: 'active', endsAt}, () => done(title + ' saved · ' + a.n));
+          }
+          await apply();
           await hydrateAdminState();
           done(title + ' saved · ' + a.n);
         }catch(e){return e instanceof Error?e.message:'The restriction could not be saved.';}
@@ -358,6 +354,9 @@ export function AccountDrawer({ id, close, customerDirectory = false }: { id: st
       fields: [{ id: 'nt', label: 'Reason for reinstating', type: 'textarea', required: true }, { id: 'nf', label: 'Notify the account holder', type: 'check', value: true }],
       buttons: [{ label: r.kind === 'Ban' ? 'Reinstate account' : 'Lift suspension', key: 's', primary: true }],
       onSubmit: async (_k, x) => {
+        if (r.scope === 'Wallet') return walletControls.run(
+          async () => { await liftAccountRestrictionBackend(r.id, String(x.nt)); return r.id; },
+          {kind: r.kind, status: 'lifted'}, () => done(r.kind === 'Ban' ? 'Wallet block lifted' : 'Wallet hold released'));
         try {
           await liftAccountRestrictionBackend(r.id, String(x.nt));
           await hydrateAdminState();
@@ -372,7 +371,11 @@ export function AccountDrawer({ id, close, customerDirectory = false }: { id: st
       const end = String(x.en || '');
       if (end && end < r.start) return 'The end date cannot be before the start date.';
       try {
-        await updateAccountRestrictionBackend(r.id, end ? new Date(end + 'T23:59:59.999Z').toISOString() : null, String(x.nt));
+        const endsAt = end ? new Date(end + 'T23:59:59.999Z').toISOString() : null;
+        if (r.scope === 'Wallet') return walletControls.run(
+          async () => { await updateAccountRestrictionBackend(r.id, endsAt, String(x.nt)); return r.id; },
+          {kind: 'Suspension', status: 'active', endsAt}, () => done('Wallet hold updated'));
+        await updateAccountRestrictionBackend(r.id, endsAt, String(x.nt));
         await hydrateAdminState();
         done('Suspension updated');
       } catch (e) { return e instanceof Error ? e.message : 'The suspension could not be updated.'; }
@@ -411,14 +414,17 @@ export function AccountDrawer({ id, close, customerDirectory = false }: { id: st
         ...((a.type === 'Customer' ? [] : [['Pending payouts', mny(pend)], ['Listings', a.listings + ' (' + (a.paused || 0) + ' paused)']]) as [string, string][])]} />}
       {a.type === 'Customer' && (canSusp || canBan) ? (
         <Section title="Wallet controls">
-          {walletControlsReady ? <>
+          {walletControls.unconfirmed ? <>
+            <Txt size={12} mut>The last Wallet change could not be confirmed.</Txt>
+            <OutlineBtn disabled={walletControls.busy} onPress={() => { void walletControls.refresh(); }}>Refresh Wallet status</OutlineBtn>
+          </> : walletControls.checking ? <Txt size={12} mut>Checking Wallet controls…</Txt> : walletControls.available ? <>
             <StatusPill label={walletBlocked ? 'Blocked' : walletOnHold ? 'Under review' : 'Active'}
               tone={walletBlocked ? 'or' : walletOnHold ? 'ye' : 'gr'} />
-            {canSusp && !walletBlocked && !walletOnHold ? (
-              <OutlineBtn onPress={() => restrictFeature('Suspension', 'Wallet')}>Place Wallet on hold for review</OutlineBtn>
+            {canSusp && a.id !== session.userId && !walletBlocked && !walletOnHold ? (
+              <OutlineBtn disabled={walletControls.busy} onPress={() => restrictFeature('Suspension', 'Wallet')}>Place Wallet on hold for review</OutlineBtn>
             ) : null}
-            {canBan && !walletBlocked && !walletRestrictions.some(r => r.scope === 'all') ? (
-              <OutlineBtn onPress={() => restrictFeature('Ban', 'Wallet')}>Block Wallet</OutlineBtn>
+            {canBan && a.id !== session.userId && !walletBlocked && !walletRestrictions.some(r => r.scope === 'all') ? (
+              <OutlineBtn disabled={walletControls.busy} onPress={() => restrictFeature('Ban', 'Wallet')}>Block Wallet</OutlineBtn>
             ) : null}
           </> : <Txt size={12} mut>Wallet controls are unavailable on this backend.</Txt>}
         </Section>
@@ -426,7 +432,7 @@ export function AccountDrawer({ id, close, customerDirectory = false }: { id: st
       <Section title="Restrictions in force">
         <ListRows empty="None." rows={a.r.map((r) => ({
           key: r.id, main: r.scope === 'Wallet' ? (r.kind === 'Ban' ? 'Wallet blocked' : 'Wallet under review') : r.kind + ' · ' + scopeTxt(r), sub: r.reason + ' · ' + r.start + ' to ' + (r.end || 'until lifted') + ' · by ' + r.by,
-          right: r.kind === 'Suspension'
+          right: r.scope === 'Wallet' && (!walletControls.available || walletControls.busy || walletControls.unconfirmed) ? undefined : r.kind === 'Suspension'
             ? (canSusp ? <View style={{ flexDirection: 'row' }}><OutlineBtn onPress={() => editSusp(r)} style={{ marginRight: 4, marginBottom: 0 }}>Edit</OutlineBtn><OutlineBtn primary onPress={() => lift(r)} style={{ marginRight: 0, marginBottom: 0 }}>{r.scope === 'Wallet' ? 'Release hold' : 'Lift'}</OutlineBtn></View> : undefined)
             : (canBan ? <OutlineBtn primary onPress={() => lift(r)} style={{ marginRight: 0, marginBottom: 0 }}>Reinstate</OutlineBtn> : <Txt size={9.5} mut>Super Admin only</Txt>),
         }))} />
