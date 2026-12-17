@@ -6,6 +6,7 @@ import {Txt} from '../../ui/Txt';
 import {OutlineBtn} from '../../ui/Controls';
 import {AppIcon} from '../../ui/AppIcon';
 import {hasServerPermission,session} from '../../state/access';
+import {useDb} from '../../state/db';
 import {initialStickerCatalogue,moveStickerItem,parseStickerCatalogue,visibleStickerPacks,type StickerCatalogue,type StickerPack,type StickerItem} from '../../lib/stickerCatalogue';
 import {loadStickerStudio,pickStickerFiles,publishStickerDraft,saveStickerDraft,stickerPreviewUri,type StickerAsset,type StickerVersion} from '../../lib/stickerStudio';
 
@@ -24,31 +25,161 @@ function DragHandle({disabled,step,columns,index,count,onMove}:{disabled:boolean
  })).current;
  return <View {...pan.panHandlers} accessibilityLabel="Drag to rearrange sticker" style={{height:22,alignItems:'center',justifyContent:'center',opacity:disabled?.4:1}}><Txt color={c.mut} size={13}>⠿</Txt></View>;
 }
-export function StickerStudio(){
+export function StickerStudio() {
+ useDb();
+ const owner = session.userId;
+ if (!owner || !hasServerPermission('content.manage', 'view')) {
+  return <Section title="Stickers & Emojis"><Txt size={12}>Content viewing access is required.</Txt></Section>;
+ }
+ return <StickerWorkspace key={owner} owner={owner} />;
+}
+
+function StickerWorkspace({owner}: {owner: string}){
  const {c}=useTheme();
  const [catalogue,setCatalogue]=useState<StickerCatalogue>(initialStickerCatalogue),[assets,setAssets]=useState<StickerAsset[]>([]),[versions,setVersions]=useState<StickerVersion[]>([]);
  const [packId,setPackId]=useState('ti-wi'),[selectedId,setSelectedId]=useState(''),[newPack,setNewPack]=useState(''),[baseVersion,setBaseVersion]=useState(0),[publishedVersion,setPublishedVersion]=useState(0),[draftId,setDraftId]=useState<string|null>(null);
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[dirty,setDirty]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[issues,setIssues]=useState<string[]>([]),[gridWidth,setGridWidth]=useState(300),[preview,setPreview]=useState(false);
- const lock=useRef(false),loadSeq=useRef(0),owner=session.userId;
- const canEdit=hasServerPermission('content.manage','edit'),canUpload=hasServerPermission('content.assets','edit'),canPublish=hasServerPermission('content.publish','manage')&&hasServerPermission('content.assets','manage');
- const reload=useCallback(async()=>{const seq=++loadSeq.current;setLoading(true);setError('');try{const data=await loadStickerStudio();if(seq!==loadSeq.current)return;setCatalogue(data.catalogue);setAssets(data.assets);setVersions(data.versions);setBaseVersion(data.baseVersion);setPublishedVersion(data.publishedVersion);setDraftId(data.draftId);setPackId(id=>data.catalogue.packs.some(p=>p.id===id)?id:data.catalogue.packs[0]?.id||'');setSelectedId('');setDirty(false);}catch(e){if(seq===loadSeq.current)setError(e instanceof Error?e.message:'Could not load stickers.');}finally{if(seq===loadSeq.current)setLoading(false);}},[owner]);
- useEffect(()=>{void reload();return()=>{loadSeq.current++;};},[reload]);
+ const [requiresReload, setRequiresReload] = useState(false);
+ const lock = useRef(false);
+ const loadSeq = useRef(0);
+ const mounted = useRef(false);
+ const unconfirmed = useRef(false);
+
+ const isCurrent = useCallback(() => mounted.current && session.userId === owner
+   && hasServerPermission('content.manage', 'view'), [owner]);
+ const canEditNow = () => isCurrent() && hasServerPermission('content.manage', 'edit');
+ const canUploadNow = () => canEditNow() && hasServerPermission('content.assets', 'edit');
+ const canPublishNow = () => canEditNow() && hasServerPermission('content.publish', 'manage')
+   && hasServerPermission('content.assets', 'manage');
+ const canEdit = hasServerPermission('content.manage', 'edit');
+ const canUpload = hasServerPermission('content.assets', 'edit');
+ const canPublish = hasServerPermission('content.publish', 'manage') && hasServerPermission('content.assets', 'manage');
+
+ const reload = useCallback(async (publicationId?: string) => {
+  if (!isCurrent()) return false;
+  const seq = ++loadSeq.current;
+  const current = () => isCurrent() && seq === loadSeq.current;
+  setLoading(true);
+  setError('');
+  try {
+   const data = await loadStickerStudio();
+   if (!current()) return false;
+   if (publicationId && !data.versions.some(v => v.id === publicationId && v.status === 'published'
+     && v.version === data.publishedVersion)) {
+    throw new Error('Publication not confirmed.');
+   }
+   setCatalogue(data.catalogue);
+   setAssets(data.assets);
+   setVersions(data.versions);
+   setBaseVersion(data.baseVersion);
+   setPublishedVersion(data.publishedVersion);
+   setDraftId(data.draftId);
+   setPackId(id => data.catalogue.packs.some(p => p.id === id) ? id : data.catalogue.packs[0]?.id || '');
+   setSelectedId('');
+   setDirty(false);
+   unconfirmed.current = false;
+   setRequiresReload(false);
+   return true;
+  } finally {
+   if (current()) setLoading(false);
+  }
+ }, [isCurrent]);
+ const refresh = useCallback(() => {
+  if (lock.current || !isCurrent()) return;
+  setNotice('');
+  setIssues([]);
+  void reload().catch(() => { if (isCurrent()) setError('Could not load stickers. Try reloading.'); });
+ }, [isCurrent, reload]);
+ useEffect(() => {
+  mounted.current = true;
+  refresh();
+  return () => { mounted.current = false; loadSeq.current++; };
+ }, [refresh]);
+
  const pack=catalogue.packs.find(p=>p.id===packId),index=catalogue.packs.findIndex(p=>p.id===packId),item=pack?.items.find(i=>i.id===selectedId),itemIndex=pack?.items.findIndex(i=>i.id===selectedId)??-1;
- const editable=canEdit&&!busy&&!loading&&!error&&!preview;
- const change=(next:StickerCatalogue)=>{if(!editable)return;setCatalogue(next);setDirty(true);setNotice('');};
+ const editable = canEdit && !busy && !loading && !error && !preview && !requiresReload;
+ const readyToWrite = () => editable && !unconfirmed.current && baseVersion === publishedVersion && canEditNow();
+ const change=(next:StickerCatalogue)=>{if(!editable||!canEditNow())return;setCatalogue(next);setDirty(true);setNotice('');};
  const patch=(p:StickerPack)=>change({...catalogue,packs:catalogue.packs.map(x=>x.id===p.id?p:x)});
  const updateItems=(items:StickerItem[])=>{if(!pack)return;const iconKey=items.some(i=>i.assetKey===pack.iconKey&&!i.hidden)?pack.iconKey:undefined;patch({...pack,items,iconKey});};
  const move=(from:number,to:number)=>{if(pack)updateItems(moveStickerItem(pack.items,from,to));};
- const run=async(task:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setNotice('');setIssues([]);setError('');try{await task();}catch(e){setIssues([e instanceof Error?e.message:'Action could not be confirmed. Reload before retrying.']);}finally{lock.current=false;setBusy(false);}};
- const save=async()=>{const id=await saveStickerDraft(catalogue,baseVersion);setDraftId(id);setDirty(false);setNotice('Private draft saved.');return id;};
- const upload=()=>void run(async()=>{if(!pack||!editable||!canUpload)return;const result=await pickStickerFiles(pack.id,pack.items,setNotice);if(!result)return;setIssues(result.issues);if(!result.items.length){setNotice('No new stickers imported.');return;}
-  const next={...catalogue,packs:catalogue.packs.map(p=>p.id===pack.id?{...p,items:[...p.items,...result.items]}:p)};
-  setCatalogue(next);setDirty(true);
-  const id=await saveStickerDraft(next,baseVersion);setDraftId(id);setDirty(false);
-  const data=await loadStickerStudio();setAssets(data.assets);setVersions(data.versions);
-  setNotice(result.items.length+' stickers added to '+pack.label+' as a private draft.');
- });
- const publish=()=>Alert.alert('Publish sticker collections?','Your draft will replace the current picker. Removed artwork stays available in previous messages.',[{text:'Cancel',style:'cancel'},{text:'Publish',onPress:()=>void run(async()=>{if(!canPublish||!canEdit||baseVersion!==publishedVersion)throw new Error('Reload the latest published version before publishing.');const id=dirty||!draftId?await save():draftId;await publishStickerDraft(id,baseVersion);await reload();setNotice('Sticker collections published.');})}]);
+
+ const run = async (task: () => Promise<void>, failure: string) => {
+  if (lock.current || !readyToWrite()) return;
+  lock.current = true;
+  setBusy(true);
+  setNotice('');
+  setIssues([]);
+  try {
+   await task();
+  } catch {
+   if (isCurrent()) {
+    unconfirmed.current = true;
+    setRequiresReload(true);
+    setNotice('');
+    setIssues([failure]);
+   }
+  } finally {
+   lock.current = false;
+   if (isCurrent()) setBusy(false);
+  }
+ };
+
+ const save = async (value: StickerCatalogue) => {
+  if (!canEditNow()) return;
+  try {
+   parseStickerCatalogue(value);
+  } catch {
+   setIssues(['Complete the collection and sticker labels before saving.']);
+   return;
+  }
+  const id = await saveStickerDraft(value, baseVersion);
+  if (!isCurrent()) return;
+  setDraftId(id);
+  setDirty(false);
+  return id;
+ };
+ const saveDraft = () => void run(async () => {
+  if (await save(catalogue)) setNotice('Private draft saved.');
+ }, 'The sticker draft could not be confirmed. Reload before saving again.');
+
+ const upload = () => void run(async () => {
+  if (!pack || !canUploadNow()) return;
+  const result = await pickStickerFiles(pack.id, pack.items, message => {
+   if (canUploadNow()) setNotice(message);
+  }, {owner, isCurrent: canUploadNow});
+  if (!result || !canUploadNow()) return;
+  setIssues(result.issues);
+  if (!result.items.length) {
+   setNotice('No new stickers imported.');
+   return;
+  }
+  const next = {...catalogue, packs: catalogue.packs.map(p => p.id === pack.id
+   ? {...p, items: [...p.items, ...result.items]} : p)};
+  setCatalogue(next);
+  setDirty(true);
+  if (!await save(next)) return;
+  const data = await loadStickerStudio();
+  if (!isCurrent()) return;
+  setAssets(data.assets);
+  setVersions(data.versions);
+  setNotice(result.items.length + ' stickers added to ' + pack.label + ' as a private draft.');
+ }, 'The sticker import could not be confirmed. Reload before uploading again.');
+
+ const publish = () => {
+  if (!readyToWrite() || !canPublishNow()) return;
+  const revision = loadSeq.current;
+  Alert.alert('Publish sticker collections?','Your draft will replace the current picker. Removed artwork stays available in previous messages.',[
+   {text:'Cancel',style:'cancel'},
+   {text:'Publish',onPress:()=>void run(async () => {
+    if (revision !== loadSeq.current || !canPublishNow()) return;
+    const id = dirty || !draftId ? await save(catalogue) : draftId;
+    if (!id || !canPublishNow()) return;
+    await publishStickerDraft(id, baseVersion);
+    if (await reload(id)) setNotice('Sticker collections published.');
+   }, 'Sticker publication could not be confirmed. Reload before publishing again.')},
+  ]);
+ };
  const addPack=()=>{const label=newPack.trim(),id=label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,64);if(!id||catalogue.packs.some(p=>p.id===id)){setIssues(['Choose a unique collection name.']);return;}change({...catalogue,packs:[...catalogue.packs,{id,label:label.slice(0,120),columns:5,items:[]}]});setPackId(id);setSelectedId('');setNewPack('');};
  const removePack=()=>{if(!pack)return;Alert.alert('Remove '+pack.label+'?','This removes the collection from the next published picker. Previously sent stickers remain available.',[{text:'Cancel',style:'cancel'},{text:'Remove',style:'destructive',onPress:()=>{change({...catalogue,packs:catalogue.packs.filter(p=>p.id!==pack.id)});setPackId(catalogue.packs.find(p=>p.id!==pack.id)?.id||'');setSelectedId('');}}]);};
  const restore=(v:StickerVersion)=>Alert.alert('Restore version '+v.version+'?','This prepares a new draft. Publish it when ready.',[{text:'Cancel',style:'cancel'},{text:'Restore',onPress:()=>{try{const next=parseStickerCatalogue(v.payload);change(next);setBaseVersion(publishedVersion);setDraftId(null);setPackId(next.packs[0]?.id||'');setSelectedId('');}catch(e){setIssues(['Version cannot be restored.']);}}}]);
@@ -65,12 +196,12 @@ export function StickerStudio(){
    {loading?<ActivityIndicator color={c.gr}/>:null}
    {error?<Txt color={c.or} size={12}>{error}</Txt>:null}
    {issues.length?<View style={{gap:3}}>{issues.map((s,i)=><Txt key={i} color={c.or} size={11}>{s}</Txt>)}</View>:null}
-   {notice?<Txt size={12} color={c.gr}>{notice}</Txt>:null}
+   {notice?<Txt size={12} color={c.gr} accessibilityLiveRegion="polite">{notice}</Txt>:null}
    {busy?<ActivityIndicator color={c.gr}/>:null}
    <View style={rowStyle}>
-    <OutlineBtn disabled={busy||loading} onPress={()=>dirty?Alert.alert('Discard unsaved changes?','Reload the last saved draft or publication.',[{text:'Cancel'},{text:'Reload',onPress:()=>void reload()}]):void reload()}>Reload</OutlineBtn>
+    <OutlineBtn disabled={busy||loading} onPress={()=>dirty?Alert.alert('Discard unsaved changes?','Reload the last saved draft or publication.',[{text:'Cancel'},{text:'Reload',onPress:refresh}]):refresh()}>Reload</OutlineBtn>
     <OutlineBtn disabled={busy||loading||!!error} onPress={()=>{setPreview(v=>!v);setSelectedId('');}}>{preview?'Edit collection':'Consumer preview'}</OutlineBtn>
-    <OutlineBtn disabled={!editable} onPress={()=>void run(async()=>{await save();})}>Save draft</OutlineBtn>
+    <OutlineBtn disabled={!editable||baseVersion!==publishedVersion} onPress={saveDraft}>Save draft</OutlineBtn>
     <OutlineBtn primary disabled={!editable||!canPublish||baseVersion!==publishedVersion} onPress={publish}>Publish</OutlineBtn>
    </View>
    {baseVersion!==publishedVersion?<Txt color={c.or} size={11}>Another publication changed the catalogue. Restore a version against the latest publication or reload.</Txt>:null}
@@ -86,7 +217,7 @@ export function StickerStudio(){
     <TextInput value={pack.label} onChangeText={label=>patch({...pack,label})} editable={editable} maxLength={120} style={inputStyle} accessibilityLabel="Collection name"/>
     <View style={rowStyle}>{[3,4,5,6].map(n=><OutlineBtn key={n} primary={n===pack.columns} disabled={!editable} onPress={()=>patch({...pack,columns:n})}>{n} per row</OutlineBtn>)}</View>
     <Txt size={11} mut>{pack.items.length} stickers · {Math.ceil(pack.items.filter(i=>!i.hidden).length/pack.columns)} visible rows · no fixed row limit</Txt>
-    <View style={rowStyle}><OutlineBtn disabled={!editable||!canUpload} onPress={upload}>Upload PNG / ZIP</OutlineBtn><OutlineBtn disabled={!editable||index<=0} onPress={()=>change({...catalogue,packs:moveStickerItem(catalogue.packs,index,index-1)})}>Pack left</OutlineBtn><OutlineBtn disabled={!editable||index>=catalogue.packs.length-1} onPress={()=>change({...catalogue,packs:moveStickerItem(catalogue.packs,index,index+1)})}>Pack right</OutlineBtn><OutlineBtn disabled={!editable} onPress={removePack}>Remove pack</OutlineBtn></View>
+    <View style={rowStyle}><OutlineBtn disabled={!editable||!canUpload||baseVersion!==publishedVersion} onPress={upload}>Upload PNG / ZIP</OutlineBtn><OutlineBtn disabled={!editable||index<=0} onPress={()=>change({...catalogue,packs:moveStickerItem(catalogue.packs,index,index-1)})}>Pack left</OutlineBtn><OutlineBtn disabled={!editable||index>=catalogue.packs.length-1} onPress={()=>change({...catalogue,packs:moveStickerItem(catalogue.packs,index,index+1)})}>Pack right</OutlineBtn><OutlineBtn disabled={!editable} onPress={removePack}>Remove pack</OutlineBtn></View>
    </View>:null}
    {rendered?<View onLayout={e=>setGridWidth(e.nativeEvent.layout.width)} style={{flexDirection:'row',flexWrap:'wrap',paddingHorizontal:4}}>
     {rendered.items.map((i,n)=><View key={i.id} style={{width:cell,alignItems:'center',opacity:i.hidden?.45:1,backgroundColor:!preview&&i.id===selectedId?c.inset:'transparent',borderRadius:5}}>

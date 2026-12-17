@@ -27,18 +27,25 @@ export async function loadStickerStudio(){
  const savedBase=draft&&typeof draft.payload==='object'&&draft.payload!==null?Number((draft.payload as Record<string,unknown>).baseVersion):NaN;
  return {versions,assets,publishedVersion:latestPublication,baseVersion:Number.isInteger(savedBase)&&savedBase>=0?savedBase:latestPublication,draftId:draft?.id||null,catalogue:current?parseStickerCatalogue(current.payload):initialStickerCatalogue()};
 }
-export async function pickStickerFiles(packId:string,existing:StickerItem[],onProgress:(s:string)=>void){
+export async function pickStickerFiles(
+ packId: string, existing: StickerItem[], onProgress: (message: string) => void,
+ scope: {owner: string; isCurrent: () => boolean},
+){
  const pick=await DocumentPicker.getDocumentAsync({type:['image/png','application/zip','application/x-zip-compressed','application/octet-stream'],multiple:true,copyToCacheDirectory:true});
- if(pick.canceled)return null;
- const {data:{user},error}=await supabase.auth.getUser();if(error||!user)throw new Error('Sign in as authorized staff.');
+ if(pick.canceled || !scope.isCurrent())return null;
+ const {data:{user},error}=await supabase.auth.getUser();
+ if(!scope.isCurrent())return null;
+ if(error || !user || user.id !== scope.owner)throw new Error('Sign in as authorized staff.');
  const items:StickerItem[]=[],issues:string[]=[];let total=0;
  const keys=new Set(existing.map(i=>i.assetKey));
  for(const entry of pick.assets){
+  if (!scope.isCurrent()) return null;
   try{
    if(entry.size&&entry.size>MAX_BATCH_BYTES)throw new Error('Split large imports into smaller batches.');
    const file=new File(entry.uri);if(file.size>MAX_BATCH_BYTES)throw new Error('File exceeds 64 MB.');
    const bytes=new Uint8Array(await file.arrayBuffer());total+=bytes.length;if(total>MAX_BATCH_BYTES)throw new Error('Selected batch exceeds 64 MB.');
    for(const imported of extractStickerFiles(entry.name,bytes)){
+    if (!scope.isCurrent()) return null;
     try{
      onProgress('Validating '+stickerLabel(imported.name));
      const hash=validateStickerPng(imported.bytes),key='stickers.'+packId+'.'+hash;
@@ -46,6 +53,7 @@ export async function pickStickerFiles(packId:string,existing:StickerItem[],onPr
      const old=requireOk(await supabase.from('wantiss_cms_assets').select('id,status').eq('asset_key',key).maybeSingle());
      if(old?.status==='archived')throw new Error('This artwork was archived before publication; use a new image.');
      if(!old){
+      if (!scope.isCurrent()) return null;
       const path=user.id+'/stickers/'+packId+'/'+hash+'.png';
       const storage=supabase.storage.from('wantiss-cms-assets');
       const body=new Uint8Array(imported.bytes).buffer;
@@ -56,6 +64,7 @@ export async function pickStickerFiles(packId:string,existing:StickerItem[],onPr
        const found=await storage.download(path);
        if(found.error||!found.data||validateStickerPng(new Uint8Array(await found.data.arrayBuffer()))!==hash)throw uploaded.error;
       }
+      if (!scope.isCurrent()) return null;
       const registered=await supabase.rpc('wantiss_admin_register_cms_asset',{p_asset_key:key,p_storage_path:path,p_content_type:'image/png',p_byte_size:body.byteLength,p_width:512,p_height:512,p_alt_text:{en:stickerLabel(imported.name)}});
       if(registered.error){
        const race=requireOk(await supabase.from('wantiss_cms_assets').select('id,status').eq('asset_key',key).maybeSingle());
@@ -67,11 +76,18 @@ export async function pickStickerFiles(packId:string,existing:StickerItem[],onPr
    }
   }catch(e){issues.push(entry.name+': '+(e instanceof Error?e.message:'Import could not be read.'));}
  }
- return {items,issues};
+ return scope.isCurrent() ? {items,issues} : null;
 }
 export async function saveStickerDraft(catalogue:StickerCatalogue,baseVersion:number){
  const parsed=parseStickerCatalogue(catalogue);
- return saveCmsVersion({key:STICKER_CONTENT_KEY,locale:STICKER_CONTENT_LOCALE,payload:{...parsed,baseVersion},status:'draft'});
+ const id = await saveCmsVersion({key:STICKER_CONTENT_KEY,locale:STICKER_CONTENT_LOCALE,payload:{...parsed,baseVersion},status:'draft'});
+ const row = requireOk(await supabase.from('wantiss_cms_content').select('id,status,payload').eq('id',id)
+  .eq('content_key',STICKER_CONTENT_KEY).eq('locale',STICKER_CONTENT_LOCALE).single());
+ if (row?.id !== id || row.status !== 'draft' || row.payload?.baseVersion !== baseVersion
+   || JSON.stringify(parseStickerCatalogue(row.payload)) !== JSON.stringify(parsed)) {
+  throw new Error('The saved sticker draft could not be confirmed.');
+ }
+ return id;
 }
 export async function publishStickerDraft(id:string,baseVersion:number){
  requireOk(await supabase.rpc('wantiss_admin_publish_sticker_catalogue',{p_draft_id:id,p_expected_version:baseVersion}));

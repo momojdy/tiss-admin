@@ -1,5 +1,7 @@
 # Tiss Admin production readiness
 
+Sticker Studio now confirms the saved draft and the exact published catalogue before reporting success. An uncertain write requires reloading, and a changed staff account or grant invalidates a delayed callback. Thirteen focused checks, isolated PostgreSQL catalogue permissions, 199 Home parity checks and Admin TypeScript passed. Asset delivery and the installed picker remain open. [Integration evidence](https://github.com/momojdy/tiss_tiss_beta/blob/4b9dc26f/handover/agent-5/dec17/STICKER-STUDIO-RECOVERY.md)
+
 Account Studio exposes the Business Space data export intake messages. The mounted workspace stored and displayed the exact Support request reference through isolated Auth and PostgreSQL. The paired tests verified foreign-account denial. Export fulfillment still requires its approved procedure. [Paired evidence](https://github.com/momojdy/tiss_tiss_beta/blob/439a09af/handover/agent-5/dec17/BUSINESS-EXPORT-INTAKE.md)
 
 Finance → Refunds includes the read-only money-request exception view under the existing Finance grant. It shows authorized payment references and amounts, and offers retry for an unavailable page. Nineteen focused Admin cases, isolated SQL permission and rollback checks, and TypeScript passed. The paired Account Studio fields cover the quoted payment messages. Hosted activation and provider refunds are separate. [Implementation and reproduction](https://github.com/momojdy/tiss_tiss_beta/blob/435c727f/handover/agent-5/dec17/MONEY-REQUEST-EXCEPTIONS.md)
