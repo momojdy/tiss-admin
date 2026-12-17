@@ -923,6 +923,8 @@ The shared database now enforces ownership limits on direct grants and role chan
 
 The selected General pilot merchant can publish complete listings directly in Business Space and the private Merchant Manager. Shared migration `20261217174120` ties direct publication to an explicit, expiring merchant and market grant. The existing General review queue remains available for other grants. The shared database rollback suite passed for setup-state merchants, grant isolation, direct publication, buyer-scoped storefront access and merchant-confirmed withdrawal. The Admin application uses its existing interface and staff permissions. [Paired implementation and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/MERCHANT_MANAGER.md)
 
+The Merchant Manager connector has a tested sign-in handoff fix for browser redirects and reloads. It uses the same merchant identity and catalogue permissions. [Updated connection instructions](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/MERCHANT_MANAGER.md#connect-privately)
+
 ## Goodies direct product publication
 
 Goodies merchants use the existing product availability control to publish stocked products directly. Tiss Admin's Product review screen shows drafts and listing availability, and staff with existing Goodies permissions can restrict or restore listings. The shared database enforces staff restrictions after merchant edits and notifies the merchant. Shared rollback checks, Admin TypeScript, and four targeted Goodies navigation, recovery and Home contract checks passed. Native acceptance is pending. [Shared migrations and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/README.md#goodies-direct-publication)
