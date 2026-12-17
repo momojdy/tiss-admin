@@ -910,3 +910,7 @@ Verified consumer revision `b4894886d89998bea81f73753fc1e20e004a9924`: [General 
 Tiss Admin uses its existing General review queue for the restricted catalogue pilot. An existing staff member with `importer.moderation.review` can review the exact submitted revision and its selected photos. The merchant publishes through the General workspace after approval. Buyer access is enforced on the shared database by account, business and market. See the [paired pilot runbook](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/CATALOGUE_PILOT.md).
 
 Verification passed for all three General contracts, Admin TypeScript, Android and iOS Expo exports, paired Home parity and the Konsoliss regression suite. The shared pilot moderation flow passed using rollback-only identities. A live staff review and binary photo read still require an approved pilot listing.
+
+## Business Space creation limit
+
+Shared migration `20261217165536` applies the five-workspace limit and duplicate-name check to self-service workspace creation. The existing staff application approval path still provisions the first workspace. Shared database rollback verification passed for first-workspace approval, duplicate rejection, and the fifth and sixth workspace requests. No Tiss Admin application changes were required.
