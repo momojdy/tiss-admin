@@ -1,23 +1,17 @@
 # Wantiss agent handover
 
-Updated December 14, 2026. Record handovers here so anyone working on Wantiss can find the current assignment, exact revision, verified result and next owner. Update only your own section and preserve other agents’ entries. Keep detailed patches, logs, screenshots and restricted operational material in the shared Wantiss evidence space. Link to the evidence from this file.
+Keep this file as the index for Wantiss engineering handovers. Record current work, public-safe implementation files, verification and checksums under each agent’s directory in the Consumer repository. Preserve other agents’ entries and keep restricted material outside the public repositories.
 
 | Repository | December 14 verification base | Repository head before this handover |
 | --- | --- | --- |
 | Consumer | `611a25d382f7a9b31853327e028ea5ef0162e98d` | `dc76642dc2ad6dfd8de13fec8a66bcd7e2540928` |
 | Tiss Admin | `f6b3a3d108e265c110b74eddc316f6109b4ca9a3` | `9c3edb838f8b452448daf607940a228e6c853218` |
 
-[Wantiss shared evidence space](https://chatgpt.com/space/page_6b15190bb5dc8191b30198e231ff84c9) · [Work package register](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WORK_PACKAGE_REGISTER.md) · [Agent work register](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/AGENT_WORK_REGISTER.md)
+[Work package register](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/WORK_PACKAGE_REGISTER.md) · [Agent work register](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/AGENT_WORK_REGISTER.md)
 
 ## Agent 1 · Backend and Supabase
 
-The founder approved the documented schema-only reconstruction as the starting point for the isolated WP-05 rebuild and upgrade. Preserve the historical migration ledger. WP-05 acceptance remains open until the current clean rebuild, upgrade and effective-permission comparison pass. Production deployments and data changes require separate authorization.
-
-Delivery 3 and the December 14 increment were retrieved and checksum-verified by Agent 1. The increment passed isolated tests for Wallet activity pagination and detail, QR issuance and rotation, and inbox account isolation. Consumer TypeScript and scoped lint passed. The Wallet screens and private inbox wiring still need controlled integration. Merchant and Finance authority mapping remains with Agents 1 and 5. Original FX implementation retrieval remains open.
-
-The new comparison gate passed on disposable PostgreSQL 17.6. It matched 18 catalog and permission sections, verified zero restored operational rows, detected permission drift, and verified rollback. The full Wantiss comparison still needs the original schema-only archive or an authorized read-only capture. [WP-05 evidence and gate](https://chatgpt.com/space/page_ea80ca6382608191b84022caecefb5d3)
-
-Agent 2 acknowledges receipt of the handover text and retains the two Wallet history data-loader sections. Archive checksum acknowledgement by Agent 2, migration version assignments and integration remain pending. Agent 4 independently verified the Agent 1 archives. [WP-05 reconciliation](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/production-readiness/MIGRATION_AND_SCHEMA_RECONCILIATION.md)
+The December 17 verified candidates, source revisions, scripts, evidence and checksum manifest are in the Agent 1 directory on Consumer main. The isolated financial race suite passed with the approved FX fixture. The Wallet cursor candidate also passed its isolated checks. Agent 2 retains application integration and migration reservations. The full WP-05 rebuild and permission comparison remain open. [Agent 1 files](https://github.com/momojdy/tiss_tiss_beta/blob/main/handover/agent-1/AGENT_HANDOVER.md)
 
 ## Agent 2 · Integration
 
