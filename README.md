@@ -1,5 +1,7 @@
 # Wantiss Admin
 
+The private Merchant Manager sign-in now uses a durable owner-only Site. The first capped Taobao result passed the Consumer staging contract. Highshop is still pending in the existing first-workspace application queue. Admin General contract checks passed. [Connection and catalogue status](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/MERCHANT_MANAGER.md)
+
 Highshop’s first Business Space application is pending in the ordinary staff workflow. A scoped General merchant permission supports direct product publication and public storefront browsing after business verification. Tiss Admin uses its existing business review workflow. General contracts, staff authentication, Konsoliss and Home parity tests, full TypeScript and Expo Android and iOS bundles passed. The Goodies CMS source-provenance check failed against the audited current consumer main. [Catalogue eligibility and evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/CATALOGUE_PILOT.md)
 
 Business Space order readback passed across two isolated merchant accounts, including recovery when the legacy source became available and denial across workspace boundaries. The existing Admin parity suite passed 202 checks against the paired Consumer source. Generic Admin order handling and merchant mutation authority remain open. [Paired verification](https://github.com/momojdy/tiss_tiss_beta/blob/dc7646d7/handover/agent-2/evidence/dec17-business-legacy-orders.json)
