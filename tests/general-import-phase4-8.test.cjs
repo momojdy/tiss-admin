@@ -11,3 +11,10 @@ test('new moderation and rollout sections are permission-scoped and no automatic
  assert.doesNotMatch(ui,/wantiss_general_activate_checkout|activate_billing|stripe\.com/);
  assert.ok(JSON.parse(read('data/seed.json')).RIGHTS?.includes('Review General products')||read('data/seed.json').includes('"Review General products"'));
 });
+test('plan and monthly lifetime controls use guarded admin RPCs and preserve billing gate',()=>{
+ const api=read('screens/general/generalImportApi.ts'),ui=read('screens/general/GeneralImportAdminScreen.tsx');
+ assert.match(api,/Discounts: 'importer.plans.manage'/);
+ for(const rpc of ['publish_plan','create_discount','disable_discount','grant_lifetime','adjust_lifetime','set_lifetime_status'])assert.match(ui,new RegExp('wantiss_import_admin_'+rpc));
+ assert.match(ui,/p_mode: 'monthly'/); assert.match(ui,/Used and reserved units are preserved/);
+ assert.doesNotMatch(ui,/activate_billing|stripe\.com|create_payment_intent/);
+});

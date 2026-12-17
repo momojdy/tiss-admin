@@ -10,18 +10,18 @@ import { useForm, type FieldSpec, type FormValues } from '../../ui/FormSheet';
 import { Txt } from '../../ui/Txt';
 import { useToast } from '../../ui/Toast';
 import { importerRpc, integer, listGeneralImport, operationUuid, SECTION_PERMISSION, showUsd, usdMicros,
-  reviewMedia, type ReviewRow, type ReadinessRow, type BudgetRow, type BudgetView, type ImportSection, type JobRow, type ListResult, type MerchantRow, type PlanRow, type QuotaRow, type RequestRow } from './generalImportApi';
+  reviewMedia, type ReviewRow, type ReadinessRow, type BudgetRow, type BudgetView, type ImportSection, type JobRow, type ListResult, type MerchantRow, type DiscountRow, type LifetimeRow, type PlanRow, type QuotaRow, type RequestRow } from './generalImportApi';
 
 const SECTIONS = Object.keys(SECTION_PERMISSION) as ImportSection[];
 const FILTERS: Record<ImportSection, readonly string[]> = {
   Requests: ['submitted', 'all', 'needs_info', 'approved', 'rejected'], Allowances: ['all', 'approved', 'suspended', 'revoked'],
-  Plans: ['all'], Budgets: ['all'], Jobs: ['all'], Moderation: ['all'], Rollout: ['all'],
+  Plans: ['all'], Discounts: ['all'], Budgets: ['all'], Jobs: ['all'], Moderation: ['all'], Rollout: ['all'],
 };
 const PAGE_LIMIT = 25;
 const label = (s: string) => s.replaceAll('_', ' ');
 const reasonField: FieldSpec = { id: 'reason', label: 'Reason (audit log)', type: 'textarea', required: true, maxLength: 500 };
 const numField = (id: string, name: string, value?: number): FieldSpec => ({ id, label: name, type: 'number', required: true, value: value ?? null });
-const limitFields = (q?: QuotaRow | PlanRow | null): FieldSpec[] => [
+const limitFields = (q?: QuotaRow | LifetimeRow | PlanRow | null): FieldSpec[] => [
   numField('imports', 'Product imports', q?.import_limit), numField('refreshes', 'Source refreshes', q?.refresh_limit),
   numField('uploads', 'Upload count', q?.upload_limit), numField('bytes', 'Upload bytes', q ? ('bytes_limit' in q ? q.bytes_limit : q.upload_bytes_limit) : undefined),
   numField('attempts', 'Attempt limit', q?.attempt_limit), numField('concurrency', 'Concurrent operations', q?.concurrency_limit),
@@ -36,7 +36,7 @@ function parseLimits(v: FormValues, trial: boolean) {
 }
 const getReason = (v: FormValues) => { const r = String(v.reason || '').trim(); if (r.length < 3 || r.length > 500) throw new Error('Enter an audit reason (3–500 characters).'); return r; };
 const utcDay = () => new Date().toISOString().slice(0, 10);
-const dateText = (value: string) => new Date(value).toLocaleString();
+const dateText = (value: string) => value === 'infinity' ? 'No expiry' : new Date(value).toLocaleString();
 
 export function GeneralImportAdminScreen() {
   useDb();
@@ -94,6 +94,46 @@ export function GeneralImportAdminScreen() {
     fields: [reasonField], buttons: [{ label: 'Revoke trial', key: 'save', primary: true }],
     onSubmit: async (_, v) => submit('wantiss_import_admin_revoke_trial', { p_quota_id: q.id, p_reason: getReason(v) }, 'Trial revoked'),
   });
+  const grantLifetime = (r: MerchantRow) => {
+    const operation = operationUuid();
+    form({ title: 'Grant lifetime access · ' + r.business_name, sub: 'Free lifetime access with a capped monthly allowance, renewed on the first UTC day of each month. Additional paid top-ups are deferred. No charge.',
+      fields: [...limitFields(), reasonField], buttons: [{ label: 'Grant lifetime', key: 'save', primary: true }],
+      onSubmit: async (_, v) => submit('wantiss_import_admin_grant_lifetime', { p_business_id: r.business_id, p_grant_id: operation, p_mode: 'monthly', ...parseLimits(v, true), p_reason: getReason(v) }, 'Lifetime access granted'),
+    });
+  };
+  const adjustLifetime = (r: MerchantRow, g: LifetimeRow) => form({
+    title: 'Adjust lifetime allowance · ' + r.business_name, sub: 'Monthly limits. Used and reserved units are preserved; the new limits also apply to future months.',
+    fields: [...limitFields(g), reasonField], buttons: [{label:'Save limits',key:'save',primary:true}],
+    onSubmit: async (_,v) => submit('wantiss_import_admin_adjust_lifetime',{p_business_id:r.business_id,...parseLimits(v,false),p_reason:getReason(v)},'Lifetime limits updated'),
+  });
+  const lifetimeStatus = (r: MerchantRow, status: 'active'|'suspended'|'revoked') => form({
+    title: (status==='active'?'Restore':status==='suspended'?'Suspend':'Revoke')+' lifetime access',
+    sub: status==='revoked'?'Revocation is final and keeps usage history.':'Monthly usage is preserved; no additional quota is granted by suspension or restoration.',
+    fields: [reasonField], buttons:[{label:'Confirm',key:'save',primary:true}],
+    onSubmit: async (_,v) => submit('wantiss_import_admin_set_lifetime_status',{p_business_id:r.business_id,p_status:status,p_reason:getReason(v)},'Lifetime access updated'),
+  });
+  const publishPlan = (p:PlanRow) => form({
+    title: (p.available?'Unpublish':'Publish')+' '+p.display_name+' v'+p.version,
+    sub: p.available?'Remove this version from the catalogue. Existing subscriptions keep their contracted terms.':'This replaces the previous published version for this plan code. Payments remain disabled.',
+    fields:[reasonField],buttons:[{label:p.available?'Unpublish':'Publish',key:'save',primary:true}],
+    onSubmit:async(_,v)=>submit('wantiss_import_admin_publish_plan',{p_plan_id:p.id,p_publish:!p.available,p_reason:getReason(v)},'Plan catalogue updated'),
+  });
+  const createDiscount = (p:PlanRow) => {
+    const id=operationUuid();
+    form({title:'Discount · '+p.display_name+' v'+p.version,sub:'Offer applies to new subscriptions on this published version when billing is enabled. No charge or entitlement is created today. UTC dates; ends at the beginning of the end date.',
+      fields:[{id:'type',label:'Discount type',type:'select',options:['percent','fixed'],required:true,value:'percent'},
+        {id:'value',label:'Percent (e.g. 20) or fixed currency minor units',type:'number',required:true},
+        numField('cycles','Discounted billing cycles (1–12)',1),
+        {id:'start',label:'Start date (UTC)',type:'date',required:true,value:utcDay()},
+        {id:'end',label:'End date (UTC)',type:'date',required:true},reasonField],
+      buttons:[{label:'Create discount',key:'save',primary:true}],onSubmit:async(_,v)=>{
+        const type=String(v.type), raw=integer(v.value,'Discount',1,type==='percent'?100:p.price_minor);
+        const start=String(v.start||''),end=String(v.end||'');
+        if(!['percent','fixed'].includes(type)||!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||end<=start)return 'Enter valid UTC offer dates.';
+        await submit('wantiss_import_admin_create_discount',{p_discount_id:id,p_plan_id:p.id,p_type:type,p_value:type==='percent'?raw*100:raw,p_cycles:integer(v.cycles,'Cycles',1,12),p_starts_at:start+'T00:00:00Z',p_ends_at:end+'T00:00:00Z',p_reason:getReason(v)},'Discount created');
+      }});
+  };
+  const disableDiscount = (d:DiscountRow) => form({title:'Disable discount',sub:'Stops this offer for future subscriptions; it does not retrospectively change a paid contract.',fields:[reasonField],buttons:[{label:'Disable offer',key:'save',primary:true}],onSubmit:async(_,v)=>submit('wantiss_import_admin_disable_discount',{p_discount_id:d.id,p_reason:getReason(v)},'Discount disabled')});
   const createPlan = (p?: PlanRow) => {
     const operation = operationUuid();
     form({ title: p ? 'Create new plan version' : 'Create draft plan', sub: 'Terms are versioned. This does not make a subscription purchasable or charge any merchant.',
@@ -139,7 +179,7 @@ export function GeneralImportAdminScreen() {
     <Chips options={allowedSections} value={section} onChange={selectSection} />
     {FILTERS[section].length > 1 ? <Chips options={FILTERS[section]} value={activeFilter} onChange={v => { setFilter(v); setPage(0); }} /> : null}
     <Row wrap>
-      {section !== 'Budgets' && section !== 'Jobs' && section !== 'Moderation' && section !== 'Rollout' ? <><SearchInput value={draftSearch} onChangeText={setDraftSearch} placeholder={section === 'Plans' ? 'Search plans' : 'Search business or vendor ID'} /><OutlineBtn disabled={busy} onPress={() => { setSearch(draftSearch.trim().slice(0, 160)); setPage(0); }}>Search</OutlineBtn></> : null}
+      {section !== 'Discounts' && section !== 'Budgets' && section !== 'Jobs' && section !== 'Moderation' && section !== 'Rollout' ? <><SearchInput value={draftSearch} onChangeText={setDraftSearch} placeholder={section === 'Plans' ? 'Search plans' : 'Search business or vendor ID'} /><OutlineBtn disabled={busy} onPress={() => { setSearch(draftSearch.trim().slice(0, 160)); setPage(0); }}>Search</OutlineBtn></> : null}
       <OutlineBtn disabled={busy} onPress={refresh}>Refresh</OutlineBtn>
       {section === 'Plans' && manage ? <Btn disabled={busy || !!current?.error} onPress={() => createPlan()}>Create draft plan</Btn> : null}
     </Row>
@@ -161,7 +201,7 @@ export function GeneralImportAdminScreen() {
         </Row> : null}
       </Section>) : null}
       {section === 'Allowances' && Array.isArray(data) ? (data as MerchantRow[]).map(r => {
-        const q = r.quota;
+        const q = r.quota, lifetime = r.lifetime;
         return <Section key={r.business_id} title={r.business_name} right={<StatusPill label={label(r.access_status)} />}>
           <Txt mut size={10}>{r.vendor_id || r.business_id} · {r.verification}</Txt>
           {q ? <View style={{ marginTop: 7, gap: 4 }}>
@@ -172,19 +212,28 @@ export function GeneralImportAdminScreen() {
             <Txt mut size={11}>Bytes: {q.bytes_used} + {q.bytes_reserved} / {q.bytes_limit}</Txt>
             <Txt mut size={11}>Attempts: {q.attempt_used} / {q.attempt_limit} · concurrency {q.concurrency_limit}</Txt>
           </View> : <Txt mut>No allowance assigned.</Txt>}
+          {lifetime ? <Txt size={11}>Lifetime access · {lifetime.status} · {lifetime.import_limit} imports per month</Txt> : null}
           {manage && !r.self_business ? <Row wrap style={{ marginTop: 8 }}>
-            {r.access_status === 'approved' && r.verification === 'verified' && !r.active_period ? <Btn onPress={() => grant(r)}>Grant trial</Btn> : null}
+            {r.access_status === 'approved' && r.verification === 'verified' && !r.active_period && (!lifetime || lifetime.status==='revoked') ? <Btn onPress={() => grant(r)}>Grant trial</Btn> : null}
+            {r.access_status==='approved' && r.verification==='verified' && !r.active_period && !lifetime ? <OutlineBtn onPress={()=>grantLifetime(r)}>Grant lifetime</OutlineBtn> : null}
+            {lifetime && lifetime.status!=='revoked' ? <OutlineBtn onPress={()=>adjustLifetime(r,lifetime)}>Adjust lifetime limits</OutlineBtn> : null}
+            {lifetime?.status==='active' ? <OutlineBtn onPress={()=>lifetimeStatus(r,'suspended')}>Suspend lifetime</OutlineBtn> : lifetime?.status==='suspended' && r.access_status==='approved' ? <OutlineBtn onPress={()=>lifetimeStatus(r,'active')}>Restore lifetime</OutlineBtn> : null}
+            {lifetime && lifetime.status!=='revoked' ? <OutlineBtn onPress={()=>lifetimeStatus(r,'revoked')}>Revoke lifetime</OutlineBtn> : null}
             {q?.source === 'trial' && r.active_period && r.access_status === 'approved' ? <OutlineBtn onPress={() => adjust(r, q)}>Adjust limits</OutlineBtn> : null}
             {q?.source === 'trial' && !q.revoked_at && r.active_period ? <OutlineBtn onPress={() => revoke(r, q)}>Revoke trial</OutlineBtn> : null}
           </Row> : null}
         </Section>;
       }) : null}
-      {section === 'Plans' && Array.isArray(data) ? (data as PlanRow[]).map(p => <Section key={p.id} title={p.display_name + ' · v' + p.version} right={<StatusPill label={p.available ? 'Available' : 'Draft'} />}>
-        <Txt mut size={11}>{p.plan_code} · {p.price_minor} {p.currency} minor units / {p.interval_months} month(s)</Txt>
+      {section === 'Plans' && Array.isArray(data) ? (data as PlanRow[]).map(p => <Section key={p.id} title={p.display_name + ' · v' + p.version} right={<StatusPill label={p.available ? 'Published' : 'Unpublished'} />}>
+        <Txt mut size={11}>{p.plan_code} · {(p.price_minor/100).toFixed(2)} {p.currency} / {p.interval_months} month(s)</Txt>
         <Txt size={11}>Imports {p.import_limit} · Refreshes {p.refresh_limit} · Uploads {p.upload_limit}</Txt>
         <Txt size={11}>Bytes {p.upload_bytes_limit} · Attempts {p.attempt_limit} · Concurrent {p.concurrency_limit}</Txt>
         <Txt size={11}>SKUs {p.max_skus} · Assets {p.max_assets}</Txt>
-        {manage ? <OutlineBtn style={{ marginTop: 8 }} onPress={() => createPlan(p)}>New version</OutlineBtn> : null}
+        {manage ? <Row wrap style={{marginTop:8}}><OutlineBtn onPress={() => createPlan(p)}>Change price / new version</OutlineBtn><OutlineBtn onPress={()=>publishPlan(p)}>{p.available?'Unpublish':'Publish'}</OutlineBtn>{p.available?<OutlineBtn onPress={()=>createDiscount(p)}>Add discount</OutlineBtn>:null}</Row> : null}
+      </Section>) : null}
+      {section === 'Discounts' && Array.isArray(data) ? (data as DiscountRow[]).map(d=><Section key={d.id} title={d.display_name+' · v'+d.version} right={<StatusPill label={!d.enabled?'Disabled':Date.parse(d.ends_at)<=Date.now()?'Expired':Date.parse(d.starts_at)>Date.now()?'Scheduled':'Active'}/>}>
+        <Txt>{d.discount_type==='percent'?(d.discount_value/100)+'% off':(d.discount_value/100).toFixed(2)+' '+d.currency+' off'} · {d.discount_cycles} billing cycle(s)</Txt><Txt mut size={11}>{dateText(d.starts_at)} – {dateText(d.ends_at)}</Txt>
+        {manage&&d.enabled?<OutlineBtn onPress={()=>disableDiscount(d)}>Disable discount</OutlineBtn>:null}
       </Section>) : null}
       {section === 'Moderation' && Array.isArray(data) ? (data as ReviewRow[]).map(r=><ProductReview key={r.id} row={r} manage={manage} onDecision={decision=>form({title:decision+' · '+r.title,sub:'This reviews this exact saved product revision. It does not enable public sales.',fields:[reasonField],buttons:[{label:'Confirm decision',key:'save',primary:true}],onSubmit:async(_,v)=>submit('wantiss_general_admin_decide',{p_review_id:r.id,p_decision:decision,p_reason:getReason(v)},'Product review saved')})}/>) : null}
       {section === 'Rollout' && Array.isArray(data) ? <Section title="Rollout readiness">
@@ -243,3 +292,4 @@ function ProductReview({row:r,manage,onDecision}:{row:ReviewRow;manage:boolean;o
     {manage?<Row wrap><OutlineBtn disabled={!allVisible} onPress={()=>onDecision('approved')}>Approve product</OutlineBtn><OutlineBtn onPress={()=>onDecision('rejected')}>Reject product</OutlineBtn></Row>:null}
   </Section>;
 }
+

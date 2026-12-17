@@ -2,10 +2,10 @@ import { supabase } from '../../lib/supabase';
 
 export const SECTION_PERMISSION = {
   Requests: 'importer.access.review', Allowances: 'importer.usage.adjust',
-  Plans: 'importer.plans.manage', Budgets: 'importer.provider.manage', Jobs: 'importer.provider.manage', Moderation: 'importer.moderation.review', Rollout: 'importer.provider.manage',
+  Plans: 'importer.plans.manage', Discounts: 'importer.plans.manage', Budgets: 'importer.provider.manage', Jobs: 'importer.provider.manage', Moderation: 'importer.moderation.review', Rollout: 'importer.provider.manage',
 } as const;
 export type ImportSection = keyof typeof SECTION_PERMISSION;
-const API_SECTION = { Requests: 'requests', Allowances: 'merchants', Plans: 'plans', Budgets: 'budgets', Jobs: 'jobs', Moderation: 'moderation', Rollout: 'rollout' } as const;
+const API_SECTION = { Requests: 'requests', Allowances: 'merchants', Plans: 'plans', Discounts: 'plans', Budgets: 'budgets', Jobs: 'jobs', Moderation: 'moderation', Rollout: 'rollout' } as const;
 export type RequestRow = {
   id: string; business_id: string; business_name: string; vendor_id: string | null; verification: string;
   platforms: string[]; purpose: string; estimated_monthly_imports: number; rights_acknowledged: boolean;
@@ -13,14 +13,22 @@ export type RequestRow = {
   created_at: string; decision_at: string | null; destination_feature: 'general'; self_business: boolean;
 };
 export type QuotaRow = {
-  id: string; source: 'trial' | 'subscription'; starts_at: string; ends_at: string; revoked_at: string | null;
+  id: string; source: 'trial' | 'subscription' | 'lifetime'; starts_at: string; ends_at: string; revoked_at: string | null;
   import_limit: number; refresh_limit: number; upload_limit: number; bytes_limit: number; attempt_limit: number; concurrency_limit: number;
   import_used: number; import_reserved: number; refresh_used: number; refresh_reserved: number; upload_used: number; upload_reserved: number;
   bytes_used: number; bytes_reserved: number; attempt_used: number;
 };
+export type LifetimeRow = {
+  id: string; status: 'active' | 'suspended' | 'revoked'; mode: 'monthly';
+  import_limit: number; refresh_limit: number; upload_limit: number; bytes_limit: number; attempt_limit: number; concurrency_limit: number;
+};
+export type DiscountRow = {
+  id: string; plan_version_id: string; display_name: string; version: number; currency: string; price_minor: number;
+  discount_type: 'percent' | 'fixed'; discount_value: number; discount_cycles: number; starts_at: string; ends_at: string; enabled: boolean;
+};
 export type MerchantRow = {
   business_id: string; business_name: string; vendor_id: string | null; verification: string; access_status: string;
-  platforms: string[]; quota: QuotaRow | null; active_period: boolean; self_business: boolean;
+  platforms: string[]; quota: QuotaRow | null; lifetime: LifetimeRow | null; active_period: boolean; self_business: boolean;
 };
 export type PlanRow = {
   id: string; plan_code: string; version: number; display_name: string; price_minor: number; currency: string; interval_months: number;
@@ -32,7 +40,7 @@ export type BudgetView = { settings: { applications_enabled: boolean; imports_en
 export type JobRow = { id: string; business_id: string; business_name: string; platform: 'taobao' | '1688'; source_product_id: string; state: string; attempt_no: number; cache_hit: boolean; cancellation_requested: boolean; error_code: string | null; created_at: string; updated_at: string; reservation_state: string; reserved_cap_microusd: number; actual_cost_microusd: number | null };
 export type ReviewRow = {id:string;draft_id:string;business_id:string;business_name:string;title:string;description:string;category:string;currency:string;price_minor:number;compare_at_minor:number|null;stock:number|null;sku_count:number;skus:{name:string;price_minor:number;stock:number}[];rights_confirmed:boolean;market_id:string;weight_grams:number|null;status:string;created_at:string};
 export type ReadinessRow={id:string;key:string;value:string};
-export type ListResult = ReviewRow[] | ReadinessRow[] | RequestRow[] | MerchantRow[] | PlanRow[] | JobRow[] | BudgetView;
+export type ListResult = DiscountRow[] | ReviewRow[] | ReadinessRow[] | RequestRow[] | MerchantRow[] | PlanRow[] | JobRow[] | BudgetView;
 
 const ERROR_MAP: Record<string, string> = {
   IMPORT_ADMIN_PERMISSION_REQUIRED: 'This action requires the corresponding General importer permission.',
@@ -43,6 +51,10 @@ const ERROR_MAP: Record<string, string> = {
   IMPORT_LIMIT_BELOW_USAGE: 'The new allowance cannot be lower than units already used or reserved.',
   IMPORT_BUDGET_BELOW_USAGE: 'The new spend limit cannot be lower than spend and existing reservations.',
   IMPORT_OVERLAPPING_PERIOD: 'An allowance already covers that period.',
+  IMPORT_LIFETIME_EXISTS: 'This business already has lifetime access; adjust the existing grant instead.',
+  IMPORT_DISCOUNT_OVERLAP: 'Another enabled discount overlaps these dates for this plan version.',
+  IMPORT_PUBLISHED_PLAN_REQUIRED: 'Publish this plan version before creating a discount.',
+  IMPORT_STALE_PLAN_VERSION: 'A newer plan version is already published.',
   IMPORT_ACTIVE_TRIAL_REQUIRED: 'Only a current trial allowance can be adjusted.',
   IMPORT_PLAN_REPLAY_CONFLICT: 'This request has already been used with different plan terms. Refresh before creating a new version.',
   IMPORT_GRANT_REPLAY_CONFLICT: 'This grant was already used with different limits. Refresh before trying again.',
@@ -66,7 +78,9 @@ export async function listGeneralImport(section: ImportSection, filter: string, 
     if(!result||typeof result!=='object'||Array.isArray(result))throw new Error('Readiness unavailable.');
     return Object.entries(result).map(([key,value])=>({id:key,key,value:String(value)}));
   }
-  const result = section === 'Moderation'
+  const result = section === 'Discounts'
+    ? await importerRpc<DiscountRow[]>('wantiss_import_admin_discounts',{p_offset:page*limit,p_limit:limit},signal)
+    : section === 'Moderation'
     ? await importerRpc<ReviewRow[]>('wantiss_general_admin_review_queue',{p_offset:page*limit,p_limit:limit},signal)
     : section === 'Jobs'
     ? await importerRpc<ListResult>('wantiss_import_admin_jobs', { p_offset: page * limit, p_limit: limit }, signal)
@@ -98,3 +112,4 @@ export async function reviewMedia(id:string):Promise<{id:string;url:string|null}
   if(error||!Array.isArray(data?.assets))throw new Error('Private review media service unavailable.');
   return data.assets;
 }
+
