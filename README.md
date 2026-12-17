@@ -925,6 +925,8 @@ The selected General pilot merchant can publish complete listings directly in Bu
 
 The Merchant Manager connector has a tested sign-in handoff fix for browser redirects and reloads. It uses the same merchant identity and catalogue permissions. [Updated connection instructions](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/MERCHANT_MANAGER.md#connect-privately)
 
+Merchant Manager can stage detailed Taobao shop exports as private General drafts in batches of ten. Shared migration `20261217185722` supports Taobao shop export identifiers. Shared database rollback checks verify supplier identity retention, duplicate protection and merchant isolation. Staff access and the pilot publication controls use their existing contracts. [Bulk draft workflow](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/MERCHANT_MANAGER.md#general-and-apify-tools)
+
 ## Goodies direct product publication
 
 Goodies merchants use the existing product availability control to publish stocked products directly. Tiss Admin's Product review screen shows drafts and listing availability, and staff with existing Goodies permissions can restrict or restore listings. The shared database enforces staff restrictions after merchant edits and notifies the merchant. Shared rollback checks, Admin TypeScript, and four targeted Goodies navigation, recovery and Home contract checks passed. Native acceptance is pending. [Shared migrations and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/README.md#goodies-direct-publication)
