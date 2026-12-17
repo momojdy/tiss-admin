@@ -926,7 +926,18 @@
     {"id":"copy_b9378c00f9db","fallback":"Confirming…"},
     {"id":"copy_058fde15b0cd","fallback":"Confirm Wallet payment"},
     {"id":"copy_025e1deafe8f","fallback":"Your Wallet balance is too low to pay this request."},
-    {"id":"copy_f3ab0db69a94","fallback":"Refresh request"}
+    {"id":"copy_f3ab0db69a94","fallback":"Refresh request"},
+    {"id":"copy_499fe3ac2db7","fallback":"The current exchange rate is unavailable. Refresh the request to try again."},
+    {"id":"copy_49e8afbf4309","fallback":"This request may no longer be pending, or its payment details could not load."},
+    {"id":"copy_99481fea1cea","fallback":"The quote changed. Refresh and confirm the new amounts."},
+    {"id":"copy_9066710b60b2","fallback":"This request is no longer pending."},
+    {"id":"copy_8463707ace9b","fallback":"Return to Wallet and refresh this request to check your payment."},
+    {"id":"copy_aa88b6d5ff85","fallback":"Refresh this request to check your payment status."},
+    {"id":"copy_d1092094a935","fallback":"Payment could not be confirmed. Refresh the request before trying again."},
+    {"id":"copy_51aad1a8aa11","fallback":"Wantiss exchange rate ·"},
+    {"id":"copy_19bbc3e7b9e6","fallback":"Recipient receives ·"},
+    {"id":"copy_f7ca7e262b09","fallback":"Resume card payment"},
+    {"id":"copy_7877cda38bf2","fallback":"Confirm card payment"}
   ]},
   {"key":"dictionary.account.wallet.walletaddnewcardscreen","group":"Wallet","title":"Add payment card", "fields":[
     {"id":"copy_d4a33d5b78bc","fallback":"Discover"}

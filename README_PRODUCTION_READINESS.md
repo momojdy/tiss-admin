@@ -1,5 +1,7 @@
 # Tiss Admin production readiness
 
+Finance → Refunds includes the read-only money-request exception view under the existing Finance grant. It shows authorized payment references and amounts, and offers retry for an unavailable page. Nineteen focused Admin cases, isolated SQL permission and rollback checks, and TypeScript passed. The paired Account Studio fields cover the quoted payment messages. Hosted activation and provider refunds are separate. [Implementation and reproduction](https://github.com/momojdy/tiss_tiss_beta/blob/435c727f/handover/agent-5/dec17/MONEY-REQUEST-EXCEPTIONS.md)
+
 The Feature Color Palette editor now reloads after an uncertain save or publish, preserves unconfirmed colors and confirms publication against the returned version. Six editor cases, the real isolated PostgreSQL contract and Admin TypeScript passed. This change used synthetic palettes and left hosted publication outside the run. [Implementation and reproduction](https://github.com/momojdy/tiss_tiss_beta/blob/0afbc1a3/handover/agent-5/dec17/FEATURE-PALETTE-WRITE-RECOVERY.md)
 
 Overview opens the exact Support request for staff with the current Support grant. Local PostgreSQL verified requester and staff boundaries. Mounted Chromium verified the exact record, retry, denied access and Back. The drawer provides read-only intake review. [Implementation and reproduction](https://github.com/momojdy/tiss_tiss_beta/blob/90720741/handover/agent-5/dec17/SUPPORT-REQUEST-READBACK.md)

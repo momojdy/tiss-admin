@@ -1,5 +1,6 @@
 import { WalletPolicyEditor } from './WalletPolicyEditor';
 import { FinanceAvailabilityNotice } from './FinanceAvailabilityNotice';
+import { MoneyRequestReviews } from './MoneyRequestReviews';
 import {GoodiesSettlementAdmin} from '../goodies/GoodiesSettlementAdmin';
 import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -158,7 +159,10 @@ export function FinanceScreen() {
   } else if (ui.fv === 'Wallet') {
     body = withSnapshot(<Section title="Wallet ledger"><ListRows rows={db.INV.filter((x) => /Top up|refund|Adjustment/i.test(x.f)).map((x) => ({ key: x.id, main: x.id + ' · ' + x.f, sub: x.u + ' · ' + x.d, right: right(x.s, (/refund|Debit|Fee/i.test(x.f) ? '−' : '+') + mny(x.a)), onPress: () => open('inv', x.id) }))} /></Section>);
   } else if (ui.fv === 'Refunds') {
-    body = withSnapshot(<Section title="Refund requests and outcomes"><ListRows rows={db.INV.filter((x) => x.rq || x.s === 'Refunded' || x.s === 'Refund pending' || x.ref).map((x) => ({ key: x.id, main: x.id + ' · ' + x.u, sub: x.rq ? 'Requested ' + mny(x.rq) + ' of ' + mny(x.a) : 'Refunded ' + mny(x.ref || x.a), right: right(x.rq ? 'Pending' : x.s === 'Refunded' ? 'Refunded' : 'Refund pending', 'navigate'), onPress: () => open(x.rq ? 'rfd' : 'inv', x.id) }))} /></Section>);
+    body = <>
+      {withSnapshot(<Section title="Refund requests and outcomes"><ListRows rows={db.INV.filter((x) => x.rq || x.s === 'Refunded' || x.s === 'Refund pending' || x.ref).map((x) => ({ key: x.id, main: x.id + ' · ' + x.u, sub: x.rq ? 'Requested ' + mny(x.rq) + ' of ' + mny(x.a) : 'Refunded ' + mny(x.ref || x.a), right: right(x.rq ? 'Pending' : x.s === 'Refunded' ? 'Refunded' : 'Refund pending', 'navigate'), onPress: () => open(x.rq ? 'rfd' : 'inv', x.id) }))} /></Section>)}
+      <MoneyRequestReviews />
+    </>;
   } else if (ui.fv === 'Settlements' || ui.fv === 'Payouts' || ui.fv === 'Reconciliation') {
     const title = ui.fv === 'Reconciliation' ? 'Reconciliation exceptions' : ui.fv;
     body = <Section title={title}><FinanceAvailabilityNotice /></Section>;
