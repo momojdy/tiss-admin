@@ -914,3 +914,7 @@ Verification passed for all three General contracts, Admin TypeScript, Android a
 ## Business Space creation limit
 
 Shared migration `20261217165536` applies the five-workspace limit and duplicate-name check to self-service workspace creation. The existing staff application approval path still provisions the first workspace. Shared database rollback verification passed for first-workspace approval, duplicate rejection, and the fifth and sixth workspace requests. No Tiss Admin application changes were required.
+
+### Store ownership cleanup
+
+The shared database now enforces ownership limits on direct grants and role changes through migration `20261217170306`. The authorized cleanup archived 33 unused duplicate stores and recorded recovery details in the existing admin audit log under `duplicate_store_archived`. No registered account exceeded five stores in the verification readback. The General pilot store and the Goodies store with a paid order were retained. The shared database rollback suite passed.
