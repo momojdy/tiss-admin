@@ -46,6 +46,7 @@ export function PeopleScreen() {
   const editRole = useRoleEditor();
   const { c } = useTheme();
   const set = (k: string, v: unknown) => { ui[k] = v; bump(); };
+  const signedIn = Boolean(session.userId);
   const mp = can(needs('Manage permissions'));
   const grantSubs = ['Requests', 'Permissions'];
   const canReviewWallet = hasServerPermission('wallet.kyc.review', 'manage');
@@ -64,13 +65,12 @@ export function PeopleScreen() {
       ]} />;
     }
     if (sub === 'Requests' || sub === 'Permissions') {
-      const g = grantStats();
-      const signedIn = Boolean(session.userId);
+      const g = signedIn ? null : grantStats();
       const loaded = directory.state.status === 'ready';
       return <Heading title={sub === 'Requests' ? 'Access\nrequests' : 'Permissions\nanalytics'} kpis={[
-        { icon: 'file-pen', value: signedIn ? '—' : g.pending, label: 'Waiting requests', tone: 'r', onPress: () => go('people', { ps: 'Requests', rqf: 'Pending' }) },
-        { icon: 'users', value: signedIn ? loaded ? directory.running.length : '—' : g.live, label: 'Running grants', onPress: () => go('people', { ps: 'Permissions', grf: 'Active' }) },
-        { icon: 'clock-alert', value: signedIn ? loaded ? directory.soon : '—' : g.soon, label: 'Ending in 3 days', tone: 'r', onPress: () => go('people', { ps: 'Permissions', grf: 'Active' }) },
+        { icon: 'file-pen', value: g?.pending ?? '—', label: 'Waiting requests', tone: 'r', onPress: () => go('people', { ps: 'Requests', rqf: 'Pending' }) },
+        { icon: 'users', value: g?.live ?? (loaded ? directory.running.length : '—'), label: 'Running grants', onPress: () => go('people', { ps: 'Permissions', grf: 'Active' }) },
+        { icon: 'clock-alert', value: g?.soon ?? (loaded ? directory.soon : '—'), label: 'Ending in 3 days', tone: 'r', onPress: () => go('people', { ps: 'Permissions', grf: 'Active' }) },
       ]} />;
     }
     if (sub === 'Accounts' || sub === 'Restrictions') {
@@ -84,7 +84,7 @@ export function PeopleScreen() {
     return <Heading title="People" kpis={[
       { icon: 'users', value: count('Active'), label: 'Active staff', onPress: () => go('people', { ps: 'Staff' }) },
       { icon: 'clipboard-list', value: db.APPS.filter((a) => a.st < 3).length + db.CASES.filter((x) => x.st !== 'Resolved').length, label: 'Open assignments', tag: unassigned + ' unassigned', tone: 'r', onPress: () => go('operations', { ov: 'List', ou: 1 }) },
-      { icon: 'settings', value: Object.keys(db.ROLES).length, label: 'Roles', onPress: () => go('people', { ps: 'Roles' }) },
+      { icon: 'settings', value: signedIn ? '—' : Object.keys(db.ROLES).length, label: 'Roles', onPress: () => go('people', { ps: 'Roles' }) },
     ]} />;
   };
 
@@ -126,7 +126,7 @@ export function PeopleScreen() {
 
   const staffBody = () => {
     const l = staffRows();
-    const waiting = grantStats().pending;
+    const waiting = signedIn ? 0 : grantStats().pending;
     return (
       <View>
         {mp && waiting ? (
@@ -196,7 +196,14 @@ export function PeopleScreen() {
     }))} />
   );
 
-  const rolesBody = () => (
+  const rolesBody = () => signedIn ? (
+    <Section title="Role templates">
+      <Txt size={12} mut>
+        {mp ? 'Role templates are unavailable. Manage individual staff grants in Permissions.'
+          : 'Role templates are unavailable. Ask a Super Admin about access changes.'}
+      </Txt>
+    </Section>
+  ) : (
     <View>
       {mp ? <Row><Btn onPress={newRole}>+ New role template</Btn></Row> : null}
       <ListRows rows={Object.keys(db.ROLES).map((r) => ({ key: r, main: r, sub: db.STAFF.filter((s) => s.role === r).length + ' staff', right: <Chev />, onPress: () => editRole(r) }))} />
@@ -231,7 +238,7 @@ export function PeopleScreen() {
   };
 
   const searchHint = sub === 'Requests' ? 'Search requests' : sub === 'Permissions' ? 'Search grants by person, access or file' : sub === 'Accounts' ? 'Search accounts' : sub === 'Customers' ? 'Search customers' : sub === 'Restrictions' ? 'Search restriction history' : sub === 'Staff' ? 'Search staff' : 'Search this list';
-  const showSearch = sub !== 'Roles';
+  const showSearch = sub !== 'Roles' && !(signedIn && sub === 'Requests');
   const canInvite = (sub === 'Staff' || sub === 'Invitations') && mp;
 
   return (

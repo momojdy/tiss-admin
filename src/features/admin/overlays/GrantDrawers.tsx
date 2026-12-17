@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { listPermissionGrants, type PermissionGrant } from '../lib/adminBackend';
 import { bump, db, useDb } from '../state/db';
 import { acs, can, expireStaff, LN, me, session, staffByName } from '../state/access';
 import { REQ, useGuard } from '../state/requirements';
@@ -17,6 +19,8 @@ import { useTheme } from '../theme/ThemeContext';
 import { toneColor } from '../theme/tokens';
 import { drawers, useOpen, useReopen } from './registry';
 import type { AccessRequest, Grant } from '../data/types';
+
+const accessRequestsUnavailable = 'Access requests are unavailable here. Ask a Super Admin for access.';
 
 /** Closes every overlay, refreshes the screens, then opens a drawer again. */
 
@@ -60,7 +64,7 @@ export function useRequestAccess() {
   const toast = useToast();
   return (preset?: { sec?: number; right?: string }) => {
     if (session.userId) {
-      toast('Access requests are unavailable here. Ask a Super Admin for access.');
+      toast(accessRequestsUnavailable);
       return;
     }
     const who = me();
@@ -82,6 +86,7 @@ export function useRequestAccess() {
       ] as FieldSpec[],
       buttons: [{ label: 'Send request', key: 's', primary: true }],
       onSubmit: (_k, v) => {
+        if (session.userId) return accessRequestsUnavailable;
         const er = requestAccess({ target: String(v.tg), level: String(v.lv), item: String(v.it), why: String(v.wy), ask: String(v.ak) });
         if (er) return er;
         bump(); toast('Request sent. You will see the decision under Account.');
@@ -92,6 +97,48 @@ export function useRequestAccess() {
 
 export function MyAccessCard() {
   useDb();
+  const userId = session.userId;
+  return userId ? <LiveMyAccessCard key={userId} userId={userId} /> : <PreviewMyAccessCard />;
+}
+
+type OwnGrantRead = { status: 'loading' | 'error' } | { status: 'ready'; rows: PermissionGrant[] };
+
+function LiveMyAccessCard({ userId }: { userId: string }) {
+  const [result, setResult] = useState<OwnGrantRead>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setResult({ status: 'loading' });
+    void listPermissionGrants(userId).then(rows => {
+      if (!active || session.userId !== userId) return;
+      setResult(Array.isArray(rows) ? { status: 'ready', rows } : { status: 'error' });
+    }, () => {
+      if (active && session.userId === userId) setResult({ status: 'error' });
+    });
+    return () => { active = false; };
+  }, [userId, attempt]);
+
+  const now = Date.now();
+  const grants = result.status === 'ready' ? result.rows.filter(grant => grant?.staff_user_id === userId
+    && !grant.revoked_at && (!grant.expires_at || Date.parse(grant.expires_at) > now)) : [];
+  return <Card>
+    <CardTitle title="My access" />
+    <Txt size={10.1} mut style={{ marginBottom: 6 }}>Active permission grants</Txt>
+    {result.status === 'loading' ? <Txt size={12} mut accessibilityLiveRegion="polite">Loading permission grants…</Txt> : null}
+    {result.status === 'error' ? <View accessibilityRole="alert">
+      <Txt size={12}>Permission grants could not be loaded.</Txt>
+      <OutlineBtn onPress={() => setAttempt(value => value + 1)}>Try again</OutlineBtn>
+    </View> : null}
+    {result.status === 'ready' ? <ListRows empty="No active permission grants." rows={grants.map(grant => ({
+      key: grant.id,
+      main: grant.permission_key + ' · ' + grant.access_level,
+      sub: grant.expires_at ? 'Ends ' + new Date(grant.expires_at).toLocaleDateString() : 'Permanent',
+    }))} /> : null}
+    <Txt size={10.1} mut style={{ marginTop: 10 }}>{accessRequestsUnavailable}</Txt>
+  </Card>;
+}
+
+function PreviewMyAccessCard() {
   expireStaff();
   const request = useRequestAccess();
   const open = useOpen();
@@ -114,13 +161,16 @@ export function MyAccessCard() {
 
 export function RequestDrawer({ id, close }: { id: string; close: () => void }) {
   useDb();
-  expireStaff();
-  const r: AccessRequest | undefined = REQUESTS.find((x) => x.id === id);
   const form = useForm();
   const guard = useGuard();
   const toast = useToast();
   const reopen = useReopen();
   const open = useOpen();
+  if (session.userId) return <DrawerBody title="Access request" onClose={close}>
+    <Txt size={12} mut>{accessRequestsUnavailable}</Txt>
+  </DrawerBody>;
+  expireStaff();
+  const r: AccessRequest | undefined = REQUESTS.find((x) => x.id === id);
   if (!r) return null;
   const mp = can(...REQ.permissions), mine = r.by === session.view, pending = r.st === 'Pending';
   const g = r.grantId ? GRANTS.find((x) => x.id === r.grantId) : undefined;
@@ -138,6 +188,7 @@ export function RequestDrawer({ id, close }: { id: string; close: () => void }) 
     ],
     buttons: [{ label: 'Approve', key: 's', primary: true }],
     onSubmit: (_k, v) => {
+      if (session.userId) return accessRequestsUnavailable;
       const er = decideRequest(r.id, { approve: true, level: String(v.lv ?? ''), choice: String(v.du), custom: String(v.cu), note: String(v.nt) });
       if (er) return er;
       reopen('req', r.id); toast('Approved. The access is active now.');
@@ -147,9 +198,21 @@ export function RequestDrawer({ id, close }: { id: string; close: () => void }) 
     title: 'Decline · ' + r.by, sub: 'They will see your reason under Account.',
     fields: [{ id: 'nt', label: 'Reason', type: 'textarea', required: true }],
     buttons: [{ label: 'Decline request', key: 's', primary: true }],
-    onSubmit: (_k, v) => { const er = decideRequest(r.id, { approve: false, level: '', choice: '', custom: '', note: String(v.nt) }); if (er) return er; reopen('req', r.id); toast('Request declined'); },
+    onSubmit: (_k, v) => {
+      if (session.userId) return accessRequestsUnavailable;
+      const er = decideRequest(r.id, { approve: false, level: '', choice: '', custom: '', note: String(v.nt) });
+      if (er) return er;
+      reopen('req', r.id);
+      toast('Request declined');
+    },
   });
-  const cancel = () => { const er = cancelRequest(r.id); if (er) { toast(er); return; } reopen('req', r.id); toast('Request cancelled'); };
+  const cancel = () => {
+    if (session.userId) { toast(accessRequestsUnavailable); return; }
+    const er = cancelRequest(r.id);
+    if (er) { toast(er); return; }
+    reopen('req', r.id);
+    toast('Request cancelled');
+  };
 
   const P = REQ.permissions;
   const actions = pending
