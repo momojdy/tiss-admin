@@ -1,5 +1,7 @@
 # Wantiss General product import — phases 4–8 (17 December 2026)
 
+The General shopping audit covers Home, arrivals, the panorama, Details, storefronts, search, save and Cart. The shared cart migration adds audience-scoped product cards and transactional cart edits. This work uses the existing Admin controls and preserves the payment and settlement gates. Admin TypeScript and seven General contract checks passed. [Consumer route audit and evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/SHOPPING_PARITY_AUDIT.md)
+
 ## Highshop catalogue follow-up
 
 Highshop’s first Business Space application is pending in Tiss Admin and linked to its open catalogue workspace. Eligible merchants can post General and Goodies products during business review. Staff verify the same workspace through the existing business application and document workflow. General public visibility remains scoped to the selected merchant and market with checkout disabled. The business review and optional General moderation queue use their existing permissions. Shared rollback checks verified the first-workspace transition, posting, restrictions, public General browsing and checkout denial. Admin TypeScript and General contract tests passed. Native-device acceptance is pending. [Consumer implementation and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/CATALOGUE_PILOT.md)
