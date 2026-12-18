@@ -1,5 +1,7 @@
 # Wantiss General product import — phases 4–8 (17 December 2026)
 
+The General follow-up connects buyer conversations to the existing Business Space inbox and restores the product Save and Buy now interactions. The CEEKAY catalogue opens to signed-in buyers in four assigned markets with checkout, billing and settlement disabled. Shared migrations `20261218054607` and `20261218055242` are recorded. Admin TypeScript and seven General contracts passed. [Buyer shopping audit and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/SHOPPING_PARITY_AUDIT.md#buyer-controls-load-time-and-shop-audience-follow-up)
+
 The General shopping audit covers Home, arrivals, the panorama, Details, storefronts, search, save and Cart. The shared cart migration adds audience-scoped product cards and transactional cart edits. This work uses the existing Admin controls and preserves the payment and settlement gates. Admin TypeScript and seven General contract checks passed. [Consumer route audit and evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/SHOPPING_PARITY_AUDIT.md)
 
 ## Highshop catalogue follow-up

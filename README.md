@@ -1,5 +1,7 @@
 # Wantiss Admin
 
+The General follow-up connects buyer conversations to the existing Business Space inbox and restores the product Save and Buy now interactions. The CEEKAY catalogue opens to signed-in buyers in four assigned markets with checkout, billing and settlement disabled. Shared migrations `20261218054607` and `20261218055242` are recorded. Admin TypeScript and seven General contracts passed. [Buyer shopping audit and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/SHOPPING_PARITY_AUDIT.md#buyer-controls-load-time-and-shop-audience-follow-up)
+
 The Consumer General shopping audit restores the original preview navigation and connects the cart to the shared buyer and market contracts. The shared database records migration `20261218050941`. General checkout, billing and settlement remain disabled. Admin TypeScript and all seven General contract checks passed. [Consumer audit and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/SHOPPING_PARITY_AUDIT.md)
 
 The Consumer General editor displays staged Apify supplier photos and facts privately. The shared media service requires workspace access, recorded source selection and rights confirmation before attaching a supplier JPEG. The shared rollback checks passed. Tiss Admin keeps the existing moderation and business review screens. [Supplier preview verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/CATALOGUE_PILOT.md#first-live-taobao-run)
