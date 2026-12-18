@@ -53,6 +53,7 @@ const ERROR_MAP: Record<string, string> = {
   IMPORT_OVERLAPPING_PERIOD: 'An allowance already covers that period.',
   IMPORT_LIFETIME_EXISTS: 'This business already has lifetime access; adjust the existing grant instead.',
   GENERAL_CATEGORY_IN_USE: 'This category or its descendants are assigned to listings or legacy import labels. Reclassify products before hiding it or turning a product type into a parent.',
+  GENERAL_CATEGORY_IMAGE_INVALID: 'Choose a valid compressed JPEG thumbnail.',
   GENERAL_CATEGORY_CONFLICT: 'Category changed since it was loaded. Refresh before retrying.',
   GENERAL_INVALID_CATEGORY_PARENT: 'Choose an active parent category.',
   IMPORT_DISCOUNT_OVERLAP: 'Another enabled discount overlaps these dates for this plan version.',
