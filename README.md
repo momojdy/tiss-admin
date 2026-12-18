@@ -962,3 +962,9 @@ Shared migrations `20261218044141` and `20261218045527` add buyer-authorized mer
 ## Goodies direct product publication
 
 Goodies merchants use the existing product availability control to publish stocked products directly. Tiss Admin's Product review screen shows drafts and listing availability, and staff with existing Goodies permissions can restrict or restore listings. The shared database enforces staff restrictions after merchant edits and notifies the merchant. Shared rollback checks, Admin TypeScript, and four targeted Goodies navigation, recovery and Home contract checks passed. Native acceptance is pending. [Shared migrations and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/README.md#goodies-direct-publication)
+
+### General customer feedback moderation
+
+The General commerce panel now includes the pending verified-purchase review, product-question and answer queue. Decisions require an audit reason and the dedicated `general.customer_feedback.manage` permission. The admin product promotion form already supports fixed minor-unit and percentage discounts; those are automatic product promotions, not buyer coupon redemption. This change does not enable checkout or payment rails.
+
+The General commerce panel also includes separate voucher campaign drafts: platform-funded fixed or percentage discounts, currency, market, code, validity and per-buyer/global redemption caps. These drafts are deliberately not redeemable until atomic checkout integration is verified.

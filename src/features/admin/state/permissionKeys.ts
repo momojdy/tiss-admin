@@ -4,6 +4,7 @@ const keys: Record<string, {key: string; minimum: number}> = {
   'Manage General import allowances': {key: 'importer.usage.adjust', minimum: 3},
   'Manage General import plans': {key: 'importer.plans.manage', minimum: 3},
   'Manage General orders': {key: 'general.orders.manage', minimum: 3},
+  'Moderate General customer feedback': {key: 'general.customer_feedback.manage', minimum: 3},
   'Manage General promotions': {key: 'general.promotions.manage', minimum: 3},
   'Review General products': {key: 'importer.moderation.review', minimum: 3},
   'Manage General import budgets': {key: 'importer.provider.manage', minimum: 3},
