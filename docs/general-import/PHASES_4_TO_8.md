@@ -88,3 +88,7 @@ Shared migration `20261217161745_wantiss_general_restricted_catalogue_pilot.sql`
 ## Merchant Manager follow-up
 
 Shared migration `20261217174120` allows the selected private Merchant Manager account to publish directly through the named General pilot grant. Direct publications have no staff review record and remain visible only to the authorized pilot buyers. The existing General review queue still handles review for merchants without direct pilot grants. Shared rollback verification covered both paths and confirmed buyer storefront scope. [Merchant Manager runbook](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/MERCHANT_MANAGER.md)
+
+### General product discovery and merchant Group Buy drafts
+
+Shared migrations `20261218041226` and `20261218041236` provide the private buyer calendar and variant-level Group Buy drafts. Business Space merchant owners and admins with active General can save draft offer prices, distinct-buyer thresholds, group timers, campaign deadlines and planned units. Existing General catalogue permissions govern the calendar. Tiss Admin's General contracts passed and the shared database checks covered buyer visibility, price validation, cross-business denial and stale edits. Group Buy buyer participation and financial activation remain deferred. [Consumer merchant setup](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/LISTING_REQUIREMENTS_AUDIT.md#buyer-discovery-and-group-buy)

@@ -951,6 +951,8 @@ Catalogue cards load one signed cover per product. The buyer's full gallery and 
 
 The Haïti pilot verification counted 633 published private CEEKAY listings and 3,162 stored gallery photos. The additional market selections are pending delivery coverage, and General payment capabilities remain inactive. [Catalogue verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/CATALOGUE_PILOT.md#ceekay-catalogue-verification)
 
+Shared migrations `20261218041226` and `20261218041236` support the live New Arrivals calendar and private merchant Group Buy setup in Business Space. Merchants can save per-variant prices, buyer targets, timers, campaign cutoffs and planned units. Buyer participation remains inactive. Tiss Admin TypeScript and seven General checks passed. Shared rollback checks verified catalogue privacy, merchant authorization, draft validation and unchanged inventory. [General administration and verification](docs/general-import/PHASES_4_TO_8.md#general-product-discovery-and-merchant-group-buy-drafts)
+
 ## Goodies direct product publication
 
 Goodies merchants use the existing product availability control to publish stocked products directly. Tiss Admin's Product review screen shows drafts and listing availability, and staff with existing Goodies permissions can restrict or restore listings. The shared database enforces staff restrictions after merchant edits and notifies the merchant. Shared rollback checks, Admin TypeScript, and four targeted Goodies navigation, recovery and Home contract checks passed. Native acceptance is pending. [Shared migrations and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/README.md#goodies-direct-publication)
