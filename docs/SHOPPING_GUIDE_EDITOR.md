@@ -1,0 +1,4 @@
+# Shopping guide editor
+Open Content > Home page > Shopping guide. Choose English, French, Haitian Creole, Spanish or Simplified Chinese; each language has complete curated defaults and independent draft/publish actions. The existing content edit and publish permissions remain in effect. Saving creates a language-specific version; publishing verifies that the customer-facing endpoint returns that exact version and copy. Simplified Chinese uses the existing CMS locale format zh-CN while the customer language remains zh-Hans.
+Guide, sharing, feedback and results copy can be edited. Products, their images and prices are read from the customer catalogue rather than entered as CMS placeholders. Search feedback appears as an owner-scoped support request for authorized operations staff.
+No AI integration or production schema change is necessary. Before rollout, verify publication and a complete feedback/share journey with authorized test accounts on a device.

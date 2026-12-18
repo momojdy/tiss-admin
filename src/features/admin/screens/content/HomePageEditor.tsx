@@ -21,6 +21,7 @@ import { readMarketCountries, startMarketRead } from './MarketCatalogue';
 import { ShoppingMarketManager } from './ShoppingMarketManager';
 import { PhoneFrame } from './PhoneFrame';
 import { FeatureEntryRegistryPanel } from './FeatureEntryRegistryPanel';
+import { ShoppingGuideEditor } from './ShoppingGuideEditor';
 
 type CmsRow = { id: string; content_key:string; locale:string; version: number; status: 'draft' | 'published' | 'archived'; payload: Record<string, unknown> };
 type AssetRow = { id: string; asset_key: string; status: 'draft' | 'published' | 'archived'; storage_path: string; content_type: string };
@@ -444,6 +445,7 @@ export function HomePageEditor({ canEdit, canPublish }: { canEdit: boolean; canP
         </View>:null}
       </Section>
 
+      <ShoppingGuideEditor canEdit={canEdit} canPublish={canPublish}/>
       <Section title="Home page" right={<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
         <OutlineBtn primary={manual} onPress={() => switchMode('Manual editor')}>Manual editor</OutlineBtn>
         <OutlineBtn primary={!manual} onPress={() => switchMode('Phone preview')}>Phone preview</OutlineBtn>
