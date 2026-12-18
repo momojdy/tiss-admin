@@ -1895,6 +1895,10 @@
     "title": "Wishlist and gift activity",
     "fields": [
       {
+        "id": "copy_added_address_unselected",
+        "fallback": "Address added. Choose it below to use it for your wishlist."
+      },
+      {
         "id": "copy_bdd3a87192e7",
         "fallback": "Back to Wishlist settings"
       },
@@ -2103,6 +2107,14 @@
     "group": "Social",
     "title": "Wishlist settings",
     "fields": [
+      {
+        "id": "copy_saved_address",
+        "fallback": "Saved address"
+      },
+      {
+        "id": "copy_save_address_failed",
+        "fallback": "Could not save this wishlist address."
+      },
       {
         "id": "copy_eb4c6f564086",
         "fallback": "Delivery address"
