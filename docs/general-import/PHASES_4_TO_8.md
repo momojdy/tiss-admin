@@ -102,3 +102,7 @@ Shared migration `20261218044141` reads shop search results, sorted pages, and f
 ### Published General listings
 
 Public listings persist in their authorized markets after the temporary merchant pilot grant expires. The shared publication record is scoped to one product and market, and holds no expiry. Temporary grants still authorize new publication and private preview. The existing withdrawal, region selection and restriction rules continue to govern catalogue visibility. Migration `20261218072103` and the rollback and live verification are documented in the [General catalogue pilot runbook](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/CATALOGUE_PILOT.md#publication-lifetime).
+
+### Shared variant stock
+
+The approved shared database update uses the existing SKU and cart contracts. Highshop's 80 verified shirt options share 150 units, with stock editing scoped to the merchant. Live visibility and rollback-only cart tests passed with General checkout disabled. Consumer selector, scope and verification details are in the [General catalogue pilot runbook](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/CATALOGUE_PILOT.md#highshop-shared-variant-stock).
