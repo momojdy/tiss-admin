@@ -13,8 +13,11 @@ import {homeEditorRequest} from '../../lib/homeEditorRequest';
 const languages:Record<GuideLocale,string>={en:'English',fr:'Français',ht:'Kreyòl Ayisyen',es:'Español','zh-Hans':'简体中文'};
 const groups=[
  ['Guide',['title','intro','findTitle','findBody','chooseTitle','chooseBody','orderTitle','orderBody','tipTitle','tipBody','examples','more','collapse','expand','close']],
+ ['Bags',['bagFindTitle','bagFindBody','bagChooseTitle','bagChooseBody']],
+ ['Clothing',['clothesFindTitle','clothesFindBody','clothesChooseTitle','clothesChooseBody']],
+ ['Footwear',['shoeFindTitle','shoeFindBody','shoeChooseTitle','shoeChooseBody']],
  ['Sharing',['share','copy','copied','friends','selectFriends','searchFriends','send','sent','noFriends','failed']],
- ['Feedback',['feedback','helpful','notHelpful','surveyTitle','surveyIntro','question','low','high','comment','submit','thanks','guideHelpful']],
+ ['Feedback',['feedback','helpful','notHelpful','surveyTitle','surveyIntro','question','low','high','comment','supportComment','submit','thanks','guideHelpful']],
  ['Search results',['all','products','merchants','recent','related','retry','noResults','loading','offline','market','unavailable','expired','invalid','photo','back','edit','viewProduct']],
 ] as const;
 type Row={id:string;version:number;status:string;payload:Record<string,unknown>};
