@@ -968,3 +968,9 @@ Goodies merchants use the existing product availability control to publish stock
 The General commerce panel now includes the pending verified-purchase review, product-question and answer queue. Decisions require an audit reason and the dedicated `general.customer_feedback.manage` permission. The admin product promotion form already supports fixed minor-unit and percentage discounts; those are automatic product promotions, not buyer coupon redemption. This change does not enable checkout or payment rails.
 
 The General commerce panel also includes separate voucher campaign drafts: platform-funded fixed or percentage discounts, currency, market, code, validity and per-buyer/global redemption caps. These drafts are deliberately not redeemable until atomic checkout integration is verified.
+
+## General publication lifetime
+
+Shared migration `20261218072103` makes a General listing's public visibility durable in its approved markets. The merchant's time-limited pilot grant still governs new publication and private pilot access. Regular withdrawal, removal from an additional market, and existing restriction controls continue to apply. The administrator workflow uses its existing permissions.
+
+Highshop was verified in Haïti, the Dominican Republic, the United States and Canada, with the Philippines excluded and checkout disabled. Rollback checks confirmed that existing public visibility survives grant expiration and withdrawal removes visibility. The consumer Showcase appearance fix passed TypeScript, lint, Expo web export and a Chromium first-render check. Admin TypeScript and all three General contracts passed. The shared-stock variant migration was tested in rollback and remains pending deployment approval.
