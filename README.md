@@ -1,5 +1,7 @@
 # Wantiss Admin
 
+The Main Home preview now shares Consumer’s current shopping scroll and search input. Without a production search callback, the preview retains its inline input. The Home editor recovery fixture also renders the new Shopping Guide as a child. The paired suite passed 203 parity checks and 23 scroll, gesture and search checks. TypeScript passed against the checked-in lockfile. [Agent 5 delivery 0040](https://github.com/momojdy/tiss_tiss_beta/blob/cf9ae885/handover/agent-5/dec17/HOME-SHOPPING-SCROLL-PARITY.md)
+
 The General follow-up connects buyer conversations to the existing Business Space inbox and restores the product Save and Buy now interactions. The CEEKAY catalogue opens to signed-in buyers in four assigned markets with checkout, billing and settlement disabled. Shared migrations `20261218054607` and `20261218055242` are recorded. Admin TypeScript and seven General contracts passed. [Buyer shopping audit and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/SHOPPING_PARITY_AUDIT.md#buyer-controls-load-time-and-shop-audience-follow-up)
 
 The Consumer General shopping audit restores the original preview navigation and connects the cart to the shared buyer and market contracts. The shared database records migration `20261218050941`. General checkout, billing and settlement remain disabled. Admin TypeScript and all seven General contract checks passed. [Consumer audit and verification](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/general-import/SHOPPING_PARITY_AUDIT.md)

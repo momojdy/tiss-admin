@@ -17,7 +17,7 @@ function mount(props={}){
   new Function('require','module','exports',code)(id=>id==='react'?React:id==='react-native'?rn:assert.fail(id),mod,mod.exports);
   const copy={search_button:'Search',search_input_label:'Search Wantiss',search_unavailable:'Search is not available yet.'};
   const find=(node,pred)=>{if(!node||typeof node!=='object')return undefined;if(pred(node))return node;for(const child of node.children||[]){const found=find(child,pred);if(found)return found}};
-  const render=()=>{cursor=0;const tree=mod.exports.HomeSearchInput({copy,slogan:'brand',scan:'scan',camera:'camera',...props});const get=id=>find(tree,n=>n.props?.testID===id);const field=get('home-search-input');field.props.ref.current={focus:()=>{focus++;field.props.onFocus()},blur:()=>{blur++;field.props.onBlur()}};return {tree,field,find:pred=>find(tree,pred),button:get('home-search-submit'),status:get('home-search-unavailable'),slogan:find(tree,n=>n.props?.pointerEvents==='none')}};
+  const render=()=>{cursor=0;const tree=mod.exports.HomeSearchInput({copy,slogan:'brand',scan:'scan',camera:'camera',...props});const get=id=>find(tree,n=>n.props?.testID===id);const field=get('home-search-input');if(field.props.ref)field.props.ref.current={focus:()=>{focus++;field.props.onFocus()},blur:()=>{blur++;field.props.onBlur()}};return {tree,field,find:pred=>find(tree,pred),button:get('home-search-submit'),status:get('home-search-unavailable'),slogan:find(tree,n=>n.props?.pointerEvents==='none')}};
   return {render,counts:()=>({focus,blur})};
 }
 test('search input exposes native search keyboard, focus and accessible submit; slogans only show when idle and empty',()=>{
@@ -58,4 +58,9 @@ test('slogans start with Wantiss in both Home preview paths without changing sto
  const editor=fs.readFileSync(path.join(root,'src/features/admin/screens/content/HomePageEditor.tsx'),'utf8');
  assert.ok(component.includes("[h('slogan_2'), h('slogan_3'), h('slogan_1')]"));
  assert.ok(editor.includes("f('slogan_2', 'Slogan 1'), f('slogan_3', 'Slogan 2'), f('slogan_1', 'Slogan 3')"));
+});
+
+test('production home search field and search action open the full-screen entry without activating the inline keyboard',()=>{
+ const events=[];const m=mount({onOpen:()=>events.push('entry'),onSearch:q=>events.push(q)});const r=m.render();
+ assert.equal(r.field.type,'Pressable');r.field.props.onPress();r.button.props.onPress();assert.deepEqual(events,['entry','entry']);assert.deepEqual(m.counts(),{focus:0,blur:0});
 });
