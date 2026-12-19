@@ -1005,3 +1005,6 @@ The Overview and Operations Queue now use administrative context-specific locali
 
 ### Category and translation review language
 The General category editor now uses the selected language for category names, paths, forms, thumbnail controls and classification labels. Translation review shows the current localized title and retains the original on expansion. Business names, audit reasons, stable status values and save RPCs are preserved. Local tests cover display fallback and category media permissions. The authenticated admin screen was not device-tested.
+
+### General translation review
+Linked active category labels follow the admin language through `wantiss_general_admin_translation_work`. The original catalogue title, description and merchant name are retained. Unclassified Clothing retains its broad meaning and legacy SKU dimensions have readable labels. Four local category/media checks passed. Authenticated admin rendering still needs a device check.

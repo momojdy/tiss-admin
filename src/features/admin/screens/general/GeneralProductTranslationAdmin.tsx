@@ -1,4 +1,4 @@
-import {categoryCopy} from './categoryCopy';
+import {categoryCopy,categoryName,reviewOptionLabel} from './categoryCopy';
 import {useEffect,useState} from 'react';
 import {ActivityIndicator,View} from 'react-native';
 import {hasServerPermission,session} from '../../state/access';
@@ -14,7 +14,7 @@ const copy={"en":["Product translations","Product coverage","Category coverage",
 const optionCopy={"en":["Variant display coverage","Source option values needing review","Affected SKUs"],"fr":["Couverture des libellés de variantes","Valeurs d’option source à vérifier","SKU concernés"],"ht":["Kouvèti etikèt varyant yo","Valè opsyon orijinal pou verifye","SKU ki konsène"],"es":["Cobertura de etiquetas de variantes","Valores de opción originales por revisar","SKU afectados"],"zh-Hans":["规格显示翻译覆盖率","待审核的原始选项值","受影响的 SKU"]} as const;
 type Health={products:number;complete_products:number;translation_rows:number;required_rows:number;categories:number;complete_categories:number;option_values?:number;complete_option_values?:number;untranslated_options?:{dimension:string;source_value:string;sku_count:number}[]};
 type Translation={title:string;description:string;search_terms:string[];origin:string;updated_at:string};
-type Product={id:string;title:string;description:string|null;category:string;business_name:string;coverage:number;translations:Partial<Record<WantissLocale,Translation>>};
+type Product={id:string;title:string;description:string|null;category:string;category_names?:Parameters<typeof categoryName>[1]|null;business_name:string;coverage:number;translations:Partial<Record<WantissLocale,Translation>>};
 const PAGE=20,permission='importer.moderation.review';
 export function GeneralProductTranslationAdmin(){
  const {locale}=useWantissLanguage(),w=copy[locale],ow=optionCopy[locale],identity=session.userId??'',allowed=hasServerPermission(permission,'view'),manage=hasServerPermission(permission,'manage');
@@ -33,7 +33,7 @@ export function GeneralProductTranslationAdmin(){
  },[open,allowed,identity,key,page,query]);
  const edit=(row:Product,code:WantissLocale,label:string)=>{
   if(!manage)return;const value=row.translations[code];
-  form({title:w[10]+' · '+label,sub:row.title,fields:[
+  form({title:w[10]+' · '+label,sub:row.translations[locale]?.title || row.title,fields:[
    {id:'title',label:w[11],type:'text',required:true,maxLength:500,value:value?.title??''},
    {id:'description',label:w[12],type:'textarea',required:!!row.description,maxLength:20000,value:value?.description??''},
    {id:'terms',label:w[13],type:'textarea',maxLength:2400,value:value?.search_terms.join('\n')??''},
@@ -50,9 +50,9 @@ export function GeneralProductTranslationAdmin(){
   {open?<View style={{gap:8}}>
    <Row><SearchInput value={query} onChangeText={v=>{setQuery(v);setPage(0);}} placeholder={w[3]}/><OutlineBtn onPress={()=>setRevision(n=>n+1)}>{w[4]}</OutlineBtn></Row>
    {!snapshot?<><ActivityIndicator/><Txt mut>{w[5]}</Txt></>:snapshot.error?<Txt>{w[6]}</Txt>:<>
-    {snapshot.health?<View><Txt>{w[1]}: {snapshot.health.complete_products} / {snapshot.health.products} · {snapshot.health.translation_rows} / {snapshot.health.required_rows}</Txt><Txt>{w[2]}: {snapshot.health.complete_categories} / {snapshot.health.categories}</Txt>{snapshot.health.option_values!==undefined?<Txt>{ow[0]}: {snapshot.health.complete_option_values??0} / {snapshot.health.option_values}</Txt>:null}{snapshot.health.untranslated_options?.length?<View style={{gap:4}}><Txt weight={600}>{ow[1]}</Txt>{snapshot.health.untranslated_options.map(option=><Txt key={JSON.stringify([option.dimension,option.source_value])} mut>{categoryCopy(locale,option.dimension)}: {option.source_value} · {ow[2]}: {option.sku_count}</Txt>)}</View>:null}</View>:null}
+    {snapshot.health?<View><Txt>{w[1]}: {snapshot.health.complete_products} / {snapshot.health.products} · {snapshot.health.translation_rows} / {snapshot.health.required_rows}</Txt><Txt>{w[2]}: {snapshot.health.complete_categories} / {snapshot.health.categories}</Txt>{snapshot.health.option_values!==undefined?<Txt>{ow[0]}: {snapshot.health.complete_option_values??0} / {snapshot.health.option_values}</Txt>:null}{snapshot.health.untranslated_options?.length?<View style={{gap:4}}><Txt weight={600}>{ow[1]}</Txt>{snapshot.health.untranslated_options.map(option=><Txt key={JSON.stringify([option.dimension,option.source_value])} mut>{reviewOptionLabel(locale,option.dimension)}: {option.source_value} · {ow[2]}: {option.sku_count}</Txt>)}</View>:null}</View>:null}
     {(snapshot.rows??[]).map(row=><Section key={row.id} title={row.translations[locale]?.title || row.title} right={<Txt mut>{row.coverage}/5</Txt>}>
-      <Txt mut size={10}>{row.business_name} · {row.category}</Txt>
+      <Txt mut size={10}>{row.business_name} · {row.category_names ? categoryName(locale,row.category_names) : categoryCopy(locale,row.category)}</Txt>
       <OutlineBtn onPress={()=>setSelected(selected===row.id?null:row.id)}>{w[9]}</OutlineBtn>
       {selected===row.id?<Txt size={11}>{row.title}{'\n'}{row.description}</Txt>:null}
       <Row wrap>{WANTISS_LANGUAGES.map(({code,label})=><OutlineBtn key={code} disabled={!manage} onPress={()=>edit(row,code,label)}>{label} · {row.translations[code]?w[18]:w[17]}</OutlineBtn>)}</Row>

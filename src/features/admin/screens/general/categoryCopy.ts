@@ -462,6 +462,7 @@ const messages: Record<string, readonly string[]> = {
   "Opción anterior",
   "旧版选项"
  ],
+ "Clothing": ["Vêtements","Rad","Ropa","服装"],
  "legacy_bag": [
   "Ancien modèle de sac",
   "Ansyen modèl sak",
@@ -476,4 +477,17 @@ export function categoryCopy(locale:WantissLocale, source:string):string {
 export function categoryName(locale:WantissLocale, node:{name_en:string;name_fr?:string|null;name_ht?:string|null;name_es?:string|null;name_zh_hans?:string|null}){
  const names={en:node.name_en,fr:node.name_fr,ht:node.name_ht,es:node.name_es,'zh-Hans':node.name_zh_hans};
  return names[locale]?.trim()||node.name_en;
+}
+
+export function reviewOptionLabel(locale:WantissLocale, dimension:string){
+ const key = dimension === 'legacy_bag_sku' ? 'legacy_bag' : dimension;
+ if (locale !== 'en') return categoryCopy(locale,key);
+ switch(key){
+  case 'legacy_bag': return 'Legacy bag option';
+  case 'legacy': return 'Legacy option';
+  case 'size': return 'Size';
+  case 'color': return 'Color';
+  case 'design': return 'Design';
+  default: return dimension;
+ }
 }
