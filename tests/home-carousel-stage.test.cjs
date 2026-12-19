@@ -23,5 +23,13 @@ test('real screen contains both teaser paths inside fixed stage, banner and feed
  const stage=screen.slice(start,close);
  assert.match(stage,/carousel=\{<(MainDragCarousel|CategoryCarousel)/);assert.match(stage,/teaser=\{[\s\S]*<HomeNeutralTeaser/);
  assert.ok(consumer?stage.includes('<TeaserRow'):stage.includes('<Animated.View'));
- const after=screen.slice(close);assert.ok(after.includes('<HomeNeutralBanner'));assert.ok(after.includes(consumer?'<MainPromoBanner':'testID="home-promo-banner"'));assert.ok(after.includes(consumer?'<HomeFeed':'<HomeStateSurface'));
+ const after=screen.slice(close);assert.ok(after.includes('<HomeNeutralBanner'));assert.ok(after.includes(consumer?'<MainPromoBanner':'testID="home-promo-banner"'));
+ if(consumer){
+  const feed=screen.indexOf('const renderHomeFeed=');
+  assert.ok(feed>0&&feed<start);
+  assert.match(screen.slice(feed,start),/<HomeFeed\b/);
+  assert.doesNotMatch(stage,/renderHomeFeed|<HomeFeed\b/);
+  assert.match(after,/renderFeed=\{renderHomeFeed\}/);
+  assert.match(after,/:renderHomeFeed\(/);
+ }else assert.ok(after.includes('<HomeStateSurface'));
 });

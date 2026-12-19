@@ -1,5 +1,7 @@
 # Wantiss Admin
 
+**19 December 2026 — CI reconciliation.** Synchronized shared Consumer scroll memory, body, and tests; the Admin preview does not execute live buyer pull gestures. Targeted syntax checks completed; full remote CI verification pending.
+
 **19 December 2026 — Personal language and shell localization.** Admin Account and Settings now expose five account-backed language choices using `user_settings.language`; changes update navigation tabs, dock actions, header accessibility and selected account/settings headings without changing identity or permissions. Removed the misleading local-only language field in Platform settings. Four targeted Node tests passed, including mocked backend writes, account isolation and rollback. App-wide admin copy and dynamic content still need localization; full typecheck and native/live authenticated verification remain pending.
 
 **19 December 2026 — Localization first batch.** General taxonomy editor supports Spanish and Simplified Chinese as well as English, French and Haitian Creole, searches all five names, and reports complete category-name coverage. Production migration retains the existing authorization, reason and revision requirements; 25 departments translated, 3,335 child nodes pending. Remaining admin screen translations, product translations and multilingual product search are not yet implemented. Full typecheck and authenticated editor tests pending because app dependencies were unavailable. [Paired audit](https://github.com/momojdy/tiss_tiss_beta/blob/main/docs/localization/20261219-audit.md).
