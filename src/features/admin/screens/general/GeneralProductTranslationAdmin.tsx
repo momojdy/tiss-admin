@@ -1,3 +1,4 @@
+import {categoryCopy} from './categoryCopy';
 import {useEffect,useState} from 'react';
 import {ActivityIndicator,View} from 'react-native';
 import {hasServerPermission,session} from '../../state/access';
@@ -49,11 +50,11 @@ export function GeneralProductTranslationAdmin(){
   {open?<View style={{gap:8}}>
    <Row><SearchInput value={query} onChangeText={v=>{setQuery(v);setPage(0);}} placeholder={w[3]}/><OutlineBtn onPress={()=>setRevision(n=>n+1)}>{w[4]}</OutlineBtn></Row>
    {!snapshot?<><ActivityIndicator/><Txt mut>{w[5]}</Txt></>:snapshot.error?<Txt>{w[6]}</Txt>:<>
-    {snapshot.health?<View><Txt>{w[1]}: {snapshot.health.complete_products} / {snapshot.health.products} · {snapshot.health.translation_rows} / {snapshot.health.required_rows}</Txt><Txt>{w[2]}: {snapshot.health.complete_categories} / {snapshot.health.categories}</Txt>{snapshot.health.option_values!==undefined?<Txt>{ow[0]}: {snapshot.health.complete_option_values??0} / {snapshot.health.option_values}</Txt>:null}{snapshot.health.untranslated_options?.length?<View style={{gap:4}}><Txt weight={600}>{ow[1]}</Txt>{snapshot.health.untranslated_options.map(option=><Txt key={JSON.stringify([option.dimension,option.source_value])} mut>{option.dimension}: {option.source_value} · {ow[2]}: {option.sku_count}</Txt>)}</View>:null}</View>:null}
-    {(snapshot.rows??[]).map(row=><Section key={row.id} title={row.title} right={<Txt mut>{row.coverage}/5</Txt>}>
+    {snapshot.health?<View><Txt>{w[1]}: {snapshot.health.complete_products} / {snapshot.health.products} · {snapshot.health.translation_rows} / {snapshot.health.required_rows}</Txt><Txt>{w[2]}: {snapshot.health.complete_categories} / {snapshot.health.categories}</Txt>{snapshot.health.option_values!==undefined?<Txt>{ow[0]}: {snapshot.health.complete_option_values??0} / {snapshot.health.option_values}</Txt>:null}{snapshot.health.untranslated_options?.length?<View style={{gap:4}}><Txt weight={600}>{ow[1]}</Txt>{snapshot.health.untranslated_options.map(option=><Txt key={JSON.stringify([option.dimension,option.source_value])} mut>{categoryCopy(locale,option.dimension)}: {option.source_value} · {ow[2]}: {option.sku_count}</Txt>)}</View>:null}</View>:null}
+    {(snapshot.rows??[]).map(row=><Section key={row.id} title={row.translations[locale]?.title || row.title} right={<Txt mut>{row.coverage}/5</Txt>}>
       <Txt mut size={10}>{row.business_name} · {row.category}</Txt>
       <OutlineBtn onPress={()=>setSelected(selected===row.id?null:row.id)}>{w[9]}</OutlineBtn>
-      {selected===row.id?<Txt size={11}>{row.description}</Txt>:null}
+      {selected===row.id?<Txt size={11}>{row.title}{'\n'}{row.description}</Txt>:null}
       <Row wrap>{WANTISS_LANGUAGES.map(({code,label})=><OutlineBtn key={code} disabled={!manage} onPress={()=>edit(row,code,label)}>{label} · {row.translations[code]?w[18]:w[17]}</OutlineBtn>)}</Row>
     </Section>)}
     {!snapshot.rows?.length?<Txt mut>{w[19]}</Txt>:null}
