@@ -1,5 +1,6 @@
 import {GeneralCommerceAdmin} from './GeneralCommerceAdmin';
 import {GeneralCategoryAdmin} from './general-category-admin';
+import {GeneralProductTranslationAdmin} from './GeneralProductTranslationAdmin';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, View } from 'react-native';
 import { hasServerPermission, session } from '../../state/access';
@@ -173,12 +174,12 @@ export function GeneralImportAdminScreen() {
     },
   });
 
-  if (!section) return <View><Row><OutlineBtn onPress={()=>go('ecosystem')}>Back</OutlineBtn><Txt mut>Ecosystem / General</Txt></Row><GeneralCategoryAdmin/><GeneralCommerceAdmin/></View>;
+  if (!section) return <View><Row><OutlineBtn onPress={()=>go('ecosystem')}>Back</OutlineBtn><Txt mut>Ecosystem / General</Txt></Row><GeneralCategoryAdmin/><GeneralProductTranslationAdmin/><GeneralCommerceAdmin/></View>;
   const count = Array.isArray(data) ? data.length : data?.budgets.length ?? 0;
   return <View>
     <Row><OutlineBtn onPress={() => go('ecosystem')}>Back</OutlineBtn><Txt mut>Ecosystem / General</Txt></Row>
     <Heading title="General" sub="Physical products · Import administration" />
-    <GeneralCategoryAdmin/><GeneralCommerceAdmin/>
+    <GeneralCategoryAdmin/><GeneralProductTranslationAdmin/><GeneralCommerceAdmin/>
     <Chips options={allowedSections} value={section} onChange={selectSection} />
     {FILTERS[section].length > 1 ? <Chips options={FILTERS[section]} value={activeFilter} onChange={v => { setFilter(v); setPage(0); }} /> : null}
     <Row wrap>
