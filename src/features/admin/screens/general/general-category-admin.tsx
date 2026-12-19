@@ -9,7 +9,7 @@ import {useToast} from '../../ui/Toast';
 import {importerRpc,integer} from './generalImportApi';
 import {prepareCategoryImage} from './general-category-image';
 
-type Category={id:string;parent_id:string|null;name_en:string;name_fr:string|null;name_ht:string|null;sort_order:number;active:boolean;revision:number;is_leaf:boolean;thumbnail_revision:number|null;thumbnail_custom:boolean;published_count:number;draft_count:number};
+type Category={id:string;parent_id:string|null;name_en:string;name_fr:string|null;name_ht:string|null;name_es?:string|null;name_zh_hans?:string|null;sort_order:number;active:boolean;revision:number;is_leaf:boolean;thumbnail_revision:number|null;thumbnail_custom:boolean;published_count:number;draft_count:number};
 type CategoryWork={id:string;title:string;status:string;category:string|null;missing:boolean;business_name:string};
 type Health={unclassified_published:number;broad_published:number;unclassified_drafts:number;broad_drafts:number;direct_thumbnails:number};
 type Art={id:string;revision:number;jpeg:string};
@@ -50,7 +50,7 @@ export function GeneralCategoryAdmin(){
  const tree=useMemo(()=>indexRows(rows??[]),[rows]);
  const current=parent?tree.byId.get(parent):undefined;
  const needle=normalized(query);
- const matches=useMemo(()=>needle?(rows??[]).filter(n=>normalized([n.name_en,n.name_fr,n.name_ht,...tree.path(n.id).flatMap(x=>[x.name_en,x.name_fr,x.name_ht])].filter(Boolean).join(' ')).includes(needle)):tree.children.get(parent)??[],[rows,tree,needle,parent]);
+ const matches=useMemo(()=>needle?(rows??[]).filter(n=>normalized([n.name_en,n.name_fr,n.name_ht,n.name_es,n.name_zh_hans,...tree.path(n.id).flatMap(x=>[x.name_en,x.name_fr,x.name_ht,x.name_es,x.name_zh_hans])].filter(Boolean).join(' ')).includes(needle)):tree.children.get(parent)??[],[rows,tree,needle,parent]);
  const actualPage=Math.min(page,Math.max(0,Math.ceil(matches.length/PAGE)-1));
  const visible=matches.slice(actualPage*PAGE,(actualPage+1)*PAGE);
  const artFor=(node:Category)=>node.thumbnail_revision!=null?node:undefined;
@@ -97,13 +97,15 @@ export function GeneralCategoryAdmin(){
    {id:'en',label:'English name',type:'text',required:true,maxLength:160,value:node?.name_en??''},
    {id:'fr',label:'French name (optional)',type:'text',maxLength:160,value:node?.name_fr??''},
    {id:'ht',label:'Haitian Creole name (optional)',type:'text',maxLength:160,value:node?.name_ht??''},
+   {id:'es',label:'Spanish name (optional)',type:'text',maxLength:160,value:node?.name_es??''},
+   {id:'zh',label:'Simplified Chinese name (optional)',type:'text',maxLength:160,value:node?.name_zh_hans??''},
    {id:'sort',label:'Display order',type:'number',required:true,value:node?.sort_order??((tree.children.get(parentId)?.at(-1)?.sort_order??0)+1)},
    {id:'active',label:'Visible and selectable',type:'check',value:node?.active??true},
    reasonField,
   ];
   form({title:node?'Edit category':'Add category',sub:parentId?tree.path(parentId).map(n=>n.name_en).join(' › '):'Main department',fields,buttons:[{label:'Save category',key:'save',primary:true}],onSubmit:async(_,v:FormValues)=>{
    const reason=clean(v.reason);if(reason.length<3)throw Error('Enter an audit reason.');
-   await importerRpc('wantiss_general_admin_save_category',{p_id:node?.id??null,p_parent_id:node?.parent_id??parentId,p_expected_revision:node?.revision??null,p_name_en:clean(v.en),p_name_fr:clean(v.fr)||null,p_name_ht:clean(v.ht)||null,p_sort_order:integer(v.sort,'Display order',0,100000),p_active:v.active===true,p_reason:reason});
+   await importerRpc('wantiss_general_admin_save_category_v2',{p_id:node?.id??null,p_parent_id:node?.parent_id??parentId,p_expected_revision:node?.revision??null,p_name_en:clean(v.en),p_name_fr:clean(v.fr)||null,p_name_ht:clean(v.ht)||null,p_name_es:clean(v.es)||null,p_name_zh_hans:clean(v.zh)||null,p_sort_order:integer(v.sort,'Display order',0,100000),p_active:v.active===true,p_reason:reason});
    refresh();toast('Category saved');
   }});
  };
@@ -117,6 +119,7 @@ export function GeneralCategoryAdmin(){
    {snapshot.key!==key||snapshot.loading?<ActivityIndicator/>:snapshot.error?<Txt>{snapshot.error}</Txt>:null}
    {rows?<>{snapshot.health?<View style={{gap:4,paddingVertical:5}}><Txt mut>{snapshot.health.direct_thumbnails} categories with their own thumbnail · product types can use actual product photos</Txt><Txt mut>{snapshot.health.broad_published} published listings use broad legacy categories · {snapshot.health.unclassified_published} unclassified</Txt><Txt mut>{snapshot.health.broad_drafts} broad draft records · {snapshot.health.unclassified_drafts} unclassified. Reclassify through the merchant editor and existing review workflow.</Txt><Row><OutlineBtn onPress={()=>{setWorkOpen(v=>!v);setWorkPage(0);}}>{workOpen?'Close classification queue':'View classification queue'}</OutlineBtn></Row>{workOpen?<View style={{gap:6}}>{work.key!==workKey?<ActivityIndicator/>:work.error?<Txt>Could not load the queue. Refresh to retry.</Txt>:<>{(work.rows??[]).map(item=><View key={item.id} style={{paddingVertical:4}}><Txt weight={600}>{item.title||'Untitled product'}</Txt><Txt mut size={11}>{item.business_name} · {item.status} · {item.missing?'Unclassified':item.category||'Broad category'}</Txt></View>)}{!work.rows?.length?<Txt mut>No products on this page.</Txt>:null}<Row>{workPage>0?<OutlineBtn onPress={()=>setWorkPage(p=>p-1)}>Previous</OutlineBtn>:null}{work.rows?.length===30?<OutlineBtn onPress={()=>setWorkPage(p=>p+1)}>Next</OutlineBtn>:null}</Row></>}</View>:null}</View>:null}
     {art.key===artKey&&art.error?<OutlineBtn onPress={()=>setArtAttempt(n=>n+1)}>Retry images</OutlineBtn>:null}
+    <Txt mut>{rows.filter(n=>n.name_fr&&n.name_ht&&n.name_es&&n.name_zh_hans).length} / {rows.length} categories have all five language names.</Txt>
     <Txt mut>{matches.length} {needle?'matches':'categories'} · {rows.length} total</Txt>
     {!matches.length?<Txt mut>No categories.</Txt>:null}
     {visible.map(node=><Section key={node.id} title={node.name_en} right={<StatusPill label={tree.path(node.id).every(n=>n.active)?'Active':'Hidden'}/>}>
