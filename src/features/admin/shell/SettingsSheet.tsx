@@ -1,3 +1,5 @@
+import {useWantissLanguage} from '../lib/wantissLanguage';
+import {AdminLanguagePicker} from './AdminLanguagePicker';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -24,7 +26,6 @@ const defaults: Record<string, SettingField[]> = {
     { id: 'land', label: 'Landing page', type: 'select', options: ['Overview', 'Operations', 'Ecosystem', 'Content', 'Finance', 'Analytics', 'People'], value: 'Overview' },
   ],
   Platform: [
-    { id: 'lang', label: 'Default language', type: 'select', options: ['English', 'Français', 'Kreyòl', 'Español', '简体中文'], value: 'English' },
     { id: 'cur', label: 'Display currency', type: 'select', options: ['USD', 'HTG'], value: 'USD' },
     { id: 'reg', label: 'Supported regions', type: 'text', value: 'Haiti, diaspora' },
     { id: 'note', label: 'Service configuration note', type: 'textarea', value: '' },
@@ -56,7 +57,7 @@ const defaults: Record<string, SettingField[]> = {
 };
 const categories = [
   ['Appearance', 'Table density and landing page'],
-  ['Platform', 'Default language, display currency and supported regions'],
+  ['Platform', 'Display currency and supported regions'],
   ['Notifications', 'Push, email and after-hours critical alerts'],
   ['Documents and requirements', 'Expiry warnings and second-review rules'],
   ['Workflows', 'Review targets and application assignment'],
@@ -69,6 +70,7 @@ const initial = () => Object.fromEntries(Object.entries(defaults).map(([key, fie
 
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const { setMode } = useTheme();
+  const {t}=useWantissLanguage();
   const { closeAll } = useOverlay();
   const { go } = useNav();
   const toast = useToast();
@@ -136,7 +138,8 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <DrawerBody title="Settings" onClose={onClose}>
+    <DrawerBody title={t('dock.settings')} onClose={onClose}>
+      <AdminLanguagePicker />
       {[
         ...categories,
         ...(session.role === 'super_admin' && session.status === 'active' ? [['Branding & identity', 'Logo and wordmark used in the admin header'] as const] : []),

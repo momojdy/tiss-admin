@@ -1,3 +1,5 @@
+import {useWantissLanguage} from '../lib/wantissLanguage';
+import {AdminLanguagePicker} from './AdminLanguagePicker';
 import { useState } from 'react';
 import { Alert, Image, Pressable, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -21,6 +23,7 @@ import { SettingsSheet } from './SettingsSheet';
 export function AccountSheet({ onClose }: { onClose: () => void }) {
   useDb();
   const { mode, setMode } = useTheme();
+  const {t}=useWantissLanguage();
   const { closeAll, openDrawer } = useOverlay();
   const mine = session.userId ? staffForRoute(session.userId) : realMe() ?? me();
   const mineLog = db.AUD.filter((a) => a[1] === mine?.n).slice(0, 5);
@@ -182,13 +185,13 @@ export function AccountSheet({ onClose }: { onClose: () => void }) {
   };
 
   if (!mine) return (
-    <DrawerBody title="Account" onClose={onClose}>
+    <DrawerBody title={t('account.title')} onClose={onClose}>
       <Txt size={11} mut>{dataMode === 'prototype' ? 'Loading staff profile…' : 'Staff profile unavailable.'}</Txt>
     </DrawerBody>
   );
 
   return (
-    <DrawerBody title="Account" onClose={onClose}>
+    <DrawerBody title={t('account.title')} onClose={onClose}>
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           {session.avatarUrl ? <Image source={{ uri: session.avatarUrl }} style={{ width: 54, height: 54, borderRadius: 27 }} /> : <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: '#0000000A', alignItems: 'center', justifyContent: 'center' }}><AppIcon name="user-round" size={25} /></View>}
@@ -204,7 +207,7 @@ export function AccountSheet({ onClose }: { onClose: () => void }) {
         {avatarMessage ? <Txt size={10.1} mut style={{ marginTop: 6 }}>{avatarMessage}</Txt> : null}
       </Card>
       <Card>
-        <CardTitle title="Change password" />
+        <CardTitle title={t('account.password')} />
         {passwordMessage ? <NoticeBox bad={passwordBad}>{passwordMessage}</NoticeBox> : null}
         {recoveryMode ? (
           <>
@@ -236,22 +239,23 @@ export function AccountSheet({ onClose }: { onClose: () => void }) {
         )}
       </Card>
       <Card>
-        <CardTitle title="Appearance" />
-        <Seg<ThemeMode> options={['light', 'dark', 'system']} value={mode} onChange={setMode} labels={(v) => v[0].toUpperCase() + v.slice(1)} />
+        <CardTitle title={t('account.appearance')} />
+        <Seg<ThemeMode> options={['light', 'dark', 'system']} value={mode} onChange={setMode} labels={(v) => t(v==='dark'?'account.dark':v==='light'?'account.light':'account.system')} />
       </Card>
+      <AdminLanguagePicker />
       <MyAccessCard />
       {can(...REQ.permissions) ? (
         <Card>
-          <CardTitle title="Preview as" />
+          <CardTitle title={t('account.preview')} />
           <Txt size={10.1} mut style={{ marginBottom: 6 }}>See the admin the way another person sees it. Nothing is changed.</Txt>
           <Chips options={db.STAFF.filter((s) => s.st === 'Active').map((s) => s.n)} value={session.view} onChange={(n) => { setView(n); closeAll(); }} />
         </Card>
       ) : null}
       <Card>
-        <CardTitle title="My activity" />
+        <CardTitle title={t('account.activity')} />
         <ListRows empty="No activity yet." rows={mineLog.map((a, i) => ({ key: String(i), main: a[0], sub: a[2] }))} />
       </Card>
-      {secLv(7) > 0 ? <OutlineBtn onPress={() => { closeAll(); openDrawer((close) => <SettingsSheet onClose={close} />); }}><Txt size={10.1} weight={500}>Settings</Txt></OutlineBtn> : null}
+      {secLv(7) > 0 ? <OutlineBtn onPress={() => { closeAll(); openDrawer((close) => <SettingsSheet onClose={close} />); }}><Txt size={10.1} weight={500}>{t('dock.settings')}</Txt></OutlineBtn> : null}
       <OutlineBtn onPress={() => { closeAll(); leaveApp(); bump(); }}>Sign out</OutlineBtn>
     </DrawerBody>
   );

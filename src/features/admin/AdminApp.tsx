@@ -1,3 +1,4 @@
+import {useWantissLanguageBootstrap} from './lib/wantissLanguage';
 import { useEffect, useRef, useState } from 'react';
 import {traceFeature} from '../../lib/sentry';
 import { ScrollView, type ScrollViewInstance, View, useWindowDimensions } from 'react-native';
@@ -180,6 +181,7 @@ function AuthGate() {
 }
 
 export function AdminApp() {
+  useWantissLanguageBootstrap();
   const [loaded] = useFonts({ Outfit_300Light, Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold });
   if (!loaded) return <View style={{ flex: 1 }} />;
   return (
