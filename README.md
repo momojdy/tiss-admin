@@ -1008,3 +1008,6 @@ The General category editor now uses the selected language for category names, p
 
 ### General translation review
 Linked active category labels follow the admin language through `wantiss_general_admin_translation_work`. The original catalogue title, description and merchant name are retained. Unclassified Clothing retains its broad meaning and legacy SKU dimensions have readable labels. Four local category/media checks passed. Authenticated admin rendering still needs a device check.
+
+### Staff access and Wallet review language
+The live grant panel and Wallet review queue use the admin language preference for controls, statuses, authenticator prompts and decision feedback. The review selector displays a translated label and retains its original value. Permission identifiers, submitted references and document filenames remain intact. Run `node --test tests/review-language.test.mjs` to check placeholders and approval semantics without accessing live identity documents.

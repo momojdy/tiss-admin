@@ -1,3 +1,5 @@
+import { useWantissLanguage } from '../../lib/wantissLanguage';
+import { reviewText } from '../../lib/reviewText';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Linking, TextInput, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
@@ -16,13 +18,15 @@ const reviewKinds = ['Identity', 'Withdrawal limits'] as const;
 type Factor = { id: string; uri?: string; secret?: string };
 
 export function WalletReviews() {
+  const {locale}=useWantissLanguage();
+  const tr=(source:string)=>reviewText(locale,source);
   useDb();
   const owner = session.userId;
   const [kind, setKind] = useState<ReviewKind>('Withdrawal limits');
   if (!owner || !hasServerPermission('wallet.kyc.review', 'manage')) return null;
 
-  return <Section title="Wallet document reviews">
-    <SelectMenu label="Review type" options={reviewKinds} value={kind} onChange={setKind} />
+  return <Section title={tr('Wallet document reviews')}>
+    <SelectMenu label={tr('Review type')} options={reviewKinds} labelFor={tr} value={kind} onChange={setKind} />
     <WalletReviewQueue key={`${owner}:${kind}`} owner={owner} kind={kind} />
   </Section>;
 }
@@ -43,6 +47,8 @@ function reviewFromRow(input: unknown, identity: boolean): Review {
 }
 
 function WalletReviewQueue({owner, kind}: {owner: string; kind: ReviewKind}) {
+  const {locale}=useWantissLanguage();
+  const tr=(source:string)=>reviewText(locale,source);
   const [rows, setRows] = useState<Review[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'unavailable' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
@@ -145,36 +151,36 @@ function WalletReviewQueue({owner, kind}: {owner: string; kind: ReviewKind}) {
       if (error || !data?.signedUrl) throw error;
       await Linking.openURL(data.signedUrl);
     } catch {
-      if (isCurrent()) toast('Could not open the private document. Confirm reviewer access and MFA.');
+      if (isCurrent()) toast(tr('Could not open the private document. Confirm reviewer access and MFA.'));
     } finally { opening.current = false; }
   }
 
   function decide(row: Review, approval: boolean) {
     if (!isCurrent()) return;
     form({
-      title: approval ? 'Approve ' + kind.toLowerCase() : 'Reject ' + kind.toLowerCase(),
-      sub: identity ? 'Record the document authenticity and liveness review reference.'
-        : approval ? 'Approve the enhanced withdrawal tier after reviewing the proof of source of funds. The current Wallet policy determines the limit.'
-        : 'Record why this proof of source of funds did not satisfy the review.',
-      fields: [{ id: 'reference', label: 'Review reference', type: 'text', required: true }],
-      buttons: [{ label: approval ? 'Approve review' : 'Reject review', key: 'confirm', primary: true }],
+      title: tr(identity ? (approval ? 'Approve identity' : 'Reject identity') : (approval ? 'Approve withdrawal limits' : 'Reject withdrawal limits')),
+      sub: identity ? tr('Record the document authenticity and liveness review reference.')
+        : approval ? tr('Approve the enhanced withdrawal tier after reviewing the proof of source of funds. The current Wallet policy determines the limit.')
+        : tr('Record why this proof of source of funds did not satisfy the review.'),
+      fields: [{ id: 'reference', label: tr('Review reference'), type: 'text', required: true }],
+      buttons: [{ label: approval ? tr('Approve review') : tr('Reject review'), key: 'confirm', primary: true }],
       onSubmit: async (_button, values) => {
-        if (!isCurrent()) return 'Review access changed. Reopen the request to continue.';
-        if (deciding.current) return 'A review decision is already being submitted.';
+        if (!isCurrent()) return tr('Review access changed. Reopen the request to continue.');
+        if (deciding.current) return tr('A review decision is already being submitted.');
         const reference = String(values.reference ?? '').trim();
-        if (!reference || reference.length > 200) return 'Enter a review reference of up to 200 characters.';
+        if (!reference || reference.length > 200) return tr('Enter a review reference of up to 200 characters.');
         deciding.current = true;
-        const failure = 'Could not confirm the decision. Reopen the request after the queue refreshes.';
+        const failure = tr('Could not confirm the decision. Reopen the request after the queue refreshes.');
         try {
           const { error } = await supabase.rpc(identity ? 'decide_wallet_identity' : 'decide_wallet_withdrawal_review', {
             [identity ? 'p_case_id' : 'p_review']: row.id,
             p_decision: approval ? 'approved' : 'rejected',
             p_reference: reference,
           });
-          if (!isCurrent()) return 'Review access changed. Check the queue before submitting again.';
+          if (!isCurrent()) return tr('Review access changed. Check the queue before submitting again.');
           refresh();
           if (error) return failure;
-          toast(approval ? 'Review approved.' : 'Review rejected.');
+          toast(approval ? tr('Review approved.') : tr('Review rejected.'));
         } catch {
           refresh();
           return failure;
@@ -185,30 +191,30 @@ function WalletReviewQueue({owner, kind}: {owner: string; kind: ReviewKind}) {
   }
 
   return <>
-    {state === 'loading' ? <Txt mut>Loading reviews…</Txt> : null}
-    {state === 'unavailable' ? <Txt mut>This review queue is awaiting backend rollout.</Txt> : null}
+    {state === 'loading' ? <Txt mut>{tr('Loading reviews…')}</Txt> : null}
+    {state === 'unavailable' ? <Txt mut>{tr('This review queue is awaiting backend rollout.')}</Txt> : null}
     {state === 'error' && needsMfa ? <Card style={{ gap: 8 }}>
-      <Txt>Use your authenticator app to access verification documents.</Txt>
+      <Txt>{tr('Use your authenticator app to access verification documents.')}</Txt>
       {factor?.uri ? <><View style={{ backgroundColor: '#FFFFFF', padding: 8, alignSelf: 'flex-start' }}>
         <QRCode value={factor.uri} size={145} />
-      </View><TextInput accessibilityLabel="Authenticator setup key" editable={false}
+      </View><TextInput accessibilityLabel={tr('Authenticator setup key')} editable={false}
         selectTextOnFocus value={factor.secret} /></> : null}
-      {factor ? <TextInput accessibilityLabel="Reviewer authenticator code" placeholder="Six-digit code"
+      {factor ? <TextInput accessibilityLabel={tr('Reviewer authenticator code')} placeholder={tr('Six-digit code')}
         value={code} keyboardType="number-pad" onChangeText={value => setCode(value.replace(/\D/g, '').slice(0, 6))} /> : null}
-      {mfaError ? <Txt>{mfaError}</Txt> : null}
+      {mfaError ? <Txt>{tr(mfaError)}</Txt> : null}
       <OutlineBtn primary disabled={mfaBusy || (!!factor && code.length !== 6)}
-        onPress={() => void verifyReviewer()}>{factor ? 'Verify authenticator' : 'Continue with authenticator'}</OutlineBtn>
-    </Card> : state === 'error' ? <OutlineBtn onPress={refresh}>Retry loading reviews</OutlineBtn> : null}
-    {state === 'ready' && rows.length === 0 ? <Txt mut>No submitted reviews.</Txt> : null}
+        onPress={() => void verifyReviewer()}>{factor ? tr('Verify authenticator') : tr('Continue with authenticator')}</OutlineBtn>
+    </Card> : state === 'error' ? <OutlineBtn onPress={refresh}>{tr('Retry loading reviews')}</OutlineBtn> : null}
+    {state === 'ready' && rows.length === 0 ? <Txt mut>{tr('No submitted reviews.')}</Txt> : null}
     {state === 'ready' ? rows.map(row => <Card key={row.id} style={{ gap: 8 }}>
-      <Txt weight={600}>{row.legalName || 'Wantiss member'} · {row.member}</Txt>
-      <Txt mut>{new Date(row.date).toLocaleString()}</Txt>
+      <Txt weight={600}>{row.legalName || tr('Wantiss member')} · {row.member}</Txt>
+      <Txt mut>{new Date(row.date).toLocaleString(locale)}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
         {row.paths.map(path => <OutlineBtn key={path} onPress={() => void openDocument(path)}>
-          {identity ? 'Open ' + path.split('/').at(-1) : 'Open proof of source of funds'}
+          {identity ? tr('Open {document}').replace('{document}',()=>path.split('/').at(-1)??'') : tr('Open proof of source of funds')}
         </OutlineBtn>)}
-        <OutlineBtn onPress={() => decide(row, false)}>Reject</OutlineBtn>
-        <OutlineBtn primary onPress={() => decide(row, true)}>Approve</OutlineBtn>
+        <OutlineBtn onPress={() => decide(row, false)}>{tr('Reject')}</OutlineBtn>
+        <OutlineBtn primary onPress={() => decide(row, true)}>{tr('Approve')}</OutlineBtn>
       </View>
     </Card>) : null}
   </>;

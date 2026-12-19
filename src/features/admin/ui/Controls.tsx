@@ -114,7 +114,7 @@ export function SearchInput({ value, onChangeText, placeholder }: { value: strin
   );
 }
 
-export function SelectMenu<T extends string>({ label, options, value, onChange, placeholder }: { label?: string; options: readonly T[]; value: T; onChange: (value: T) => void; placeholder?: string }) {
+export function SelectMenu<T extends string>({ label, options, value, onChange, placeholder, labelFor }: { label?: string; options: readonly T[]; value: T; onChange: (value: T) => void; placeholder?: string; labelFor?: (option:T)=>string }) {
   const { c } = useTheme();
   const [open, setOpen] = useState(false);
   return (
@@ -122,13 +122,13 @@ export function SelectMenu<T extends string>({ label, options, value, onChange, 
       {label ? <Txt size={10} weight={500} style={{ marginBottom: 5 }}>{label}</Txt> : null}
       <Pressable accessibilityRole="button" accessibilityLabel={label || placeholder || 'Choose option'} accessibilityState={{ expanded: open }} onPress={() => setOpen((current) => !current)}
         style={{ minHeight: 40, borderWidth: 1, borderColor: c.bd, borderRadius: 10, backgroundColor: c.card, paddingHorizontal: 11, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Txt size={11.2} weight={500}>{value || placeholder || 'Select'}</Txt>
+        <Txt size={11.2} weight={500}>{value ? (labelFor?.(value)??value) : placeholder || 'Select'}</Txt>
         <AppIcon name={open ? 'chevron-down' : 'chevron-right'} size={14} />
       </Pressable>
       {open ? <View style={{ marginTop: 4, borderWidth: 1, borderColor: c.bd, borderRadius: 10, backgroundColor: c.card, overflow: 'hidden' }}>
         {options.map((option) => <Pressable key={option} accessibilityRole="button" accessibilityState={{ selected: option === value }} onPress={() => { onChange(option); setOpen(false); }}
           style={{ paddingHorizontal: 11, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: c.bd, backgroundColor: option === value ? c.inset : c.card }}>
-          <Txt size={10.8} weight={option === value ? 500 : 400}>{option}</Txt>
+          <Txt size={10.8} weight={option === value ? 500 : 400}>{labelFor?.(option)??option}</Txt>
         </Pressable>)}
       </View> : null}
     </View>

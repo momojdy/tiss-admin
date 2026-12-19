@@ -1,3 +1,5 @@
+import { useWantissLanguage } from '../../lib/wantissLanguage';
+import { reviewText } from '../../lib/reviewText';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { bump, db, ui } from '../../state/db';
@@ -20,11 +22,13 @@ const REQUEST_FILTERS = ['Pending', 'Approved', 'Declined', 'Cancelled', 'All'] 
 const GRANT_FILTERS = ['All', 'Active', 'Expired', 'Revoked'] as const;
 
 export function RequestsBody() {
+  const {locale}=useWantissLanguage();
+  const tr=(source:string)=>reviewText(locale,source);
   const open = useOpen();
   if (session.userId) {
-    return <Section title="Staff access requests">
+    return <Section title={tr('Staff access requests')}>
       <Txt size={12} mut accessibilityLiveRegion="polite">
-        The staff request queue is unavailable. Staff can contact a Super Admin for access changes.
+        {tr('The staff request queue is unavailable. Staff can contact a Super Admin for access changes.')}
       </Txt>
     </Section>;
   }
@@ -35,10 +39,10 @@ export function RequestsBody() {
   const rows = f === 'Pending' ? l : l.slice().reverse();
   return (
     <View>
-      <Chips options={REQUEST_FILTERS} value={(f as (typeof REQUEST_FILTERS)[number])} onChange={(v) => set('rqf', v)} />
-      <ListRows empty={f === 'Pending' ? 'No requests are waiting.' : 'No requests match.'} rows={rows.map((r) => ({
+      <Chips labelFor={tr} options={REQUEST_FILTERS} value={(f as (typeof REQUEST_FILTERS)[number])} onChange={(v) => set('rqf', v)} />
+      <ListRows empty={f === 'Pending' ? tr('No requests are waiting.') : tr('No requests match.')} rows={rows.map((r) => ({
         key: r.id, main: r.by + ' · ' + requestLabel(r), sub: r.item + ' · asked ' + r.when + ' · suggests ' + r.ask,
-        right: <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><StatusPill label={r.st} tone={REQ_TONE[r.st]} small /><Chev /></View>,
+        right: <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><StatusPill label={tr(r.st)} tone={REQ_TONE[r.st]} small /><Chev /></View>,
         onPress: () => open('req', r.id),
       }))} />
     </View>
@@ -82,11 +86,13 @@ export function usePermissionDirectory(userId: string | null, enabled: boolean) 
 }
 
 export function LivePermissionsBody({ directory }: { directory: ReturnType<typeof usePermissionDirectory> }) {
+  const {locale}=useWantissLanguage();
+  const tr=(source:string)=>reviewText(locale,source);
   const open = useOpen();
   const { c } = useTheme();
   const { state, rows, running, soon, status, retry } = directory;
-  if (state.status === 'loading') return <Txt size={12} mut>Loading permission grants…</Txt>;
-  if (state.status === 'error') return <View accessibilityRole="alert"><Txt size={12}>Permission grants could not be loaded.</Txt><OutlineBtn onPress={retry}>Try again</OutlineBtn></View>;
+  if (state.status === 'loading') return <Txt size={12} mut>{tr('Loading permission grants…')}</Txt>;
+  if (state.status === 'error') return <View accessibilityRole="alert"><Txt size={12}>{tr('Permission grants could not be loaded.')}</Txt><OutlineBtn onPress={retry}>{tr('Try again')}</OutlineBtn></View>;
 
   const staff = new Map(db.STAFF.filter(person => person.userId).map(person => [person.userId, person]));
   const name = (userId: string) => staff.get(userId)?.n || userId;
@@ -97,8 +103,8 @@ export function LivePermissionsBody({ directory }: { directory: ReturnType<typeo
   const grantRows = (grants: PermissionGrant[]) => grants.filter(matches).map(grant => ({
     key: grant.id,
     main: `${name(grant.staff_user_id)} · ${grant.permission_key} · ${grant.access_level}`,
-    sub: [grant.reason, grant.expires_at ? `Ends ${new Date(grant.expires_at).toLocaleDateString()}` : 'Permanent'].filter(Boolean).join(' · '),
-    right: <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><StatusPill label={status(grant)} tone={status(grant) === 'Active' ? 'gr' : 'grey'} small />{staff.has(grant.staff_user_id) ? <Chev /> : null}</View>,
+    sub: [grant.reason, grant.expires_at ? tr('Ends {date}').replace('{date}',new Date(grant.expires_at).toLocaleDateString(locale)) : tr('Permanent')].filter(Boolean).join(' · '),
+    right: <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><StatusPill label={tr(status(grant))} tone={status(grant) === 'Active' ? 'gr' : 'grey'} small />{staff.has(grant.staff_user_id) ? <Chev /> : null}</View>,
     onPress: staff.has(grant.staff_user_id) ? () => openStaff(grant.staff_user_id) : undefined,
   }));
   const byPerson = new Map<string, { total: number; live: number }>();
@@ -117,23 +123,23 @@ export function LivePermissionsBody({ directory }: { directory: ReturnType<typeo
   return (
     <View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 }}>
-        <Tile value={running.length} label="Running grants" />
-        <Tile value={running.filter(grant => !grant.expires_at).length} label="Permanent (no end date)" />
-        <Tile value={soon} label="Ending within 3 days" />
-        <Tile value="—" label="Requests waiting" tone="r" />
+        <Tile value={running.length} label={tr('Running grants')} />
+        <Tile value={running.filter(grant => !grant.expires_at).length} label={tr('Permanent (no end date)')} />
+        <Tile value={soon} label={tr('Ending within 3 days')} />
+        <Tile value="—" label={tr('Requests waiting')} tone="r" />
       </View>
-      <Txt size={9.5} mut style={{ marginBottom: 4 }}>{`All time: ${rows.length} grants · ${rows.filter(grant => status(grant) === 'Expired').length} expired · ${rows.filter(grant => status(grant) === 'Revoked').length} revoked`}</Txt>
-      <Section title={'Running now · ' + current.length}>
-        <ListRows empty="No grants are running." rows={current} />
-        <Txt size={9.5} mut style={{ marginTop: 6 }}>Soonest to end first. Open a staff record and select Edit access to view its grants.</Txt>
+      <Txt size={9.5} mut style={{ marginBottom: 4 }}>{tr('All time: {total} grants · {expired} expired · {revoked} revoked').replace('{total}',String(rows.length)).replace('{expired}',String(rows.filter(grant=>status(grant)==='Expired').length)).replace('{revoked}',String(rows.filter(grant=>status(grant)==='Revoked').length))}</Txt>
+      <Section title={tr('Running now · ') + current.length}>
+        <ListRows empty={tr('No grants are running.')} rows={current} />
+        <Txt size={9.5} mut style={{ marginTop: 6 }}>{tr('Soonest to end first. Open a staff record and select Edit access to view its grants.')}</Txt>
       </Section>
-      <Section title="By person">
-        <ListRows empty="No staff grants match." rows={people.map(([id, counts]) => ({
-          key: id, main: name(id), sub: `${counts.live} running · ${counts.total} in total`,
+      <Section title={tr('By person')}>
+        <ListRows empty={tr('No staff grants match.')} rows={people.map(([id, counts]) => ({
+          key: id, main: name(id), sub: tr('{live} running · {total} in total').replace('{live}',String(counts.live)).replace('{total}',String(counts.total)),
           right: staff.has(id) ? <Chev /> : null, onPress: staff.has(id) ? () => openStaff(id) : undefined,
         }))} />
       </Section>
-      <Section title="Most granted">
+      <Section title={tr('Most granted')}>
         {targets.length ? targets.map(([target, count]) => (
           <View key={target} style={{ marginBottom: 7 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Txt size={10.1}>{target}</Txt><Txt size={10.1} mut>{String(count)}</Txt></View>
@@ -141,11 +147,11 @@ export function LivePermissionsBody({ directory }: { directory: ReturnType<typeo
               <View style={{ width: `${Math.round(count * 100 / most)}%`, height: 5, backgroundColor: c.gr }} />
             </View>
           </View>
-        )) : <Txt size={12} mut>Nothing granted yet.</Txt>}
+        )) : <Txt size={12} mut>{tr('Nothing granted yet.')}</Txt>}
       </Section>
-      <Section title="Grant history">
-        <Chips options={GRANT_FILTERS} value={filter as (typeof GRANT_FILTERS)[number]} onChange={value => set('grf', value)} />
-        <ListRows empty="No grants match." rows={grantRows(rows.filter(grant => filter === 'All' || status(grant) === filter))} />
+      <Section title={tr('Grant history')}>
+        <Chips labelFor={tr} options={GRANT_FILTERS} value={filter as (typeof GRANT_FILTERS)[number]} onChange={value => set('grf', value)} />
+        <ListRows empty={tr('No grants match.')} rows={grantRows(rows.filter(grant => filter === 'All' || status(grant) === filter))} />
       </Section>
     </View>
   );
