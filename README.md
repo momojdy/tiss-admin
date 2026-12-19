@@ -1000,3 +1000,5 @@ Live audit verified all shared tree rows, image permissions, upload metadata, re
 
 ### General variant translation coverage
 The Product translations card also displays active published option-value coverage and unresolved source labels using the existing moderation-view permission. It does not overwrite source SKU values or invent merchant color information.
+
+The Overview and Operations Queue now use administrative context-specific localized copy and account language preferences, with translated range labels, review state displays and actions. Chips preserve their canonical filter values, and status pills preserve original status-derived tones. Other operational and merchant-authored content remains under localization audit.

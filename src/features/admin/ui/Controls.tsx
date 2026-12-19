@@ -32,11 +32,11 @@ export function Pill({ children, on, onPress, style, textStyle, size = 9.5 }: { 
   return onPress ? <Pressable onPress={onPress} accessibilityRole="button">{body}</Pressable> : body;
 }
 
-export function StatusPill({ label, tone, small, onPress }: { label: string; tone?: Tone; small?: boolean; onPress?: () => void }) {
+export function StatusPill({ label, displayLabel, tone, small, onPress }: { label: string; displayLabel?: string; tone?: Tone; small?: boolean; onPress?: () => void }) {
   return (
     <Pill onPress={onPress} style={small ? { paddingVertical: 3, paddingHorizontal: 7 } : undefined}>
       <Dot color={tone ?? STATUS_TONE[label] ?? 'ye'} />
-      <Txt size={9.5}>{label}</Txt>
+      <Txt size={9.5}>{displayLabel??label}</Txt>
     </Pill>
   );
 }
@@ -82,10 +82,10 @@ export function Seg<T extends string | number>({ options, value, onChange, label
   );
 }
 
-export function Chips<T extends string>({ options, value, onChange }: { options: readonly T[]; value: T; onChange: (v: T) => void }) {
+export function Chips<T extends string>({ options, value, onChange, labelFor }: { options: readonly T[]; value: T; onChange: (v: T) => void; labelFor?: (value:T)=>string }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 9 }}>
-      {options.map((o) => <Pill key={o} on={o === value} onPress={() => onChange(o)}>{o}</Pill>)}
+      {options.map((o) => <Pill key={o} on={o === value} onPress={() => onChange(o)}>{labelFor?.(o)??o}</Pill>)}
     </View>
   );
 }

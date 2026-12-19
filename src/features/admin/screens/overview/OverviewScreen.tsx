@@ -1,3 +1,5 @@
+import { useWantissLanguage } from '../../lib/wantissLanguage';
+import { operationalText } from '../../lib/operationalCopy';
 import { Pressable, View } from 'react-native';
 import { useState } from 'react';
 import { db, ui, bump, mny, useDb, dataMode } from '../../state/db';
@@ -17,7 +19,7 @@ import { DateRangeModals } from '../shared/DateRangeModals';
 const ranges = ['7D', '30D', '90D', '1Y', 'Custom'] as const;
 type Range = typeof ranges[number];
 
-function activity(range: string, transactions: typeof db.INV, customStart: string, customEnd: string) {
+function activity(range: string, transactions: typeof db.INV, customStart: string, customEnd: string,locale: string) {
   const now = new Date();
   const start = range === 'Custom' ? new Date(customStart + 'T00:00:00') : new Date(now);
   const end = range === 'Custom' ? new Date(customEnd + 'T23:59:59.999') : now;
@@ -39,8 +41,8 @@ function activity(range: string, transactions: typeof db.INV, customStart: strin
   const labels = Array.from({ length: count }, (_, i) => {
     const date = new Date(start);
     date.setDate(start.getDate() + (range === '7D' ? i : Math.floor(i * days / count)));
-    return range === '7D' ? date.toLocaleDateString(undefined, { weekday: 'short' })
-      : range === '1Y' ? date.toLocaleDateString(undefined, { month: 'short' })
+    return range === '7D' ? date.toLocaleDateString(locale==='ht'?'fr-HT':locale, { weekday: 'short' })
+      : range === '1Y' ? date.toLocaleDateString(locale==='ht'?'fr-HT':locale, { month: 'short' })
       : range === '30D' ? 'W' + (i + 1) : 'P' + (i + 1);
   });
   const total = valid.length;
@@ -50,6 +52,8 @@ function activity(range: string, transactions: typeof db.INV, customStart: strin
 
 export function OverviewScreen() {
   useDb();
+  const {locale}=useWantissLanguage();
+  const t=(s:string,values?:Record<string,string|number>)=>operationalText(locale,s,values);
   const { c } = useTheme();
   const { go } = useNav();
   const open = useOpen();
@@ -71,57 +75,57 @@ export function OverviewScreen() {
   const [expandedChart, setExpandedChart] = useState(false);
   const [customStart, setCustomStart] = useState('2026-09-20');
   const [customEnd, setCustomEnd] = useState('2026-10-17');
-  const chart = activity(String(ui.AR || '30D'), prototypeSnapshot ? [] : db.INV, customStart, customEnd);
+  const chart = activity(String(ui.AR || '30D'), prototypeSnapshot ? [] : db.INV, customStart, customEnd,locale);
   const [rangeError, setRangeError] = useState('');
   const setRange = (range: Range) => {
     if (range === 'Custom') { setRangeError(''); setCustomOpen(true); return; }
     ui.AR = range; bump();
   };
   const applyCustomRange = () => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(customStart) || !/^\d{4}-\d{2}-\d{2}$/.test(customEnd)) { setRangeError('Enter both dates in YYYY-MM-DD format.'); return; }
-    if (customEnd < customStart) { setRangeError('End date cannot be before the start date.'); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(customStart) || !/^\d{4}-\d{2}-\d{2}$/.test(customEnd)) { setRangeError(t('Enter both dates in YYYY-MM-DD format.')); return; }
+    if (customEnd < customStart) { setRangeError(t('End date cannot be before the start date.')); return; }
     const earliest = '2025-11-01';
     const today = new Date().toISOString().slice(0, 10);
-    if (customStart < earliest || customEnd > today) { setRangeError('Choose dates between ' + earliest + ' and ' + today + '.'); return; }
+    if (customStart < earliest || customEnd > today) { setRangeError(t('Choose dates between {start} and {end}.',{start:earliest,end:today})); return; }
     ui.AR = 'Custom'; setCustomOpen(false); bump();
   };
   const attention = [
-    ...failed.slice(0, 1).map((tx) => ({ key: tx.id, title: 'Failed transaction', sub: tx.f + ' · ' + tx.u, right: mny(tx.a), action: () => go('finance', { fv: 'Transactions', fs: 'Failed' }) })),
-    ...overdue.slice(0, 2).map((app) => ({ key: app.id, title: 'Application waiting ' + app.age + 'd', sub: app.n + ' · ' + app.s, right: app.o === 'Unassigned' ? 'Unassigned' : app.o, action: () => go('operations', { ov: 'List' }) })),
-    ...refunds.slice(0, 1).map((tx) => ({ key: 'refund-' + tx.id, title: 'Refund needs review', sub: tx.u + ' · ' + tx.id, right: mny(tx.rq || tx.a), action: () => go('finance', { fv: 'Refunds' }) })),
+    ...failed.slice(0, 1).map((tx) => ({ key: tx.id, title: t("Failed transaction"), sub: tx.f + ' · ' + tx.u, right: mny(tx.a), action: () => go('finance', { fv: 'Transactions', fs: 'Failed' }) })),
+    ...overdue.slice(0, 2).map((app) => ({ key: app.id, title: t('Application waiting {days}d',{days:app.age}), sub: app.n + ' · ' + app.s, right: app.o === 'Unassigned' ? 'Unassigned' : app.o, action: () => go('operations', { ov: 'List' }) })),
+    ...refunds.slice(0, 1).map((tx) => ({ key: 'refund-' + tx.id, title: t("Refund needs review"), sub: tx.u + ' · ' + tx.id, right: mny(tx.rq || tx.a), action: () => go('finance', { fv: 'Refunds' }) })),
     ...(prototypeSnapshot || !hasServerPermission('support', 'view') ? [] : db.CASES
       .filter(item => !['resolved', 'closed'].includes(item.st.toLowerCase())).slice(0, 1)).map(item => ({
-      key: item.id, title: item.st.toLowerCase() === 'escalated' ? 'Escalated support case' : 'Open support case',
-      sub: item.svc + ' · ' + item.t, right: 'View request',
+      key: item.id, title: item.st.toLowerCase() === 'escalated' ? t('Escalated support case') : t('Open support case'),
+      sub: item.svc + ' · ' + item.t, right: t("View request"),
       action: () => { if (hasServerPermission('support', 'view')) open('case', item.id); },
     })),
   ].slice(0, 5);
 
   return (
     <View>
-      <Heading title="Platform & Overview" kpis={[
-        { icon: 'users', value: prototypeSnapshot ? '—' : db.ACC.filter((account) => account.type === 'Customer').length.toLocaleString('en-US'), label: 'Active customers', tag: prototypeSnapshot ? 'Not connected yet' : undefined, onPress: () => go('people', { ps: 'Accounts' }) }, 
-        { icon: 'building-2', value: prototypeSnapshot ? '—' : db.APPS.filter((app) => app.st === 3).length, label: 'Approved businesses', onPress: () => go('operations', { ov: 'List' }) }, 
-        { icon: 'clock-alert', value: prototypeSnapshot ? '—' : waiting.length, label: 'Waiting for review', tag: prototypeSnapshot ? 'Not connected yet' : overdue.length + ' overdue', tone: overdue.length ? 'r' : '', onPress: () => go('operations', { ov: 'List' }) }, 
+      <Heading title={t("Platform & Overview")} kpis={[
+        { icon: 'users', value: prototypeSnapshot ? '—' : db.ACC.filter((account) => account.type === 'Customer').length.toLocaleString(locale==='ht'?'fr-HT':locale), label: t("Active customers"), tag: prototypeSnapshot ? t('Not connected yet') : undefined, onPress: () => go('people', { ps: 'Accounts' }) }, 
+        { icon: 'building-2', value: prototypeSnapshot ? '—' : db.APPS.filter((app) => app.st === 3).length, label: t("Approved businesses"), onPress: () => go('operations', { ov: 'List' }) }, 
+        { icon: 'clock-alert', value: prototypeSnapshot ? '—' : waiting.length, label: t("Waiting for review"), tag: prototypeSnapshot ? t('Not connected yet') : t('{count} overdue',{count:overdue.length}), tone: overdue.length ? 'r' : '', onPress: () => go('operations', { ov: 'List' }) }, 
       ]} />
 
-      <Section title="Platform activity" right={<View style={{ flexDirection: 'row', gap: 6 }}><Pill onPress={() => setExpandedChart(true)}><View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}><AppIcon name="arrow-up-right" size={12} />Expand</View></Pill><Pill onPress={() => go('analytics')}><View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>Analytics<AppIcon name="chevron-right" size={12} /></View></Pill></View>}>
-        <Chips options={ranges} value={ranges.includes(ui.AR as Range) ? ui.AR as Range : '30D'} onChange={setRange} />
-        <Txt size={21} weight={500}>{prototypeSnapshot ? '—' : chart.total.toLocaleString('en-US')} <Txt size={10.1} mut>transactions · all services</Txt></Txt>
+      <Section title={t("Platform activity")} right={<View style={{ flexDirection: 'row', gap: 6 }}><Pill onPress={() => setExpandedChart(true)}><View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}><AppIcon name="arrow-up-right" size={12} />{t("Expand")}</View></Pill><Pill onPress={() => go('analytics')}><View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>{t("Analytics")}<AppIcon name="chevron-right" size={12} /></View></Pill></View>}>
+        <Chips options={ranges} value={ranges.includes(ui.AR as Range) ? ui.AR as Range : '30D'} onChange={setRange} labelFor={t} />
+        <Txt size={21} weight={500}>{prototypeSnapshot ? '—' : chart.total.toLocaleString(locale==='ht'?'fr-HT':locale)} <Txt size={10.1} mut>{t("transactions · all services")}</Txt></Txt>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4, marginBottom: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
             <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.or }} />
-            <Txt size={9.5} mut>Completed transactions</Txt>
+            <Txt size={9.5} mut>{t("Completed transactions")}</Txt>
           </View>
-          <Txt size={9.5} mut>{ui.AR === 'Custom' ? customStart + ' – ' + customEnd : ui.AR + ' activity range'}</Txt>
+          <Txt size={9.5} mut>{ui.AR === 'Custom' ? customStart + ' – ' + customEnd : t('{range} activity range',{range:t(String(ui.AR))})}</Txt>
         </View>
-        {!prototypeSnapshot && chart.available ? <LineChart vals={chart.vals} color={c.or} max={chart.max} labels={chart.labels} yLabels={chart.yLabels} /> : <Txt size={10.1} mut style={{ marginTop: 8 }}>{prototypeSnapshot ? 'Not connected yet' : 'No transactions in this range'}</Txt>}
+        {!prototypeSnapshot && chart.available ? <LineChart vals={chart.vals} color={c.or} max={chart.max} labels={chart.labels} yLabels={chart.yLabels} /> : <Txt size={10.1} mut style={{ marginTop: 8 }}>{prototypeSnapshot ? t('Not connected yet') : t('No transactions in this range')}</Txt>}
       </Section>
 
-      <Section title="Needs attention" right={<Pill onPress={() => go('operations', { ov: 'List' })}><View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>View queue<AppIcon name="chevron-right" size={12} /></View></Pill>}>
+      <Section title={t("Needs attention")} right={<Pill onPress={() => go('operations', { ov: 'List' })}><View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>{t("View queue")}<AppIcon name="chevron-right" size={12} /></View></Pill>}>
         {attention.length === 0 ? (
           <Txt size={10.1} mut style={{ paddingVertical: 18, textAlign: 'center' }}>
-            {prototypeSnapshot ? 'Not connected yet' : 'Nothing urgent is waiting right now.'}
+            {prototypeSnapshot ? t('Not connected yet') : t('Nothing urgent is waiting right now.')}
           </Txt>
         ) : (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>
@@ -129,7 +133,7 @@ export function OverviewScreen() {
               <Pressable key={item.key} onPress={item.action} style={{ flexGrow: 1, flexBasis: 150, minWidth: 145, backgroundColor: c.card, borderRadius: 13, padding: 12, gap: 7 }}>
                 <Txt size={10.1} weight={600}>{item.title}</Txt>
                 <Txt size={9.5} mut>{item.sub}</Txt>
-                <Txt size={9.5} color={item.right === 'Unassigned' ? c.or : c.ink}>{item.right}</Txt>
+                <Txt size={9.5} color={item.right === 'Unassigned' ? c.or : c.ink}>{item.right==='Unassigned'?t('Unassigned'):item.right}</Txt>
               </Pressable>
             ))}
           </View>
@@ -138,55 +142,55 @@ export function OverviewScreen() {
 
       <View style={{ flexDirection: 'row', gap: 9, alignItems: 'stretch' }}>
         <Card style={{ flex: 0.82, justifyContent: 'center', alignItems: 'center', minHeight: 152 }}>
-          <CardTitle title="Review speed" />
+          <CardTitle title={t("Review speed")} />
           <Ring pct={reviewSpeedAvailable ? reviewSpeed : 0} size={86} color={c.ye} inner={c.card} track={c.inset}>
             <View style={{ alignItems: 'center' }}>
               <Txt size={16} weight={600}>{reviewSpeedAvailable ? reviewSpeed + '%' : '—'}</Txt>
-              <Txt size={8.5} mut>{reviewSpeedAvailable ? 'within 48h' : 'data unavailable'}</Txt>
+              <Txt size={8.5} mut>{reviewSpeedAvailable ? t('within 48h') : t('data unavailable')}</Txt>
             </View>
           </Ring>
-          <Txt size={9.5} mut style={{ marginTop: 5 }}>{reviewSpeedAvailable ? reviewed.length + ' reviewed · target 48h' : 'Review timestamps unavailable'}</Txt>
+          <Txt size={9.5} mut style={{ marginTop: 5 }}>{reviewSpeedAvailable ? t('{count} reviewed · target 48h',{count:reviewed.length}) : t('Review timestamps unavailable')}</Txt>
         </Card>
         <Card style={{ flex: 1.4, minHeight: 152 }}>
-          <CardTitle title="Queue mix" right={<Pill onPress={() => go('operations')}><AppIcon name="arrow-up-right" size={12} /></Pill>} />
-          <Txt size={22} weight={500}>{prototypeSnapshot ? '—' : waiting.length} <Txt size={9.5} mut>waiting</Txt></Txt>
+          <CardTitle title={t("Queue mix")} right={<Pill onPress={() => go('operations')}><AppIcon name="arrow-up-right" size={12} /></Pill>} />
+          <Txt size={22} weight={500}>{prototypeSnapshot ? '—' : waiting.length} <Txt size={9.5} mut>{t("waiting")}</Txt></Txt>
           <View style={{ flexDirection: 'row', height: 10, gap: 2, overflow: 'hidden', borderRadius: 99, marginVertical: 12, backgroundColor: prototypeSnapshot ? c.inset : undefined }}>
             {!prototypeSnapshot && queue.map((value, i) => <View key={i} style={{ flex: Math.max(0.01, value), backgroundColor: [c.ye, c.gr, c.or][i] }} />)}
           </View>
           {['Submitted', 'In review', 'Needs info'].map((label, i) => (
             <View key={label} style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 5 }}>
-              <Txt size={9.5} mut>{label}</Txt><Txt size={9.5}>{prototypeSnapshot ? '—' : queue[i]}</Txt>
+              <Txt size={9.5} mut>{t(label)}</Txt><Txt size={9.5}>{prototypeSnapshot ? '—' : queue[i]}</Txt>
             </View>
           ))}
         </Card>
       </View>
 
-      <Section title="Money snapshot" right={<Pill onPress={() => go('finance')}><View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>Finance<AppIcon name="chevron-right" size={12} /></View></Pill>}>
+      <Section title={t("Money snapshot")} right={<Pill onPress={() => go('finance')}><View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>{t("Finance")}<AppIcon name="chevron-right" size={12} /></View></Pill>}>
         <ListRows rows={[
-          { key: 'completed', main: 'Completed this week', right: <Txt size={10.1}>{prototypeSnapshot ? '—' : `${completed.length} · ${mny(completed.reduce((n, tx) => n + tx.a, 0))}`}</Txt>, onPress: () => go('finance', { fs: 'Completed' }) }, 
-          { key: 'pending', main: 'Pending settlement', right: <Txt size={10.1}>{prototypeSnapshot ? '—' : `${pending.length} · ${mny(pending.reduce((n, tx) => n + tx.a, 0))}`}</Txt>, onPress: () => go('finance', { fs: 'Pending' }) }, 
-          { key: 'failed', main: 'Failed or flagged', right: <Txt size={10.1} color={failed.length ? c.or : c.ink}>{prototypeSnapshot ? '—' : `${failed.length} · ${mny(failed.reduce((n, tx) => n + tx.a, 0))}`}</Txt>, onPress: () => go('finance', { fs: 'Failed' }) }, 
-          { key: 'refunds', main: 'Refunds waiting', right: prototypeSnapshot ? '—' : String(refunds.length), onPress: () => go('finance', { fv: 'Refunds' }) }, 
-          { key: 'payouts', main: 'Payouts due', right: prototypeSnapshot ? '—' : String(db.PAYO.filter((payout) => payout[3] !== 'Paid').length), onPress: () => go('finance', { fv: 'Payouts' }) }, 
+          { key: 'completed', main: t("Completed this week"), right: <Txt size={10.1}>{prototypeSnapshot ? '—' : `${completed.length} · ${mny(completed.reduce((n, tx) => n + tx.a, 0))}`}</Txt>, onPress: () => go('finance', { fs: 'Completed' }) }, 
+          { key: 'pending', main: t("Pending settlement"), right: <Txt size={10.1}>{prototypeSnapshot ? '—' : `${pending.length} · ${mny(pending.reduce((n, tx) => n + tx.a, 0))}`}</Txt>, onPress: () => go('finance', { fs: 'Pending' }) }, 
+          { key: 'failed', main: t("Failed or flagged"), right: <Txt size={10.1} color={failed.length ? c.or : c.ink}>{prototypeSnapshot ? '—' : `${failed.length} · ${mny(failed.reduce((n, tx) => n + tx.a, 0))}`}</Txt>, onPress: () => go('finance', { fs: 'Failed' }) }, 
+          { key: 'refunds', main: t("Refunds waiting"), right: prototypeSnapshot ? '—' : String(refunds.length), onPress: () => go('finance', { fv: 'Refunds' }) }, 
+          { key: 'payouts', main: t("Payouts due"), right: prototypeSnapshot ? '—' : String(db.PAYO.filter((payout) => payout[3] !== 'Paid').length), onPress: () => go('finance', { fv: 'Payouts' }) }, 
         ]} />
       </Section>
 
-      <Section title="Feature health" right={<Pill onPress={() => go('ecosystem')}><View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>Ecosystem<AppIcon name="chevron-right" size={12} /></View></Pill>}>
+      <Section title={t("Feature health")} right={<Pill onPress={() => go('ecosystem')}><View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>{t("Ecosystem")}<AppIcon name="chevron-right" size={12} /></View></Pill>}>
         <ListRows rows={['Goodies', 'Stays', 'Woulib', 'Konsoliss'].map((name) => ({
           key: name, main: name,
-          sub: 'Service-health metrics are not supplied by the current authorized endpoint.',
-          right: <StatusPill label="Unavailable" tone="grey" small />,
+          sub: t("Service-health metrics are not supplied by the current authorized endpoint."),
+          right: <StatusPill label={t("Unavailable")} tone="grey" small />,
         }))} />
       </Section>
 
-      <Section title="Content and promotions" right={<Pill onPress={() => go('content')}><View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>Content<AppIcon name="chevron-right" size={12} /></View></Pill>}>
+      <Section title={t("Content and promotions")} right={<Pill onPress={() => go('content')}><View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>{t("Content")}<AppIcon name="chevron-right" size={12} /></View></Pill>}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 8 }}>
-          <Pill onPress={() => go('content', { cs: 'Banners' })}>Live —</Pill>
-          <Pill onPress={() => go('content', { cs: 'Calendar' })}>Scheduled —</Pill>
-          <Pill onPress={() => go('content', { cs: 'Approvals' })}>Drafts —</Pill>
-          <Pill onPress={() => go('content', { cs: 'Calendar' })}>Expiring —</Pill>
+          <Pill onPress={() => go('content', { cs: 'Banners' })}>{t("Live —")}</Pill>
+          <Pill onPress={() => go('content', { cs: 'Calendar' })}>{t("Scheduled —")}</Pill>
+          <Pill onPress={() => go('content', { cs: 'Approvals' })}>{t("Drafts —")}</Pill>
+          <Pill onPress={() => go('content', { cs: 'Calendar' })}>{t("Expiring —")}</Pill>
         </View>
-        <ListRows empty="Not connected yet" rows={[]} />
+        <ListRows empty={t("Not connected yet")} rows={[]} />
       </Section>
 
       <DateRangeModals
@@ -198,25 +202,25 @@ export function OverviewScreen() {
         onChangeEnd={setCustomEnd}
         rangeError={rangeError}
         onApply={applyCustomRange}
-        customTitle="Custom range"
-        customDescription="Choose a start and end date. The chart will show only timestamped authorized records within this range."
+        customTitle={t("Custom range")}
+        customDescription={t("Choose a start and end date. The chart will show only timestamped authorized records within this range.")}
         expandedOpen={expandedChart}
         onCloseExpanded={() => setExpandedChart(false)}
-        chartTitle="Platform activity"
-        rangeLabel={ui.AR === 'Custom' ? customStart + ' – ' + customEnd : ui.AR + ' selected range'}
-        totalLabel={prototypeSnapshot ? '—' : chart.total.toLocaleString('en-US')}
+        chartTitle={t("Platform activity")}
+        rangeLabel={ui.AR === 'Custom' ? customStart + ' – ' + customEnd : t('{range} selected range',{range:t(String(ui.AR))})}
+        totalLabel={prototypeSnapshot ? '—' : chart.total.toLocaleString(locale==='ht'?'fr-HT':locale)}
         chartContent={<>
-          {!prototypeSnapshot && chart.available ? <LineChart vals={chart.vals} color={c.or} max={chart.max} labels={chart.labels} yLabels={chart.yLabels} /> : <Txt size={10.1} mut style={{ paddingVertical: 24, textAlign: 'center' }}>{prototypeSnapshot ? 'Not connected yet' : 'No transactions in this range'}</Txt>}
-          <Txt size={10.1} mut>Service breakdown is unavailable until authorized live transaction data is connected.</Txt>
+          {!prototypeSnapshot && chart.available ? <LineChart vals={chart.vals} color={c.or} max={chart.max} labels={chart.labels} yLabels={chart.yLabels} /> : <Txt size={10.1} mut style={{ paddingVertical: 24, textAlign: 'center' }}>{prototypeSnapshot ? t('Not connected yet') : t('No transactions in this range')}</Txt>}
+          <Txt size={10.1} mut>{t("Service breakdown is unavailable until authorized live transaction data is connected.")}</Txt>
         </>}
       />
 
-      <Section title="Team and recent activity" right={<Pill onPress={() => go('people', { ps: 'Audit log' })}><View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>Audit log<AppIcon name="chevron-right" size={12} /></View></Pill>}>
+      <Section title={t("Team and recent activity")} right={<Pill onPress={() => go('people', { ps: 'Audit log' })}><View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>{t("Audit log")}<AppIcon name="chevron-right" size={12} /></View></Pill>}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
           {!prototypeSnapshot && db.STAFF.slice(0, 4).map((staff) => <Pill key={staff.n} onPress={() => go('people', { ps: 'Staff' })}>{staff.n} · {staff.st}</Pill>)}
-          {!prototypeSnapshot && <Pill onPress={() => go('operations', { ou: 1 })}>{unassigned.length} unassigned</Pill>}
+          {!prototypeSnapshot && <Pill onPress={() => go('operations', { ou: 1 })}>{t('{count} unassigned',{count:unassigned.length})}</Pill>}
         </View>
-        <ListRows empty={prototypeSnapshot ? 'Not connected yet' : 'No recent activity.'} rows={(prototypeSnapshot ? [] : db.AUD.slice(0, 4)).map((event, i) => ({
+        <ListRows empty={prototypeSnapshot ? t('Not connected yet') : t('No recent activity.')} rows={(prototypeSnapshot ? [] : db.AUD.slice(0, 4)).map((event, i) => ({
           key: String(i), main: event[0], sub: event[1], right: event[2],
         }))} />
       </Section>

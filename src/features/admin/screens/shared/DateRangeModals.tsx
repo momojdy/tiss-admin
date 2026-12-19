@@ -1,3 +1,5 @@
+import { useWantissLanguage } from '../../lib/wantissLanguage';
+import { operationalText } from '../../lib/operationalCopy';
 import { ReactNode } from 'react';
 import { Modal, Pressable, TextInput, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
@@ -29,6 +31,8 @@ export function DateRangeModals({
   chartTitle, rangeLabel, totalLabel, chartContent,
 }: DateRangeModalsProps) {
   const { c } = useTheme();
+  const {locale}=useWantissLanguage();
+  const t=(s:string)=>operationalText(locale,s);
   return (
     <>
       <Modal transparent visible={customOpen} animationType="fade" onRequestClose={onCloseCustom}>
@@ -36,14 +40,14 @@ export function DateRangeModals({
           <Pressable onPress={() => {}} style={{ backgroundColor: c.card, borderRadius: 16, padding: 18, gap: 10 }}>
             <Txt size={16} weight={600}>{customTitle}</Txt>
             <Txt size={10.1} mut>{customDescription}</Txt>
-            <Txt size={10.1} mut>Start date (YYYY-MM-DD)</Txt>
+            <Txt size={10.1} mut>{t('Start date (YYYY-MM-DD)')}</Txt>
             <TextInput value={customStart} onChangeText={onChangeStart} placeholder="2026-09-20" placeholderTextColor={c.mut} autoCapitalize="none" style={{ color: c.ink, borderWidth: 1, borderColor: c.bd, borderRadius: 9, paddingHorizontal: 11, paddingVertical: 10, fontSize: 13 }} />
-            <Txt size={10.1} mut>End date (YYYY-MM-DD)</Txt>
+            <Txt size={10.1} mut>{t('End date (YYYY-MM-DD)')}</Txt>
             <TextInput value={customEnd} onChangeText={onChangeEnd} placeholder="2026-10-17" placeholderTextColor={c.mut} autoCapitalize="none" style={{ color: c.ink, borderWidth: 1, borderColor: c.bd, borderRadius: 9, paddingHorizontal: 11, paddingVertical: 10, fontSize: 13 }} />
             {rangeError ? <Txt size={10.1} color={c.or}>{rangeError}</Txt> : null}
             <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 4 }}>
-              <Pill onPress={onCloseCustom}>Cancel</Pill>
-              <Pill onPress={onApply}>Apply range</Pill>
+              <Pill onPress={onCloseCustom}>{t('Cancel')}</Pill>
+              <Pill onPress={onApply}>{t('Apply range')}</Pill>
             </View>
           </Pressable>
         </Pressable>
@@ -53,7 +57,7 @@ export function DateRangeModals({
           <Pressable onPress={() => {}} style={{ backgroundColor: c.card, borderRadius: 16, padding: 18, gap: 10 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Txt size={16} weight={600}>{chartTitle}</Txt>
-              <Pill onPress={onCloseExpanded}>Close ×</Pill>
+              <Pill onPress={onCloseExpanded}>{t('Close ×')}</Pill>
             </View>
             <Txt size={10.1} mut>{rangeLabel}</Txt>
             <Txt size={23} weight={600}>{totalLabel}</Txt>

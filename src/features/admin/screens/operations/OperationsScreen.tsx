@@ -1,10 +1,12 @@
+import { useWantissLanguage } from '../../lib/wantissLanguage';
+import { operationalText } from '../../lib/operationalCopy';
 import { ScrollView, View } from 'react-native';
 import { bump, db, ui, useDb } from '../../state/db';
 import { can } from '../../state/access';
 import { REQ, useGuard } from '../../state/requirements';
 import { useNav } from '../../shell/Nav';
 import { useOpen } from '../../overlays/registry';
-import { docsText, useAssignWork } from '../../overlays/ApplicationDrawers';
+import { useAssignWork } from '../../overlays/ApplicationDrawers';
 import { Section } from '../../ui/Card';
 import { Btn, Chips, CountTag, Dot, Pill, Row, SearchInput, StatusPill } from '../../ui/Controls';
 import { Deal } from '../../ui/Deal';
@@ -28,6 +30,8 @@ const rows = () => {
 
 export function OperationsScreen() {
   useDb();
+  const {locale}=useWantissLanguage();
+  const t=(s:string,values?:Record<string,string|number>)=>operationalText(locale,s,values);
   const { go } = useNav();
   const open = useOpen();
   const guard = useGuard();
@@ -42,12 +46,12 @@ export function OperationsScreen() {
       const l = list.filter((a) => a.st === i);
       return (
         <View key={i} style={{ width: 168, backgroundColor: c.card, borderRadius: 22, padding: 10, paddingHorizontal: 8, borderWidth: 1, borderColor: c.bd, minHeight: 420 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Dot color={tone} /><Txt size={11.2} weight={500}>{title}</Txt><CountTag n={l.length} /></View>
-          <Txt size={9.5} mut style={{ marginLeft: 11, marginTop: 1, marginBottom: 7 }}>{sub}</Txt>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Dot color={tone} /><Txt size={11.2} weight={500}>{t(title)}</Txt><CountTag n={l.length} /></View>
+          <Txt size={9.5} mut style={{ marginLeft: 11, marginTop: 1, marginBottom: 7 }}>{t(sub)}</Txt>
           <View style={{ gap: 7 }}>
             {l.length ? l.map((a) => (
-              <Deal key={a.id} tone={deal} top={'Waiting ' + a.age + 'd'} title={a.n} sub={a.s} value={docsText(a)} meta={a.o} onPress={() => open('app', a.id)} />
-            )) : <Txt size={12} mut style={{ padding: 8 }}>Nothing here.</Txt>}
+              <Deal key={a.id} tone={deal} top={t('Waiting {days}d',{days:a.age})} title={a.n} sub={a.s} value={t('{count} of 3 docs',{count:a.d.filter(x=>x[1]==='verified').length})} meta={a.o==='Unassigned'?t('Unassigned'):a.o} onPress={() => open('app', a.id)} />
+            )) : <Txt size={12} mut style={{ padding: 8 }}>{t('Nothing here.')}</Txt>}
           </View>
         </View>
       );
@@ -64,32 +68,32 @@ export function OperationsScreen() {
     if (ui.ov === 'List') {
       const l = list.filter((a) => a.st < 3).sort((a, b) => b.age - a.age);
       return l.length ? (
-        <Table columns={[{ title: 'Business', flex: 1.6 }, { title: 'Stage', flex: 1.2 }, { title: 'Age', flex: 0.6 }, { title: 'Reviewer', flex: 1 }]}
-          rows={l.map((a) => ({ key: a.id, onPress: () => open('app', a.id), cells: [<View key="b"><Txt size={9.5} weight={600}>{a.n}</Txt><Small>{a.id + ' · ' + a.s}</Small></View>, <StatusPill key="s" label={db.STG[a.st]} small />, a.age + 'd', a.o] }))} />
-      ) : <Txt size={12} mut align="center" style={{ paddingVertical: 14 }}>No applications match.</Txt>;
+        <Table columns={[{ title: t('Business'), flex: 1.6 }, { title: t('Stage'), flex: 1.2 }, { title: t('Age'), flex: 0.6 }, { title: t('Reviewer'), flex: 1 }]}
+          rows={l.map((a) => ({ key: a.id, onPress: () => open('app', a.id), cells: [<View key="b"><Txt size={9.5} weight={600}>{a.n}</Txt><Small>{a.id + ' · ' + a.s}</Small></View>, <StatusPill key="s" label={db.STG[a.st]} displayLabel={t(db.STG[a.st])} small />, t('{days}d',{days:a.age}), a.o==='Unassigned'?t('Unassigned'):a.o] }))} />
+      ) : <Txt size={12} mut align="center" style={{ paddingVertical: 14 }}>{t('No applications match.')}</Txt>;
     }
     if (ui.ov === 'Documents') {
       const l: [(typeof db.APPS)[number], [string, string], number][] = [];
       list.filter((a) => a.st < 3).forEach((a) => a.d.forEach((d, i) => { if (d[1] !== 'verified') l.push([a, d, i]); }));
-      return l.length ? <ListRows rows={l.map((x) => ({ key: x[0].id + x[2], main: x[0].n, sub: x[1][0], right: <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><StatusPill label={x[1][1]} /><AppIcon name="chevron-right" size={12} /></View>, onPress: () => open('app', x[0].id) }))} /> : <Txt size={12} mut>{waiting().some((a) => a.d.length === 0) ? 'No submitted documents are waiting for review. Open an application to see missing requirements.' : 'No submitted documents are awaiting review.'}</Txt>;
+      return l.length ? <ListRows rows={l.map((x) => ({ key: x[0].id + x[2], main: x[0].n, sub: x[1][0], right: <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><StatusPill label={x[1][1]} displayLabel={t(x[1][1])} /><AppIcon name="chevron-right" size={12} /></View>, onPress: () => open('app', x[0].id) }))} /> : <Txt size={12} mut>{waiting().some((a) => a.d.length === 0) ? t('No submitted documents are waiting for review. Open an application to see missing requirements.') : t('No submitted documents are awaiting review.')}</Txt>;
     }
     const closed = list.filter((a) => a.st >= 3);
-    return closed.length ? <ListRows rows={closed.map((a) => ({ key: a.id, main: a.n, sub: a.id + ' · ' + a.s, right: <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><StatusPill label={db.STG[a.st]} tone={STATUS_TONE[db.STG[a.st]]} /><AppIcon name="chevron-right" size={12} /></View>, onPress: () => open('app', a.id) }))} /> : <Txt size={12} mut>No closed applications.</Txt>;
+    return closed.length ? <ListRows rows={closed.map((a) => ({ key: a.id, main: a.n, sub: a.id + ' · ' + a.s, right: <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><StatusPill label={db.STG[a.st]} displayLabel={t(db.STG[a.st])} tone={STATUS_TONE[db.STG[a.st]]} /><AppIcon name="chevron-right" size={12} /></View>, onPress: () => open('app', a.id) }))} /> : <Txt size={12} mut>{t('No closed applications.')}</Txt>;
   };
 
   return (
     <AdminSnapshotBoundary domain="operations"><View>
-      <Heading title="Operations Queue" kpis={[
-        { icon: 'clock-alert', value: w.length, label: 'Waiting for review', onPress: () => go('operations', { ov: 'Board', o48: 0, ou: 0 }) },
-        { icon: 'file-pen', value: pendingDocs(), label: 'Documents to verify', onPress: () => go('operations', { ov: 'Documents' }) },
-        { icon: 'clipboard-list', value: over48().length, label: 'Over 48 hours', tag: 'oldest ' + Math.max(0, ...w.map((a) => a.age)) + 'd', tone: 'r', onPress: () => go('operations', { ov: 'List', o48: 1 }) },
+      <Heading title={t("Operations Queue")} kpis={[
+        { icon: 'clock-alert', value: w.length, label: t('Waiting for review'), onPress: () => go('operations', { ov: 'Board', o48: 0, ou: 0 }) },
+        { icon: 'file-pen', value: pendingDocs(), label: t('Documents to verify'), onPress: () => go('operations', { ov: 'Documents' }) },
+        { icon: 'clipboard-list', value: over48().length, label: t('Over 48 hours'), tag: t('oldest {days}d',{days:Math.max(0, ...w.map((a) => a.age))}), tone: 'r', onPress: () => go('operations', { ov: 'List', o48: 1 }) },
       ]} />
-      <Row><SearchInput value={ui.oq} onChangeText={(v) => set('oq', v)} placeholder="Search business, reviewer, service" /></Row>
-      <Chips options={['Board', 'List', 'Documents', 'Closed'] as const} value={ui.ov} onChange={(v) => set('ov', v)} />
+      <Row><SearchInput value={ui.oq} onChangeText={(v) => set('oq', v)} placeholder={t("Search business, reviewer, service")} /></Row>
+      <Chips options={['Board', 'List', 'Documents', 'Closed'] as const} value={ui.ov} onChange={(v) => set('ov', v)} labelFor={t} />
       <Row wrap>
-        {can(...REQ.review) ? <Btn onPress={guard(REQ.review, assignWork)}>+ Assign</Btn> : null}
-        {ui.o48 === 1 ? <Pill on onPress={() => set('o48', 0)}>Clear over-48h filter</Pill> : null}
-        {ui.ou === 1 ? <Pill on onPress={() => set('ou', 0)}>Clear unassigned filter</Pill> : null}
+        {can(...REQ.review) ? <Btn onPress={guard(REQ.review, assignWork)}>{t('+ Assign')}</Btn> : null}
+        {ui.o48 === 1 ? <Pill on onPress={() => set('o48', 0)}>{t('Clear over-48h filter')}</Pill> : null}
+        {ui.ou === 1 ? <Pill on onPress={() => set('ou', 0)}>{t('Clear unassigned filter')}</Pill> : null}
       </Row>
       {body()}
     </View></AdminSnapshotBoundary>
