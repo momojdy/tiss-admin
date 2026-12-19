@@ -1,3 +1,4 @@
+import {useStaffText} from './useStaffText';
 import { ReactNode, useState } from 'react';
 import { Pressable, TextInput, TextInputProps, View } from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
@@ -9,6 +10,7 @@ export interface AuthFieldProps extends Omit<TextInputProps, 'onChange'> {
 }
 
 export function AuthField({ label, error, value, onChangeText, password, readOnly, onFocus: onFieldFocus, onBlur: onFieldBlur, ...rest }: AuthFieldProps) {
+  const tr=useStaffText();
   const { c } = useTheme();
   const [show, setShow] = useState(false);
   const [focus, setFocus] = useState(false);
@@ -24,9 +26,9 @@ export function AuthField({ label, error, value, onChangeText, password, readOnl
             borderWidth: 1, borderColor: error ? c.or : focus ? c.gr : c.bd }}
         />
         {password ? (
-          <Pressable onPress={() => setShow((s) => !s)} accessibilityRole="button" accessibilityLabel={show ? 'Hide password' : 'Show password'}
+          <Pressable onPress={() => setShow((s) => !s)} accessibilityRole="button" accessibilityLabel={tr(show ? 'Hide password' : 'Show password')}
             style={{ position: 'absolute', right: 6, top: 6, height: 36, minWidth: 52, borderRadius: 99, backgroundColor: c.inset, alignItems: 'center', justifyContent: 'center' }}>
-            <Txt size={12}>{show ? 'Hide' : 'Show'}</Txt>
+            <Txt size={12}>{tr(show ? 'Hide' : 'Show')}</Txt>
           </Pressable>
         ) : null}
       </View>
@@ -36,6 +38,7 @@ export function AuthField({ label, error, value, onChangeText, password, readOnl
 }
 
 export function PasswordChecklist({ value }: { value: string }) {
+  const tr=useStaffText();
   const { c } = useTheme();
   const sc = passwordScore(value);
   return (
@@ -45,17 +48,18 @@ export function PasswordChecklist({ value }: { value: string }) {
       </View>
       {PASSWORD_RULES.map((r, i) => {
         const ok = r[1](value);
-        return <Txt key={i} size={12} color={ok ? c.gr : c.mut} style={{ paddingVertical: 2, paddingLeft: 2 }}>{(ok ? '●  ' : '○  ') + r[0]}</Txt>;
+        return <Txt key={i} size={12} color={ok ? c.gr : c.mut} style={{ paddingVertical: 2, paddingLeft: 2 }}>{(ok ? '●  ' : '○  ') + tr(r[0])}</Txt>;
       })}
     </View>
   );
 }
 
 export function PrimaryButton({ label, onPress, busy, busyLabel }: { label: string; onPress: () => void; busy?: boolean; busyLabel?: string }) {
+  const tr=useStaffText();
   const { c } = useTheme();
   return (
     <Pressable onPress={onPress} disabled={busy} accessibilityRole="button" style={{ height: 48, borderRadius: 99, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center', marginTop: 12, opacity: busy ? 0.6 : 1 }}>
-      <Txt size={15} color={c.on}>{busy ? busyLabel ?? 'Please wait…' : label}</Txt>
+      <Txt size={15} color={c.on}>{busy ? busyLabel ?? tr('Please wait…') : label}</Txt>
     </Pressable>
   );
 }

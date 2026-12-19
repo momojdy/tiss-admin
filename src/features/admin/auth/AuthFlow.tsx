@@ -1,3 +1,4 @@
+import {useStaffText} from './useStaffText';
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View, Linking } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -19,6 +20,7 @@ type View_ = 'in' | 'forgot' | 'sent' | 'reset' | 'invite' | 'blocked' | 'create
 interface Props { notice?: string; noticeBad?: boolean; onDone: () => void }
 
 export function AuthFlow({ notice, noticeBad, onDone }: Props) {
+  const tr=useStaffText();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const [view, setView] = useState<View_>('in');
@@ -194,67 +196,67 @@ export function AuthFlow({ notice, noticeBad, onDone }: Props) {
           <View style={{ width: '100%', maxWidth: 380, alignSelf: 'center' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 18 }}>
               <View style={{ width: 25, height: 25, borderRadius: 8, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}><Txt size={15.8} weight={500} color={c.on}>W</Txt></View>
-              <Txt size={16.8} weight={500}>wantiss</Txt><Pill style={{ marginLeft: 6 }}>Staff</Pill>
+              <Txt size={16.8} weight={500}>wantiss</Txt><Pill style={{ marginLeft: 6 }}>{tr("Staff")}</Pill>
             </View>
             {view === 'in' && <>
-              <Txt size={22.1} lh={1.08} ls={-0.2}>{'Staff\nsign in'}</Txt>
-              <Txt size={13} mut lh={1.45} style={{ marginTop: 6, marginBottom: 14 }}>Use your verified Wantiss work email.</Txt>
-              {(noticeText || notice) ? <NoticeBox bad={bad}>{noticeText || notice}</NoticeBox> : null}
-              <AuthField label="Work email" value={email} onChangeText={(value) => { setEmail(value); setPassword(''); }} error={undefined} placeholder="Wantiss.app@gmail.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} textContentType="username" autoComplete="email" />
-              <AuthField label="Password" value={password} onChangeText={setPassword} error={undefined} password textContentType="password" autoComplete="password" onSubmitEditing={signIn} />
-              <View style={{ alignItems: 'flex-end', marginBottom: 6 }}><LinkText label="Forgot password?" onPress={() => { setView('forgot'); message(''); }} /></View>
-              <PrimaryButton label="Sign in" onPress={signIn} busy={busy} busyLabel="Signing in…" />
+              <Txt size={22.1} lh={1.08} ls={-0.2}>{tr("Staff\nsign in")}</Txt>
+              <Txt size={13} mut lh={1.45} style={{ marginTop: 6, marginBottom: 14 }}>{tr("Use your verified Wantiss work email.")}</Txt>
+              {(noticeText || notice) ? <NoticeBox bad={bad}>{tr(noticeText || notice || '')}</NoticeBox> : null}
+              <AuthField label={tr("Work email")} value={email} onChangeText={(value) => { setEmail(value); setPassword(''); }} error={undefined} placeholder="Wantiss.app@gmail.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} textContentType="username" autoComplete="email" />
+              <AuthField label={tr("Password")} value={password} onChangeText={setPassword} error={undefined} password textContentType="password" autoComplete="password" onSubmitEditing={signIn} />
+              <View style={{ alignItems: 'flex-end', marginBottom: 6 }}><LinkText label={tr("Forgot password?")} onPress={() => { setView('forgot'); message(''); }} /></View>
+              <PrimaryButton label={tr("Sign in")} onPress={signIn} busy={busy} busyLabel={tr("Signing in…")} />
               <View style={{ marginTop: 14, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: c.bd, backgroundColor: c.card }}>
-                <Txt size={13} style={{ textAlign: 'center', marginBottom: 8 }}>Don't have an account yet?</Txt>
-                <SecondaryButton label="Create your account" onPress={() => { setView('create'); message(''); }} />
+                <Txt size={13} style={{ textAlign: 'center', marginBottom: 8 }}>{tr("Don't have an account yet?")}</Txt>
+                <SecondaryButton label={tr("Create your account")} onPress={() => { setView('create'); message(''); }} />
               </View>
             </>}
             {view === 'create' && <>
-              <Txt size={22.1} lh={1.08}>{'Create your\nstaff account'}</Txt>
-              <Txt size={13} mut lh={1.45} style={{ marginTop: 6, marginBottom: 14 }}>Staff accounts are invitation-only. Ask a Super Admin.</Txt>
-              <NoticeBox>Use a verified Supabase invitation link to activate staff access.</NoticeBox>
-              <PrimaryButton label="Back to sign in" onPress={() => { setView('in'); message(''); }} />
+              <Txt size={22.1} lh={1.08}>{tr("Create your\nstaff account")}</Txt>
+              <Txt size={13} mut lh={1.45} style={{ marginTop: 6, marginBottom: 14 }}>{tr("Staff accounts are invitation-only. Ask a Super Admin.")}</Txt>
+              <NoticeBox>{tr("Use a verified Supabase invitation link to activate staff access.")}</NoticeBox>
+              <PrimaryButton label={tr("Back to sign in")} onPress={() => { setView('in'); message(''); }} />
             </>}
             {view === 'forgot' && <>
-              <Txt size={22.1} lh={1.08}>{'Reset your\npassword'}</Txt>
+              <Txt size={22.1} lh={1.08}>{tr("Reset your\npassword")}</Txt>
 
-              <AuthField label="Work email" value={email} onChangeText={setEmail} error={undefined} keyboardType="email-address" autoCapitalize="none" />
-              {noticeText ? <NoticeBox bad={bad}>{noticeText}</NoticeBox> : null}
-              <PrimaryButton label="Send reset email" onPress={sendReset} busy={busy} busyLabel="Sending…" />
-              <SecondaryButton label="Back to sign in" onPress={() => { setView('in'); message(''); }} />
+              <AuthField label={tr("Work email")} value={email} onChangeText={setEmail} error={undefined} keyboardType="email-address" autoCapitalize="none" />
+              {noticeText ? <NoticeBox bad={bad}>{tr(noticeText)}</NoticeBox> : null}
+              <PrimaryButton label={tr("Send reset email")} onPress={sendReset} busy={busy} busyLabel={tr("Sending…")} />
+              <SecondaryButton label={tr("Back to sign in")} onPress={() => { setView('in'); message(''); }} />
             </>}
             {view === 'sent' && <>
               <BigBadge glyph={<AppIcon name="mail" size={22} />} />
-              <Txt size={22.1} lh={1.08}>{'Check your\nemail'}</Txt>
-              <Txt size={13} mut style={{ marginTop: 6, marginBottom: 14 }}>Enter the 6-digit code from your reset email.</Txt>
-              <AuthField label="Work email" value={email} onChangeText={setEmail} error={undefined} keyboardType="email-address" autoCapitalize="none" />
-              <AuthField label="6-digit email code" value={resetCode} onChangeText={setResetCode} error={undefined} keyboardType="number-pad" />
-              {noticeText ? <NoticeBox bad={bad}>{noticeText}</NoticeBox> : null}
-              <PrimaryButton label="Verify code" onPress={verifyResetCode} busy={busy} busyLabel="Verifying…" />
-              <SecondaryButton label="Send a new code" onPress={sendReset} />
-              <SecondaryButton label="Back to sign in" onPress={() => { setView('in'); message(''); }} />
+              <Txt size={22.1} lh={1.08}>{tr("Check your\nemail")}</Txt>
+              <Txt size={13} mut style={{ marginTop: 6, marginBottom: 14 }}>{tr("Enter the 6-digit code from your reset email.")}</Txt>
+              <AuthField label={tr("Work email")} value={email} onChangeText={setEmail} error={undefined} keyboardType="email-address" autoCapitalize="none" />
+              <AuthField label={tr("6-digit email code")} value={resetCode} onChangeText={setResetCode} error={undefined} keyboardType="number-pad" />
+              {noticeText ? <NoticeBox bad={bad}>{tr(noticeText)}</NoticeBox> : null}
+              <PrimaryButton label={tr("Verify code")} onPress={verifyResetCode} busy={busy} busyLabel={tr("Verifying…")} />
+              <SecondaryButton label={tr("Send a new code")} onPress={sendReset} />
+              <SecondaryButton label={tr("Back to sign in")} onPress={() => { setView('in'); message(''); }} />
             </>}
             {view === 'invite' && <>
-              <Txt size={22.1} lh={1.08}>{'Accept your\ninvitation'}</Txt>
-              {noticeText ? <NoticeBox bad={bad}>{noticeText}</NoticeBox> : null}
-              <AuthField label="New password" value={password} onChangeText={setPassword} error={undefined} password textContentType="newPassword" />
+              <Txt size={22.1} lh={1.08}>{tr("Accept your\ninvitation")}</Txt>
+              {noticeText ? <NoticeBox bad={bad}>{tr(noticeText)}</NoticeBox> : null}
+              <AuthField label={tr("New password")} value={password} onChangeText={setPassword} error={undefined} password textContentType="newPassword" />
               <PasswordChecklist value={password} />
-              <AuthField label="Confirm password" value={confirm} onChangeText={setConfirm} error={undefined} password textContentType="newPassword" />
-              <PrimaryButton label="Accept invitation" onPress={savePassword} busy={busy} busyLabel="Activating…" />
+              <AuthField label={tr("Confirm password")} value={confirm} onChangeText={setConfirm} error={undefined} password textContentType="newPassword" />
+              <PrimaryButton label={tr("Accept invitation")} onPress={savePassword} busy={busy} busyLabel={tr("Activating…")} />
             </>}
             {view === 'reset' && <>
-              <Txt size={22.1} lh={1.08}>{'Choose a new\npassword'}</Txt>
-              {noticeText ? <NoticeBox bad={bad}>{noticeText}</NoticeBox> : null}
-              <AuthField label="New password" value={password} onChangeText={setPassword} error={undefined} password textContentType="newPassword" />
+              <Txt size={22.1} lh={1.08}>{tr("Choose a new\npassword")}</Txt>
+              {noticeText ? <NoticeBox bad={bad}>{tr(noticeText)}</NoticeBox> : null}
+              <AuthField label={tr("New password")} value={password} onChangeText={setPassword} error={undefined} password textContentType="newPassword" />
               <PasswordChecklist value={password} />
-              <AuthField label="Confirm password" value={confirm} onChangeText={setConfirm} error={undefined} password textContentType="newPassword" />
-              <PrimaryButton label="Save password" onPress={savePassword} busy={busy} busyLabel="Saving…" />
+              <AuthField label={tr("Confirm password")} value={confirm} onChangeText={setConfirm} error={undefined} password textContentType="newPassword" />
+              <PrimaryButton label={tr("Save password")} onPress={savePassword} busy={busy} busyLabel={tr("Saving…")} />
             </>}
             {view === 'blocked' && <>
               <BigBadge glyph="!" tone="bad" />
-              <Txt size={22.1} lh={1.08}>Staff access unavailable</Txt>
-              <Txt size={13} mut style={{ marginTop: 6 }}>This account does not have active staff access. Contact Wantiss administration.</Txt>
-              <SecondaryButton label="Back to sign in" onPress={() => setView('in')} />
+              <Txt size={22.1} lh={1.08}>{tr("Staff access unavailable")}</Txt>
+              <Txt size={13} mut style={{ marginTop: 6 }}>{tr("This account does not have active staff access. Contact Wantiss administration.")}</Txt>
+              <SecondaryButton label={tr("Back to sign in")} onPress={() => setView('in')} />
             </>}
           </View>
         </ScrollView>

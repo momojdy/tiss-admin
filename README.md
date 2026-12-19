@@ -1011,3 +1011,5 @@ Linked active category labels follow the admin language through `wantiss_general
 
 ### Staff access and Wallet review language
 The live grant panel and Wallet review queue use the admin language preference for controls, statuses, authenticator prompts and decision feedback. The review selector displays a translated label and retains its original value. Permission identifiers, submitted references and document filenames remain intact. Run `node --test tests/review-language.test.mjs` to check placeholders and approval semantics without accessing live identity documents.
+
+The staff sign-in, invitation, recovery and password checklist screens use the supported device language before sign-in and the current admin setting once available. Run `node --test tests/staff-language.test.mjs` for the bundled messages and password rule labels. Unknown server notices pass through as supplied.
