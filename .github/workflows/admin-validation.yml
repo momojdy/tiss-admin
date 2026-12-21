@@ -24,6 +24,13 @@ jobs:
           ref: f77e6281d4edf3847ad7c901118d896fde9ce3d1
           path: tiss_tiss_beta
           persist-credentials: false
+      - name: Checkout paired Goodies keyboard follow-up source
+        uses: actions/checkout@v4
+        with:
+          repository: momojdy/tiss_tiss_beta
+          ref: 635d7503df30b939b0768f5e6e9dd99b6c46fb50
+          path: goodies-keyboard-consumer
+          persist-credentials: false
       - name: Checkout current Konsoliss consumer source
         uses: actions/checkout@v4
         with:

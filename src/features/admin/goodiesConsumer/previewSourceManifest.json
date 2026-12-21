@@ -478,5 +478,23 @@
         }
       ]
     }
-  ]
+  ],
+  "keyboardFollowup": {
+    "commit": "635d7503df30b939b0768f5e6e9dd99b6c46fb50",
+    "scope": "Keyboard-specific parity against current live source; original snapshot remains the baseline for unrelated preview-adapter geometry and provenance.",
+    "origins": [
+      {
+        "file": "src/features/Goodies/GoodiesApp.tsx",
+        "sha256": "204a633c071a999b17b22bec2fccd005b883cad780c3919b969b7358cd5ef811"
+      },
+      {
+        "file": "src/features/Goodies/components/Overlays.tsx",
+        "sha256": "8cdb2e29a81f6c16f1380ad49b12230bd1bf0af14edd59eb40efe0e335bd8300"
+      },
+      {
+        "file": "src/features/Goodies/components/Sheets.tsx",
+        "sha256": "9e1606cb9e31d17617ea55bdc5a33c6609f5428ad9c9122803da74d766c5d9d4"
+      }
+    ]
+  }
 }

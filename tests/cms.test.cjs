@@ -190,7 +190,33 @@ test('preview retains customer group/card visual attributes and records source p
  const visit=node=>{if(ts.isJsxAttribute(node)&&['style','size','weight','color','height','width'].includes(node.name.getText(ast)))result.push(node.getText(ast));ts.forEachChild(node,visit);};
  for(const node of ast.statements)if(!onlyFunctions||ts.isFunctionDeclaration(node)&&onlyFunctions.includes(node.name?.text))visit(node);return result;}
  const customer=path.resolve(__dirname,'../../tiss_tiss_beta');
- assert.deepEqual(visualAttrs(path.join(root,'components/Sheets.tsx')),visualAttrs(path.join(customer,'src/features/Goodies/components/Sheets.tsx')));
+ // Preserve the full historical visual-attribute comparison, with only the exact
+ // owner-approved keyboard min-height correction applied to the baseline.
+ const historicalSheet=visualAttrs(path.join(customer,'src/features/Goodies/components/Sheets.tsx'));
+ const previousMin="minHeight: isCenteredSheet ? 360 : k==='ctform' || k==='contacts' ? 400 : 0";
+ assert.equal(historicalSheet.filter(x=>x.includes(previousMin)).length,1);
+ const expectedSheet=historicalSheet.map(x=>x.replace(previousMin,"minHeight: isCenteredSheet ? 360 : 0"));
+ assert.deepEqual(visualAttrs(path.join(root,'components/Sheets.tsx')),expectedSheet);
+ // Check the updated keyboard behaviors against the exact new paired consumer
+ // revision, rather than pretending the historical preview is a full live copy.
+ const keyboardRoot=path.resolve(__dirname,'../../goodies-keyboard-consumer');
+ assert.ok(fs.existsSync(keyboardRoot),'Checkout paired Goodies keyboard follow-up source');
+ const ci=fs.readFileSync(path.join(__dirname,'../.github/workflows/admin-validation.yml'),'utf8');
+ assert.ok(ci.includes('ref: '+manifest.keyboardFollowup.commit));
+ for(const origin of manifest.keyboardFollowup.origins){
+  const source=fs.readFileSync(path.join(keyboardRoot,origin.file));
+  assert.equal(crypto.createHash('sha256').update(source).digest('hex'),origin.sha256,origin.file);
+ }
+ const liveSheet=fs.readFileSync(path.join(keyboardRoot,'src/features/Goodies/components/Sheets.tsx'),'utf8');
+ const previewSheet=fs.readFileSync(path.join(root,'components/Sheets.tsx'),'utf8');
+ const sheetHeight=x=>x.match(/style=\{\{width:'100%', height: k==='promo'[^\n]+/)[0];
+ const keyboardAware=x=>x.match(/keyboardAware=\{isRatingSheet [^}]+\}/)[0];
+ assert.equal(sheetHeight(previewSheet),sheetHeight(liveSheet));
+ assert.equal(keyboardAware(previewSheet),keyboardAware(liveSheet));
+ for(const file of ['GoodiesApp.tsx','components/Overlays.tsx']){
+  const behavior=x=>x.match(/behavior=\{Platform.OS === 'ios' [^}]+\}/)[0];
+  assert.equal(behavior(fs.readFileSync(path.join(root,file),'utf8')),behavior(fs.readFileSync(path.join(keyboardRoot,'src/features/Goodies',file),'utf8')));
+ }
  assert.deepEqual(visualAttrs(path.join(root,'screens/AddCard.tsx')),visualAttrs(path.join(customer,'src/screens/Wallet/WalletAddNewCardScreen.tsx')));
  assert.deepEqual(visualAttrs(path.join(root,'screens/CardAuthentication.tsx')),visualAttrs(path.join(customer,'src/features/Goodies/screens/CardAuthentication.tsx')));
 });

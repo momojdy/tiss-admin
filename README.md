@@ -1033,3 +1033,5 @@ The live Admin viewport and overlays adjust to the iOS keyboard and the focused 
 
 - Reviewed 44 input-containing admin source files. Authentication and independent date-range modals share the focused-field mobile web viewport; date inputs scroll, including with the keyboard open. Goodies preview contact and review sheets avoid Android double-resizing and editor asset lists preserve taps during editing.
 - Local keyboard regressions passed (4); Goodies tests passed (73, 2 skipped). These are source and automated checks, not a physical-device acceptance test. No homepage editor design or permission gate was changed.
+
+The paired Goodies CI retains its original immutable preview provenance, and now also checks the exact customer keyboard follow-up revision for the adjusted sheet geometry and platform keyboard behavior. Other pre-existing preview-only adapters remain against their historical baseline; this is not a claim that all preview components mirror the current live app.
