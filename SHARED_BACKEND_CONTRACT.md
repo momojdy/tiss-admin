@@ -36,3 +36,9 @@ The function remains deployed at the time of this audit. After verifying that th
 The single versioned CMS key is `wantiss.feature-palettes` at locale `en`. Its schema-v1 document contains a base publication version and mode-specific presentation overrides keyed by canonical feature. The consumer uses published rows only and falls back to the most recent validated palette.
 
 Normal CMS grants control access. Draft visibility is author-scoped, and publication requires the author’s publishing permission. Archived publications are visible to staff with Content viewing permission. The Addendum 01 migration validates the exact document shape and preserves the previous published version on a stale or invalid attempt. Restore actions use the same private-draft and publication lifecycle.
+
+## Customer/vendor unread and visual-search integration (2026-12-21)
+
+The customer and Business Space vendor client lives in `momojdy/tiss_tiss_beta`. It uses the same production Supabase project as staff. On production, `wantiss_unread_message_counts(p_expected_owner uuid)` now checks the authenticated viewer and returns only their conversation counts; the private `wantiss:inbox:<user>` Realtime topic broadcasts group read-cursor changes. Merchant read operations use the existing authorized `mark_conversation_read(p_conv uuid)` RPC. Staff notifications are distinct from customer chat unread state. The Goodies editor uses its isolated `previewBackend` and must not mark real production customer or vendor conversations read.
+
+General visual search uses the authenticated `wantiss-general-visual-search` function and the published catalogue's indexed assets. No extra admin bypass, permission changes, or separate visual index is needed. Keep catalogue publication/visibility controls intact. Production readback confirmed the account-overload grant and private cursor trigger; device acceptance of the customer and vendor flow is not yet established.
