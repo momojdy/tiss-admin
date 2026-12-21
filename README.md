@@ -1028,3 +1028,8 @@ Operations → Message reports queries the same existing `settings_support_reque
 
 ### December 22 — mobile keyboard follow-up
 The live Admin viewport and overlays adjust to the iOS keyboard and the focused editable web visual viewport without changing desktop sizing, staff permissions or homepage design. Android uses native resize. The shared viewport helper has a dedicated regression test in Admin validation. Goodies and Business Space voice messages are implemented in the customer repository and share the production private voice bucket and authorized send RPC; Admin has no separate voice-message viewer or new staff grants. Physical-device keyboard acceptance is still required.
+
+### December 22 — keyboard-access follow-up
+
+- Reviewed 44 input-containing admin source files. Authentication and independent date-range modals share the focused-field mobile web viewport; date inputs scroll, including with the keyboard open. Goodies preview contact and review sheets avoid Android double-resizing and editor asset lists preserve taps during editing.
+- Local keyboard regressions passed (4); Goodies tests passed (73, 2 skipped). These are source and automated checks, not a physical-device acceptance test. No homepage editor design or permission gate was changed.

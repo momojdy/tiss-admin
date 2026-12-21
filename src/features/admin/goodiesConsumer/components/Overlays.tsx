@@ -28,7 +28,7 @@ export function BottomSheet({visible, onClose, children, maxHeight = '90%', keyb
   }, [keyboardAware]);
   return (
     <Modal transparent visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
-      <KeyboardAvoidingView style={{flex: 1}} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}>
+      <KeyboardAvoidingView style={{flex: 1}} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}>
         <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,.5)', justifyContent: keyboardAware && keyboardVisible ? 'flex-start' : 'flex-end', paddingTop: keyboardAware && keyboardVisible ? 12 : 0}}>
           <Pressable accessibilityRole="button" accessibilityLabel={label("lbl.cms.a07019e26f56", "Close sheet")} onPress={dismissOnBackdrop ? onClose : undefined} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}} />
           <View style={{width: '100%', maxHeight: keyboardAware && keyboardVisible ? '92%' : maxHeight, flexShrink: 1, minHeight: 0}}>

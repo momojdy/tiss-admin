@@ -1,10 +1,11 @@
 import { useWantissLanguage } from '../../lib/wantissLanguage';
 import { operationalText } from '../../lib/operationalCopy';
 import { ReactNode } from 'react';
-import { Modal, Pressable, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { Pill } from '../../ui/Controls';
 import { Txt } from '../../ui/Txt';
+import { useAdminKeyboardViewport } from '../../ui/useAdminKeyboardViewport';
 
 type DateRangeModalsProps = {
   customOpen: boolean;
@@ -31,13 +32,16 @@ export function DateRangeModals({
   chartTitle, rangeLabel, totalLabel, chartContent,
 }: DateRangeModalsProps) {
   const { c } = useTheme();
+  const {height,top,keyboard}=useAdminKeyboardViewport();
   const {locale}=useWantissLanguage();
   const t=(s:string)=>operationalText(locale,s);
   return (
     <>
       <Modal transparent visible={customOpen} animationType="fade" onRequestClose={onCloseCustom}>
+        <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={keyboard?{position:'absolute',top,left:0,right:0,height}:{flex:1}}>
         <Pressable onPress={onCloseCustom} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.42)', justifyContent: 'center', padding: 20 }}>
-          <Pressable onPress={() => {}} style={{ backgroundColor: c.card, borderRadius: 16, padding: 18, gap: 10 }}>
+          <Pressable onPress={() => {}} style={{ backgroundColor: c.card, borderRadius: 16, maxHeight:'100%', flexShrink:1 }}>
+            <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{padding:18,gap:10}}>
             <Txt size={16} weight={600}>{customTitle}</Txt>
             <Txt size={10.1} mut>{customDescription}</Txt>
             <Txt size={10.1} mut>{t('Start date (YYYY-MM-DD)')}</Txt>
@@ -49,8 +53,10 @@ export function DateRangeModals({
               <Pill onPress={onCloseCustom}>{t('Cancel')}</Pill>
               <Pill onPress={onApply}>{t('Apply range')}</Pill>
             </View>
+            </ScrollView>
           </Pressable>
         </Pressable>
+        </KeyboardAvoidingView>
       </Modal>
       <Modal transparent visible={expandedOpen} animationType="fade" onRequestClose={onCloseExpanded}>
         <Pressable onPress={onCloseExpanded} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.48)', justifyContent: 'center', padding: 14 }}>

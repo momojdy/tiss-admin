@@ -1,6 +1,7 @@
 import {useStaffText} from './useStaffText';
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View, Linking } from 'react-native';
+import {useAdminKeyboardViewport} from '../ui/useAdminKeyboardViewport';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeContext';
@@ -23,6 +24,7 @@ export function AuthFlow({ notice, noticeBad, onDone }: Props) {
   const tr=useStaffText();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const {height:keyboardHeight,top:keyboardTop,keyboard} = useAdminKeyboardViewport();
   const [view, setView] = useState<View_>('in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -191,8 +193,8 @@ export function AuthFlow({ notice, noticeBad, onDone }: Props) {
 
   return (
     <LinearGradient colors={[c.b1, c.b2, c.b3]} locations={[0, 0.45, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 22 + insets.top, paddingBottom: 28 + insets.bottom, paddingHorizontal: 20 }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={keyboard?{position:'absolute',top:keyboardTop,left:0,right:0,height:keyboardHeight}:{flex:1}}>
+        <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingTop: 22 + insets.top, paddingBottom: 28 + insets.bottom, paddingHorizontal: 20 }}>
           <View style={{ width: '100%', maxWidth: 380, alignSelf: 'center' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 18 }}>
               <View style={{ width: 25, height: 25, borderRadius: 8, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}><Txt size={15.8} weight={500} color={c.on}>W</Txt></View>

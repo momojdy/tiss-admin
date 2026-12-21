@@ -558,7 +558,7 @@ export function GoodiesEditor({ canEdit, canPublish }: { canEdit: boolean; canPu
                 <Txt size={10.5} weight={500}>Choose an existing CMS image</Txt>
                 <Txt size={9.5} mut style={{ marginTop: 2, marginBottom: 5 }}>Select an image to use it for this item. The preview updates immediately.</Txt>
                 <TextInput value={assetSearch} onChangeText={setAssetSearch} placeholder="Search all CMS images by asset key" style={fieldStyle} />
-                <ScrollView nestedScrollEnabled style={{ maxHeight: 168, marginTop: 6 }} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{ maxHeight: 168, marginTop: 6 }} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                   {assets.filter(asset => !assetSearch.trim() || asset.asset_key.toLowerCase().includes(assetSearch.trim().toLowerCase())).map((asset) => {
                     const active = currentImage?.assetKey === asset.asset_key || currentImage?.asset_key === asset.asset_key;
                     return (
