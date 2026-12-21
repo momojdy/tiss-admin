@@ -1,6 +1,18 @@
 import type {WantissLocale} from './locales';
 // Administrative reporting and review context only; never translate merchant names or canonical state codes.
 const copy:Record<string,readonly [string,string,string,string]>={
+  "Message reports": ["Signalements de messages", "Rapò mesaj", "Denuncias de mensajes", "消息举报"],
+  "Loading message reports…": ["Chargement des signalements…", "Ap chaje rapò mesaj…", "Cargando denuncias…", "正在加载消息举报…"],
+  "Message reports could not be loaded.": ["Impossible de charger les signalements.", "Nou pa t ka chaje rapò mesaj yo.", "No se pudieron cargar las denuncias.", "无法加载消息举报。"],
+  "No message reports on this page.": ["Aucun signalement sur cette page.", "Pa gen rapò mesaj sou paj sa a.", "No hay denuncias en esta página.", "此页没有消息举报。"],
+  "Could not confirm report status. Refresh and try again.": ["Impossible de confirmer le statut. Actualisez et réessayez.", "Nou pa t ka konfime estati rapò a. Rafrechi epi eseye ankò.", "No se pudo confirmar el estado. Actualiza e inténtalo de nuevo.", "无法确认举报状态。请刷新后重试。"],
+  "Mark in progress": ["Marquer en cours", "Make kòm an pwogrè", "Marcar en curso", "标记为处理中"],
+  "Resolve": ["Résoudre", "Rezoud", "Resolver", "解决"],
+  "Reopen": ["Rouvrir", "Relouvri", "Reabrir", "重新打开"],
+  "Refresh": ["Actualiser", "Rafrechi", "Actualizar", "刷新"],
+  "Try again": ["Réessayer", "Eseye ankò", "Intentar de nuevo", "重试"],
+  "Previous": ["Précédent", "Anvan", "Anterior", "上一页"],
+  "Next": ["Suivant", "Pwochen", "Siguiente", "下一页"],
   "Platform & Overview": [
     "Plateforme et vue d’ensemble",
     "Platfòm ak apèsi",

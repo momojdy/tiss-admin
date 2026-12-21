@@ -1,8 +1,9 @@
 import { useWantissLanguage } from '../../lib/wantissLanguage';
 import { operationalText } from '../../lib/operationalCopy';
 import { ScrollView, View } from 'react-native';
-import { bump, db, ui, useDb } from '../../state/db';
-import { can } from '../../state/access';
+import { bump, dataMode, db, ui, useDb } from '../../state/db';
+import { can,hasServerPermission } from '../../state/access';
+import {MessageReports} from './MessageReports';
 import { REQ, useGuard } from '../../state/requirements';
 import { useNav } from '../../shell/Nav';
 import { useOpen } from '../../overlays/registry';
@@ -63,7 +64,9 @@ export function OperationsScreen() {
     );
   };
 
+  const reportAccess=dataMode==='live'&&hasServerPermission('operations','view');
   const body = () => {
+    if(ui.ov==='Message reports')return reportAccess?<MessageReports translate={t}/>:null;
     if (ui.ov === 'Board') return board();
     if (ui.ov === 'List') {
       const l = list.filter((a) => a.st < 3).sort((a, b) => b.age - a.age);
@@ -88,13 +91,13 @@ export function OperationsScreen() {
         { icon: 'file-pen', value: pendingDocs(), label: t('Documents to verify'), onPress: () => go('operations', { ov: 'Documents' }) },
         { icon: 'clipboard-list', value: over48().length, label: t('Over 48 hours'), tag: t('oldest {days}d',{days:Math.max(0, ...w.map((a) => a.age))}), tone: 'r', onPress: () => go('operations', { ov: 'List', o48: 1 }) },
       ]} />
-      <Row><SearchInput value={ui.oq} onChangeText={(v) => set('oq', v)} placeholder={t("Search business, reviewer, service")} /></Row>
-      <Chips options={['Board', 'List', 'Documents', 'Closed'] as const} value={ui.ov} onChange={(v) => set('ov', v)} labelFor={t} />
-      <Row wrap>
+      {ui.ov!=='Message reports'?<Row><SearchInput value={ui.oq} onChangeText={(v) => set('oq', v)} placeholder={t("Search business, reviewer, service")} /></Row>:null}
+      <Chips options={reportAccess?['Board', 'List', 'Documents', 'Closed','Message reports']:['Board','List','Documents','Closed']} value={ui.ov} onChange={(v) => set('ov', v)} labelFor={t} />
+      {ui.ov!=='Message reports'?<Row wrap>
         {can(...REQ.review) ? <Btn onPress={guard(REQ.review, assignWork)}>{t('+ Assign')}</Btn> : null}
         {ui.o48 === 1 ? <Pill on onPress={() => set('o48', 0)}>{t('Clear over-48h filter')}</Pill> : null}
         {ui.ou === 1 ? <Pill on onPress={() => set('ou', 0)}>{t('Clear unassigned filter')}</Pill> : null}
-      </Row>
+      </Row>:null}
       {body()}
     </View></AdminSnapshotBoundary>
   );

@@ -1022,3 +1022,6 @@ The staff sign-in, invitation, recovery and password checklist screens use the s
 
 ### December 21 — shared customer/vendor backend
 Verified the customer and Business Space messaging contracts against the shared production project. The account-scoped unread reader and private group refresh are now installed; the live vendor dashboard is maintained in the customer repository. Staff notifications and the isolated CMS preview remain unchanged. See [the shared backend contract](SHARED_BACKEND_CONTRACT.md) for the read-state and visual-search boundaries. Admin TypeScript check passed; no admin UI or staff permission changes were required.
+
+### December 21 — live chat-report review audit
+Operations → Message reports queries the same existing `settings_support_requests` table and the exact chat-report subject. Active operations-view staff can read paginated reports; operations-edit staff can mark in progress, resolve or reopen with a matching status and successful database readback. The queue does not mutate messages, change staff grants, or use fixtures in live mode. The rollback-only production customer test verified staff read/update, reporting-account readback, and unrelated-account denial. Local UI callback regression and TypeScript passed; physical-device and hosted Admin validation remain separate.
