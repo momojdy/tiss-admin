@@ -4544,6 +4544,77 @@
     ]
   },
   {
+    "key": "dictionary.account.vendor.generalimportjobs",
+    "group": "Vendor",
+    "title": "General supplier import jobs",
+    "fields": [
+      {
+        "id": "copy_import_jobs_title",
+        "fallback": "Supplier imports"
+      },
+      {
+        "id": "copy_import_jobs_in_progress",
+        "fallback": "Import in progress"
+      },
+      {
+        "id": "copy_import_jobs_loading",
+        "fallback": "Loading import jobs…"
+      },
+      {
+        "id": "copy_import_jobs_unavailable",
+        "fallback": "Import jobs could not be loaded."
+      },
+      {
+        "id": "copy_import_jobs_empty",
+        "fallback": "No supplier import jobs yet."
+      },
+      {
+        "id": "copy_import_job_queued",
+        "fallback": "Queued"
+      },
+      {
+        "id": "copy_import_job_dispatching",
+        "fallback": "Dispatching"
+      },
+      {
+        "id": "copy_import_job_running",
+        "fallback": "Running"
+      },
+      {
+        "id": "copy_import_job_reconcile",
+        "fallback": "Awaiting provider reconciliation"
+      },
+      {
+        "id": "copy_import_job_ready",
+        "fallback": "Ready"
+      },
+      {
+        "id": "copy_import_job_failed",
+        "fallback": "Failed"
+      },
+      {
+        "id": "copy_import_job_cancelled",
+        "fallback": "Cancelled"
+      },
+      {
+        "id": "copy_import_job_cancel_requested",
+        "fallback": "Cancellation requested"
+      },
+      {
+        "id": "copy_import_job_reference",
+        "fallback": "Job reference"
+      },
+      {
+        "id": "copy_import_job_cancel",
+        "fallback": "Cancel import"
+      },
+      {
+        "id": "copy_import_job_cancel_unconfirmed",
+        "fallback": "Cancellation could not be confirmed. Check the updated job status before trying again."
+      }
+    ]
+  },
+  {
     "key": "dictionary.account.vendor.businessspacehomescreen",
     "group": "Vendor",
     "title": "Business Space Home",

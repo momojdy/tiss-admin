@@ -12,6 +12,7 @@ import { Btn, Chips, OutlineBtn, Pill, Row, SearchInput, StatusPill } from '../.
 import { useForm, type FieldSpec, type FormValues } from '../../ui/FormSheet';
 import { Txt } from '../../ui/Txt';
 import { useToast } from '../../ui/Toast';
+import { useWantissLanguage } from '../../lib/wantissLanguage';
 import { importerRpc, integer, listGeneralImport, operationUuid, SECTION_PERMISSION, showUsd, usdMicros,
   reviewMedia, type ReviewRow, type ReadinessRow, type BudgetRow, type BudgetView, type ImportSection, type JobRow, type ListResult, type MerchantRow, type DiscountRow, type LifetimeRow, type PlanRow, type QuotaRow, type RequestRow } from './generalImportApi';
 
@@ -22,6 +23,8 @@ const FILTERS: Record<ImportSection, readonly string[]> = {
 };
 const PAGE_LIMIT = 25;
 const label = (s: string) => s.replaceAll('_', ' ');
+const jobReferenceCopy = { en: 'Job reference', ht: 'Referans travay', fr: 'Référence de la tâche',
+  es: 'Referencia de la tarea', 'zh-Hans': '任务编号' } as const;
 const reasonField: FieldSpec = { id: 'reason', label: 'Reason (audit log)', type: 'textarea', required: true, maxLength: 500 };
 const numField = (id: string, name: string, value?: number): FieldSpec => ({ id, label: name, type: 'number', required: true, value: value ?? null });
 const limitFields = (q?: QuotaRow | LifetimeRow | PlanRow | null): FieldSpec[] => [
@@ -43,6 +46,7 @@ const dateText = (value: string) => value === 'infinity' ? 'No expiry' : new Dat
 
 export function GeneralImportAdminScreen() {
   useDb();
+  const { locale } = useWantissLanguage();
   const { go } = useNav(), form = useForm(), toast = useToast();
   const allowedSections = SECTIONS.filter(key => hasServerPermission(SECTION_PERMISSION[key], 'view'));
   const [selected, setSelected] = useState<ImportSection>('Requests');
@@ -248,10 +252,11 @@ export function GeneralImportAdminScreen() {
       </Section> : null}
       {section === 'Jobs' && Array.isArray(data) ? (data as JobRow[]).map(j => <Section key={j.id} title={j.business_name} right={<StatusPill label={label(j.state)} />}>
         <Txt mut size={10}>{j.platform} · {j.source_product_id} · {dateText(j.created_at)}</Txt>
+        <Txt selectable mut size={10}>{jobReferenceCopy[locale]} · {j.id}</Txt>
         <Txt size={11}>{j.cache_hit ? 'Cache hit' : 'Attempt ' + j.attempt_no} · {j.reservation_state}{j.cancellation_requested ? ' · Cancellation requested' : ''}</Txt>
         <Txt size={11}>Reserved cap: ${showUsd(j.reserved_cap_microusd)} · Actual: {j.actual_cost_microusd === null ? 'Unconfirmed' : showUsd(j.actual_cost_microusd) + ' USD'}</Txt>
         {j.error_code ? <Txt mut size={11}>{label(j.error_code)}</Txt> : null}
-        {j.state === 'reconcile' ? <Txt size={11}>Reconciliation required. No automatic redispatch; reservation is held. Job: {j.id}</Txt> : null}
+        {j.state === 'reconcile' ? <Txt size={11}>Reconciliation required. No automatic redispatch; reservation is held.</Txt> : null}
       </Section>) : null}
       {section === 'Budgets' && data && !Array.isArray(data) ? <>
         <Section title="Application policy">

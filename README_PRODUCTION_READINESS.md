@@ -1,5 +1,7 @@
 # Tiss Admin production readiness
 
+**21 December 2026 — General import monitor.** Authorized staff can read the exact job reference in the existing read-only monitor. The Consumer counterpart distinguishes a cancellation request from a confirmed terminal cancellation. Eighteen paired UI, SQL and CMS checks, seven Admin General checks and Admin TypeScript passed locally. [Paired delivery and commands](https://github.com/momojdy/tiss_tiss_beta/blob/main/handover/agent-5/dec21/GENERAL-MERCHANT-OPERATIONS.md)
+
 ## December 21 checkpoint
 
 Account Studio exposes the Published Works loading, empty and recovery copy shared with Consumer. The paired checks exercise private and unrelated accounts, delayed responses and publication in five locales. The Home preview mirrors Consumer’s 1,500 ms scroll-restoration deadline and ignores late offsets. Against base Admin `94f24651` and Consumer application source `6220b4cf`, 203 Home parity checks, 29 paired copy and owner-scope checks, and Admin TypeScript passed locally. Mounted and installed acceptance remain separate. [Repository handover](https://github.com/momojdy/tiss_tiss_beta/blob/main/agen%20handover.md)

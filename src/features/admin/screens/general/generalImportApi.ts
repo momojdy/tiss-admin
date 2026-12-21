@@ -42,6 +42,18 @@ export type ReviewRow = {id:string;draft_id:string;business_id:string;business_n
 export type ReadinessRow={id:string;key:string;value:string};
 export type ListResult = DiscountRow[] | ReviewRow[] | ReadinessRow[] | RequestRow[] | MerchantRow[] | PlanRow[] | JobRow[] | BudgetView;
 
+function validJobRow(value: unknown): value is JobRow {
+  if (!value || typeof value !== 'object') return false;
+  const row = value as Record<string, unknown>;
+  return typeof row.id === 'string' && !!row.id && typeof row.business_id === 'string' && !!row.business_id
+    && typeof row.business_name === 'string' && (row.platform === 'taobao' || row.platform === '1688')
+    && typeof row.source_product_id === 'string' && /^[0-9]{1,32}$/.test(row.source_product_id)
+    && typeof row.state === 'string' && typeof row.cancellation_requested === 'boolean' && typeof row.created_at === 'string'
+    && typeof row.attempt_no === 'number' && typeof row.cache_hit === 'boolean' && typeof row.reservation_state === 'string'
+    && (row.error_code === null || typeof row.error_code === 'string') && typeof row.reserved_cap_microusd === 'number'
+    && (row.actual_cost_microusd === null || typeof row.actual_cost_microusd === 'number');
+}
+
 const ERROR_MAP: Record<string, string> = {
   IMPORT_ADMIN_PERMISSION_REQUIRED: 'This action requires the corresponding General importer permission.',
   IMPORT_SELF_MANAGEMENT_FORBIDDEN: 'You cannot manage allowances for your own business.',
@@ -91,6 +103,9 @@ export async function listGeneralImport(section: ImportSection, filter: string, 
     : await importerRpc<ListResult>('wantiss_import_admin_list', { p_section: API_SECTION[section], p_filter: filter, p_search: search, p_offset: page * limit, p_limit: limit }, signal);
   if (section === 'Budgets' ? !result || Array.isArray(result) || !result.settings || !Array.isArray(result.budgets) : !Array.isArray(result)) {
     throw new Error('General importer data was unavailable. Refresh to retry.');
+  }
+  if (section === 'Jobs' && (!Array.isArray(result) || !result.every(validJobRow))) {
+    throw new Error('Import jobs could not be loaded. Refresh to retry.');
   }
   return result;
 }
