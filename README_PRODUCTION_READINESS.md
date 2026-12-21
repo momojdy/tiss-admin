@@ -1,5 +1,9 @@
 # Tiss Admin production readiness
 
+## December 21 checkpoint
+
+Account Studio exposes the Published Works loading, empty and recovery copy shared with Consumer. The paired checks exercise private and unrelated accounts, delayed responses and publication in five locales. The Home preview mirrors Consumer’s 1,500 ms scroll-restoration deadline and ignores late offsets. Against base Admin `94f24651` and Consumer application source `6220b4cf`, 203 Home parity checks, 29 paired copy and owner-scope checks, and Admin TypeScript passed locally. Mounted and installed acceptance remain separate. [Repository handover](https://github.com/momojdy/tiss_tiss_beta/blob/main/agen%20handover.md)
+
 Account Studio now exposes three Wishlist address strings for save confirmation and recovery. The paired copy uses the same field order and defaults as Consumer. Twenty-eight scoped Consumer and CMS checks passed locally, including publication readback across five locales, and Admin TypeScript passed. [Agent 5 delivery](https://github.com/momojdy/tiss_tiss_beta/blob/9cca6847/handover/agent-5/dec17/WISHLIST-ADDRESS-CONFIRMATION.md)
 
 The Main Home preview now shares Consumer’s current shopping scroll and search input. Without a production search callback, the preview retains its inline input. The Home editor recovery fixture also renders the new Shopping Guide as a child. The paired suite passed 203 parity checks and 23 scroll, gesture and search checks. TypeScript passed against the checked-in lockfile. [Agent 5 delivery 0040](https://github.com/momojdy/tiss_tiss_beta/blob/cf9ae885/handover/agent-5/dec17/HOME-SHOPPING-SCROLL-PARITY.md)

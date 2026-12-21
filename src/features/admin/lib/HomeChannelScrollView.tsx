@@ -19,9 +19,10 @@ function PersistentHomeChannelScrollView({scope,channel,children,suspended=false
   const [snapshot,setSnapshot]=useState<{key?:string;memory:HomeScrollMemory}>();
   useEffect(()=>{let alive=true;let timer:ReturnType<typeof setTimeout>|undefined;let pending:Partial<Record<HomeChannelId,number>>|undefined;
     const flush=()=>{if(timer)clearTimeout(timer);timer=undefined;if(persistKey&&pending){void storeContinuity(persistKey,pending).catch(()=>{});pending=undefined;}};
-    const init=(seed:Partial<Record<HomeChannelId,number>>={})=>{if(alive)setSnapshot({key:persistKey,memory:createHomeScrollMemory(seed,rows=>{pending=rows;if(!timer)timer=setTimeout(flush,250);})});};
-    if(persistKey)void loadContinuity<Partial<Record<HomeChannelId,number>>>(persistKey).then(rows=>init(rows&&typeof rows==='object'?rows:{}));else init();
-    return()=>{alive=false;flush();};
+    let initialized=false;const init=(seed:Partial<Record<HomeChannelId,number>>={})=>{if(alive&&!initialized){initialized=true;setSnapshot({key:persistKey,memory:createHomeScrollMemory(seed,rows=>{pending=rows;if(!timer)timer=setTimeout(flush,250);})});}};
+    const deadline=setTimeout(()=>init(),1500);
+    if(persistKey)void loadContinuity<Partial<Record<HomeChannelId,number>>>(persistKey).then(rows=>init(rows&&typeof rows==='object'?rows:{})).finally(()=>clearTimeout(deadline));else {clearTimeout(deadline);init();}
+    return()=>{alive=false;clearTimeout(deadline);flush();};
   },[persistKey]);
   if(!snapshot||snapshot.key!==persistKey)return null;
   // No hidden image-heavy native scroll tree. Keep only the scope/channel

@@ -1876,6 +1876,30 @@
     "title": "Creator works",
     "fields": [
       {
+        "id": "copy_loading_works",
+        "fallback": "Loading works…"
+      },
+      {
+        "id": "copy_gallery_heading",
+        "fallback": "Works"
+      },
+      {
+        "id": "copy_gallery_see_more",
+        "fallback": "See more"
+      },
+      {
+        "id": "copy_gallery_open_work",
+        "fallback": "Open work"
+      },
+      {
+        "id": "copy_gallery_private_work",
+        "fallback": "Private work"
+      },
+      {
+        "id": "copy_gallery_comments",
+        "fallback": "Comments"
+      },
+      {
         "id": "copy_ed0dc9206bc7",
         "fallback": "Could not update profile activity."
       },
