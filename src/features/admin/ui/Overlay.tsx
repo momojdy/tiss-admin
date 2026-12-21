@@ -1,5 +1,6 @@
 import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View, useWindowDimensions, BackHandler } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View, BackHandler } from 'react-native';
+import {useAdminKeyboardViewport} from './useAdminKeyboardViewport';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useEffect } from 'react';
@@ -27,11 +28,11 @@ export function OverlayProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Item[]>([]);
   const { c, dark } = useTheme();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const {width,height,top} = useAdminKeyboardViewport();
   const frameWidth = Math.min(512, width);
   const frameHeight = Math.min(910, height);
   const frameLeft = (width - frameWidth) / 2;
-  const frameTop = (height - frameHeight) / 2;
+  const frameTop = top+(height - frameHeight) / 2;
 
   const api = useMemo<OverlayApi>(() => ({
     openDialog: (render) => { const id = seq++; setItems((l) => [...l, { id, kind: 'dialog', render }]); return id; },

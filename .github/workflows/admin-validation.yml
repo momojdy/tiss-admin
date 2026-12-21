@@ -46,6 +46,8 @@ jobs:
       - name: TypeScript check
         if: ${{ !cancelled() }}
         run: npm run typecheck
+      - name: Check mobile keyboard viewport
+        run: node --test tests/admin-keyboard-viewport.test.cjs
       - name: Verify the Sentry telemetry privacy contract
         run: node --test tests/sentry-privacy.test.cjs
       - name: Goodies permissions, CMS and settlement tests

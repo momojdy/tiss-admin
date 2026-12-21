@@ -1025,3 +1025,6 @@ Verified the customer and Business Space messaging contracts against the shared 
 
 ### December 21 — live chat-report review audit
 Operations → Message reports queries the same existing `settings_support_requests` table and the exact chat-report subject. Active operations-view staff can read paginated reports; operations-edit staff can mark in progress, resolve or reopen with a matching status and successful database readback. The queue does not mutate messages, change staff grants, or use fixtures in live mode. The rollback-only production customer test verified staff read/update, reporting-account readback, and unrelated-account denial. Local UI callback regression and TypeScript passed; physical-device and hosted Admin validation remain separate.
+
+### December 22 — mobile keyboard follow-up
+The live Admin viewport and overlays adjust to the iOS keyboard and the focused editable web visual viewport without changing desktop sizing, staff permissions or homepage design. Android uses native resize. The shared viewport helper has a dedicated regression test in Admin validation. Goodies and Business Space voice messages are implemented in the customer repository and share the production private voice bucket and authorized send RPC; Admin has no separate voice-message viewer or new staff grants. Physical-device keyboard acceptance is still required.

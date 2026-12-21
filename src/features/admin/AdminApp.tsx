@@ -1,8 +1,9 @@
 import {useWantissLanguageBootstrap} from './lib/wantissLanguage';
 import { useEffect, useRef, useState } from 'react';
 import {traceFeature} from '../../lib/sentry';
-import { ScrollView, type ScrollViewInstance, View, useWindowDimensions } from 'react-native';
+import { ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {useAdminKeyboardViewport} from './ui/useAdminKeyboardViewport';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFonts, Outfit_300Light, Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold } from '@expo-google-fonts/outfit';
 import { ThemeProvider, useTheme } from './theme/ThemeContext';
@@ -32,7 +33,7 @@ function Frame() {
   const [dockExpanded, setDockExpanded] = useState(false);
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const {width:windowWidth,height:windowHeight,top:keyboardTop,keyboard} = useAdminKeyboardViewport();
   const frameWidth = Math.min(512, windowWidth);
   const frameHeight = Math.min(910, windowHeight);
   const frameRadius = windowWidth <= 520 ? 0 : 26;
@@ -52,7 +53,7 @@ function Frame() {
   }, [session.who, session.userId, session.role, session.status, screen, go]);
   const { openDrawer } = useOverlay();
   return (
-    <View style={{ flex: 1, backgroundColor: c.out, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ flex: 1, backgroundColor: c.out, alignItems: 'center', justifyContent: keyboard?'flex-start':'center',paddingTop:keyboard?keyboardTop:0 }}>
       <LinearGradient
         colors={[c.b1, c.b2, c.b3]}
         start={{ x: 0, y: 1 }}
@@ -60,7 +61,7 @@ function Frame() {
         style={{ width: frameWidth, height: frameHeight, borderRadius: frameRadius, overflow: 'hidden' }}
         onTouchStart={touch}
       >
-        <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 14 + insets.top, paddingBottom: (dockExpanded ? 360 : 90) + insets.bottom, paddingLeft: 18, paddingRight: 18 }}>
+        <ScrollView ref={scrollRef} automaticallyAdjustKeyboardInsets keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 14 + insets.top, paddingBottom: (dockExpanded ? 360 : 90) + insets.bottom, paddingLeft: 18, paddingRight: 18 }}>
           <Header onBell={() => openDrawer((close) => <NotificationsSheet onClose={close} />)} onAccount={() => openDrawer((close) => <AccountSheet onClose={close} />)} onSearch={() => openDrawer((close) => <SearchSheet onClose={close} />)} />
           <Tabs />
           <ScreenHost />
