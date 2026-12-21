@@ -1,5 +1,7 @@
 # Wantiss Admin
 
+**21 December 2026 — Shopping Guide editing.** The existing editor checks the active staff session and both saved language versions before editing or publishing. It confirms the returned draft or publication and asks staff to reload after a conflict. Twenty-three paired cases, two Admin Guide checks, six Consumer Guide checks and Admin TypeScript passed locally. A server-side race after the preflight remains a separate CMS contract. [Paired delivery and evidence](https://github.com/momojdy/tiss_tiss_beta/blob/main/handover/agent-5/dec21/SHOPPING-GUIDE-EDITOR.md)
+
 **21 December 2026 — General import monitor.** Authorized staff can read the exact job reference in the existing read-only monitor. The Consumer counterpart distinguishes a cancellation request from a confirmed terminal cancellation. Eighteen paired UI, SQL and CMS checks, seven Admin General checks and Admin TypeScript passed locally. [Paired delivery and commands](https://github.com/momojdy/tiss_tiss_beta/blob/main/handover/agent-5/dec21/GENERAL-MERCHANT-OPERATIONS.md)
 
 **21 December 2026 — Paired Consumer integration.** Account Studio exposes six Published Works strings and the Home preview shares the current Consumer scroll-restoration deadline. Admin TypeScript and 203 paired Home parity checks passed locally. The Published Works contract also passed 29 scoped Consumer and CMS checks. [Repository handover](https://github.com/momojdy/tiss_tiss_beta/blob/main/agen%20handover.md)
