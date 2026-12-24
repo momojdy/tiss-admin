@@ -1,9 +1,10 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
-import {ActivityIndicator,Alert,Image,PanResponder,Pressable,ScrollView,TextInput,View} from 'react-native';
+import {ActivityIndicator,Alert,Image,PanResponder,Platform,Pressable,ScrollView,TextInput,View} from 'react-native';
 import {useTheme} from '../../theme/ThemeContext';
 import {Card,Section} from '../../ui/Card';
 import {Txt} from '../../ui/Txt';
 import {OutlineBtn} from '../../ui/Controls';
+import {useForm} from '../../ui/FormSheet';
 import {AppIcon} from '../../ui/AppIcon';
 import {hasServerPermission,session} from '../../state/access';
 import {useDb} from '../../state/db';
@@ -36,6 +37,7 @@ export function StickerStudio() {
 
 function StickerWorkspace({owner}: {owner: string}){
  const {c}=useTheme();
+ const form=useForm();
  const [catalogue,setCatalogue]=useState<StickerCatalogue>(initialStickerCatalogue),[assets,setAssets]=useState<StickerAsset[]>([]),[versions,setVersions]=useState<StickerVersion[]>([]);
  const [packId,setPackId]=useState('ti-wi'),[selectedId,setSelectedId]=useState(''),[newPack,setNewPack]=useState(''),[baseVersion,setBaseVersion]=useState(0),[publishedVersion,setPublishedVersion]=useState(0),[draftId,setDraftId]=useState<string|null>(null);
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[dirty,setDirty]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[issues,setIssues]=useState<string[]>([]),[gridWidth,setGridWidth]=useState(300),[preview,setPreview]=useState(false);
@@ -166,23 +168,57 @@ function StickerWorkspace({owner}: {owner: string}){
   setNotice(result.items.length + ' stickers added to ' + pack.label + ' as a private draft.');
  }, 'The sticker import could not be confirmed. Reload before uploading again.');
 
+ const confirm = (title: string, message: string, label: string, action: () => void | Promise<void>, destructive = false) => {
+  if (Platform.OS === 'web') {
+   form({title, sub: message, fields: [], buttons: [{label, key: 'confirm', primary: true}], onSubmit: action});
+   return;
+  }
+  Alert.alert(title, message, [
+   {text: 'Cancel', style: 'cancel'},
+   {text: label, style: destructive ? 'destructive' : 'default', onPress: () => void action()},
+  ]);
+ };
  const publish = () => {
   if (!readyToWrite() || !canPublishNow()) return;
   const revision = loadSeq.current;
-  Alert.alert('Publish sticker collections?','Your draft will replace the current picker. Removed artwork stays available in previous messages.',[
-   {text:'Cancel',style:'cancel'},
-   {text:'Publish',onPress:()=>void run(async () => {
+  confirm('Publish sticker collections?', 'Your draft will replace the current picker. Removed artwork stays available in previous messages.', 'Publish',
+   () => run(async () => {
     if (revision !== loadSeq.current || !canPublishNow()) return;
     const id = dirty || !draftId ? await save(catalogue) : draftId;
     if (!id || !canPublishNow()) return;
     await publishStickerDraft(id, baseVersion);
     if (await reload(id)) setNotice('Sticker collections published.');
-   }, 'Sticker publication could not be confirmed. Reload before publishing again.')},
-  ]);
+   }, 'Sticker publication could not be confirmed. Reload before publishing again.'));
  };
  const addPack=()=>{const label=newPack.trim(),id=label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,64);if(!id||catalogue.packs.some(p=>p.id===id)){setIssues(['Choose a unique collection name.']);return;}change({...catalogue,packs:[...catalogue.packs,{id,label:label.slice(0,120),columns:5,items:[]}]});setPackId(id);setSelectedId('');setNewPack('');};
- const removePack=()=>{if(!pack)return;Alert.alert('Remove '+pack.label+'?','This removes the collection from the next published picker. Previously sent stickers remain available.',[{text:'Cancel',style:'cancel'},{text:'Remove',style:'destructive',onPress:()=>{change({...catalogue,packs:catalogue.packs.filter(p=>p.id!==pack.id)});setPackId(catalogue.packs.find(p=>p.id!==pack.id)?.id||'');setSelectedId('');}}]);};
- const restore=(v:StickerVersion)=>Alert.alert('Restore version '+v.version+'?','This prepares a new draft. Publish it when ready.',[{text:'Cancel',style:'cancel'},{text:'Restore',onPress:()=>{try{const next=parseStickerCatalogue(v.payload);change(next);setBaseVersion(publishedVersion);setDraftId(null);setPackId(next.packs[0]?.id||'');setSelectedId('');}catch(e){setIssues(['Version cannot be restored.']);}}}]);
+ const removePack = () => {
+  if (!pack || !editable) return;
+  const revision = loadSeq.current;
+  confirm('Remove '+pack.label+'?', 'This removes the collection from the next published picker. Previously sent stickers remain available.', 'Remove', () => {
+   if (revision !== loadSeq.current || lock.current || !canEditNow()) return;
+   const packs = catalogue.packs.filter(p => p.id !== pack.id);
+   change({...catalogue, packs});
+   setPackId(packs[0]?.id || '');
+   setSelectedId('');
+  }, true);
+ };
+ const restore = (version: StickerVersion) => {
+  if (!editable) return;
+  const revision = loadSeq.current;
+  confirm('Restore version '+version.version+'?', 'This prepares a new draft. Publish it when ready.', 'Restore', () => {
+   if (revision !== loadSeq.current || lock.current || !canEditNow()) return;
+   try {
+    const next = parseStickerCatalogue(version.payload);
+    change(next);
+    setBaseVersion(publishedVersion);
+    setDraftId(null);
+    setPackId(next.packs[0]?.id || '');
+    setSelectedId('');
+   } catch {
+    setIssues(['Version cannot be restored.']);
+   }
+  });
+ };
  const rendered=preview?visibleStickerPacks(catalogue).find(p=>p.id===packId):pack;
  const cell=Math.max(36,Math.floor((gridWidth-8)/(pack?.columns||5)));
  const map=new Map(assets.map(a=>[a.asset_key,a]));
@@ -199,7 +235,7 @@ function StickerWorkspace({owner}: {owner: string}){
    {notice?<Txt size={12} color={c.gr} accessibilityLiveRegion="polite">{notice}</Txt>:null}
    {busy?<ActivityIndicator color={c.gr}/>:null}
    <View style={rowStyle}>
-    <OutlineBtn disabled={busy||loading} onPress={()=>dirty?Alert.alert('Discard unsaved changes?','Reload the last saved draft or publication.',[{text:'Cancel'},{text:'Reload',onPress:refresh}]):refresh()}>Reload</OutlineBtn>
+    <OutlineBtn disabled={busy||loading} onPress={()=>dirty?confirm('Discard unsaved changes?', 'Reload the last saved draft or publication.', 'Reload', refresh):refresh()}>Reload</OutlineBtn>
     <OutlineBtn disabled={busy||loading||!!error} onPress={()=>{setPreview(v=>!v);setSelectedId('');}}>{preview?'Edit collection':'Consumer preview'}</OutlineBtn>
     <OutlineBtn disabled={!editable||baseVersion!==publishedVersion} onPress={saveDraft}>Save draft</OutlineBtn>
     <OutlineBtn primary disabled={!editable||!canPublish||baseVersion!==publishedVersion} onPress={publish}>Publish</OutlineBtn>

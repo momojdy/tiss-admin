@@ -31,8 +31,12 @@ export async function pickStickerFiles(
  packId: string, existing: StickerItem[], onProgress: (message: string) => void,
  scope: {owner: string; isCurrent: () => boolean},
 ){
- const pick=await DocumentPicker.getDocumentAsync({type:['image/png','application/zip','application/x-zip-compressed','application/octet-stream'],multiple:true,copyToCacheDirectory:true});
- if(pick.canceled || !scope.isCurrent())return null;
+ const pick=await DocumentPicker.getDocumentAsync({type:['image/png','application/zip','application/x-zip-compressed','application/octet-stream'],multiple:true,copyToCacheDirectory:true,base64:false});
+ if(pick.canceled)return null;
+ for(const entry of pick.assets){
+  if(entry.file && entry.uri.startsWith('blob:'))URL.revokeObjectURL(entry.uri);
+ }
+ if(!scope.isCurrent())return null;
  const {data:{user},error}=await supabase.auth.getUser();
  if(!scope.isCurrent())return null;
  if(error || !user || user.id !== scope.owner)throw new Error('Sign in as authorized staff.');
@@ -42,7 +46,7 @@ export async function pickStickerFiles(
   if (!scope.isCurrent()) return null;
   try{
    if(entry.size&&entry.size>MAX_BATCH_BYTES)throw new Error('Split large imports into smaller batches.');
-   const file=new File(entry.uri);if(file.size>MAX_BATCH_BYTES)throw new Error('File exceeds 64 MB.');
+   const file=entry.file??new File(entry.uri);if(file.size>MAX_BATCH_BYTES)throw new Error('File exceeds 64 MB.');
    const bytes=new Uint8Array(await file.arrayBuffer());total+=bytes.length;if(total>MAX_BATCH_BYTES)throw new Error('Selected batch exceeds 64 MB.');
    for(const imported of extractStickerFiles(entry.name,bytes)){
     if (!scope.isCurrent()) return null;
