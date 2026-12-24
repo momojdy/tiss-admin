@@ -66,7 +66,7 @@ export function OperationsScreen() {
 
   const reportAccess=dataMode==='live'&&hasServerPermission('operations','view');
   const body = () => {
-    if(ui.ov==='Message reports')return reportAccess?<MessageReports translate={t}/>:null;
+    if(ui.ov==='Message reports')return reportAccess?<MessageReports locale={locale} translate={t}/>:null;
     if (ui.ov === 'Board') return board();
     if (ui.ov === 'List') {
       const l = list.filter((a) => a.st < 3).sort((a, b) => b.age - a.age);
