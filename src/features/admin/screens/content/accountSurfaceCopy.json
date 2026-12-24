@@ -5988,5 +5988,32 @@
         "fallback": "Find a service"
       }
     ]
+  },
+  {
+    "key": "dictionary.account.vendor.generalvoucherdrafts",
+    "group": "Vendor",
+    "title": "General vouchers",
+    "fields": [
+      {
+        "id": "copy_voucher_markets_loading",
+        "fallback": "Loading voucher markets"
+      },
+      {
+        "id": "copy_voucher_markets_unavailable",
+        "fallback": "Could not load voucher markets."
+      },
+      {
+        "id": "copy_voucher_campaigns_loading",
+        "fallback": "Loading voucher campaigns"
+      },
+      {
+        "id": "copy_voucher_campaigns_unavailable",
+        "fallback": "Could not load voucher campaigns."
+      },
+      {
+        "id": "copy_voucher_page_empty",
+        "fallback": "No vouchers on this page."
+      }
+    ]
   }
 ]
