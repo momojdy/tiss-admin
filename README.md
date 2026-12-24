@@ -1,5 +1,7 @@
 # Wantiss Admin
 
+The paired Goodies fixture also drove all three merchant pickup orders through the Business Space response queue. After pickup and courier completion, Tiss Admin, Buyer and Business Space matched the same nine order UUIDs in isolated services. [Operational replay](https://github.com/momojdy/tiss_tiss_beta/blob/e417f9e936ea4be2ae7ba0ca59d8e312a3615ae6/handover/agent-4/dec24-evening/GOODIES-REPLAY.md)
+
 Independent follow-up on Admin `52ef0ec` matched the same nine Goodies order UUIDs in Buyer, Business Space and Tiss Admin using isolated Auth, PostgREST and PostgreSQL. The assigned courier completed all three platform deliveries in the same fixture. [Agent 4 replay](https://github.com/momojdy/tiss_tiss_beta/blob/6e614448532016a0216f1a13d4d6da11f4aaf1bc/handover/agent-4/dec24-evening/GOODIES-REPLAY.md)
 
 December 24 · General Customer Feedback now confirms the returned moderation decision and clears stale forms on staff changes. Account Studio adds General fulfillment, merchant voucher and Wallet Insights copy. Operations localizes the existing Message Reports statuses. Mounted Goodies Orders matched the same nine canonical orders as Buyer and Business Space in isolated Auth, PostgREST and PostgreSQL. The Admin checkout passed TypeScript and 35 focused checks, with two source-dependent cases skipped.
