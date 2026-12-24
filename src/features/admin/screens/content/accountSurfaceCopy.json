@@ -3738,6 +3738,10 @@
         "fallback": "No completed activity in this period."
       },
       {
+        "id": "copy_wallet_insights_loading",
+        "fallback": "Loading Wallet insights"
+      },
+      {
         "id": "copy_wallet_insights_stale",
         "fallback": "Could not refresh. Showing the last available totals."
       }
