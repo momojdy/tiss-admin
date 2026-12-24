@@ -4738,6 +4738,49 @@
     ]
   },
   {
+    "key": "dictionary.account.vendor.generalfulfillment",
+    "group": "Vendor",
+    "title": "General fulfillment",
+    "fields": [
+      {
+        "id": "copy_fulfillment_loading",
+        "fallback": "Loading delivery areas and pickup"
+      },
+      {
+        "id": "copy_fulfillment_reload",
+        "fallback": "Reload saved delivery areas and pickup."
+      },
+      {
+        "id": "copy_fulfillment_markets_error",
+        "fallback": "Could not load fulfillment markets."
+      },
+      {
+        "id": "copy_fulfillment_unconfirmed",
+        "fallback": "Could not confirm the change. Reload the saved settings before trying again."
+      },
+      {
+        "id": "copy_fulfillment_saved",
+        "fallback": "Fulfillment settings saved"
+      },
+      {
+        "id": "copy_shop_loading",
+        "fallback": "Loading shop availability"
+      },
+      {
+        "id": "copy_shop_read_error",
+        "fallback": "Could not load shop availability."
+      },
+      {
+        "id": "copy_shop_unconfirmed",
+        "fallback": "Could not confirm shop availability. Reload the saved settings before trying again."
+      },
+      {
+        "id": "copy_shop_saved",
+        "fallback": "Shop availability saved"
+      }
+    ]
+  },
+  {
     "key": "dictionary.account.vendor.businessspaceaccountscreens",
     "group": "Vendor",
     "title": "Business account",
