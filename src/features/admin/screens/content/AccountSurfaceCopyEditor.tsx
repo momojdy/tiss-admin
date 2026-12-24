@@ -12,7 +12,7 @@ import { useToast } from '../../ui/Toast';
 import { Txt } from '../../ui/Txt';
 import registry from './accountSurfaceCopy.json';
 
-const groups = ['Me', 'Social', 'Wallet', 'Vendor'] as const;
+const groups = ['Me', 'Social', 'Wallet', 'Vendor', 'Features'] as const;
 const languages = ['en', 'fr', 'ht', 'es', 'zh-Hans'] as const;
 type Version = { id: string; version: number; payload: Record<string, unknown> };
 type CopyTarget = { key: string; locale: string; owner: string | null; attempt: number };
@@ -173,7 +173,7 @@ export function AccountSurfaceCopyEditor({ initialGroup = 'Me' }: { initialGroup
     });
   }
 
-  return <Section title="Account, Social, Wallet & Business Space copy">
+  return <Section title="Screen copy">
     <SelectMenu label="Surface" options={groups} value={group} onChange={value => { setGroup(value); setSelection(''); setFieldLimit(20); }} />
     <SelectMenu label="Screen" options={pages.map(item => item.title)} value={page.title}
       onChange={value => { setSelection(value); setFieldLimit(20); }} />

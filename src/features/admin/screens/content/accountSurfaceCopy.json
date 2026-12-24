@@ -5803,5 +5803,143 @@
         "fallback": "Edit wardrobe details"
       }
     ]
+  },
+  {
+    "key": "dictionary.account.glowz.explore",
+    "group": "Features",
+    "title": "Glowz Explore",
+    "fields": [
+      {
+        "id": "copy_back",
+        "fallback": "Back"
+      },
+      {
+        "id": "copy_placeholder",
+        "fallback": "Service, salon or area"
+      },
+      {
+        "id": "copy_search_accessibility",
+        "fallback": "Search services, salons or areas"
+      },
+      {
+        "id": "copy_clear_search",
+        "fallback": "Clear search"
+      },
+      {
+        "id": "copy_active_filters",
+        "fallback": "Filters, {count} active"
+      },
+      {
+        "id": "copy_filters",
+        "fallback": "Filters"
+      },
+      {
+        "id": "copy_list",
+        "fallback": "List"
+      },
+      {
+        "id": "copy_map",
+        "fallback": "Map"
+      },
+      {
+        "id": "copy_inspiration",
+        "fallback": "Inspiration"
+      },
+      {
+        "id": "copy_empty_looks",
+        "fallback": "No looks match"
+      },
+      {
+        "id": "copy_empty_looks_body",
+        "fallback": "Try a different style or category."
+      },
+      {
+        "id": "copy_empty_providers",
+        "fallback": "Nothing matches yet"
+      },
+      {
+        "id": "copy_empty_providers_body",
+        "fallback": "Loosen a filter or try another service."
+      },
+      {
+        "id": "copy_clear_filters",
+        "fallback": "Clear filters"
+      },
+      {
+        "id": "copy_all",
+        "fallback": "All"
+      },
+      {
+        "id": "copy_remove_filter",
+        "fallback": "Remove filter {filter}"
+      },
+      {
+        "id": "copy_clear_all",
+        "fallback": "Clear all"
+      },
+      {
+        "id": "copy_provider_count",
+        "fallback": "{count} professionals"
+      },
+      {
+        "id": "copy_sort_accessibility",
+        "fallback": "Sort by {choice}"
+      },
+      {
+        "id": "copy_sort",
+        "fallback": "Sort"
+      }
+    ]
+  },
+  {
+    "key": "dictionary.account.glowz.bookings",
+    "group": "Features",
+    "title": "Glowz Bookings",
+    "fields": [
+      {
+        "id": "copy_back",
+        "fallback": "Back"
+      },
+      {
+        "id": "copy_heading",
+        "fallback": "Bookings"
+      },
+      {
+        "id": "copy_upcoming",
+        "fallback": "Upcoming"
+      },
+      {
+        "id": "copy_pending",
+        "fallback": "Pending"
+      },
+      {
+        "id": "copy_completed",
+        "fallback": "Completed"
+      },
+      {
+        "id": "copy_cancelled",
+        "fallback": "Cancelled"
+      },
+      {
+        "id": "copy_waitlist_date",
+        "fallback": "Waitlist · {date}"
+      },
+      {
+        "id": "copy_leave_waitlist",
+        "fallback": "Leave"
+      },
+      {
+        "id": "copy_empty",
+        "fallback": "Nothing here yet"
+      },
+      {
+        "id": "copy_empty_body",
+        "fallback": "When you book, your appointments show up here."
+      },
+      {
+        "id": "copy_find_service",
+        "fallback": "Find a service"
+      }
+    ]
   }
 ]
