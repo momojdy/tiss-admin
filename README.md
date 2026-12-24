@@ -1,5 +1,7 @@
 # Wantiss Admin
 
+December 24 · General Customer Feedback now confirms the returned moderation decision and clears stale forms on staff changes. Account Studio adds General fulfillment, merchant voucher and Wallet Insights copy. Operations localizes the existing Message Reports statuses. Mounted Goodies Orders matched the same nine canonical orders as Buyer and Business Space in isolated Auth, PostgREST and PostgreSQL. The Admin checkout passed TypeScript and 35 focused checks, with two source-dependent cases skipped.
+
 December 24 · The Operations Message Reports queue resets its scope on a staff change or lost read access. Five focused tests, TypeScript and mounted editor, read-only and restricted staff checks passed. Chromium used isolated Auth, PostgREST and PostgreSQL to retry a failed load, resolve one synthetic report by ID, and read back that exact status after returning to the queue.
 
 **December 24 controlled integration.** Account Studio exposes 31 Glowz Explore and Bookings copy fields using the existing published dictionary. Sticker Studio reads PNGs from the browser picker and uses scoped confirmation before publishing or restoring. Admin TypeScript, 203 Home parity checks and 13 focused regressions passed locally. Isolated browser checks read the Glowz French documents, verified private Sticker import and matched published PNG bytes through the actual Edge handler. [Specialist fixture and commands](https://github.com/momojdy/tiss_tiss_beta/tree/488626a7/handover/agent-5/dec21)
