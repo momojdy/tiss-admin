@@ -1,5 +1,7 @@
 # Tiss Admin production readiness
 
+[WTX-DEC-0009](https://github.com/momojdy/tiss_tiss_beta/issues/39) approves hybrid ownership for Glowz providers and Gatherz organizers. Independently approved operators need no Business Space workspace. A login with both independent and workspace access must select a distinct operator context. WP-21 and WP-22 remain open. Commercial policy and release gates are unchanged.
+
 December 25 follow-up · Account Studio now manages the existing merchant Group Buy private-draft copy. The isolated publication test verified five locales, editor and publisher boundaries, and rollback. Konsoliss Quotes and bookings now verifies the exact review receipt and resets the queue on a staff change. Mounted Chromium and isolated PostgreSQL verified the same synthetic quote. The browser case stops at review.
 
 December 25 · The mounted Operations queue read the exact report raised from a Buyer General conversation. A staff editor resolved it once and a read-only staff member saw the resolved ticket with zero writes. The paired Chromium run used Admin `46a2e79`, isolated PostgreSQL and synthetic accounts.

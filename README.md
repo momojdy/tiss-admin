@@ -1,5 +1,7 @@
 # Wantiss Admin
 
+[WTX-DEC-0009](https://github.com/momojdy/tiss_tiss_beta/issues/39) approves hybrid ownership for Glowz providers and Gatherz organizers. Independently approved operators need no Business Space workspace. A login with both independent and workspace access must select a distinct operator context. WP-21 and WP-22 remain open. Commercial policy and release gates are unchanged.
+
 The paired Goodies fixture also drove all three merchant pickup orders through the Business Space response queue. After pickup and courier completion, Tiss Admin, Buyer and Business Space matched the same nine order UUIDs in isolated services. [Operational replay](https://github.com/momojdy/tiss_tiss_beta/blob/e417f9e936ea4be2ae7ba0ca59d8e312a3615ae6/handover/agent-4/dec24-evening/GOODIES-REPLAY.md)
 
 Independent follow-up on Admin `52ef0ec` matched the same nine Goodies order UUIDs in Buyer, Business Space and Tiss Admin using isolated Auth, PostgREST and PostgreSQL. The assigned courier completed all three platform deliveries in the same fixture. [Agent 4 replay](https://github.com/momojdy/tiss_tiss_beta/blob/6e614448532016a0216f1a13d4d6da11f4aaf1bc/handover/agent-4/dec24-evening/GOODIES-REPLAY.md)
