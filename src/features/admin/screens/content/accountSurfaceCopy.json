@@ -1,5 +1,80 @@
 [
   {
+    "key": "dictionary.account.vendor.generalproductquestions",
+    "group": "Vendor",
+    "title": "General seller questions",
+    "fields": [
+      {
+        "id": "close",
+        "fallback": "Close product questions"
+      },
+      {
+        "id": "open",
+        "fallback": "Product questions"
+      },
+      {
+        "id": "sent",
+        "fallback": "Answer submitted for moderation"
+      },
+      {
+        "id": "seller",
+        "fallback": "Seller"
+      },
+      {
+        "id": "buyer",
+        "fallback": "Verified buyer"
+      },
+      {
+        "id": "guide",
+        "fallback": "Respond to approved product questions. Seller answers are reviewed before buyers can see them."
+      },
+      {
+        "id": "empty",
+        "fallback": "No approved questions on this page."
+      },
+      {
+        "id": "uncertain",
+        "fallback": "Could not confirm the answer. Retry this answer to check the submission."
+      },
+      {
+        "id": "error",
+        "fallback": "Could not load product questions."
+      },
+      {
+        "id": "answer",
+        "fallback": "Seller answer"
+      },
+      {
+        "id": "submit",
+        "fallback": "Submit seller answer"
+      },
+      {
+        "id": "cancel",
+        "fallback": "Cancel answer"
+      },
+      {
+        "id": "reply",
+        "fallback": "Answer as seller"
+      },
+      {
+        "id": "previous",
+        "fallback": "Previous questions"
+      },
+      {
+        "id": "next",
+        "fallback": "Next questions"
+      },
+      {
+        "id": "pending",
+        "fallback": "pending"
+      },
+      {
+        "id": "rejected",
+        "fallback": "rejected"
+      }
+    ]
+  },
+  {
     "key": "dictionary.account.me.skinarchivepreview",
     "group": "Me",
     "title": "Skin archive and beauty preferences",

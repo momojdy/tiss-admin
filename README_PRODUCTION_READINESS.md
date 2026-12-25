@@ -195,3 +195,5 @@ The Goodies Hub reached the same pending product through Product review. Categor
 Agent 5 candidate 0094 was checked with Consumer 74ee823d. The staged review rejects conflicting operator and workspace identities, stale details and late responses for both features. See the Consumer handover for the isolated replay. WP-21 and WP-22 remain open.
 
 General supplier refresh now distinguishes queued, cancelled and unconfirmed jobs with five additional managed labels. A mounted merchant and staff read matched one synthetic refresh. The editor exposed no publishing controls. Isolated CMS and both type checks passed. No provider work or inventory changes.
+
+Seller answers now require a scoped readback of the exact question, seller, text and returned ID. The mounted replay kept a single pending reply through recovery and verified moderation and Buyer visibility. Account Studio provided 17 presentation fields in isolation.
