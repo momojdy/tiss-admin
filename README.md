@@ -1051,3 +1051,5 @@ The paired Goodies CI retains its original immutable preview provenance, and now
 ### Fit District source-backed size evidence (2026-12-25)
 The existing General translation review permission-gated backend read now includes reviewed supplier measurement tables, with explicit featured-garment scope and known/unspecified units. The original canonical-description parser remains a fallback. This is read-only evidence; no product publication, inventory, price, or merchant permission is changed. Full CI and device rendering require verification.
 - Final production source-evidence readback: 61 tables across the 50 Fit District products. Normalized trailing size-label punctuation consistently with the buyer parser.
+
+Stayz booking integration pairs 16 published presentation fields with scoped merchant and staff reads. Chromium verified booking 0952, USD 99.50, exact pagination and restricted access using synthetic records. No availability changes or hosted database replay.

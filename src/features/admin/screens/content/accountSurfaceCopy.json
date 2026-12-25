@@ -5541,6 +5541,77 @@
     ]
   },
   {
+    "key": "dictionary.account.vendor.stayzmerchantbookings",
+    "group": "Vendor",
+    "title": "Stayz merchant bookings",
+    "fields": [
+      {
+        "id": "heading",
+        "fallback": "Stayz bookings"
+      },
+      {
+        "id": "listLoading",
+        "fallback": "Loading Stayz bookings"
+      },
+      {
+        "id": "listUnavailable",
+        "fallback": "Could not load Stayz bookings."
+      },
+      {
+        "id": "timeZone",
+        "fallback": "Booking times use your device time zone."
+      },
+      {
+        "id": "emptyPage",
+        "fallback": "No bookings on this page."
+      },
+      {
+        "id": "refresh",
+        "fallback": "Refresh bookings"
+      },
+      {
+        "id": "openDetail",
+        "fallback": "View booking"
+      },
+      {
+        "id": "closeDetail",
+        "fallback": "Close booking details"
+      },
+      {
+        "id": "previous",
+        "fallback": "Previous bookings"
+      },
+      {
+        "id": "next",
+        "fallback": "Next bookings"
+      },
+      {
+        "id": "detailLoading",
+        "fallback": "Loading booking details"
+      },
+      {
+        "id": "detailUnavailable",
+        "fallback": "Could not load this booking."
+      },
+      {
+        "id": "detailHeading",
+        "fallback": "Booking details"
+      },
+      {
+        "id": "property",
+        "fallback": "Property"
+      },
+      {
+        "id": "guests",
+        "fallback": "Guests"
+      },
+      {
+        "id": "total",
+        "fallback": "Booking total"
+      }
+    ]
+  },
+  {
     "key": "dictionary.account.me.membershippreview",
     "group": "Me",
     "title": "Membership center",

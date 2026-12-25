@@ -14,6 +14,7 @@ import { Txt } from '../../ui/Txt';
 import { GOODIES_MODULES } from '../goodies/modules';
 import { useOpenModule } from '../ecosystem/useOpenModule';
 import { StayzCountryReview } from '../stayz/StayzCountryReview';
+import { StayzBookingReview } from '../stayz/StayzBookingReview';
 
 export function ServiceWorkspaceScreen() {
   useDb();
@@ -55,6 +56,8 @@ export function ServiceWorkspaceScreen() {
   const queryRows = sourceRows.filter((row) => !query || (row.title + ' ' + row.sub + ' ' + row.right).toLowerCase().includes(query));
   const visibleRows = ui.wf === 'Pending' ? queryRows.filter((row) => /pending|unassigned|submitted|review|failed|needs info|open|discrepancy/i.test(row.right + ' ' + row.sub)) : queryRows;
   const pre = service[5] === 'Pre-order';
+  const stayz = serviceName === 'Stays' || serviceName === 'Stayz';
+  const stayzBookings = stayz && moduleName === 'Bookings';
   const moduleKind = /analytics/i.test(moduleName) ? 'analytics'
     : /^Overview$/i.test(moduleName) ? 'overview'
     : /settings|configuration|pricing and rules|availability|scheduling/i.test(moduleName) ? 'config'
@@ -72,7 +75,7 @@ export function ServiceWorkspaceScreen() {
         <Pill onPress={() => go('ecosystem')}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><AppIcon name="arrow-left" size={12} /><Txt size={9.5}>Ecosystem</Txt></View></Pill>
         <Txt size={10.1} mut>{serviceName} · Workspace</Txt>
       </Row>
-      <Heading title={serviceName + '\n' + moduleName} sub={service[1] !== 'Active service' ? service[1] : undefined} kpis={[
+      <Heading title={serviceName + '\n' + moduleName} sub={service[1] !== 'Active service' ? service[1] : undefined} kpis={stayzBookings ? [] : [
         { icon: 'activity', value: dataMode === 'live' ? serviceTransactions.length : '—', label: 'Orders today', tag: pre ? 'Pre-order' : dataMode === 'live' ? 'Authorized snapshot' : 'Not connected', onPress: () => go('finance') },
         { icon: 'clipboard-list', value: dataMode === 'live' ? sourceRows.filter((row) => /pending|unassigned|submitted|review|failed|needs info|open|discrepancy/i.test(row.right + ' ' + row.sub)).length : '—', label: 'Pending items', onPress: () => go('operations') },
         { icon: 'pie-chart', value: '—', label: 'Health score' },
@@ -81,7 +84,9 @@ export function ServiceWorkspaceScreen() {
         {modules.length > 5 ? <SelectMenu label={serviceName + ' section'} options={modules} value={moduleName} onChange={setModule} /> : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 9 }}>{modules.map((name) => <Pill key={name} on={name === moduleName} onPress={() => setModule(name)}>{name}</Pill>)}</View>}
       </View>
 
-      {(serviceName === 'Stays' || serviceName === 'Stayz') && moduleName === 'Properties' ? (
+      {stayzBookings ? (
+        dataMode === 'live' ? <StayzBookingReview /> : <Section title="Bookings"><Txt mut>Stayz bookings are unavailable.</Txt></Section>
+      ) : stayz && moduleName === 'Properties' ? (
         hasServerPermission('ecosystem', 'view')
           ? <StayzCountryReview key={session.userId} />
           : <Txt size={10.5}>Ecosystem access is required to see Stayz properties.</Txt>
