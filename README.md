@@ -1,6 +1,6 @@
 # Wantiss Admin
 
-Consumer 469916ae adds a local private resolver check for ambiguous supplier specification IDs. It changes no Admin grants or production data. Consumer 3f84623e preserved a second session’s cart change, verified an explicit SKU exchange and retained the same order references as aefd918b. A merchant stock reduction after quotation prevented the order and debit. Restocking allowed a fresh quote. The same isolated order reached delivery and staff readback. Generated swatches and local PostgreSQL only. Admin application a816392 and release settings are unchanged.
+Local Consumer 95464276 verified stale cart and Saved conflicts through PostgREST. Target stock loss preserved the original line. The same isolated voucher order reached delivery and moderation. The 469916ae supplier and 95464276 cart migrations remain local. No staff grants, hosted SQL or release settings changed.
 
 The mounted Buyer started with an empty cart, searched for the merchant listing and selected two Blue units at USD 27. The same SKU reached isolated voucher checkout, dispatch, delivery and moderation. Stock capped at four. An unrelated account had an empty cart and could not read the Buyer history. This expands the paired browser evidence only. WP-16/17 verified product-wide and exact-SKU minimums on five mounted carts. Removing and restoring Red changed qualification and totals as expected. The isolated transaction restored the earlier quote and stock. The local purchase guard passed 21 checks.
 
