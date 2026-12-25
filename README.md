@@ -1,5 +1,7 @@
 # Wantiss Admin
 
+The mounted Buyer started with an empty cart, searched for the merchant listing and selected two Blue units at USD 27. The same SKU reached isolated voucher checkout, dispatch, delivery and moderation. Stock capped at four. An unrelated account had an empty cart and could not read the Buyer history. This expands the paired browser evidence only.
+
 ## December 25 · paired verification
 
 Admin a816392 passed validation 51820135469. The isolated General replay paired the same SKU, voucher order, verified review and seller answer with Consumer ddbd7919. Both hybrid review contexts denied unrelated authority. Synthetic grants only. WTX-DEC-0010 is recorded from Agent 1. No production authority changed. Consumer 10a4808e and its detailed Agent 2 evidence remain local until Android preview publication is safely paused.
