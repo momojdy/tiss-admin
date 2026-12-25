@@ -4615,6 +4615,26 @@
       {
         "id": "copy_import_job_cancel_unconfirmed",
         "fallback": "Cancellation could not be confirmed. Check the updated job status before trying again."
+      },
+      {
+        "id": "copy_refresh_check",
+        "fallback": "Check refresh status"
+      },
+      {
+        "id": "copy_refresh_retry",
+        "fallback": "Retry the same refresh"
+      },
+      {
+        "id": "copy_refresh_start",
+        "fallback": "Refresh supplier facts"
+      },
+      {
+        "id": "copy_refresh_unknown",
+        "fallback": "Refresh status could not be confirmed. Check Supplier imports before starting another refresh."
+      },
+      {
+        "id": "copy_refresh_ready",
+        "fallback": "Reopen this product to review the latest supplier facts."
       }
     ]
   },

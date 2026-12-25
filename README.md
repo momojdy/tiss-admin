@@ -1065,3 +1065,5 @@ Habita now saves Simplified Chinese homepage copy under zh-CN with legacy publis
 ## Operator access refresh
 
 The staged Glowz and Gatherz staff review clears revoked rows and details when access changes. Both mounted controls reproduced the defect. The corrected pair matched four drafts and ten audit entries with synthetic permissions. All 24 scoped access checks and TypeScript passed. No staff authority or route was activated.
+
+General supplier refresh now distinguishes queued, cancelled and unconfirmed jobs with five additional managed labels. A mounted merchant and staff read matched one synthetic refresh. The editor exposed no publishing controls. Isolated CMS and both type checks passed. No provider work or inventory changes.

@@ -193,3 +193,5 @@ The product-submission notification opened the pending Goodies record as a read-
 The Goodies Hub reached the same pending product through Product review. Categories opened Content editor and Settings opened Fees with publishing disabled for the viewer. The paired run passed all 35 checks. [Goodies Hub trace](docs/screen-host-census.md#goodies-service-hub-module-aliases)
 
 Agent 5 candidate 0094 was checked with Consumer 74ee823d. The staged review rejects conflicting operator and workspace identities, stale details and late responses for both features. See the Consumer handover for the isolated replay. WP-21 and WP-22 remain open.
+
+General supplier refresh now distinguishes queued, cancelled and unconfirmed jobs with five additional managed labels. A mounted merchant and staff read matched one synthetic refresh. The editor exposed no publishing controls. Isolated CMS and both type checks passed. No provider work or inventory changes.
