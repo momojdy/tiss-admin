@@ -1,9 +1,5 @@
 # Wantiss Admin
 
-December 25 follow-up · Account Studio now manages the existing merchant Group Buy private-draft copy. The isolated publication test verified five locales, editor and publisher boundaries, and rollback. Konsoliss Quotes and bookings now verifies the exact review receipt and resets the queue on a staff change. Mounted Chromium and isolated PostgreSQL verified the same synthetic quote. The browser case stops at review.
-
-December 25 · The mounted Operations queue read the exact report raised from a Buyer General conversation. A staff editor resolved it once and a read-only staff member saw the resolved ticket with zero writes. The paired Chromium run used Admin `46a2e79`, isolated PostgreSQL and synthetic accounts.
-
 The paired Goodies fixture also drove all three merchant pickup orders through the Business Space response queue. After pickup and courier completion, Tiss Admin, Buyer and Business Space matched the same nine order UUIDs in isolated services. [Operational replay](https://github.com/momojdy/tiss_tiss_beta/blob/e417f9e936ea4be2ae7ba0ca59d8e312a3615ae6/handover/agent-4/dec24-evening/GOODIES-REPLAY.md)
 
 Independent follow-up on Admin `52ef0ec` matched the same nine Goodies order UUIDs in Buyer, Business Space and Tiss Admin using isolated Auth, PostgREST and PostgreSQL. The assigned courier completed all three platform deliveries in the same fixture. [Agent 4 replay](https://github.com/momojdy/tiss_tiss_beta/blob/6e614448532016a0216f1a13d4d6da11f4aaf1bc/handover/agent-4/dec24-evening/GOODIES-REPLAY.md)
@@ -1050,7 +1046,5 @@ The live Admin viewport and overlays adjust to the iOS keyboard and the focused 
 
 The paired Goodies CI retains its original immutable preview provenance, and now also checks the exact customer keyboard follow-up revision for the adjusted sheet geometry and platform keyboard behavior. Other pre-existing preview-only adapters remain against their historical baseline; this is not a claim that all preview components mirror the current live app.
 
-
-## December 25 — General product translation sizing review
-
-The existing permission-scoped General product translation panel now previews recognized garment measurement tables from the canonical backend description, separately from translated title/description fields. A malformed, missing or mixed-product chart is not treated as verified measurements. Staff translation permissions remain unchanged; no new privileged endpoint or storefront price/stock mutation was added. Focused parser assertions passed locally; full CI and device acceptance require verification.
+### Fit District source-backed size evidence (2026-12-25)
+The existing General translation review permission-gated backend read now includes reviewed supplier measurement tables, with explicit featured-garment scope and known/unspecified units. The original canonical-description parser remains a fallback. This is read-only evidence; no product publication, inventory, price, or merchant permission is changed. Full CI and device rendering require verification.

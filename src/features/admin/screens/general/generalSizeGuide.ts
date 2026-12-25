@@ -36,9 +36,9 @@ export function matchGeneralSize(guide:GeneralSizeGuide,available:readonly strin
 /** A supplier measurement table is garment dimensions, never a body-size recommendation.
  * Recognize only documented column names and numbers; reject ambiguous/mixed product scopes.
  */
-export const garmentColumns=['length','chest','half chest','shoulder','shoulder width','sleeve','sleeve length','sleeve opening','armhole','shirt length','shorts length','waist','hip','half hip','leg opening','inseam','front rise','back rise','front rise including waist','back rise including waist','half thigh','thigh'] as const;
+export const garmentColumns=['length','chest','half chest','shoulder','shoulder width','sleeve','sleeve length','sleeve opening','armhole','shirt length','shorts length','waist','hip','half hip','leg opening','inseam','front rise','back rise','front rise including waist','back rise including waist','half thigh','thigh','center back length','front length','back length'] as const;
 export type GarmentColumn=typeof garmentColumns[number];
-export type GeneralGarmentTable={part:'garment'|'top'|'shorts';columns:GarmentColumn[];rows:{size:string;measurements:number[]}[]};
+export type GeneralGarmentTable={unit?:'cm'|'unlabelled';scope?:'featured';tolerance?:string;part:'garment'|'top'|'shorts';columns:GarmentColumn[];rows:{size:string;measurements:number[]}[]};
 const canonicalSize=(v:string)=>v.trim().toUpperCase().replace(/^(X{2,8})L$/,(_,xs:string)=>xs.length+'XL').replace(/\.$/,'');
 export function readGeneralGarmentTables(source:string,sizes?:readonly string[]):GeneralGarmentTable[]{
  // Never generalize the main item's chart to a distinct garment or promotional SKU.
@@ -64,6 +64,29 @@ export function readGeneralGarmentTables(source:string,sizes?:readonly string[])
    seen.add(key);rows.push({size,measurements:values});
   }
   if(valid&&rows.length>=2)result.push({part:(match[1]?.toLowerCase()??'garment') as GeneralGarmentTable['part'],columns:columns as GarmentColumn[],rows});
+ }
+ return result;
+}
+
+/** Validate the private source-evidence RPC's public projection. Only actual listed
+ * size labels can appear; a partial supplier chart is not a size recommendation.
+ * Unknown units are preserved, never interpreted as centimetres. */
+export function readVerifiedGarmentTables(evidence:unknown,sizes:readonly string[]):GeneralGarmentTable[]{
+ if(!Array.isArray(evidence)||evidence.length>12)return [];
+ const allowed=new Map(sizes.map(v=>[canonicalSize(v),v]));
+ if(allowed.size!==sizes.length)return [];
+ const result:GeneralGarmentTable[]=[];
+ for(const t of evidence){
+  if(!t||typeof t!=='object'||t.scope!=='featured'||!['cm','unlabelled'].includes(t.unit)||!['garment','top','shorts'].includes(t.part))continue;
+  if(!Array.isArray(t.columns)||t.columns.length<1||t.columns.length>10||t.columns.some((c:GarmentColumn)=>!garmentColumns.includes(c))||new Set(t.columns).size!==t.columns.length)continue;
+  if(!Array.isArray(t.rows)||t.rows.length>40)continue;
+  const seen=new Set<string>(),rows:GeneralGarmentTable['rows']=[];let valid=true;
+  for(const r of t.rows){
+   if(!r||typeof r.size!=='string'||!Array.isArray(r.measurements)||r.measurements.length!==t.columns.length||r.measurements.some((v:unknown)=>typeof v!=='number'||!Number.isFinite(v)||v<=0||v>1000)){valid=false;break;}
+   const key=canonicalSize(r.size);if(seen.has(key)){valid=false;break;}seen.add(key);
+   const size=allowed.get(key);if(size)rows.push({size,measurements:r.measurements});
+  }
+  if(valid&&rows.length>=2)result.push({part:t.part,scope:'featured',unit:t.unit,columns:t.columns,rows,tolerance:typeof t.tolerance==='string'&&/^\d+(?:[–-]\d+)?$/.test(t.tolerance)&&t.unit==='cm'?t.tolerance:undefined});
  }
  return result;
 }
