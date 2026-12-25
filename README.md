@@ -1061,3 +1061,7 @@ General moderation now verifies the current staff grant, review queue and transl
 General order decisions validate the returned order, action and staff scope. The paired Vendor editor exposes nine presentation fields. Local staff and CMS replays passed. Refund tests used only disposable records.
 
 Habita now saves Simplified Chinese homepage copy under zh-CN with legacy published zh-Hans fallback. Both browser reads, the editor and isolated CMS lifecycle passed. No hosted content changed.
+
+## Operator access refresh
+
+The staged Glowz and Gatherz staff review clears revoked rows and details when access changes. Both mounted controls reproduced the defect. The corrected pair matched four drafts and ten audit entries with synthetic permissions. All 24 scoped access checks and TypeScript passed. No staff authority or route was activated.

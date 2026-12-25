@@ -191,3 +191,5 @@ The 14 registered detail drawer keys have current source dispositions. The Permi
 The product-submission notification opened the pending Goodies record as a read-only staff member. The viewer could return to Ecosystem, and staff without its shell grant reached No access and returned to Analytics. [Product review trace](docs/screen-host-census.md#product-submission-notification-runtime-trace)
 
 The Goodies Hub reached the same pending product through Product review. Categories opened Content editor and Settings opened Fees with publishing disabled for the viewer. The paired run passed all 35 checks. [Goodies Hub trace](docs/screen-host-census.md#goodies-service-hub-module-aliases)
+
+Agent 5 candidate 0094 was checked with Consumer 74ee823d. The staged review rejects conflicting operator and workspace identities, stale details and late responses for both features. See the Consumer handover for the isolated replay. WP-21 and WP-22 remain open.

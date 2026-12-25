@@ -27,11 +27,42 @@ function valid(scope:Scope,row:Row) {
     (row.kind==='application'||row.kind===(row.feature==='glowz'?'service':'event')) &&
     unique([row.resource]) && revision(row.revision) && typeof row.status==='string' && !!row.status.trim();
 }
+// A draft has one operator. A business has one operator per feature.
+// Keep application and draft IDs separate, and allow many rows per owner.
+function consistentQueue(scope:Scope, rows:Row[]) {
+  const contexts=new Map<string,Context>();
+  const workspaces=new Map<string,string>();
+  const resources=new Set<string>();
+  for (const row of rows) {
+    if (!row || !valid(scope,row)) return false;
+    const key=JSON.stringify([row.kind,row.resource]);
+    if (resources.has(key)) return false;
+    resources.add(key);
+    const prior=contexts.get(row.operator);
+    if (prior && !matches(scope,prior,row.context)) return false;
+    contexts.set(row.operator,row.context);
+    const workspace=row.context.workspace;
+    if (workspace!==null) {
+      const operator=workspaces.get(workspace);
+      if (operator!==undefined && operator!==row.operator) return false;
+      workspaces.set(workspace,row.operator);
+    }
+  }
+  return true;
+}
+
 export function OperatorReview(props:Props) {
   useDb();
+  // Replace scope on revalidation, even when the staff identity is unchanged.
+  // Clear the prior selection and abort its requests before displaying a new queue.
+  const [binding,setBinding]=useState({scope:props.scope,version:0});
+  if (binding.scope!==props.scope) {
+    setBinding({scope:props.scope,version:binding.version+1});
+    return null;
+  }
   if (!authorized(props)) return null;
   const {actor,epoch,feature}=props.scope;
-  return <Review key={JSON.stringify([actor,epoch,feature])} {...props}/>;
+  return <Review key={JSON.stringify([actor,epoch,feature,binding.version])} {...props}/>;
 }
 
 // Read-only until a feature-specific decision contract and permission are approved.
@@ -60,8 +91,7 @@ function Review(props:Props) {
         const list=await props.queue(scope.feature,request.signal);
         if (!current()) return;
         if (list.actor!==scope.actor || list.feature!==scope.feature || !Array.isArray(list.rows) ||
-            !list.rows.every(row=>valid(scope,row)) ||
-            !unique(list.rows.map(row=>JSON.stringify([row.operator,row.kind,row.resource])))) throw Error();
+            !consistentQueue(scope,list.rows)) throw Error();
         setRows(list.rows);
       } else {
         const row=await props.read({...select(selected.context),resource:selected.resource,kind:selected.kind},request.signal);
