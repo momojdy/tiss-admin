@@ -1,5 +1,7 @@
 # Wantiss Admin
 
+The read-only operator inspection component and 23 shared Account Studio fields passed isolated browser checks with four service and event drafts across independent and business contexts. Staff projections used synthetic grants. No route, staff authority or production workflow has been enabled.
+
 [WTX-DEC-0009](https://github.com/momojdy/tiss_tiss_beta/issues/39) approves hybrid ownership for Glowz providers and Gatherz organizers. Independently approved operators need no Business Space workspace. A login with both independent and workspace access must select a distinct operator context. WP-21 and WP-22 remain open. Commercial policy and release gates are unchanged.
 
 The paired Goodies fixture also drove all three merchant pickup orders through the Business Space response queue. After pickup and courier completion, Tiss Admin, Buyer and Business Space matched the same nine order UUIDs in isolated services. [Operational replay](https://github.com/momojdy/tiss_tiss_beta/blob/e417f9e936ea4be2ae7ba0ca59d8e312a3615ae6/handover/agent-4/dec24-evening/GOODIES-REPLAY.md)

@@ -4662,6 +4662,105 @@
     ]
   },
   {
+    "key": "dictionary.account.vendor.operatorworkspace",
+    "group": "Vendor",
+    "title": "Glowz and Gatherz operator workspace",
+    "fields": [
+      {
+        "id": "loading",
+        "fallback": "Checking operator access…"
+      },
+      {
+        "id": "unavailable",
+        "fallback": "Could not load operator records."
+      },
+      {
+        "id": "changed",
+        "fallback": "The record changed. Review the latest version."
+      },
+      {
+        "id": "saved",
+        "fallback": "Changes confirmed."
+      },
+      {
+        "id": "uncertain",
+        "fallback": "Could not confirm the update. Reload before trying again."
+      },
+      {
+        "id": "denied",
+        "fallback": "Access changed. Select an authorized operator again."
+      },
+      {
+        "id": "service",
+        "fallback": "Service draft"
+      },
+      {
+        "id": "event",
+        "fallback": "Event draft"
+      },
+      {
+        "id": "none",
+        "fallback": "No approved operators available."
+      },
+      {
+        "id": "retry",
+        "fallback": "Reload operators"
+      },
+      {
+        "id": "choose",
+        "fallback": "Choose an operating context"
+      },
+      {
+        "id": "business",
+        "fallback": "Business workspace"
+      },
+      {
+        "id": "individual",
+        "fallback": "Independent operator"
+      },
+      {
+        "id": "newService",
+        "fallback": "New service draft"
+      },
+      {
+        "id": "newEvent",
+        "fallback": "New event draft"
+      },
+      {
+        "id": "empty",
+        "fallback": "No records for this operator."
+      },
+      {
+        "id": "revision",
+        "fallback": "Revision"
+      },
+      {
+        "id": "edit",
+        "fallback": "Edit title"
+      },
+      {
+        "id": "all",
+        "fallback": "All drafts"
+      },
+      {
+        "id": "next",
+        "fallback": "Next drafts"
+      },
+      {
+        "id": "title",
+        "fallback": "Title"
+      },
+      {
+        "id": "confirm",
+        "fallback": "Confirm change"
+      },
+      {
+        "id": "back",
+        "fallback": "Back to records"
+      }
+    ]
+  },
+  {
     "key": "dictionary.account.vendor.businessspacehomescreen",
     "group": "Vendor",
     "title": "Business Space Home",
