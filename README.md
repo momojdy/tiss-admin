@@ -1047,3 +1047,8 @@ The live Admin viewport and overlays adjust to the iOS keyboard and the focused 
 - Local keyboard regressions passed (4); Goodies tests passed (73, 2 skipped). These are source and automated checks, not a physical-device acceptance test. No homepage editor design or permission gate was changed.
 
 The paired Goodies CI retains its original immutable preview provenance, and now also checks the exact customer keyboard follow-up revision for the adjusted sheet geometry and platform keyboard behavior. Other pre-existing preview-only adapters remain against their historical baseline; this is not a claim that all preview components mirror the current live app.
+
+
+## December 25 — General product translation sizing review
+
+The existing permission-scoped General product translation panel now previews recognized garment measurement tables from the canonical backend description, separately from translated title/description fields. A malformed, missing or mixed-product chart is not treated as verified measurements. Staff translation permissions remain unchanged; no new privileged endpoint or storefront price/stock mutation was added. Focused parser assertions passed locally; full CI and device acceptance require verification.

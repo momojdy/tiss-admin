@@ -26,3 +26,13 @@ test('Commerce staff permissions, market policy, order evidence and top-up terms
  for(const n of ['wantiss_general_admin_market_policy','wantiss_general_order_action','wantiss_general_set_promotion','wantiss_import_admin_save_topup_pack'])assert.ok(ui.includes(n));
  assert.match(ui,/finance.refund/);assert.doesNotMatch(ui,/activate_checkout|activate_billing|service_role/);
 });
+test('translation review previews canonical size data without writing prices, stock or supplier facts',()=>{
+ const ui=read('screens/general/GeneralProductTranslationAdmin.tsx'),ts=require('typescript');
+ const mod={exports:{}};new Function('module','exports',ts.transpileModule(read('screens/general/generalSizeGuide.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(mod,mod.exports);
+ const source='Supplier garment measurements (cm; length/chest): M 70/110; L 72/114.';
+ assert.equal(mod.exports.readGeneralGarmentTables(source)[0].rows[0].measurements[1],110);
+ assert.deepEqual(mod.exports.readGeneralGarmentTables('Separate supplier option differs.\n'+source),[]);
+ assert.match(ui,/SourceSizeReview description=\{row.description\}/);
+ assert.match(ui,/hasServerPermission\(permission,'view'\)/);
+ assert.match(ui,/hasServerPermission\(permission,'manage'\)/);
+});
