@@ -1055,3 +1055,5 @@ The existing General translation review permission-gated backend read now includ
 Stayz booking integration pairs 16 published presentation fields with scoped merchant and staff reads. Chromium verified booking 0952, USD 99.50, exact pagination and restricted access using synthetic records. No availability changes or hosted database replay.
 
 General moderation now verifies the current staff grant, review queue and translation version. Mounted tests rejected repeat timestamps and stale staff responses while retaining supplier photo and size evidence. No automatic publication.
+
+General order decisions validate the returned order, action and staff scope. The paired Vendor editor exposes nine presentation fields. Local staff and CMS replays passed. Refund tests used only disposable records.

@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {ActivityIndicator} from 'react-native';
 import {hasServerPermission,session} from '../../state/access';
 import {useDb} from '../../state/db';
@@ -11,7 +11,20 @@ import {importerRpc,integer} from './generalImportApi';
 import {GeneralFeedbackQueue} from './GeneralFeedbackQueue';
 type SectionKey='Orders'|'Market policy'|'Product promotions'|'Voucher drafts'|'Customer feedback'|'Top-up packs';
 const permissions:Record<SectionKey,string>={'Orders':'general.orders.manage','Market policy':'general.orders.manage','Product promotions':'general.promotions.manage','Voucher drafts':'general.promotions.manage','Customer feedback':'general.customer_feedback.manage','Top-up packs':'importer.plans.manage'};
-type Order={id:string;parent_id:string;merchant_name:string;payment_state:string;payment_rail:string;state:string;total_minor:number;merchant_net_minor:number;currency:string;fulfillment_reference:string|null;return_reason:string|null;settle_after:string|null;settled_at:string|null;items:{sku_id:string;title:string;sku_name:string;quantity:number}[]};
+type Order={id:string;parent_id:string;business_id:string;merchant_name:string;payment_state:string;payment_rail:string;state:string;total_minor:number;merchant_net_minor:number;currency:string;fulfillment_reference:string|null;return_reason:string|null;settle_after:string|null;settled_at:string|null;items:{sku_id:string;title:string;sku_name:string;quantity:number}[]};
+type AdminOrderAction = 'admin_confirm_delivery' | 'admin_accept_return' | 'admin_reject_return';
+type OrderReceipt = Order & {decision_reason: string | null};
+
+function confirmsOrderAction(order: Order, receipt: OrderReceipt | null, action: AdminOrderAction, auditReason: string) {
+ if (!receipt || receipt.id !== order.id || receipt.parent_id !== order.parent_id ||
+     receipt.business_id !== order.business_id || receipt.total_minor !== order.total_minor ||
+     receipt.currency !== order.currency || receipt.payment_rail !== order.payment_rail) return false;
+ if (action === 'admin_confirm_delivery') return receipt.state === 'delivered' && receipt.payment_state === 'paid';
+ if (receipt.decision_reason !== auditReason) return false;
+ if (action === 'admin_reject_return') return receipt.state === 'delivered' && receipt.payment_state === 'paid';
+ return receipt.state === 'returned' && (receipt.payment_state === 'refund_pending' || receipt.payment_state === 'refunded');
+}
+
 type Market={market_id:string;display_name:string;tax_bps:number|null;tax_base:string|null;return_window_days:number;acceptance_window_minutes:number;checkout_ready:boolean};
 type Promotion={id:string;title:string;product_id:string;discount_type:string;discount_value:number;starts_at:string;ends_at:string;enabled:boolean};
 type Voucher={id:string;code:string;currency:string;market_id:string;discount_type:'fixed'|'percent';discount_value:number;minimum_subtotal_minor:number;maximum_discount_minor:number|null;redemption_limit:number;per_buyer_limit:number;state:'draft'|'archived';ends_at:string};
@@ -30,12 +43,50 @@ export function GeneralCommerceAdmin(){
  const active=allowed.includes(selected)?selected:allowed[0],key=JSON.stringify([active,page,rev,session.userId,open]),manage=!!active&&hasServerPermission(permissions[active],'manage'),form=useForm(),toast=useToast();
  useEffect(()=>{if(!open||!active||active==='Customer feedback')return;let live=true;const abort=new AbortController();const name=active==='Orders'?'wantiss_general_admin_orders':active==='Market policy'?'wantiss_general_admin_market_policies':active==='Product promotions'?'wantiss_general_promotions':active==='Voucher drafts'?'wantiss_general_voucher_drafts':'wantiss_import_admin_topup_packs';const args=active==='Orders'?{p_offset:page*30,p_limit:30}:active==='Product promotions'?{p_product_id:null}:active==='Voucher drafts'?{p_business_id:null,p_offset:page*30}:{};
  importerRpc<unknown[]>(name,args,abort.signal).then(data=>{if(live)setResult({key,data,error:null});}).catch(e=>{if(live)setResult({key,data:null,error:String(e.message??e)});});return()=>{live=false;abort.abort();};},[key,active,page,open]);
+ const staff = session.userId;
+ const canRefund = hasServerPermission('finance.refund', 'manage');
+ const orderScope = useRef<object | null>(null);
+ const pendingOrderScope = useRef<object | null>(null);
+ useLayoutEffect(() => {
+  if (!open || active !== 'Orders' || !manage || !staff) return;
+  orderScope.current = {};
+  return () => { orderScope.current = null; };
+ }, [active, canRefund, key, manage, open, staff]);
  if(!allowed.length)return null;
  const data=result?.key===key?result.data:null,error=result?.key===key?result.error:null;
  const refresh=()=>setRev(v=>v+1);
  const perform=async(name:string,args:Record<string,unknown>)=>{await importerRpc(name,args);refresh();toast('Saved');};
  const openForm=(title:string,fields:FieldSpec[],fn:(v:FormValues)=>Promise<void>,sub?:string)=>form({title,fields:[...fields,reasonField],sub,buttons:[{label:'Confirm',key:'save',primary:true}],onSubmit:async(_,v)=>fn(v)});
- const orderAction=(o:Order,a:string)=>openForm(a.replaceAll('_',' ')+' · '+o.merchant_name,[],v=>perform('wantiss_general_order_action',{p_order_id:o.id,p_action:a,p_reason:reason(v),p_reference:null}),'Verify evidence before acting. Refunds use the original payment rail.');
+ const orderAction = (order: Order, action: AdminOrderAction) => {
+  const scope = orderScope.current;
+  const canSubmit = () => !!scope && orderScope.current === scope && session.userId === staff &&
+   hasServerPermission('general.orders.manage', 'manage') &&
+   (action !== 'admin_accept_return' || hasServerPermission('finance.refund', 'manage'));
+  if (!canSubmit() || pendingOrderScope.current === scope) return;
+
+  const stale = 'This order page or your access changed. Close the form and reopen the current order.';
+  const uncertain = 'Could not confirm the order decision. Close this form and check the refreshed orders before trying again.';
+  openForm(action.replaceAll('_', ' ') + ' · ' + order.merchant_name, [], async values => {
+   if (!canSubmit() || pendingOrderScope.current === scope) throw Error(stale);
+   const auditReason = reason(values);
+   pendingOrderScope.current = scope;
+   let receipt: OrderReceipt | null = null;
+   try {
+    receipt = await importerRpc<OrderReceipt>('wantiss_general_order_action', {
+     p_order_id: order.id, p_action: action, p_reason: auditReason, p_reference: null,
+    });
+   } catch {
+    // A lost response can arrive after a committed decision. Reread the queue before another attempt.
+   } finally {
+    if (pendingOrderScope.current === scope) pendingOrderScope.current = null;
+   }
+   if (!canSubmit()) throw Error(stale);
+   orderScope.current = null;
+   refresh();
+   if (!confirmsOrderAction(order, receipt, action, auditReason)) throw Error(uncertain);
+   toast('Saved');
+  }, 'Verify evidence before acting. Refunds use the original payment rail.');
+ };
  const editPolicy=(m:Market)=>openForm('Market policy · '+m.display_name,[numberField('tax','Tax basis points (100 = 1%)',m.tax_bps),{id:'base',label:'Tax applies to',type:'select',options:['products','products_and_shipping'],required:true,value:m.tax_base??'products'},numberField('days','Return days',m.return_window_days),numberField('minutes','Merchant acceptance minutes',m.acceptance_window_minutes),{id:'ready',label:'Market policy configured and ready',type:'check',value:m.checkout_ready}],v=>perform('wantiss_general_admin_market_policy',{p_market_id:m.market_id,p_tax_bps:integer(v.tax,'Tax',0,10000),p_tax_base:v.base,p_return_days:integer(v.days,'Return days',0,365),p_acceptance_minutes:integer(v.minutes,'Minutes',1,10080),p_ready:v.ready===true,p_reason:reason(v)}),'This does not enable the global catalogue, checkout or payment gates.');
  const newPromotion=()=>openForm('Create Wantiss-funded discount',[textField('product','General product UUID'),{id:'type',label:'Type',type:'select',options:['percent','fixed'],value:'percent'},numberField('value','Value (basis points or minor currency units)'),textField('start','Starts at ISO UTC',new Date().toISOString()),textField('end','Ends at ISO UTC')],v=>perform('wantiss_general_set_promotion',{p_product_id:uuid(v,'product'),p_funding:'wantiss',p_type:v.type,p_value:integer(v.value,'Discount',1,100000000000),p_starts_at:asDate(v,'start'),p_ends_at:asDate(v,'end'),p_reason:reason(v)}),'Discounts cannot stack; Wantiss funding is capped at commission.');
  const newVoucher=()=>openForm('Create platform voucher draft',[
@@ -51,7 +102,7 @@ export function GeneralCommerceAdmin(){
  <Txt mut size={11}>{o.id} · {o.payment_rail} · {o.payment_state}</Txt><Txt>{money(o.total_minor,o.currency)} · Merchant {money(o.merchant_net_minor,o.currency)}</Txt>
  {o.items.map(i=><Txt key={i.sku_id} size={12}>{i.quantity} × {i.title} · {i.sku_name}</Txt>)}
  {o.fulfillment_reference?<Txt mut>Evidence reference: {o.fulfillment_reference}</Txt>:null}{o.return_reason?<Txt mut>Return: {o.return_reason}</Txt>:null}{o.settle_after?<Txt mut>Release eligible {new Date(o.settle_after).toLocaleString()}{o.settled_at?' · Settled':''}</Txt>:null}
- <Row wrap>{manage&&o.state==='shipped'&&o.payment_state==='paid'?<OutlineBtn onPress={()=>orderAction(o,'admin_confirm_delivery')}>Verify delivery</OutlineBtn>:null}{manage&&o.state==='return_requested'&&o.payment_state==='paid'?<>{hasServerPermission('finance.refund','manage')?<OutlineBtn onPress={()=>orderAction(o,'admin_accept_return')}>Approve return and refund</OutlineBtn>:null}<OutlineBtn onPress={()=>orderAction(o,'admin_reject_return')}>Reject return</OutlineBtn></>:null}</Row></Section>)}
+ <Row wrap>{manage&&o.state==='shipped'&&o.payment_state==='paid'?<OutlineBtn onPress={()=>orderAction(o,'admin_confirm_delivery')}>Verify delivery</OutlineBtn>:null}{manage&&o.state==='return_requested'&&o.payment_state==='paid'?<>{canRefund?<OutlineBtn onPress={()=>orderAction(o,'admin_accept_return')}>Approve return and refund</OutlineBtn>:null}<OutlineBtn onPress={()=>orderAction(o,'admin_reject_return')}>Reject return</OutlineBtn></>:null}</Row></Section>)}
  {active==='Market policy'&&(data as Market[]|null)?.map(m=><Section key={m.market_id} title={m.display_name} right={<StatusPill label={m.checkout_ready?'Configured':'Not configured'}/>}>
  <Txt mut>{m.tax_bps===null?'Tax not configured':(m.tax_bps/100)+'% · '+m.tax_base} · {m.return_window_days} return days · {m.acceptance_window_minutes/60} acceptance hours</Txt>{manage?<OutlineBtn onPress={()=>editPolicy(m)}>Edit policy</OutlineBtn>:null}</Section>)}
  {active==='Product promotions'&&(data as Promotion[]|null)?.map(p=><Section key={p.id} title={p.title} right={<StatusPill label={p.enabled?'Enabled':'Disabled'}/>}><Txt mut>{p.product_id} · {p.discount_type==='percent'?p.discount_value/100+'%':p.discount_value+' minor units'} · {new Date(p.ends_at).toLocaleDateString()}</Txt>{manage&&p.enabled?<OutlineBtn onPress={()=>openForm('Disable promotion',[],v=>perform('wantiss_general_disable_promotion',{p_id:p.id,p_reason:reason(v)}))}>Disable</OutlineBtn>:null}</Section>)}

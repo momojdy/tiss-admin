@@ -4619,6 +4619,49 @@
     ]
   },
   {
+    "key": "dictionary.account.vendor.generalmerchantorders",
+    "group": "Vendor",
+    "title": "General merchant orders",
+    "fields": [
+      {
+        "id": "listLoading",
+        "fallback": "Loading General orders"
+      },
+      {
+        "id": "listUnavailable",
+        "fallback": "Could not load General orders."
+      },
+      {
+        "id": "emptyPage",
+        "fallback": "No General orders."
+      },
+      {
+        "id": "refresh",
+        "fallback": "Refresh orders"
+      },
+      {
+        "id": "previous",
+        "fallback": "Previous"
+      },
+      {
+        "id": "next",
+        "fallback": "Next"
+      },
+      {
+        "id": "updateUnconfirmed",
+        "fallback": "Could not confirm the order update. Refresh orders before trying again."
+      },
+      {
+        "id": "updateConfirmed",
+        "fallback": "Order update confirmed."
+      },
+      {
+        "id": "waitingForReceipt",
+        "fallback": "Waiting for buyer receipt confirmation or Wantiss evidence review."
+      }
+    ]
+  },
+  {
     "key": "dictionary.account.vendor.businessspacehomescreen",
     "group": "Vendor",
     "title": "Business Space Home",
