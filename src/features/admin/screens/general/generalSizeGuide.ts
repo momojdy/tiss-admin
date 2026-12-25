@@ -2,7 +2,7 @@
 export type GeneralSizeRow={size:string;lengthMm:number}|{size:string;height:[number,number];weight:[number,number]};
 export type GeneralSizeGuide={kind:'shoe'|'garment';rows:GeneralSizeRow[]};
 export function readGeneralSizeGuide(description:string,sizes:readonly string[]):GeneralSizeGuide|null{
- const sizeKey=(value:string)=>value.trim().toUpperCase().replace(/^(X{2,8})L$/,(_,xs:string)=>xs.length+'XL').replace(/\.$/,'');
+ const sizeKey=(value:string)=>value.trim().toUpperCase().replace(/\.$/,'').replace(/^(X{2,8})L$/,(_,xs:string)=>xs.length+'XL');
  const allowed=new Map<string,string>();
  for(const value of sizes){const key=sizeKey(value);if(allowed.has(key)&&allowed.get(key)!==value)return null;allowed.set(key,value);}
  const line=description.split(/\r?\n/).find(v=>/^Supplier size chart — (shoe internal length \(mm\)|height\/weight \(cm\/kg\)):/i.test(v));
@@ -39,7 +39,7 @@ export function matchGeneralSize(guide:GeneralSizeGuide,available:readonly strin
 export const garmentColumns=['length','chest','half chest','shoulder','shoulder width','sleeve','sleeve length','sleeve opening','armhole','shirt length','shorts length','waist','hip','half hip','leg opening','inseam','front rise','back rise','front rise including waist','back rise including waist','half thigh','thigh','center back length','front length','back length'] as const;
 export type GarmentColumn=typeof garmentColumns[number];
 export type GeneralGarmentTable={unit?:'cm'|'unlabelled';scope?:'featured';tolerance?:string;part:'garment'|'top'|'shorts';columns:GarmentColumn[];rows:{size:string;measurements:number[]}[]};
-const canonicalSize=(v:string)=>v.trim().toUpperCase().replace(/^(X{2,8})L$/,(_,xs:string)=>xs.length+'XL').replace(/\.$/,'');
+const canonicalSize=(v:string)=>v.trim().toUpperCase().replace(/\.$/,'').replace(/^(X{2,8})L$/,(_,xs:string)=>xs.length+'XL');
 export function readGeneralGarmentTables(source:string,sizes?:readonly string[]):GeneralGarmentTable[]{
  // Never generalize the main item's chart to a distinct garment or promotional SKU.
  if(/\b(?:separate (?:plain-white|supplier|200g|purple)|different pair|other designs|shorts only|polo only)\b/i.test(source))return [];
