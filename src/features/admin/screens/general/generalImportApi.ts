@@ -88,16 +88,35 @@ export async function importerRpc<T = unknown>(name: string, args: Record<string
   }
   return data as T;
 }
+function validReviewRow(value: unknown): value is ReviewRow {
+  const row = value as ReviewRow | null;
+  return !!row && !!row.id && typeof row.id === 'string' && typeof row.business_id === 'string'
+    && typeof row.draft_id === 'string' && row.status === 'submitted'
+    && typeof row.title === 'string' && typeof row.description === 'string' && typeof row.business_name === 'string'
+    && typeof row.category === 'string' && typeof row.market_id === 'string'
+    && typeof row.rights_confirmed === 'boolean' && typeof row.currency === 'string'
+    && Number.isFinite(row.price_minor) && Number.isInteger(row.sku_count) && Array.isArray(row.skus)
+    && row.skus.every(sku => sku && typeof sku.name === 'string' && Number.isFinite(sku.price_minor));
+}
+
+export async function listGeneralReviewPage(page: number, limit: number, signal?: AbortSignal): Promise<ReviewRow[]> {
+  const data = await importerRpc<unknown>('wantiss_general_admin_review_queue', {p_offset:page*limit,p_limit:limit}, signal);
+  if (!Array.isArray(data) || data.length > limit || !data.every(validReviewRow)
+    || new Set(data.map(row => row.id)).size !== data.length) {
+    throw new Error('Product reviews could not be loaded. Refresh to retry.');
+  }
+  return data;
+}
+
 export async function listGeneralImport(section: ImportSection, filter: string, search: string, page: number, limit: number, signal?: AbortSignal): Promise<ListResult> {
   if (section === 'Rollout') {
     const result=await importerRpc<Record<string,string|number|boolean>>('wantiss_general_admin_readiness',{},signal);
     if(!result||typeof result!=='object'||Array.isArray(result))throw new Error('Readiness unavailable.');
     return Object.entries(result).map(([key,value])=>({id:key,key,value:String(value)}));
   }
+  if (section === 'Moderation') return listGeneralReviewPage(page, limit, signal);
   const result = section === 'Discounts'
     ? await importerRpc<DiscountRow[]>('wantiss_import_admin_discounts',{p_offset:page*limit,p_limit:limit},signal)
-    : section === 'Moderation'
-    ? await importerRpc<ReviewRow[]>('wantiss_general_admin_review_queue',{p_offset:page*limit,p_limit:limit},signal)
     : section === 'Jobs'
     ? await importerRpc<ListResult>('wantiss_import_admin_jobs', { p_offset: page * limit, p_limit: limit }, signal)
     : await importerRpc<ListResult>('wantiss_import_admin_list', { p_section: API_SECTION[section], p_filter: filter, p_search: search, p_offset: page * limit, p_limit: limit }, signal);
@@ -126,9 +145,17 @@ export function usdMicros(value: string | boolean | undefined) {
 export const showUsd = (micros: number) => (micros / 1000000).toFixed(6).replace(/\.?0+$/, '') || '0';
 
 
-export async function reviewMedia(id:string):Promise<{id:string;url:string|null}[]> {
-  const {data,error}=await supabase.functions.invoke('wantiss-general-media',{body:{action:'review',review_id:id}});
-  if(error||!Array.isArray(data?.assets))throw new Error('Private review media service unavailable.');
-  return data.assets;
+export async function reviewMedia(id: string, signal?: AbortSignal): Promise<{id: string; url: string | null}[]> {
+  const {data, error} = await supabase.functions.invoke('wantiss-general-media', {
+    body: {action:'review', review_id:id},
+    signal,
+  });
+  const assets: unknown = data?.assets;
+  if (error || !Array.isArray(assets) || !assets.every(asset => asset && typeof asset.id === 'string' && asset.id &&
+    (asset.url === null || (typeof asset.url === 'string' && asset.url.startsWith('https://'))))
+    || new Set(assets.map(asset => asset.id)).size !== assets.length) {
+    throw new Error('Private review media service unavailable.');
+  }
+  return assets.map(({id, url}) => ({id, url}));
 }
 

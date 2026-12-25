@@ -1,7 +1,7 @@
 import {GeneralCommerceAdmin} from './GeneralCommerceAdmin';
 import {GeneralCategoryAdmin} from './general-category-admin';
 import {GeneralProductTranslationAdmin} from './GeneralProductTranslationAdmin';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, View } from 'react-native';
 import { hasServerPermission, session } from '../../state/access';
 import { useDb } from '../../state/db';
@@ -13,7 +13,7 @@ import { useForm, type FieldSpec, type FormValues } from '../../ui/FormSheet';
 import { Txt } from '../../ui/Txt';
 import { useToast } from '../../ui/Toast';
 import { useWantissLanguage } from '../../lib/wantissLanguage';
-import { importerRpc, integer, listGeneralImport, operationUuid, SECTION_PERMISSION, showUsd, usdMicros,
+import { importerRpc, integer, listGeneralImport, listGeneralReviewPage, operationUuid, SECTION_PERMISSION, showUsd, usdMicros,
   reviewMedia, type ReviewRow, type ReadinessRow, type BudgetRow, type BudgetView, type ImportSection, type JobRow, type ListResult, type MerchantRow, type DiscountRow, type LifetimeRow, type PlanRow, type QuotaRow, type RequestRow } from './generalImportApi';
 
 const SECTIONS = Object.keys(SECTION_PERMISSION) as ImportSection[];
@@ -68,12 +68,59 @@ export function GeneralImportAdminScreen() {
   const current = response?.key === key ? response : null;
   const busy = !current;
   const data = current?.data ?? null;
+  const reviewScope = useRef<typeof current>(null);
+  const pendingReview = useRef<typeof current>(null);
+  useLayoutEffect(() => {
+    if (section !== 'Moderation' || !Array.isArray(current?.data)) return;
+    reviewScope.current = current;
+    return () => { reviewScope.current = null; };
+  }, [current, section]);
   const refresh = () => setRevision(v => v + 1);
   const manage = !!section && hasServerPermission(SECTION_PERMISSION[section], 'manage');
   const selectSection = (value: ImportSection) => { setSelected(value); setFilter(FILTERS[value][0]); setPage(0); setDraftSearch(''); setSearch(''); };
   const submit = async (name: string, args: Record<string, unknown>, success: string) => {
     await importerRpc(name, args); refresh(); toast(success);
   };
+  function decideProduct(row: ReviewRow, decision: 'approved' | 'rejected') {
+    const target = reviewScope.current;
+    const canSubmit = () => !!target && reviewScope.current === target && session.userId === identity
+      && hasServerPermission(SECTION_PERMISSION.Moderation, 'manage');
+    if (!canSubmit() || pendingReview.current === target) return;
+
+    const stale = 'This review page or your access changed. Close the form and reopen the current product.';
+    const uncertain = 'Could not confirm the product decision. Close the form and check the refreshed queue before trying again.';
+    form({
+      title: decision + ' · ' + row.title,
+      sub: 'This decision applies to the submitted product revision. Public sales require the existing publication step.',
+      fields: [reasonField],
+      buttons: [{label: 'Confirm decision', key: 'save', primary: true}],
+      onSubmit: async (_, values) => {
+        if (!canSubmit() || pendingReview.current === target) return stale;
+        const reason = getReason(values);
+        pendingReview.current = target;
+        try {
+          const receipt = await importerRpc<{status: string} | null>('wantiss_general_admin_decide', {
+            p_review_id: row.id, p_decision: decision, p_reason: reason,
+          });
+          if (!canSubmit()) return stale;
+          if (receipt?.status !== decision) throw new Error(uncertain);
+          const queue = await listGeneralReviewPage(page, PAGE_LIMIT);
+          if (!canSubmit()) return stale;
+          if (queue.some(item => item.id === row.id)) throw new Error(uncertain);
+          reviewScope.current = null;
+          setResponse({key, data: queue, error: null});
+          toast('Product review saved');
+        } catch {
+          if (!canSubmit()) return stale;
+          reviewScope.current = null;
+          refresh();
+          return uncertain;
+        } finally {
+          if (pendingReview.current === target) pendingReview.current = null;
+        }
+      },
+    });
+  }
   const review = (r: RequestRow, decision: 'approved' | 'needs_info' | 'rejected') => form({
     title: label(decision) + ' · ' + r.business_name, sub: 'This changes only General import access, not business verification or feature activation. Approval grants no allowance.',
     fields: [reasonField], buttons: [{ label: 'Confirm review', key: 'save', primary: true }],
@@ -243,7 +290,7 @@ export function GeneralImportAdminScreen() {
         <Txt>{d.discount_type==='percent'?(d.discount_value/100)+'% off':(d.discount_value/100).toFixed(2)+' '+d.currency+' off'} · {d.discount_cycles} billing cycle(s)</Txt><Txt mut size={11}>{dateText(d.starts_at)} – {dateText(d.ends_at)}</Txt>
         {manage&&d.enabled?<OutlineBtn onPress={()=>disableDiscount(d)}>Disable discount</OutlineBtn>:null}
       </Section>) : null}
-      {section === 'Moderation' && Array.isArray(data) ? (data as ReviewRow[]).map(r=><ProductReview key={r.id} row={r} manage={manage} onDecision={decision=>form({title:decision+' · '+r.title,sub:'This reviews this exact saved product revision. It does not enable public sales.',fields:[reasonField],buttons:[{label:'Confirm decision',key:'save',primary:true}],onSubmit:async(_,v)=>submit('wantiss_general_admin_decide',{p_review_id:r.id,p_decision:decision,p_reason:getReason(v)},'Product review saved')})}/>) : null}
+      {section === 'Moderation' && Array.isArray(data) ? (data as ReviewRow[]).map(r=><ProductReview key={r.id} row={r} manage={manage} onDecision={decision=>decideProduct(r,decision)}/>) : null}
       {section === 'Rollout' && Array.isArray(data) ? <Section title="Rollout readiness">
         {(data as ReadinessRow[]).map(r=><Row key={r.id}><Txt mut size={11}>{label(r.key)}</Txt><Txt size={11}>{r.value}</Txt></Row>)}
         <Txt mut size={11}>Actual launch remains separately gated. No payment, extraction, catalogue or pilot is enabled by this view.</Txt>
@@ -286,8 +333,27 @@ export function GeneralImportAdminScreen() {
 function ProductReview({row:r,manage,onDecision}:{row:ReviewRow;manage:boolean;onDecision:(decision:'approved'|'rejected')=>void}) {
   const [assets,setAssets]=useState<{id:string;url:string|null}[]|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(false);
   const [loaded,setLoaded]=useState<string[]>([]),[skuPage,setSkuPage]=useState(0);
-  const load=async()=>{setLoading(true);setError('');setLoaded([]);try{setAssets(await reviewMedia(r.id));}catch(e){setAssets(null);setError(e instanceof Error?e.message:'Cannot load photos');}finally{setLoading(false);}};
-  const allVisible=!!assets?.length&&assets.every(a=>!!a.url&&loaded.includes(a.id));
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+  const load = async () => {
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setLoading(true);
+    setError('');
+    setAssets(null);
+    setLoaded([]);
+    try {
+      const media = await reviewMedia(r.id, controller.signal);
+      if (!controller.signal.aborted) setAssets(media);
+    } catch {
+      if (!controller.signal.aborted) setError('Could not load private review photos. Try again.');
+    } finally {
+      request.current = null;
+      if (!controller.signal.aborted) setLoading(false);
+    }
+  };
+  const allVisible = !loading && !!assets?.length && assets.every(asset => !!asset.url && loaded.includes(asset.id));
   return <Section title={r.title} right={<StatusPill label={r.status}/>}>
     <Txt mut size={11}>{r.business_name} · {r.category} · {r.currency} {(r.price_minor/100).toFixed(2)}</Txt>
     <Txt size={12}>{r.description}</Txt>
@@ -297,7 +363,7 @@ function ProductReview({row:r,manage,onDecision}:{row:ReviewRow;manage:boolean;o
     {r.sku_count>30?<Row>{skuPage>0?<OutlineBtn onPress={()=>setSkuPage(v=>v-1)}>Previous variants</OutlineBtn>:null}{(skuPage+1)*30<r.sku_count?<OutlineBtn onPress={()=>setSkuPage(v=>v+1)}>Next variants</OutlineBtn>:null}</Row>:null}
     <OutlineBtn disabled={loading} onPress={load}>{loading?'Loading photos…':'Load private photos'}</OutlineBtn>
     {error?<Txt mut>{error}</Txt>:null}
-    {assets?.map(a=>a.url?<Image key={a.id} source={{uri:a.url}} style={{width:'100%',height:220,marginTop:8}} resizeMode="contain" onLoad={()=>setLoaded(v=>v.includes(a.id)?v:[...v,a.id])}/>:<Txt key={a.id} mut>Photo unavailable</Txt>)}
+    {assets?.map(a=>a.url?<Image key={a.id} source={{uri:a.url}} style={{width:'100%',height:220,marginTop:8}} resizeMode="contain" onLoad={()=>setLoaded(v=>v.includes(a.id)?v:[...v,a.id])} onError={()=>setLoaded(v=>v.filter(id=>id!==a.id))}/>:<Txt key={a.id} mut>Photo unavailable</Txt>)}
     {manage?<Row wrap><OutlineBtn disabled={!allVisible} onPress={()=>onDecision('approved')}>Approve product</OutlineBtn><OutlineBtn onPress={()=>onDecision('rejected')}>Reject product</OutlineBtn></Row>:null}
   </Section>;
 }

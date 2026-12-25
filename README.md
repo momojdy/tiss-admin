@@ -1053,3 +1053,5 @@ The existing General translation review permission-gated backend read now includ
 - Final production source-evidence readback: 61 tables across the 50 Fit District products. Normalized trailing size-label punctuation consistently with the buyer parser.
 
 Stayz booking integration pairs 16 published presentation fields with scoped merchant and staff reads. Chromium verified booking 0952, USD 99.50, exact pagination and restricted access using synthetic records. No availability changes or hosted database replay.
+
+General moderation now verifies the current staff grant, review queue and translation version. Mounted tests rejected repeat timestamps and stale staff responses while retaining supplier photo and size evidence. No automatic publication.
