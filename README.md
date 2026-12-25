@@ -1,5 +1,7 @@
 # Wantiss Admin
 
+Consumer local main 8c928b9b verified merchant-bound SKU photos through cart, Compare and checkout. The isolated Buyer, seller and staff order references still agree when one photo URL is missing. Generated swatches and local PostgreSQL only. Admin application a816392 and release settings are unchanged.
+
 The mounted Buyer started with an empty cart, searched for the merchant listing and selected two Blue units at USD 27. The same SKU reached isolated voucher checkout, dispatch, delivery and moderation. Stock capped at four. An unrelated account had an empty cart and could not read the Buyer history. This expands the paired browser evidence only. WP-16/17 verified product-wide and exact-SKU minimums on five mounted carts. Removing and restoring Red changed qualification and totals as expected. The isolated transaction restored the earlier quote and stock. The local purchase guard passed 21 checks.
 
 ## December 25 · paired verification
