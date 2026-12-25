@@ -1,5 +1,7 @@
 # Tiss Admin production readiness
 
+December 25 follow-up · Account Studio now manages the existing merchant Group Buy private-draft copy. The isolated publication test verified five locales, editor and publisher boundaries, and rollback. Konsoliss Quotes and bookings now verifies the exact review receipt and resets the queue on a staff change. Mounted Chromium and isolated PostgreSQL verified the same synthetic quote. The browser case stops at review.
+
 December 25 · The mounted Operations queue read the exact report raised from a Buyer General conversation. A staff editor resolved it once and a read-only staff member saw the resolved ticket with zero writes. The paired Chromium run used Admin `46a2e79`, isolated PostgreSQL and synthetic accounts.
 
 The paired Goodies fixture also drove all three merchant pickup orders through the Business Space response queue. After pickup and courier completion, Tiss Admin, Buyer and Business Space matched the same nine order UUIDs in isolated services. [Operational replay](https://github.com/momojdy/tiss_tiss_beta/blob/e417f9e936ea4be2ae7ba0ca59d8e312a3615ae6/handover/agent-4/dec24-evening/GOODIES-REPLAY.md)

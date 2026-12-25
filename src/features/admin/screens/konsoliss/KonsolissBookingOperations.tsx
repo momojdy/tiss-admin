@@ -1,6 +1,8 @@
-import React,{useCallback,useEffect,useState} from 'react';
+import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ScrollView,TextInput,View} from 'react-native';
 import {supabase} from '../../lib/supabase';
+import {session} from '../../state/access';
+import {useDb} from '../../state/db';
 import {Card,Section} from '../../ui/Card';
 import {OutlineBtn,Pill} from '../../ui/Controls';
 import {Txt} from '../../ui/Txt';
@@ -13,7 +15,22 @@ type ServiceRequest={id:string;order_id:string;customer_id:string;request_kind:s
 type Route={code:string;country:string;region:string;shipping_mode:string;delivery:string;requests_enabled:boolean;service_verified:boolean;checkout_enabled:boolean;price_published:boolean;rate_version:number};
 const field={borderWidth:1,borderColor:'#D5C8A5',backgroundColor:'#FFF9DF',borderRadius:6,padding:9,fontSize:12,color:'#2B1210',marginVertical:5} as const;
 const fmt=(n:number|null)=>(n==null?'Pending':('$'+(n/100).toFixed(2)));
+type QuoteAction='review'|'info'|'reject'|'approve'|'expire';
+const quoteStatus:Record<QuoteAction,string>={review:'in_review',info:'more_info',reject:'declined',approve:'approved',expire:'expired'};
+const canOperate=(staff:string)=>session.userId===staff&&session.status==='active'&&session.role==='super_admin';
+
 export function KonsolissBookingOperations(){
+ useDb();
+ const staff=session.userId;
+ if(!staff||!canOperate(staff))return null;
+ return <ScopedBookingOperations key={staff} staff={staff}/>;
+}
+
+function ScopedBookingOperations({staff}:{staff:string}){
+ const [loadState,setLoadState]=useState<'loading'|'ready'|'unavailable'>('loading');
+ const reader=useRef<AbortController|null>(null),quoteWrite=useRef(false);
+ const active=useRef(true);
+ const current=()=>active.current&&canOperate(staff);
  const [quotes,setQuotes]=useState<Quote[]>([]),[routes,setRoutes]=useState<Route[]>([]),[selected,setSelected]=useState<string|null>(null);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [amount,setAmount]=useState(''),[note,setNote]=useState(''),[reason,setReason]=useState(''),[routeCode,setRouteCode]=useState('');
@@ -26,20 +43,41 @@ export function KonsolissBookingOperations(){
  const [requests,setRequests]=useState<ServiceRequest[]>([]),[chosenRequest,setChosenRequest]=useState<string|null>(null),[requestNote,setRequestNote]=useState('');
  const chosen=quotes.find(q=>q.id===selected);
  const refresh=useCallback(async()=>{
-  const [q,r,s,p,t,d]=await Promise.all([
-   supabase.from('konsoliss_booking_quotes').select('id,status,created_at,route_code,country,region,shipping_mode,delivery,physical_cbm,container_count,goods_category,goods_description,declared_value_usd,estimated_weight_kg,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,address,review_note,customer_id').order('created_at',{ascending:false}).limit(100),
-   supabase.from('konsoliss_booking_routes').select('*').order('code'),
-   supabase.from('konsoliss_customer_service_requests').select('id,order_id,customer_id,request_kind,description,status,decision_note,created_at').order('created_at',{ascending:false}).limit(100),
-   supabase.from('konsoliss_consignment_pieces').select('id,order_id,customer_id,piece_reference,description,declared_category,declared_value_usd,declared_cbm,measured_cbm,measured_kg,received_at,receipt_identity').order('created_at',{ascending:false}).limit(100),
-   supabase.from('konsoliss_piece_carrier_records').select('piece_id,order_id,tracking_number,status,first_carrier_scan_at,carrier_evidence').limit(100),
-   supabase.from('konsoliss_lot_delivery_commitments').select('piece_id,basis,original_due_at').limit(100)
-  ]);
-  if(q.error||r.error||s.error||p.error||t.error||d.error)setError('Could not load booked goods, requests or route policy. Check Super Admin access.');
-  else{setQuotes(q.data as Quote[]);setRoutes(r.data as Route[]);setRequests((s.data||[]) as ServiceRequest[]);setCargoPieces((p.data||[]) as CargoPiece[]);setCarriers((t.data||[]) as PieceCarrier[]);setCommitments((d.data||[]) as DeliveryCommitment[]);setError('')}
- },[]);
- useEffect(()=>{void refresh()},[refresh]);
- const act=async(kind:'review'|'info'|'reject'|'approve'|'expire')=>{
-  if(!chosen||busy)return;
+  if(!active.current||!canOperate(staff))return;
+  reader.current?.abort();
+  const controller=new AbortController();
+  reader.current=controller;
+  const isCurrent=()=>!controller.signal.aborted&&active.current&&canOperate(staff);
+  setLoadState('loading');
+  const clearSelections=()=>{setSelected(null);setSelectedPiece(null);setChosenRequest(null);setRouteCode('');};
+  try{
+   const [q,r,s,p,t,d]=await Promise.all([
+    supabase.from('konsoliss_booking_quotes').select('id,status,created_at,route_code,country,region,shipping_mode,delivery,physical_cbm,container_count,goods_category,goods_description,declared_value_usd,estimated_weight_kg,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,address,review_note,customer_id').order('created_at',{ascending:false}).limit(100).abortSignal(controller.signal),
+    supabase.from('konsoliss_booking_routes').select('*').order('code').abortSignal(controller.signal),
+    supabase.from('konsoliss_customer_service_requests').select('id,order_id,customer_id,request_kind,description,status,decision_note,created_at').order('created_at',{ascending:false}).limit(100).abortSignal(controller.signal),
+    supabase.from('konsoliss_consignment_pieces').select('id,order_id,customer_id,piece_reference,description,declared_category,declared_value_usd,declared_cbm,measured_cbm,measured_kg,received_at,receipt_identity').order('created_at',{ascending:false}).limit(100).abortSignal(controller.signal),
+    supabase.from('konsoliss_piece_carrier_records').select('piece_id,order_id,tracking_number,status,first_carrier_scan_at,carrier_evidence').limit(100).abortSignal(controller.signal),
+    supabase.from('konsoliss_lot_delivery_commitments').select('piece_id,basis,original_due_at').limit(100).abortSignal(controller.signal)
+   ]);
+   if(!isCurrent())return;
+   if([q,r,s,p,t,d].some(result=>result.error||!Array.isArray(result.data)))throw new Error('Konsoliss booking read unavailable');
+   setQuotes(q.data as Quote[]);setRoutes(r.data as Route[]);setRequests(s.data as ServiceRequest[]);
+   setCargoPieces(p.data as CargoPiece[]);setCarriers(t.data as PieceCarrier[]);setCommitments(d.data as DeliveryCommitment[]);
+   setLoadState('ready');
+  }catch{
+   if(!isCurrent())return;
+   clearSelections();
+   setQuotes([]);setRoutes([]);setRequests([]);setCargoPieces([]);setCarriers([]);setCommitments([]);
+   setLoadState('unavailable');
+  }
+ },[staff]);
+ useEffect(()=>{
+  active.current=true;
+  void refresh();
+  return()=>{active.current=false;reader.current?.abort();};
+ },[refresh]);
+ const act=async(kind:QuoteAction)=>{
+  if(!chosen||busy||quoteWrite.current||!current()||loadState!=='ready')return;
   if(note.trim().length<5){setError('Provide an audit note of at least five characters.');return}
   const dollars=Number(amount),cents=Math.round(dollars*100);
   if(kind==='approve'&&(!scopeConfirmed||!Number.isFinite(dollars)||dollars<0||![included,excluded,customs,cargo,delivery,profit].every(v=>v.trim().length>=8))){
@@ -58,21 +96,41 @@ export function KonsolissBookingOperations(){
    customs_treatment:customs.trim(),cargo_review:cargo.trim(),delivery_commitment:delivery.trim(),
    commercial_approval:profit.trim(),currency:'USD',pricing_basis:'Admin-reviewed quotation',checkout_ready:false
   }:null;
+  quoteWrite.current=true;
   setBusy(true);setError('');setNotice('');
-  const {error:e}=await supabase.rpc('konsoliss_admin_quote_action',{p_id:chosen.id,p_action:kind,p_amount_cents:kind==='approve'?cents:null,p_scope:scope,p_note:note.trim()});
-  if(e)setError(e.message);else{setNotice('Request '+kind+' recorded and audited. Live payment remains disabled.');setSelected(null);setNote('');setScopeConfirmed(false);await refresh()}
-  setBusy(false);
+  try{
+   const {data,error:e}=await supabase.rpc('konsoliss_admin_quote_action',{
+    p_id:chosen.id,p_action:kind,p_amount_cents:kind==='approve'?cents:null,p_scope:scope,p_note:note.trim(),
+   });
+   if(!current())return;
+   const expectedVersion=chosen.quote_version+(kind==='approve'?1:0);
+   if(e||data?.id!==chosen.id||data.status!==quoteStatus[kind]||data.quote_version!==expectedVersion||data.checkout_enabled!==false)
+    throw new Error('Konsoliss quote receipt did not match');
+   setNotice('Request '+kind+' recorded and audited. Live payment remains disabled.');
+  }catch{
+   if(current())setError('Could not confirm the quote update. Check the refreshed request before trying again.');
+  }finally{
+   quoteWrite.current=false;
+   if(current()){
+    setSelected(null);setNote('');setScopeConfirmed(false);setBusy(false);
+    await refresh();
+   }
+  }
  };
+
  const reviewServiceRequest=async(action:'review'|'need_info'|'reject'|'approve_manual')=>{
+  if(!current()||loadState!=='ready'||quoteWrite.current)return;
   if(!chosenRequest||busy||requestNote.trim().length<10){setError('Choose a request and enter at least ten characters of review evidence.');return}
   setBusy(true);setError('');setNotice('');
   const {error:e}=await supabase.rpc('konsoliss_admin_review_service_request',{
    p_request_id:chosenRequest,p_action:action,p_note:requestNote.trim()
   });
+  if(!current())return;
   if(e)setError(e.message);else{setNotice('Service request review recorded. No refund or carrier return has been executed.');setChosenRequest(null);setRequestNote('');await refresh()}
   setBusy(false);
  };
  const verifyCarrierPiece=async()=>{
+  if(!current()||loadState!=='ready'||quoteWrite.current)return;
   if(busy||!selectedPiece||carrierEvidence.trim().length<10||!carrierScanAt.trim()){
    setError('Select a piece and provide documented carrier scan time and evidence.');return;
   }
@@ -81,10 +139,12 @@ export function KonsolissBookingOperations(){
   const {error:e}=await supabase.rpc('konsoliss_admin_verify_piece_tracking',{
    p_piece_id:selectedPiece,p_first_scan_at:new Date(ms).toISOString(),p_evidence:carrierEvidence.trim()
   });
+  if(!current())return;
   if(e)setError(e.message);else{setNotice('Real carrier first scan recorded, not a vessel departure or warehouse receipt.');setCarrierEvidence('');await refresh()}
   setBusy(false);
  };
  const receiveCargoPiece=async()=>{
+  if(!current()||loadState!=='ready'||quoteWrite.current)return;
   if(busy||!selectedPiece||receiptRef.trim().length<10||!Number.isFinite(Number(receiptVolume))||
     Number(receiptVolume)<=0||!Number.isFinite(Number(receiptWeight))||Number(receiptWeight)<=0){
    setError('A real scan reference, measured CBM and gross kilograms are required.');return;
@@ -94,24 +154,35 @@ export function KonsolissBookingOperations(){
    p_piece_id:selectedPiece,p_receipt_reference:receiptRef.trim(),p_measured_cbm:Number(receiptVolume),
    p_measured_kg:Number(receiptWeight),p_receipt_at:new Date().toISOString()
   });
+  if(!current())return;
   if(e)setError(e.message);else{setNotice('Warehouse receipt recorded; cargo is NOT customs-cleared or physically loaded.');setReceiptRef('');setReceiptVolume('');setReceiptWeight('');await refresh()}
   setBusy(false);
  };
  const createRoute=async()=>{
+  if(!current()||loadState!=='ready'||quoteWrite.current)return;
   const country=newCountry.trim().toUpperCase(),region=newRegion.trim().toUpperCase();
   if(busy||!/^[A-Z]{2}$/.test(country)||!/^[A-Z0-9_-]{2,40}$/.test(region)||reason.trim().length<5){setError('Enter ISO two-letter country, region code and audit reason.');return}
   setBusy(true);setError('');setNotice('');
   const {error:e}=await supabase.rpc('konsoliss_admin_add_booking_route',{p_country:country,p_region:region,p_mode:newMode,p_delivery:newDelivery,p_reason:reason.trim()});
+  if(!current())return;
   if(e)setError(e.message);else{setNotice('New destination is saved as quotation-only and paused. Activate request intake only after reviewing the route.');setNewCountry('');setReason('');await refresh()}
   setBusy(false);
  };
  const toggleRoute=async()=>{
+  if(!current()||loadState!=='ready'||quoteWrite.current)return;
   const r=routes.find(r=>r.code===routeCode);
   if(!r||busy||reason.trim().length<5){setError('Choose a route and enter an audit reason.');return}
   setBusy(true);const {error:e}=await supabase.rpc('konsoliss_admin_set_booking_route',{p_code:r.code,p_requests_enabled:!r.requests_enabled,p_note:reason.trim()});
+  if(!current())return;
   if(e)setError(e.message);else{setNotice('Route quotation intake updated. This does not enable checkout or verify a carrier.');setReason('');await refresh()}
   setBusy(false);
  };
+ if(loadState!=='ready')return <Section title="Booking quotations">
+  {loadState==='loading'?<Txt mut>Loading booking operations…</Txt>:<View accessibilityRole="alert">
+   <Txt>Could not load booking operations. Check your Super Admin access and connection.</Txt>
+   <OutlineBtn onPress={()=>void refresh()}>Retry booking operations</OutlineBtn>
+  </View>}
+ </Section>;
  return <View>
   <Section title="Booking quotations · live shared Supabase">
    <Txt size={11} mut>Real customers can submit requests, including space before buying goods. A submitted request is NOT a paid reservation. No checkout is enabled until capacity, provider verification and binding policies are implemented.</Txt>
