@@ -5056,6 +5056,57 @@
     ]
   },
   {
+    "key": "dictionary.account.vendor.generalgroupbuydraft",
+    "group": "Vendor",
+    "title": "General Group Buy draft",
+    "fields": [
+      {
+        "id": "draft_open",
+        "fallback": "Group Buy setup"
+      },
+      {
+        "id": "draft_close",
+        "fallback": "Close Group Buy setup"
+      },
+      {
+        "id": "draft_intro",
+        "fallback": "Save a private draft for this product."
+      },
+      {
+        "id": "browse_only",
+        "fallback": "Campaigns can be published while checkout is disabled."
+      },
+      {
+        "id": "read_failed",
+        "fallback": "Could not load campaigns."
+      },
+      {
+        "id": "variant_empty",
+        "fallback": "Variant unavailable"
+      },
+      {
+        "id": "retry",
+        "fallback": "Retry"
+      },
+      {
+        "id": "draft_saved",
+        "fallback": "Private draft saved"
+      },
+      {
+        "id": "draft_save",
+        "fallback": "Save Group Buy draft"
+      },
+      {
+        "id": "draft_unconfirmed",
+        "fallback": "Could not save the Group Buy draft."
+      },
+      {
+        "id": "draft_conflict",
+        "fallback": "This draft changed. Reopen Group Buy setup to load the latest version."
+      }
+    ]
+  },
+  {
     "key": "dictionary.account.me.sizearchivepreview",
     "group": "Me",
     "title": "Size archive",
