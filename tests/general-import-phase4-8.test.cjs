@@ -27,11 +27,16 @@ test('Commerce staff permissions, market policy, order evidence and top-up terms
  assert.match(ui,/finance.refund/);assert.doesNotMatch(ui,/activate_checkout|activate_billing|service_role/);
 });
 test('translation review previews canonical size data without writing prices, stock or supplier facts',()=>{
- const ui=read('screens/general/GeneralProductTranslationAdmin.tsx'),ts=require('typescript');
- const mod={exports:{}};new Function('module','exports',ts.transpileModule(read('screens/general/generalSizeGuide.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(mod,mod.exports);
- const source='Supplier garment measurements (cm; length/chest): M 70/110; L 72/114.';
- assert.equal(mod.exports.readGeneralGarmentTables(source)[0].rows[0].measurements[1],110);
- assert.deepEqual(mod.exports.readGeneralGarmentTables('Separate supplier option differs.\n'+source),[]);
+ const ui=read('screens/general/GeneralProductTranslationAdmin.tsx');
+ const parser=require('node:url').pathToFileURL(path.join(__dirname,'../src/features/admin/screens/general/generalSizeGuide.ts')).href;
+ // The contracts job intentionally has no npm install. Node 22 can strip the parser's type annotations.
+ require('node:child_process').execFileSync(process.execPath,['--experimental-strip-types','--input-type=module','-e',`
+  import assert from 'node:assert/strict';
+  import {readGeneralGarmentTables} from ${JSON.stringify(parser)};
+  const source='Supplier garment measurements (cm; length/chest): M 70/110; L 72/114.';
+  assert.equal(readGeneralGarmentTables(source)[0].rows[0].measurements[1],110);
+  assert.deepEqual(readGeneralGarmentTables('Separate supplier option differs.\\n'+source),[]);
+ `]);
  assert.match(ui,/SourceSizeReview description=\{row.description\}/);
  assert.match(ui,/hasServerPermission\(permission,'view'\)/);
  assert.match(ui,/hasServerPermission\(permission,'manage'\)/);
