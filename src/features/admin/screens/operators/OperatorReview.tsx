@@ -10,7 +10,7 @@ import {matches, revision, select, unique, validContext, type Context, type Scop
 type Target = Selection & {resource:string; kind:'application'|'service'|'event'};
 type Row = Target & {context:Context; revision:string; status:string};
 type Detail = Row & {title:string};
-type Props = {
+export type OperatorReviewProps = {
   scope: Scope;
   // Bound to a reviewed staff grant by the host. Never use a generic workspace role here.
   canReview: () => boolean;
@@ -18,7 +18,7 @@ type Props = {
   read: (target:Target,signal:AbortSignal)=>Promise<Detail>;
   translate: (source:string)=>string;
 };
-function authorized(p:Props) {
+function authorized(p:OperatorReviewProps) {
   return dataMode==='live' && session.userId===p.scope.actor && !!p.scope.epoch &&
     session.status==='active' && p.scope.current() && p.canReview()===true;
 }
@@ -51,7 +51,7 @@ function consistentQueue(scope:Scope, rows:Row[]) {
   return true;
 }
 
-export function OperatorReview(props:Props) {
+export function OperatorReview(props:OperatorReviewProps) {
   useDb();
   // Replace scope on revalidation, even when the staff identity is unchanged.
   // Clear the prior selection and abort its requests before displaying a new queue.
@@ -66,7 +66,7 @@ export function OperatorReview(props:Props) {
 }
 
 // Read-only until a feature-specific decision contract and permission are approved.
-function Review(props:Props) {
+function Review(props:OperatorReviewProps) {
   const {scope,translate:t}=props;
   const [rows,setRows]=useState<Row[]>([]);
   const [detail,setDetail]=useState<Detail>();

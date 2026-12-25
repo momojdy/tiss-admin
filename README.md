@@ -1069,3 +1069,7 @@ The staged Glowz and Gatherz staff review clears revoked rows and details when a
 General supplier refresh now distinguishes queued, cancelled and unconfirmed jobs with five additional managed labels. A mounted merchant and staff read matched one synthetic refresh. The editor exposed no publishing controls. Isolated CMS and both type checks passed. No provider work or inventory changes.
 
 Seller answers now require a scoped readback of the exact question, seller, text and returned ID. The mounted replay kept a single pending reply through recovery and verified moderation and Buyer visibility. Account Studio provided 17 presentation fields in isolation.
+
+## Scoped operator review
+
+The staged staff reader requires the matching feature and action and rechecks grants after asynchronous reads. Mounted Chromium made 12 isolated review calls across Glowz and Gatherz. Cross-feature, unrelated action and revoked grants were denied. No staff decisions were written.

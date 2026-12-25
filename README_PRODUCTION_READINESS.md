@@ -197,3 +197,5 @@ Agent 5 candidate 0094 was checked with Consumer 74ee823d. The staged review rej
 General supplier refresh now distinguishes queued, cancelled and unconfirmed jobs with five additional managed labels. A mounted merchant and staff read matched one synthetic refresh. The editor exposed no publishing controls. Isolated CMS and both type checks passed. No provider work or inventory changes.
 
 Seller answers now require a scoped readback of the exact question, seller, text and returned ID. The mounted replay kept a single pending reply through recovery and verified moderation and Buyer visibility. Account Studio provided 17 presentation fields in isolation.
+
+Agent 5 0097 binds the staged review to wantiss_operator_review_v1. The paired test used synthetic effective permissions, Chromium and disposable PostgreSQL. All 24 access and auth tests and Admin TypeScript passed. This route remains disconnected pending host and protected permission verification.
