@@ -1057,3 +1057,5 @@ Stayz booking integration pairs 16 published presentation fields with scoped mer
 General moderation now verifies the current staff grant, review queue and translation version. Mounted tests rejected repeat timestamps and stale staff responses while retaining supplier photo and size evidence. No automatic publication.
 
 General order decisions validate the returned order, action and staff scope. The paired Vendor editor exposes nine presentation fields. Local staff and CMS replays passed. Refund tests used only disposable records.
+
+Habita now saves Simplified Chinese homepage copy under zh-CN with legacy published zh-Hans fallback. Both browser reads, the editor and isolated CMS lifecycle passed. No hosted content changed.
