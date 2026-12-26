@@ -41,7 +41,7 @@ export const TABS = ['Overview', 'Operations', 'Ecosystem', 'Content', 'Finance'
 export const ui = {
   fs: 'All', fq: '', fv: 'Transactions', fm: '6M', ov: 'Board', oq: '', o48: 0, ou: 0, ec: 'All', eq: '', es: 'Most active', ev: 'Grid',
   cs: 'Overview', ps: 'Staff', pr: 'All', pq: '', hub: 'Goodies', sst: 'All', at: 'All', ast: 'All', rf: 'All',
-  wsvc: 'Goodies', wmod: 'Overview', wf: 'All', wq: '', pt: 'Overview', gz: 'Overview', gb: 'burger', gf: 'All', gro: 'All', gq: 'All',
+  wsvc: 'Goodies', wmod: 'Overview', konsolissWarehousePiece:'', wf: 'All', wq: '', pt: 'Overview', gz: 'Overview', gb: 'burger', gf: 'All', gro: 'All', gq: 'All',
   /** activity range (7D/30D/90D/1Y), analytics range in months and $/% mode */
   AR: '30D', R: 12, PCT: 0, EC: 'All',
   /** People > Requests filter, People > Permissions grant history filter */

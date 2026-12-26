@@ -21,7 +21,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Wantiss Admin to select brand images from your photo library."
+          "photosPermission": "Allow Wantiss Admin to select brand images and verified package evidence from your photo library.",
+          "cameraPermission": "Allow Wantiss Admin to photograph packages as warehouse evidence."
         }
       ]
     ],

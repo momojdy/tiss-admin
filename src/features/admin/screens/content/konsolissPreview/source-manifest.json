@@ -21,7 +21,7 @@
     "konsolissPreviewScenarios.ts": "5e8ad3204070ec9059d3bf524131dd3bdd7a2d4f37d40ab9b6ec211bcba110c6",
     "useKonsolissPreviewController.ts": "214467673103f8cdc5d7ace9f688fe5d786c8956c883a5fbf912f04b2cc512f2",
     "shared/ui/bottomNavigation.ts": "5c72d892e58a1121c02cd0c8fd549fea80c40ac2b6e08f13675df374a5ad7378",
-    "shared/assets/wantiss-home-logo.png": "e4f8bdd1778d405c7783ce54107f7bb2f1d153cdaba2adab0f71817b60b5d4c9",
+    "root-assets/wantiss-home-logo.png": "e4f8bdd1778d405c7783ce54107f7bb2f1d153cdaba2adab0f71817b60b5d4c9",
     "KonsolissQuickMenuView.tsx": "ec7644ddd44164200b541bb2badd49634c5322aa2e4cee15c6f4187e41919a97"
   },
   "generated": {

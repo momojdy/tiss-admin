@@ -1,0 +1,36 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const base='src/features/admin/screens/konsoliss/';
+const media=read(base+'KonsolissWarehouseEvidence.tsx');
+const ops=read(base+'KonsolissWarehouseOperations.tsx');
+const src=read(base+'warehouseImageBytes.ts');
+const exportsObject={};
+Function('exports',ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(exportsObject);
+const {warehouseJpegBytes}=exportsObject;
+test('ArrayBuffer upload JPEG decoder preserves bytes and enforces boundaries',()=>{
+ for(const length of [4,5,6,7,1024,5242880]){
+  const buffer=Buffer.alloc(length,31);buffer[0]=255;buffer[1]=216;buffer[length-2]=255;buffer[length-1]=217;
+  assert.deepEqual(Buffer.from(warehouseJpegBytes(buffer.toString('base64'))),buffer);
+ }
+ for(const bad of ['', '!!!!','Zm9v','/9gAAA==',Buffer.alloc(5242881).toString('base64')])assert.throws(()=>warehouseJpegBytes(bad));
+});
+test('photo workflow reserves, transfers bytes, then verifies publication; unfinished uploads discard safely',()=>{
+ const reserve=media.indexOf('konsoliss_warehouse_prepare_photo'),upload=media.indexOf('.upload(ph.path,bytes'),publish=media.indexOf('konsoliss_warehouse_publish_photo');
+ assert.ok(reserve>=0&&reserve<upload&&upload<publish);
+ assert.match(media,/upsert:false/);
+ assert.match(media,/contentType:'image\/jpeg'/);
+ assert.match(media,/session\.role==='super_admin'&&session\.status==='active'/);
+ assert.ok(media.indexOf('konsoliss_warehouse_begin_discard_photo')<media.indexOf('.remove([ph.path])'));
+ assert.ok(media.indexOf('.remove([ph.path])')<media.indexOf('konsoliss_warehouse_discard_photo'));
+ assert.doesNotMatch(media,/getPublicUrl|data:image/);
+});
+test('service quote, payment-before-work, storage operations and exact admin notice route',()=>{
+ assert.match(ops,/konsoliss_warehouse_quote_service.*p_expected_version:service\.quote_version/);
+ assert.match(ops,/service\.status==='paid'\?[\s\S]*?konsoliss_warehouse_complete_service/);
+ assert.match(ops,/konsoliss_warehouse_cancel_service/);
+ assert.match(ops,/konsoliss_warehouse_set_storage_hold/);
+ assert.match(ops,/p\.storage\?\.due_cents/);
+ assert.match(read('src/features/admin/shell/NotificationsSheet.tsx'),/admin_konsoliss_warehouse.*konsolissWarehousePiece/);
+});

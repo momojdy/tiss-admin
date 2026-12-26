@@ -171,7 +171,7 @@ export function KonsolissAdminScreen(){
       </View>:null}
     </Section>
    </>:null}
-  </>:module==='Warehouse'?<KonsolissWarehouseOperations/>:module==='Quotes and bookings'?<KonsolissBookingOperations onWarehouse={()=>setModule('Warehouse')}/>:<Card><Txt size={12} weight={600}>{module}</Txt><Txt size={11} mut>Operational module reserved for a dedicated authorized Konsoliss workflow. No demo transactions or fake shipment records are displayed.</Txt></Card>}
+  </>:module==='Warehouse'?<KonsolissWarehouseOperations initialPieceId={ui.konsolissWarehousePiece||undefined}/>:module==='Quotes and bookings'?<KonsolissBookingOperations onWarehouse={()=>setModule('Warehouse')}/>:<Card><Txt size={12} weight={600}>{module}</Txt><Txt size={11} mut>Operational module reserved for a dedicated authorized Konsoliss workflow. No demo transactions or fake shipment records are displayed.</Txt></Card>}
   <Card><Txt size={10} mut>Only Super Admin can create containers, assign customers and advance Filling → Filled → Departed → Arrived. Actions are validated on the server and written to the Wantiss admin audit log. Customer content changes remain in Content Studio.</Txt><OutlineBtn onPress={() => go('editor', { editorFeature: 'Konsoliss', editorReturnSection: 'Editor', contentEditorGroup: 'Services', contentEditorPage: 'Konsoliss' })}>Open Konsoliss Content Editor</OutlineBtn></Card>
  </View>;
 }

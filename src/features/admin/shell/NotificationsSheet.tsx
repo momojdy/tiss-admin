@@ -11,7 +11,7 @@ import { DrawerBody } from '../ui/Overlay';
 import { ListRows } from '../ui/Lists';
 import { Txt } from '../ui/Txt';
 
-const NOTICE_TYPES = ['goodies_ingredient_request', 'goodies_admin_product_submission'];
+const NOTICE_TYPES = ['goodies_ingredient_request', 'goodies_admin_product_submission', 'konsoliss_admin_warehouse'];
 const FILTERS = ['All', 'Unread', 'Mine'] as const;
 
 /** Notifications for the current staff identity; selecting one opens its related item. */
@@ -30,9 +30,9 @@ export function NotificationsSheet({ onClose }: { onClose: () => void }) {
       const {data, error} = await supabase.from('notifications').select('id,title,body,read,created_at,destination,metadata')
         .eq('user_id',userId).in('notification_type',NOTICE_TYPES).order('created_at',{ascending:false}).limit(50);
       if (!active) return;
-      if (error) {setProblem('Could not refresh Goodies notifications.'); return;}
+      if (error) {setProblem('Could not refresh staff notifications.'); return;}
       setProblem('');
-      setServerNotices((data || []).map((n:any) => ({...n,t:n.title || 'Goodies update',w:n.body || '',f:n.read ? '' : 'unread',d:n.destination,v:n.metadata?.request_id,serverId:n.id,read:!!n.read})));
+      setServerNotices((data || []).map((n:any) => ({...n,t:n.title || 'Wantiss update',w:n.body || '',f:n.read ? '' : 'unread',d:n.destination,v:n.metadata?.piece_id||n.metadata?.request_id,serverId:n.id,read:!!n.read})));
     };
     void (async () => {
       const {data,error} = await supabase.auth.getUser();
@@ -43,7 +43,7 @@ export function NotificationsSheet({ onClose }: { onClose: () => void }) {
       if (!active) return;
       channel=supabase.channel('admin-goodies-notifications-'+userId)
         .on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'user_id=eq.'+userId},()=>{void load(userId);}).subscribe();
-    })().catch(()=>{if(active)setProblem('Could not load Goodies notifications.');});
+    })().catch(()=>{if(active)setProblem('Could not load staff notifications.');});
     return () => {active=false;if(channel)void supabase.removeChannel(channel);};
   }, []);
   const l = [...serverNotices, ...myNotices()].filter((n) => f === 'All' || (f === 'Unread' ? (n.serverId ? !n.read : isUnread(n)) : n.f.includes('mine') || n.to !== undefined || !!n.serverId));
@@ -63,6 +63,7 @@ export function NotificationsSheet({ onClose }: { onClose: () => void }) {
     bump();
     if (n.d==='goodiesIngredientRequests') {onClose();go('goodiesRequests');return;}
     if (n.d==='goodiesProducts') {onClose();go('goodies',{goodiesModule:'Product review'});return;}
+    if(n.d==='admin_konsoliss_warehouse'){onClose();go('konsoliss',{wmod:'Warehouse',konsolissWarehousePiece:typeof n.v==='string'?n.v:''});return;}
     open(n.d,n.v);
   };
   return (

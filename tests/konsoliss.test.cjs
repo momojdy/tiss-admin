@@ -10,7 +10,7 @@ test('generated preview files and images exactly match their recorded source has
  for(const [file,hash] of Object.entries(manifest.generated))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(preview,file))).digest('hex'),hash,file);
  const consumer=process.env.KONSOLISS_CONSUMER_ROOT||path.resolve(root,'../consumer');
  if(fs.existsSync(consumer))for(const [file,hash] of Object.entries(manifest.sources)){
-  const target=file.startsWith('shared/')?path.join(consumer,'src',file):file.startsWith('assets/')?path.join(consumer,'src/assets/konsoliss',file.slice(7)):path.join(consumer,'src/screens/Konsoliss',file);
+  const target=file.startsWith('root-assets/')?path.join(consumer,'src/assets',file.slice('root-assets/'.length)):file.startsWith('shared/')?path.join(consumer,'src',file):file.startsWith('assets/')?path.join(consumer,'src/assets/konsoliss',file.slice(7)):path.join(consumer,'src/screens/Konsoliss',file);
   assert.equal(crypto.createHash('sha256').update(fs.readFileSync(target)).digest('hex'),hash,file);
  }
 });
