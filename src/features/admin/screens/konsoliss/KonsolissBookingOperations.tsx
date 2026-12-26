@@ -23,10 +23,10 @@ export function KonsolissBookingOperations({onWarehouse}:{onWarehouse?:()=>void}
  useDb();
  const staff=session.userId;
  if(!staff||!canOperate(staff))return null;
- return <ScopedBookingOperations key={staff} staff={staff}/>;
+ return <ScopedBookingOperations key={staff} staff={staff} onWarehouse={onWarehouse}/>;
 }
 
-function ScopedBookingOperations({staff}:{staff:string}){
+function ScopedBookingOperations({staff,onWarehouse}:{staff:string;onWarehouse?:()=>void}){
  const [loadState,setLoadState]=useState<'loading'|'ready'|'unavailable'>('loading');
  const reader=useRef<AbortController|null>(null),quoteWrite=useRef(false);
  const active=useRef(true);
@@ -49,7 +49,7 @@ function ScopedBookingOperations({staff}:{staff:string}){
   reader.current=controller;
   const isCurrent=()=>!controller.signal.aborted&&active.current&&canOperate(staff);
   setLoadState('loading');
-  const clearSelections=()=>{setTariffDraft(null);setSelected(null);setSelectedPiece(null);setChosenRequest(null);setRouteCode('');};
+  const clearSelections=()=>{setTariffDraft(null);setSelected(null);setChosenRequest(null);setRouteCode('');};
   try{
    const [q,r,s,p,t,d]=await Promise.all([
     supabase.from('konsoliss_booking_quotes').select('id,status,created_at,route_code,country,region,shipping_mode,delivery,physical_cbm,container_count,goods_category,goods_description,declared_value_usd,estimated_weight_kg,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,address,review_note,customer_id').order('created_at',{ascending:false}).limit(100).abortSignal(controller.signal),
