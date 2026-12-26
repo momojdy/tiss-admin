@@ -40,17 +40,18 @@ test('Admin test workspace uses the same isolated versioned preview records and 
  assert.match(ops,/konsoliss_warehouse_preview_snapshot.*p_owner:owner/);
  assert.match(ops,/konsoliss_warehouse_preview_save.*p_revision:snapshot.current.revision/);
  assert.match(ops,/Test identifiers cannot be used in live operations/);
- assert.match(ops,/p.received_at&&testing\?[\s\S]*?WarehouseSampleGallery[\s\S]*?preview_add_evidence[\s\S]*?KonsolissWarehouseEvidence/);
+ assert.doesNotMatch(ops,/WarehouseSampleGallery|preview_add_evidence|KonsolissWarehouseEvidence/);
  const editor=read('src/features/admin/screens/content/KonsolissEditor.tsx');
  assert.match(editor,/My packages.*Carrier information.*Package details/);
  assert.match(editor,/originIndicator\(palette,'konsoliss',dark\?'dark':'light','notificationIndicator'/);
  assert.match(read('src/features/admin/screens/content/FeaturePaletteEditor.tsx'),/Warehouse page stripe · notification indicator/);
 });
 
-test('optional photos are collapsed in staff operations and in customer preview',()=>{
- assert.match(media,/const \[open,setOpen\]=useState\(false\)/);
- assert.match(media,/open\?<WarehouseEvidencePanel/);
- assert.match(ops,/WarehousePhotoDisclosure/);
+test('warehouse screens never render or fetch package photos, even in preview',()=>{
+ assert.doesNotMatch(ops,/WarehousePhotoDisclosure|KonsolissWarehouseEvidence|preview_add_evidence|Add test evidence/);
+ const preview=read('src/features/admin/screens/content/konsolissPreview/KonsolissWarehouse.tsx');
+ assert.doesNotMatch(preview,/WarehousePhotoDisclosure|WarehousePhotoGallery|WarehouseSampleGallery|useWarehousePhotoUrls|photo_path&&/);
+ assert.doesNotMatch(read('src/features/admin/screens/content/konsolissPreview/warehousePreview.ts'),/preview_add_evidence|condition and photos/);
 });
 
 test('staff pickup controls require preparation, receipt scan, collection code and waybill; own courier cannot use legacy release',()=>{

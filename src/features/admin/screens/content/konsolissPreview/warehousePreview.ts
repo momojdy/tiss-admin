@@ -13,11 +13,11 @@ const piece=(id:string,desc:string,days:number|null,kind:Partial<PackageRow>={})
  return_mode:null,return_destination:null,service_cents:null,shipping_cents:null,allocation_status:null,container_id:null,unallocated:true,
  services:[],storage:storage(),photo_count:0,...kind,
 });
-const quote=(p:PackageRow,kind:ServiceOrder['kind'],status='quoted'):ServiceOrder=>({id:p.id+'-'+kind,kind,status,quote_version:status==='requested'?0:1,quoted_cents:status==='requested'?null:kind==='verify'?250:400,quote_scope:status==='requested'?null:kind==='verify'?'Inspect contents, condition and photos.':'Repack and measure the carton.'});
+const quote=(p:PackageRow,kind:ServiceOrder['kind'],status='quoted'):ServiceOrder=>({id:p.id+'-'+kind,kind,status,quote_version:status==='requested'?0:1,quoted_cents:status==='requested'?null:kind==='verify'?250:400,quote_scope:status==='requested'?null:kind==='verify'?'Inspect contents and condition.':'Repack and measure the carton.'});
 export function makeWarehousePreview():Data{
- const ready=piece('001','External purchases · carton',13,{verification_status:'completed',verified_at:demoDate(12),photo_count:2});
+ const ready=piece('001','External purchases · carton',13,{verification_status:'completed',verified_at:demoDate(12)});
  const paid=piece('003','Round-neck sweatshirt',4);
- const repacked=piece('004','External purchases · repacked carton',12,{verification_status:'completed',repack_status:'completed',verified_at:demoDate(11),repacked_at:demoDate(10),photo_count:4});
+ const repacked=piece('004','External purchases · repacked carton',12,{verification_status:'completed',repack_status:'completed',verified_at:demoDate(11),repacked_at:demoDate(10)});
  return {return_policy:{arranged_enabled:false,pickup_configured:true,pickup_hours:'09:00–17:00',pickup_contact:'Test warehouse',code_hours:72},storage_policy:{enabled:true,rate_cents_cbm_day:100,minimum_cents_day:5,free_days:45},
   bookings:[{id:booking,active_cbm:2,remaining_cbm:.9}],
   warehouses:[{id:'preview-warehouse',label:'Warehouse',address:'Test only — no receiving address published'}],
@@ -29,7 +29,7 @@ export function makeWarehousePreview():Data{
    piece('008','Incoming external purchase',null,{courier:'SF Express'}),
    piece('009','Incoming external purchase',null,{courier:'Yun Da',carrier_status:'carrier_accepted',first_carrier_scan_at:demoDate(1)}),
    piece('011','Supplier return ready',3,{return_id:'preview-return-011',return_status:'paid',return_mode:'customer_courier',return_destination:'Customer-arranged pickup',service_cents:500,shipping_cents:0,return_pickup:{ready_at:demoDate(),expires_at:new Date(Date.now()+72*3600000).toISOString(),consumed_at:null,address:'Test warehouse — no real pickup address',hours:'09:00–17:00 China time',contact:'Test warehouse',preview_code:'AABBCCDDEEFF00112233'}}),
-   piece('010','Returned package',17,{return_id:'preview-return-010',return_status:'released',return_mode:'arranged',return_destination:'Sample supplier address',service_cents:500,shipping_cents:350,warehouse_returned_at:demoDate(2),unallocated:false,photo_count:2})]};
+   piece('010','Returned package',17,{return_id:'preview-return-010',return_status:'released',return_mode:'arranged',return_destination:'Sample supplier address',service_cents:500,shipping_cents:350,warehouse_returned_at:demoDate(2),unallocated:false})]};
 }
 const pending=(p:PackageRow)=>p.services?.some(s=>['requested','quoted','paid'].includes(s.status));
 const openReturn=(p:PackageRow)=>!!p.return_id&&!['rejected','released'].includes(p.return_status||'');
@@ -124,15 +124,13 @@ export function applyWarehousePreview(data:Data,name:string,args:Record<string,u
  case 'konsoliss_warehouse_allocate':
   if(p.storage?.due_cents||pending(p)||openReturn(p)||String(args.p_evidence||'').length<15)throw Error('Consolidation unavailable');
   if(args.p_action==='load'&&p.allocation_status==='staged'){next.allocation_status='loaded';}else if(args.p_action==='stage'&&eligible&&(p as PackageRow&{customs_status?:string}).customs_status==='approved'&&args.p_container==='preview-container'){next.allocation_status='staged';next.container_id='preview-container';next.unallocated=false;}else throw Error('Consolidation unavailable');break;
- case 'preview_add_evidence':
-  if(!p.received_at||p.warehouse_returned_at)throw Error('Evidence unavailable');next.photo_count=Math.min(20,(p.photo_count||0)+1);break;
  case 'preview_staff_step':{
   // Isolated content editor fixture only; never exposed as a consumer action.
   const step=previewNextAction(p);if(!step)throw Error('Preview step unavailable');
   if(step==='confirm'){next.carrier_status='carrier_accepted';next.first_carrier_scan_at=demoDate();}
   else if(step==='receive'){next={...next,received_at:demoDate(),days_in_storage:0,measured_cbm:p.declared_cbm,measured_kg:8,length_cm:50,width_cm:50,height_cm:40,photo_count:0};}
   else if(step==='quote_service'){const s=p.services!.find(v=>v.status==='requested')!;changeService(s,quote(p,s.kind));}
-  else if(step==='complete_service'){const s=p.services!.find(v=>v.status==='paid')!;changeService(s,{status:'completed'});setServiceState(s.kind,'completed');if(s.kind==='verify'){next.verified_at=demoDate();}else{next.repacked_at=demoDate();next.photo_count=(p.photo_count||0)+2;next.measured_cbm=Number(((p.measured_cbm||p.declared_cbm)*.8).toFixed(6));next.height_cm=Math.round((p.height_cm||40)*.8);capacity=(p.measured_cbm||p.declared_cbm)-next.measured_cbm;}}
+  else if(step==='complete_service'){const s=p.services!.find(v=>v.status==='paid')!;changeService(s,{status:'completed'});setServiceState(s.kind,'completed');if(s.kind==='verify'){next.verified_at=demoDate();}else{next.repacked_at=demoDate();next.measured_cbm=Number(((p.measured_cbm||p.declared_cbm)*.8).toFixed(6));next.height_cm=Math.round((p.height_cm||40)*.8);capacity=(p.measured_cbm||p.declared_cbm)-next.measured_cbm;}}
   else if(step==='quote_return'){next.return_status='quoted';next.shipping_cents=p.return_mode==='customer_courier'?0:350;}
   else if(step==='prepare_pickup')return applyWarehousePreview(data,'konsoliss_warehouse_prepare_pickup',{p_return:p.return_id});
   else if(step==='release_return'){if(p.return_mode==='customer_courier')return applyWarehousePreview(data,'konsoliss_warehouse_collect_return',{p_return:p.return_id,p_code:p.return_pickup?.preview_code,p_scan:p.piece_reference,p_courier:'Test courier',p_waybill:'TEST-WAYBILL'});next.return_status='released';next.warehouse_returned_at=demoDate();next.unallocated=false;capacity=p.measured_cbm||p.declared_cbm;}
