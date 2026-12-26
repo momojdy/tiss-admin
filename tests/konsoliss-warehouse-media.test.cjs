@@ -52,3 +52,13 @@ test('optional photos are collapsed in staff operations and in customer preview'
  assert.match(media,/open\?<WarehouseEvidencePanel/);
  assert.match(ops,/WarehousePhotoDisclosure/);
 });
+
+test('staff pickup controls require preparation, receipt scan, collection code and waybill; own courier cannot use legacy release',()=>{
+ assert.match(ops,/konsoliss_warehouse_configure_returns/);
+ assert.match(ops,/konsoliss_warehouse_prepare_pickup/);
+ assert.match(ops,/pickupInputs=/);
+ assert.match(ops,/konsoliss_warehouse_collect_return/);
+ assert.match(ops,/p_code:form.pickupCode.trim\(\),p_scan:form.pickupScan.trim\(\),p_courier:form.pickupCourier.trim\(\),p_waybill:form.pickupWaybill.trim\(\)/);
+ assert.match(ops,/p.return_status==='paid'&&p.return_mode==='customer_courier'/);
+ assert.match(ops,/secureTextEntry=\{secret\}/);
+});

@@ -23,8 +23,8 @@
     "shared/ui/bottomNavigation.ts": "5c72d892e58a1121c02cd0c8fd549fea80c40ac2b6e08f13675df374a5ad7378",
     "root-assets/wantiss-home-logo.png": "e4f8bdd1778d405c7783ce54107f7bb2f1d153cdaba2adab0f71817b60b5d4c9",
     "KonsolissQuickMenuView.tsx": "ec7644ddd44164200b541bb2badd49634c5322aa2e4cee15c6f4187e41919a97",
-    "KonsolissWarehouse.tsx": "839a0cbbe78530559f8594c090fe1990b26a916548b47400b30d33adfd25c9ea",
-    "warehousePreview.ts": "641bd1c6b905a5600d4c3b3fa8b62312fa5505b12eb0f35354bb6be07776ae12",
+    "KonsolissWarehouse.tsx": "bb78374d7136ffc9a9739e71f190a14ea1fc2c4973cb83debb822ec865ee391a",
+    "warehousePreview.ts": "451f114631830e98ab95d041b188f487fb3e4387817b82d7f9faa6f6370e1c47",
     "WarehouseCourierMark.tsx": "78dde025b1716f5ee68af851941252a734d206f23c55b3a0b21184c7dc3f9997",
     "KonsolissWarehousePhotos.tsx": "b596a592447c65a29d67dfc6dc2fa8754ea70be165b4831c223dbdfcd94d25a8"
   },
@@ -42,8 +42,8 @@
     "bottomNavigation.ts": "5c72d892e58a1121c02cd0c8fd549fea80c40ac2b6e08f13675df374a5ad7378",
     "wantiss-home-logo.png": "e4f8bdd1778d405c7783ce54107f7bb2f1d153cdaba2adab0f71817b60b5d4c9",
     "KonsolissQuickMenuView.tsx": "c544050770f871ad5d11a3d4480f1eb8d90dcc47896084509e57b913bad92c6e",
-    "KonsolissWarehouse.tsx": "46f66914c409cc24be81cb56fb5994798f5dfc2f45122f6ae445851cb8419949",
-    "warehousePreview.ts": "641bd1c6b905a5600d4c3b3fa8b62312fa5505b12eb0f35354bb6be07776ae12",
+    "KonsolissWarehouse.tsx": "6fc809237330fef1135c8a6c9f517585cdc0af60e5fef9b0beb44b8f0dd46f74",
+    "warehousePreview.ts": "451f114631830e98ab95d041b188f487fb3e4387817b82d7f9faa6f6370e1c47",
     "WarehouseCourierMark.tsx": "78dde025b1716f5ee68af851941252a734d206f23c55b3a0b21184c7dc3f9997",
     "KonsolissWarehousePhotos.tsx": "e8dfc83c0e29a63df36d9fc8a6c81669aa71cf4bbb9f43cdb3dd21232a05baa8"
   }
