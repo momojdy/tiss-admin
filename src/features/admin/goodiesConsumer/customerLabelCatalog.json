@@ -7752,7 +7752,7 @@
     ]
   },
   {
-    "id": "lbl.paymentCashIn",
+    "id": "lbl.paymentTopup",
     "text": "Cash in",
     "pages": [
       "Payment methods"
