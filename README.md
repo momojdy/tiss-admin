@@ -1102,3 +1102,7 @@ Consumer commits 3b42bd2 and f0b6716 remove the standalone My shipment requests/
 
 ## Konsoliss founder header clarification — 2026-12-26
 Konsoliss Home retains its approved compact 60px header without a stripe (only typography is lightened). Its Warehouse and internal full-screen subpages use a 100px header and 20px palette-controlled stripe; nested Book Space/Checkout sheets do not get duplicate headers. Keep CMS preview synchronized to the consumer source. Native device screenshot comparison remains open.
+
+### 2026-12-26 — Header vertical position correction
+
+Removed duplicate top safe-area padding from Konsoliss Home and Warehouse. Home retains its previously approved compact header without a stripe; Warehouse and its internal full-screen pages retain the 100px header and 20px feature-palette stripe. Bottom safe-area padding remains. The same change was made in the Tiss Admin preview. Native device screenshot verification is still pending.
