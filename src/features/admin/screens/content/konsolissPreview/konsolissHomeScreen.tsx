@@ -34,6 +34,7 @@ const RED = '#A90E02', CREAM = '#FFFBD4';
 
 const P: Record<string, string> = {
   box: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
+  load: 'M4 20h16M6 17h12v3H6zM8 11h8v6H8zM12 3v7M9 7l3 3 3-3',
   calc: 'M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zM8 6h8v3H8zM8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01',
   wh: 'M3 10l9-6 9 6v10H3zM8 20v-6h8v6',
   ct: 'M3 7h18v10H3zM7 7v10M11 7v10M15 7v10',
@@ -331,7 +332,7 @@ function Screen({onBack,onUniversalAction,unreadNotifications,unreadMessages,onW
           </View>
         </>}
       </View>
-      <View style={{paddingHorizontal: 24, paddingTop: 22, gap: 12}}><View style={{flexDirection: 'row', gap: 12}}><Card t={t} i="box" title={copy['home.book.title']} sub={copy['home.book.subtitle']} red style={{flex: 1, height: 70}} onPress={() => setSh('book')} /><Card t={t} i="box" title={copy['home.load.title']} sub={copy['home.load.subtitle']} onPress={()=>setSh('load')} style={{flex: 1, height: 70, borderWidth: 0.5}} /></View><Card t={t} i="calc" title={copy['home.calc.title']} sub={copy['home.calc.subtitle']} onPress={() => setSh('calc')} style={{borderWidth: 0.5}} /><View style={{flexDirection: 'row', gap: 12}}><Pressable accessibilityRole="button" onPress={()=>setSh('warehouse')} style={[s.card2, {backgroundColor: t.card, borderColor: t.bd, borderWidth: 0.5}]}><Head t={t} i="wh" title={copy['home.warehouse.title']} /><Tx style={[s.body, {color: t.tx}]}>{progress?(progress.sentCbm===0?copy['warehouse.empty']:formatCopy(copy,'warehouse.amount',{volume:warehouseOrTransitValue})):copy['warehouse.unavailable']}</Tx><View style={{position: 'absolute', right: 10, bottom: 8}}><Svg width={38} height={42} viewBox="0 0 20 22"><CP c={t.ac} /></Svg></View></Pressable><Pressable accessibilityRole="button" accessibilityLabel={copy['a11y.consolidated']}
+      <View style={{paddingHorizontal: 24, paddingTop: 22, gap: 12}}><View style={{flexDirection: 'row', gap: 12}}><Card t={t} i="box" title={copy['home.book.title']} sub={copy['home.book.subtitle']} red style={{flex: 1, height: 70}} onPress={() => setSh('book')} /><Card t={t} i="load" title={copy['home.load.title']} sub={copy['home.load.subtitle']} onPress={()=>setSh('load')} style={{flex: 1, height: 70, borderWidth: 0.5}} /></View><Card t={t} i="calc" title={copy['home.calc.title']} sub={copy['home.calc.subtitle']} onPress={() => setSh('calc')} style={{borderWidth: 0.5}} /><View style={{flexDirection: 'row', gap: 12}}><Pressable accessibilityRole="button" onPress={()=>setSh('warehouse')} style={[s.card2, {backgroundColor: t.card, borderColor: t.bd, borderWidth: 0.5}]}><Head t={t} i="wh" title={copy['home.warehouse.title']} /><Tx style={[s.body, {color: t.tx}]}>{progress?(progress.sentCbm===0?copy['warehouse.empty']:formatCopy(copy,'warehouse.amount',{volume:warehouseOrTransitValue})):copy['warehouse.unavailable']}</Tx><View style={{position: 'absolute', right: 10, bottom: 8}}><Svg width={38} height={42} viewBox="0 0 20 22"><CP c={t.ac} /></Svg></View></Pressable><Pressable accessibilityRole="button" accessibilityLabel={copy['a11y.consolidated']}
   onPress={() => setContainerMenuOpen(true)}
   style={[s.card2, {backgroundColor: t.card, borderColor: t.bd, borderWidth: 0.5, paddingHorizontal: 6}]}>
   <Head t={t} i="ct" title={copy['home.consolidated.title']} singleLine />
