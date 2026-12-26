@@ -1160,3 +1160,7 @@ Removed leading container glyphs from the history list. Retained flat rows, comp
 ### 2026-12-26 — Consolidated title natural-width spacing correction
 
 After device inspector evidence showed the 14px `Consolidated` heading visually compressed and separated from its chevron, removed its `-0.4` letter spacing and changed the single-line heading text from `flex:1` to intrinsic-width `flexShrink:1`. The arrow now follows the title rather than sitting at the far edge of an expanded text area. Title remains 14px/600 with `numberOfLines=1`; only the Consolidated compact-heading variant changes. Homepage card dimensions, colors, 3D, nav and other titles remain unchanged. Mirrored into Tiss Admin preview. Device visual confirmation pending.
+
+### 2026-12-26 — Consolidated chevron alignment to peer card standard
+
+Adjusted only the Consolidated homepage heading layout so its right chevron uses the same 16px icon size as other card arrows and is placed at the card's right edge. The title remains 14px / weight 600 and single-line, without negative letter spacing or automatic font shrinking. The row uses flexible title width, a 2px compact gap, 8px trailing chevron inset, and 6px card horizontal padding to recover space. The consumer and Tiss Admin preview sources were both updated. Native device narrow-width visual fit still requires screenshot confirmation.
