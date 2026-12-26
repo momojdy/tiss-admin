@@ -8,7 +8,8 @@ import {WarehousePhotoGallery,WarehouseSampleGallery,WarehouseSamplePhoto,useWar
 import {disabledWarehouseApi as warehouseApi,usePaletteDocument} from './warehouseFixtureAdapter';
 import {useFeatureTheme} from './previewData';
 import {useKonsolissHomepageContent} from './previewData';
-import {Tx} from './KonsolissContent';
+import {KonsolissContentContext,Tx} from './KonsolissContent';
+import KonsolissQuickMenu,{type KonsolissMenuAction} from './PreviewQuickMenu';
 import {konsolissDemoEnabled} from './konsolissPreviewScenarios';
 import {originIndicator,originColors} from '../../../featurePalette/featurePalette/contract';
 import {CourierMark,courierMatches} from './WarehouseCourierMark';
@@ -37,7 +38,7 @@ export function WarehouseSeal({kind,color}:{kind:'verified'|'repacked';color:str
  {kind==='verified'?<><Path d="M12 2.2 14.7 4.2 18 4.2 19 7.3 21.8 9.3 20.8 12.5 21 15.8 17.9 17 15.8 19.8 12.6 18.8 9.4 19.8 7.1 17.2 4 16 4.2 12.7 3.1 9.5 5.9 7.4 6.9 4.2 10 4.2Z"/><Path d="M8.1 11.6 10.8 14.1 16.4 8.8"/></>:<><Path d="M12 2.5v5m-3-3 3 3 3-3M4.5 9.8h15M6.5 13.4h11M12 21.5v-5m-3 3 3-3 3 3"/></>}
  </Svg>}
 const dollars=(c:number|null)=>c==null?'—':'USD '+(c/100).toFixed(2);
-type WarehouseProps={onBack:()=>void;onBook:()=>void;initialPieceId?:string;fixtureOnly?:boolean;initialPage?:'list'|'form'|'details';stripeOverride?:string};
+type WarehouseProps={onBack:()=>void;onBook:()=>void;initialPieceId?:string;fixtureOnly?:boolean;initialPage?:'list'|'form'|'details';stripeOverride?:string;onUniversalAction?:(action:KonsolissMenuAction)=>void;unreadNotifications?:number;unreadMessages?:number};
 const previewCopy={en:['Open test warehouse','View live packages'],fr:['Ouvrir entrepôt de test','Voir colis réels'],ht:['Louvri depo tès','Gade pake reyèl'],es:['Abrir almacén de prueba','Ver paquetes reales'],'zh-Hans':['打开测试仓库','查看真实包裹']} as const;
 export default function KonsolissWarehouse(props:WarehouseProps){
  const previewEnabled=props.fixtureOnly===true||konsolissDemoEnabled();
@@ -45,8 +46,8 @@ export default function KonsolissWarehouse(props:WarehouseProps){
  const preview=previewEnabled&&previewMode;
  return <WarehouseScreen key={preview?'sample':'live'} {...props} initialPieceId={preview?undefined:props.initialPieceId} previewMode={preview} previewEnabled={previewEnabled} onSwitchPreview={()=>setPreviewMode(v=>!v)}/>;
 }
-function WarehouseScreen({onBack,onBook,initialPieceId,fixtureOnly,initialPage,stripeOverride,previewMode,previewEnabled,onSwitchPreview}:WarehouseProps&{previewMode:boolean;previewEnabled:boolean;onSwitchPreview:()=>void}){
- const insets=useSafeAreaInsets(),{dark}=useFeatureTheme('konsoliss.theme'),t=dark?night:light,content=useKonsolissHomepageContent();
+function WarehouseScreen({onBack,onBook,initialPieceId,fixtureOnly,initialPage,stripeOverride,onUniversalAction,unreadNotifications=0,unreadMessages=0,previewMode,previewEnabled,onSwitchPreview}:WarehouseProps&{previewMode:boolean;previewEnabled:boolean;onSwitchPreview:()=>void}){
+ const insets=useSafeAreaInsets(),{dark,toggle:toggleTheme}=useFeatureTheme('konsoliss.theme'),t=dark?night:light,content=useKonsolissHomepageContent();
  const palette=usePaletteDocument(),stripeColor=stripeOverride||originIndicator(palette,'konsoliss',dark?'dark':'light','notificationIndicator',originColors.konsoliss!);
  const language=(content.locale in labels?content.locale:'en') as keyof typeof labels;
  const l=(i:number)=>labels[language][i],demo=previewCopy[language];
@@ -123,10 +124,18 @@ function WarehouseScreen({onBack,onBook,initialPieceId,fixtureOnly,initialPage,s
    <Pressable accessibilityRole="button" accessibilityLabel={l(70)} onPress={back} hitSlop={10}><Icon name="back" color={t.ac} size={22}/></Pressable>
    <Tx style={{flex:1,fontSize:17,color:t.tx}}>{page==='form'?l(15):page==='details'?l(30):page==='return'?l(33):page==='rates'?extra[0]:page==='tracking'?extra[6]:l(0)}</Tx>
    {page==='list'?<Pressable accessibilityRole="button" accessibilityLabel={l(14)} hitSlop={10} onPress={openForm}><Icon name="plus" color={t.ac} size={22}/></Pressable>:null}
-   <Pressable accessibilityRole="button" accessibilityLabel={l(61)} onPress={()=>setMenu(!menu)} style={{width:42,height:30,borderRadius:20,backgroundColor:dark?'#6B1D16':'#A90E02',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3}}>{[0,1,2].map(n=><View key={n} style={{width:4,height:4,borderRadius:2,backgroundColor:'#FFFBD4'}}/>)}</Pressable>
+   <Pressable accessibilityRole="button" accessibilityLabel={l(61)} onPress={()=>setMenu(true)} accessibilityState={{expanded:menu}} style={{width:42,height:30,borderRadius:20,backgroundColor:dark?'#6B1D16':'#A90E02',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3}}>{[0,1,2].map(n=><View key={n} style={{width:4,height:4,borderRadius:2,backgroundColor:'#FFFBD4'}}/>)}</Pressable>
   </View>
   <View style={{height:20,backgroundColor:stripeColor}}/>
-  {menu?<View style={{padding:12,gap:6,borderBottomWidth:.5,borderColor:t.bd}}>{button(l(28),()=>{setMenu(false);Alert.alert(l(28),previewMode?extra[7]:data.warehouses.map(w=>w.label+'\n'+w.address).join('\n\n')||l(26))})}{button(l(29),()=>{setMenu(false);void refresh()})}{button(l(45),()=>{setMenu(false);setPage('list');setTab('stored');setFilter('returned')})}{button(l(71),()=>{setMenu(false);setPage('rates')})}{previewEnabled&&!fixtureOnly?button(previewMode?demo[1]:demo[0],onSwitchPreview):null}</View>:null}
+  <KonsolissContentContext.Provider value={{copy:content.copy,images:content.images}}>
+   <KonsolissQuickMenu visible={menu} close={()=>setMenu(false)} dark={dark} unreadNotifications={unreadNotifications} unreadMessages={unreadMessages} onAction={action=>{if(action==='dark'){toggleTheme();return;}if(fixtureOnly)return;if(onUniversalAction)onUniversalAction(action);else if(action==='home')onBack();}} extraActions={[
+    {label:l(28),onPress:()=>Alert.alert(l(28),previewMode?extra[7]:data.warehouses.map(w=>w.label+'\n'+w.address).join('\n\n')||l(26))},
+    {label:l(29),onPress:()=>void refresh()},
+    {label:l(45),onPress:()=>{setPage('list');setTab('stored');setFilter('returned')}},
+    {label:extra[0],onPress:()=>setPage('rates')},
+    ...(previewEnabled&&!fixtureOnly?[{label:previewMode?demo[1]:demo[0],onPress:onSwitchPreview}]:[]),
+   ]}/>
+  </KonsolissContentContext.Provider>
   {error?<View style={{paddingHorizontal:16,paddingVertical:6}}>{text(fail,true,t.ac)}{button(l(29),()=>void refresh())}</View>:null}
   {page==='list'?<>
    <View style={{flexDirection:'row',justifyContent:'space-around',borderBottomWidth:.5,borderColor:t.bd,paddingHorizontal:12}}>
