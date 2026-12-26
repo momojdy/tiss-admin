@@ -70,3 +70,9 @@ test('staff list distinguishes paid-space reservation from measured volume in bo
  assert.match(screen,/p_cbm:declaredCbm,p_description:desc\.trim\(\)\|\|null,p_category:cat,p_value:declaredValue/);
  assert.match(screen,/!canRegister,true/);
 });
+
+test('carrier confirmation and measured receipt submit exact piece IDs to authoritative warehouse RPCs; no client-side push dispatch',()=>{
+ assert.match(ops,/call\('konsoliss_warehouse_verify_carrier',\{p_piece:p\.id,p_match:true/);
+ assert.match(ops,/call\('konsoliss_warehouse_receive',\{p_piece:p\.id,p_reference:form\.receipt/);
+ assert.doesNotMatch(ops,/exp\.host|ExpoPushToken|goodies_claim_push_deliveries|goodies_finish_push_delivery/);
+});
