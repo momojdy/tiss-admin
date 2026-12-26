@@ -1,6 +1,6 @@
 import {useReducedMotion} from '../../../featurePalette/featurePalette/UnreadDot';
 import {Modal} from './PreviewModal';
-import React, {useContext,useState} from 'react';
+import React, {useContext} from 'react';
 import {menuBackground, contrastInk, type Palette} from '../../../featurePalette/featurePalette/contract';
 import {Pressable,ScrollView,Text,View} from 'react-native';
 import {ThinMenuIcon} from './ThinMenuIcon';
@@ -9,8 +9,7 @@ import {KonsolissContentContext,Tx,CmsImage} from './KonsolissContent';
 export type KonsolissMenuAction='home'|'messages'|'notifications'|'wallet'|'saved'|'orders'|'activity'|'help'|'feedback'|'business'|'dark';
 export type MenuProps={visible:boolean;close:()=>void;onAction:(action:KonsolissMenuAction)=>void;dark:boolean;unreadNotifications?:number;unreadMessages?:number};
 export default function KonsolissQuickMenu({visible,close,onAction,dark,unreadNotifications=0,unreadMessages=0,inbox,palette={}}:MenuProps & {palette?:Palette; inbox:{notifications:number;messages:number;notificationColor:string;messageColor:string;status:string;retry:()=>void}}){
- const [logoFailed,setLogoFailed]=useState(false);
- const {copy,images}=useContext(KonsolissContentContext);
+ const {copy}=useContext(KonsolissContentContext);
  const reducedMotion=useReducedMotion();
  unreadNotifications=inbox.notifications;
  unreadMessages=inbox.messages;
@@ -20,7 +19,7 @@ export default function KonsolissQuickMenu({visible,close,onAction,dark,unreadNo
  const tile=(item:readonly [KonsolissMenuAction,string,string],primary:boolean)=>{
   const [key,,icon]=item;const count=key==='messages'?unreadMessages:key==='notifications'?unreadNotifications:0;
   return <Pressable key={key} accessibilityRole="button" accessibilityLabel={copy['menu.'+key]} onPress={()=>{close();onAction(key);}} style={{width:primary?'20%':76,alignItems:'center',minHeight:78,gap:8}}>
-    {key==='home'?<View style={{width:56,height:56,borderRadius:28,borderWidth:1,borderColor:dark?'#6B4B38':'#DDB52B',alignItems:'center',justifyContent:'center',overflow:'hidden'}}>{logoFailed?<Text style={{fontSize:22,fontWeight:'800',color:accent}}>W</Text>:<CmsImage slot="menu.logo" source={{uri:images['menu.logo']??'https://raw.githubusercontent.com/momojdy/tiss_icons_assets/refs/heads/main/WantisslogoOuterless.PNG'}} onError={()=>setLogoFailed(true)} style={{width:54,height:54,borderRadius:27}} resizeMode="contain"/>}</View>:<ThinMenuIcon name={icon} color={palette.menuIcon??accent}/>}
+    {key==='home'?<View style={{width:56,height:56,borderRadius:28,borderWidth:1,borderColor:dark?'#6B4B38':'#DDB52B',alignItems:'center',justifyContent:'center',overflow:'hidden'}}><CmsImage slot="menu.logo" source={require('../../assets/wantiss-home-logo.png')} style={{width:54,height:54,borderRadius:27}} resizeMode="contain"/></View>:<ThinMenuIcon name={icon} color={palette.menuIcon??accent}/>}
     {count>0?<View style={{position:'absolute',top:-8,right:2,minWidth:25,height:20,borderRadius:10,backgroundColor:key==='notifications'?inbox.notificationColor:inbox.messageColor,alignItems:'center',justifyContent:'center',paddingHorizontal:5}}><Text style={{color:contrastInk(key==='notifications'?inbox.notificationColor:inbox.messageColor),fontSize:11,fontWeight:'700'}}>{count>99?'99+':count}</Text></View>:null}
     <Tx contentKey={'menu.'+key} style={{fontSize:10,fontWeight:'600',color:palette.menuText??text,textAlign:'center'}}>{copy['menu.'+key]}</Tx>
   </Pressable>;
