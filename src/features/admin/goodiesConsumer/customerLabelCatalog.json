@@ -7752,8 +7752,8 @@
     ]
   },
   {
-    "id": "lbl.paymentTopup",
-    "text": "Top up",
+    "id": "lbl.paymentCashIn",
+    "text": "Cash in",
     "pages": [
       "Payment methods"
     ]
