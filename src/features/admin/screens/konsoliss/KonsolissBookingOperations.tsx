@@ -77,7 +77,7 @@ function ScopedBookingOperations({staff}:{staff:string}){
   return()=>{active.current=false;reader.current?.abort();};
  },[refresh]);
  const act=async(kind:QuoteAction)=>{
-  if(!chosen||busy||quoteWrite.current||!current()||loadState!=='ready')return;
+  if(!chosen||busy||quoteWrite.current||!current()||loadState!=='ready'||!['submitted','in_review','more_info','approved'].includes(chosen.status))return;
   if(note.trim().length<5){setError('Provide an audit note of at least five characters.');return}
   const dollars=Number(amount),cents=Math.round(dollars*100);
   if(kind==='approve'&&(!scopeConfirmed||!/^\d+(?:\.\d{1,2})?$/.test(amount.trim())||!Number.isSafeInteger(cents)||cents<=0||cents>2147483647||![included,excluded,customs,cargo,delivery,profit].every(v=>v.trim().length>=8))){
@@ -100,10 +100,10 @@ function ScopedBookingOperations({staff}:{staff:string}){
   setBusy(true);setError('');setNotice('');
   try{
    const {data,error:e}=await supabase.rpc('konsoliss_admin_quote_action',{
-    p_id:chosen.id,p_action:kind,p_amount_cents:kind==='approve'?cents:null,p_scope:scope,p_note:note.trim(),
+    p_id:chosen.id,p_action:kind,p_amount_cents:kind==='approve'?cents:null,p_scope:{...scope,expected_version:chosen.quote_version,expected_status:chosen.status},p_note:note.trim(),
    });
    if(!current())return;
-   const expectedVersion=chosen.quote_version+(kind==='approve'?1:0);
+   const expectedVersion=chosen.quote_version+1;
    if(e||data?.id!==chosen.id||data.status!==quoteStatus[kind]||data.quote_version!==expectedVersion||data.checkout_enabled!==false)
     throw new Error('Konsoliss quote receipt did not match');
    setNotice('Request '+kind+' recorded and audited. Live payment remains disabled.');
@@ -216,9 +216,9 @@ function ScopedBookingOperations({staff}:{staff:string}){
     ['Customs clearance, duties and taxes',customs,setCustoms],
     ['Cargo eligibility and evidence',cargo,setCargo],
     ['Delivery commitment and actual route',delivery,setDelivery],
-    ['Wholesale costs, margin and risk review',profit,setProfit],
+    ['Private wholesale costs, margin and risk review',profit,setProfit],
    ] as const).map(([title,value,change])=><View key={title}><Txt size={10} weight={600}>{title}</Txt><TextInput multiline style={[field,{minHeight:55}]} value={value} onChangeText={change} placeholder={title}/></View>)}
-   <Txt size={10} weight={600}>Audit note / reason</Txt>
+   <Txt size={10} weight={600}>Internal audit note / reason (not customer-visible)</Txt>
    <TextInput multiline style={[field,{minHeight:45}]} value={note} onChangeText={setNote} placeholder="Why this action is justified"/>
    <Pill on={scopeConfirmed} onPress={()=>setScopeConfirmed(x=>!x)}>{scopeConfirmed?'✓ Documentation reviewed':'Confirm commercial scope reviewed'}</Pill>
    <View style={{flexDirection:'row',flexWrap:'wrap',gap:7,marginTop:10}}>
