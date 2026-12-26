@@ -8,8 +8,8 @@ export type {KonsolissCopy} from './cms/catalog';
 export type KonsolissContainerStatus='filling'|'filled'|'departed'|'arrived';
 export type KonsolissSelectableContainer={id:string;number:string;status:KonsolissContainerStatus;demo:boolean};
 export type Scenario='default'|'loading'|'error'|'no-container'|'unverified'|'tiny'|'filling'|'filled'|'departed'|'arrived';
-export const PreviewData=createContext<{copy:KonsolissCopy;images:Record<string,string>;scenario:Scenario;dark:boolean}>({copy:KONSOLISS_COPY_DEFAULTS,images:{},scenario:'default',dark:false});
-export function useKonsolissHomepageContent(){const data=useContext(PreviewData);return {...data,accountId:'preview',locale:'en',status:'ready'};}
+export const PreviewData=createContext<{copy:KonsolissCopy;images:Record<string,string>;scenario:Scenario;dark:boolean;locale?:string}>({copy:KONSOLISS_COPY_DEFAULTS,images:{},scenario:'default',dark:false});
+export function useKonsolissHomepageContent(){const data=useContext(PreviewData);return {...data,accountId:'preview',locale:data.locale||'en',status:'ready'};}
 export function useFeatureTheme(_key:string){const ctx=useContext(PreviewData);const [override,setOverride]=useState<boolean|null>(null);const dark=override??ctx.dark;return {dark,toggle:()=>setOverride(!dark),error:null};}
 export function useCurrentKonsolissContainer(_enabled=true):{kind:'loading'|'unavailable'|'unassigned'}|{kind:'assigned';number:string;status:KonsolissContainerStatus}{
  const {scenario}=useContext(PreviewData);

@@ -22,7 +22,11 @@
     "useKonsolissPreviewController.ts": "214467673103f8cdc5d7ace9f688fe5d786c8956c883a5fbf912f04b2cc512f2",
     "shared/ui/bottomNavigation.ts": "5c72d892e58a1121c02cd0c8fd549fea80c40ac2b6e08f13675df374a5ad7378",
     "root-assets/wantiss-home-logo.png": "e4f8bdd1778d405c7783ce54107f7bb2f1d153cdaba2adab0f71817b60b5d4c9",
-    "KonsolissQuickMenuView.tsx": "ec7644ddd44164200b541bb2badd49634c5322aa2e4cee15c6f4187e41919a97"
+    "KonsolissQuickMenuView.tsx": "ec7644ddd44164200b541bb2badd49634c5322aa2e4cee15c6f4187e41919a97",
+    "KonsolissWarehouse.tsx": "e4e1f9086c6e6b23b69ecd26afb8da9173fcf65f1dabb7f237956196f94949a6",
+    "warehousePreview.ts": "86ea4a5893fda9e7ac8553dec0c0032b81c08bc7d5c3b06b822e41a4c8b36bb6",
+    "WarehouseCourierMark.tsx": "78dde025b1716f5ee68af851941252a734d206f23c55b3a0b21184c7dc3f9997",
+    "KonsolissWarehousePhotos.tsx": "f415d7f73ffeb3466c3d32a3720639255dcc483ddba9ed5a49dd4ba15da3f75a"
   },
   "generated": {
     "konsolissHomeScreen.tsx": "6e8180c1537b1de114782b94327cff5200a47a838f741ce8a86f59751ecbb870",
@@ -37,6 +41,10 @@
     "ThinMenuIcon.tsx": "d52aff8e9ec0e60f3da5fcf4f1335765f4d3e40cc38f606f5578ec2e6f3565f6",
     "bottomNavigation.ts": "5c72d892e58a1121c02cd0c8fd549fea80c40ac2b6e08f13675df374a5ad7378",
     "wantiss-home-logo.png": "e4f8bdd1778d405c7783ce54107f7bb2f1d153cdaba2adab0f71817b60b5d4c9",
-    "KonsolissQuickMenuView.tsx": "c544050770f871ad5d11a3d4480f1eb8d90dcc47896084509e57b913bad92c6e"
+    "KonsolissQuickMenuView.tsx": "c544050770f871ad5d11a3d4480f1eb8d90dcc47896084509e57b913bad92c6e",
+    "KonsolissWarehouse.tsx": "08b2283c2a9ca80f5bcd2256275ac8c1913395c668b245587671a8ad8fae5f55",
+    "warehousePreview.ts": "86ea4a5893fda9e7ac8553dec0c0032b81c08bc7d5c3b06b822e41a4c8b36bb6",
+    "WarehouseCourierMark.tsx": "78dde025b1716f5ee68af851941252a734d206f23c55b3a0b21184c7dc3f9997",
+    "KonsolissWarehousePhotos.tsx": "20c3c927e90ea96824efb3f8d4de2eb57cf3c7d178f3260e974fdcac3f98bb58"
   }
 }

@@ -34,3 +34,15 @@ test('service quote, payment-before-work, storage operations and exact admin not
  assert.match(ops,/p\.storage\?\.due_cents/);
  assert.match(read('src/features/admin/shell/NotificationsSheet.tsx'),/admin_konsoliss_warehouse.*konsolissWarehousePiece/);
 });
+
+test('Admin test workspace uses the same isolated versioned preview records and never uploads test evidence to live storage',()=>{
+ assert.match(ops,/konsoliss_warehouse_preview_list/);
+ assert.match(ops,/konsoliss_warehouse_preview_snapshot.*p_owner:owner/);
+ assert.match(ops,/konsoliss_warehouse_preview_save.*p_revision:snapshot.current.revision/);
+ assert.match(ops,/Test identifiers cannot be used in live operations/);
+ assert.match(ops,/p.received_at&&testing\?[\s\S]*?WarehouseSampleGallery[\s\S]*?preview_add_evidence[\s\S]*?KonsolissWarehouseEvidence/);
+ const editor=read('src/features/admin/screens/content/KonsolissEditor.tsx');
+ assert.match(editor,/My packages.*Carrier information.*Package details/);
+ assert.match(editor,/originIndicator\(palette,'konsoliss',dark\?'dark':'light','notificationIndicator'/);
+ assert.match(read('src/features/admin/screens/content/FeaturePaletteEditor.tsx'),/Warehouse page stripe · notification indicator/);
+});

@@ -1,5 +1,8 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Alert,TextInput,View} from 'react-native';
+import {makeWarehousePreview,applyWarehousePreview} from '../content/konsolissPreview/warehousePreview';
+import type {Data as PreviewData} from '../content/konsolissPreview/KonsolissWarehouse';
+import {WarehouseSampleGallery} from '../content/konsolissPreview/KonsolissWarehousePhotos';
 import {KonsolissWarehouseEvidence} from './KonsolissWarehouseEvidence';
 import {supabase} from '../../lib/supabase';
 import {session} from '../../state/access';
@@ -10,7 +13,7 @@ import {Txt} from '../../ui/Txt';
 type ServiceOrder={id:string;kind:'verify'|'repack';status:string;quote_version:number;quoted_cents:number|null;quote_scope:string|null};
 type StorageBalance={accrued_cents:number;paid_cents:number;waived_cents:number;due_cents:number;chargeable:boolean;daily_cents:number|null};
 type StoragePolicy={enabled:boolean;rate_cents_cbm_day:number;minimum_cents_day:number;free_days:number};
-type Piece={photo_path?:string|null;photo_count?:number;services?:ServiceOrder[];storage?:StorageBalance;id:string;customer_id:string;order_id:string;piece_reference:string;description:string|null;courier:string|null;tracking_number:string|null;carrier_status:string|null;verification_address:string|null;declared_cbm:number;measured_cbm:number|null;measured_kg:number|null;received_at:string|null;warehouse_returned_at:string|null;verification_status:string|null;repack_status:string|null;return_id:string|null;return_status:string|null;return_mode:string|null;return_destination:string|null;service_cents:number|null;shipping_cents:number|null;allocation_status:string|null;container_id:string|null;unallocated:boolean};
+type Piece={verified_at?:string|null;repacked_at?:string|null;photo_path?:string|null;photo_count?:number;services?:ServiceOrder[];storage?:StorageBalance;id:string;customer_id:string;order_id:string;piece_reference:string;description:string|null;courier:string|null;tracking_number:string|null;carrier_status:string|null;verification_address:string|null;declared_cbm:number;measured_cbm:number|null;measured_kg:number|null;received_at:string|null;warehouse_returned_at:string|null;verification_status:string|null;repack_status:string|null;return_id:string|null;return_status:string|null;return_mode:string|null;return_destination:string|null;service_cents:number|null;shipping_cents:number|null;allocation_status:string|null;container_id:string|null;unallocated:boolean};
 type Warehouse={id:string;label:string;address:string};
 type Data={packages:Piece[];warehouses:Warehouse[];storage_policy?:StoragePolicy};
 const field={borderWidth:.5,borderColor:'#D6C8A5',backgroundColor:'#FFFDF8',borderRadius:7,padding:10,fontSize:12,color:'#2B1210',marginVertical:4} as const;
@@ -20,13 +23,39 @@ export function KonsolissWarehouseOperations({initialPieceId}:{initialPieceId?:s
  const allowed=session.role==='super_admin'&&session.status==='active';
  const [data,setData]=useState<Data>({packages:[],warehouses:[]}),[query,setQuery]=useState(''),[selected,setSelected]=useState(initialPieceId||''),[tab,setTab]=useState('All'),[page,setPage]=useState(0),[form,setForm]=useState(base),[busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState('');
  const [focused,setFocused]=useState<Piece|null>(null),[serviceKind,setServiceKind]=useState<'verify'|'repack'>('verify'),[rateEnabled,setRateEnabled]=useState<boolean|null>(null);
+ const [testing,setTesting]=useState(false),[owner,setOwner]=useState(''),[sessions,setSessions]=useState<{owner_id:string;updated_at:string;package_count:number}[]>([]);
+ const snapshot=useRef<{revision:number;data:PreviewData}|null>(null);
  const request=useRef(0),lock=useRef(false),alive=useRef(true);
- const refresh=useCallback(async()=>{if(!allowed)return;const r=++request.current;setLoading(true);setError('');const {data:d,error:e}=await supabase.rpc('konsoliss_warehouse_list',{p_admin:true,p_limit:100,p_offset:page*100});if(!alive.current||r!==request.current)return;setLoading(false);if(e||!d){setData({packages:[],warehouses:[]});setError('Warehouse records unavailable. Refresh or check staff permission.');}else setData(d as Data)},[allowed,page]);
- useEffect(()=>{alive.current=true;void refresh();const timer=setInterval(()=>void refresh(),30000);return()=>{alive.current=false;request.current++;clearInterval(timer)}},[refresh]);
- const call=async(name:string,args:Record<string,unknown>)=>{if(!allowed||lock.current)return;lock.current=true;setBusy(true);setError('');setNotice('');try{const {error:e}=await supabase.rpc(name,args);if(e)throw e;if(alive.current){setNotice('Action saved and audited.');setForm(base);await refresh()}}catch(e){if(alive.current)setError(String((e as {message?:string})?.message||'Operational action rejected.'))}finally{lock.current=false;if(alive.current)setBusy(false)}};
+ const refresh=useCallback(async(silent=false)=>{
+  if(!allowed||lock.current)return;const r=++request.current;if(!silent){setLoading(true);setError('');}
+  try{
+   if(testing){
+    const {data:list,error:le}=await supabase.rpc('konsoliss_warehouse_preview_list');if(le)throw le;
+    if(!alive.current||r!==request.current)return;setSessions(list||[]);
+    if(!owner){setData({packages:[],warehouses:[]});return;}
+    const {data:d,error:e}=await supabase.rpc('konsoliss_warehouse_preview_snapshot',{p_owner:owner});if(e||!d)throw e||Error('Customer test session unavailable.');
+    if(!alive.current||r!==request.current)return;snapshot.current=d;setData({...d.data,packages:d.data.packages.map((p:any)=>({...p,customer_id:owner,verification_address:'Test warehouse'}))});
+   }else{const {data:d,error:e}=await supabase.rpc('konsoliss_warehouse_list',{p_admin:true,p_limit:100,p_offset:page*100});if(e||!d)throw e||Error('Warehouse records unavailable.');if(alive.current&&r===request.current)setData(d as Data);}
+  }catch(e){if(alive.current&&r===request.current)setError(String((e as {message?:string})?.message||'Warehouse records unavailable.'))}finally{if(alive.current&&r===request.current)setLoading(false)}
+ },[allowed,page,testing,owner]);
+ useEffect(()=>{alive.current=true;setData({packages:[],warehouses:[]});snapshot.current=null;void refresh();const timer=setInterval(()=>void refresh(true),testing?4000:30000);return()=>{alive.current=false;request.current++;clearInterval(timer)}},[refresh,testing]);
+ const call=async(name:string,args:Record<string,unknown>)=>{
+  if(!allowed||lock.current)return;lock.current=true;request.current++;setBusy(true);setError('');setNotice('');
+  try{
+   if(testing){
+    if(!owner||!snapshot.current)throw Error('Choose a customer test session first.');
+    if(name==='konsoliss_warehouse_container_route')throw Error('Use preview-container; live container routing is disabled in test mode.');
+    const next=name==='preview_reset'?makeWarehousePreview():applyWarehousePreview(snapshot.current.data,name,args);
+    const {data:d,error:e}=await supabase.rpc('konsoliss_warehouse_preview_save',{p_owner:owner,p_revision:snapshot.current.revision,p_action:name,p_data:next});if(e||!d)throw e||Error('Test update failed');if(alive.current){snapshot.current=d;setData({...d.data,packages:d.data.packages.map((p:any)=>({...p,customer_id:owner,verification_address:'Test warehouse'}))});setNotice('Test action saved.');setForm(base);}
+   }else{
+    if(Object.values(args).some(v=>typeof v==='string'&&v.startsWith('preview-')))throw Error('Test identifiers cannot be used in live operations.');
+    const {error:e}=await supabase.rpc(name,args);if(e)throw e;if(alive.current){setNotice('Action saved and audited.');setForm(base);}
+   }
+  }catch(e){if(alive.current)setError(String((e as {message?:string})?.message||'Operational action rejected.'))}finally{lock.current=false;if(alive.current){setBusy(false);void refresh(true)}}
+ };
  const input=(key:keyof typeof base,label:string,numeric=false)=><View><Txt size={10} mut>{label}</Txt><TextInput accessibilityLabel={label} value={form[key]} onChangeText={v=>setForm(f=>({...f,[key]:v}))} keyboardType={numeric?'decimal-pad':'default'} autoCapitalize="none" style={field}/></View>;
  useEffect(()=>{if(initialPieceId)setSelected(initialPieceId)},[initialPieceId]);
- useEffect(()=>{let current=true;setFocused(null);if(!allowed||!selected||data.packages.some(x=>x.id===selected))return;void (async()=>{try{const {data:d,error:e}=await supabase.rpc('konsoliss_warehouse_package',{p_piece:selected,p_admin:true});if(current&&alive.current){if(e||!d)setError('Package unavailable');else setFocused(d as Piece)}}catch{if(current)setError('Package unavailable')}})();return()=>{current=false};},[selected,data.packages,allowed]);
+ useEffect(()=>{let current=true;setFocused(null);if(testing||!allowed||!selected||data.packages.some(x=>x.id===selected))return;void (async()=>{try{const {data:d,error:e}=await supabase.rpc('konsoliss_warehouse_package',{p_piece:selected,p_admin:true});if(current&&alive.current){if(e||!d)setError('Package unavailable');else setFocused(d as Piece)}}catch{if(current)setError('Package unavailable')}})();return()=>{current=false};},[selected,data.packages,allowed,testing]);
  const p=data.packages.find(x=>x.id===selected)||(focused?.id===selected?focused:undefined);
  const service=p?.services?.find(x=>x.kind===serviceKind);
  const cfg=data.storage_policy,enabled=rateEnabled??cfg?.enabled??false;
@@ -38,7 +67,15 @@ export function KonsolissWarehouseOperations({initialPieceId}:{initialPieceId?:s
  const evidence=form.evidence.trim().length>=15;
  if(!allowed)return <Card><Txt>Active Super Admin required.</Txt></Card>;
  return <View style={{gap:10}}>
-  <Section title="Warehouse address">
+  <Section title="Warehouse workspace">
+   <View style={{flexDirection:'row',gap:8}}><Pill on={!testing} onPress={()=>{if(!busy){setTesting(false);setSelected('');setPage(0);}}}>Live warehouse</Pill><Pill on={testing} onPress={()=>{if(!busy){setTesting(true);setSelected('');setPage(0);}}}>Test warehouse</Pill></View>
+   {testing?<><Txt size={11} mut>Open My packages on the signed-in development customer app, then choose its test session. All test operations are isolated from live inventory, payments and notifications.</Txt>
+    {sessions.map(x=><OutlineBtn key={x.owner_id} disabled={busy} primary={owner===x.owner_id} onPress={()=>{setOwner(x.owner_id);setSelected('');setForm(base)}}>{x.owner_id+' · '+x.package_count+' packages'}</OutlineBtn>)}
+    {!sessions.length?<Txt size={11} mut>No test sessions yet.</Txt>:null}
+    <OutlineBtn disabled={busy||loading} onPress={()=>void refresh()}>Refresh sessions</OutlineBtn>
+    {owner?<OutlineBtn disabled={busy||!snapshot.current} onPress={()=>Alert.alert('Reset test warehouse','Reset only this test session?', [{text:'Cancel',style:'cancel'},{text:'Reset',onPress:()=>{setSelected('');void call('preview_reset',{})}}])}>Reset test records</OutlineBtn>:null}</>:null}
+  </Section>
+  {!testing?<><Section title="Warehouse address">
    {data.warehouses.length?data.warehouses.map(w=><View key={w.id}><Txt size={12}>{w.label}</Txt><Txt size={11} mut>{w.address}</Txt></View>):<Txt size={11} color="#A90E02">No verified receiving address published. Registration is blocked.</Txt>}
    {input('label','Official warehouse name')}{input('address','Full official warehouse receiving address')}{input('reason','Audit reason for new address version')}
    <OutlineBtn disabled={busy||form.label.trim().length<2||form.address.trim().length<12||form.reason.trim().length<10} onPress={()=>void call('konsoliss_warehouse_configure',{p_label:form.label,p_address:form.address,p_reason:form.reason})}>Publish official receiving address</OutlineBtn>
@@ -51,6 +88,7 @@ export function KonsolissWarehouseOperations({initialPieceId}:{initialPieceId?:s
    {input('storageRate','USD per CBM per day (blank retains current)',true)}{input('storageMin','Minimum USD per package/day (blank retains current)',true)}{input('storageReason','Audit reason for prospective rate change')}
    <OutlineBtn disabled={busy||!validRate||form.storageReason.trim().length<10} onPress={()=>Alert.alert('Publish storage policy','Existing earned fees are retained; new rates apply prospectively.',[{text:'Cancel',style:'cancel'},{text:'Publish',onPress:()=>{setRateEnabled(null);void call('konsoliss_warehouse_configure_storage',{p_enabled:enabled,p_rate_cents:Math.round(rate*10000)/100,p_minimum_cents:Math.round(min*100),p_reason:form.storageReason})}}])}>Publish storage policy</OutlineBtn>
   </Section>
+  </>:null}
   <Section title="Warehouse packages">
    <Txt size={11} mut>Do not accept unregistered or unpaid cargo into customer inventory. Physically refused shipments require a documented exception handled outside customer stock; do not invent receipt records.</Txt>
    <TextInput accessibilityLabel="Search packages" value={query} onChangeText={setQuery} placeholder="Customer, tracking or reference" style={field}/>
@@ -62,11 +100,11 @@ export function KonsolissWarehouseOperations({initialPieceId}:{initialPieceId?:s
     <OutlineBtn onPress={()=>{setSelected(x.id);setForm(base)}}>{x.id===selected?'Selected':'Open operations'}</OutlineBtn>
    </View>)}
    {!data.packages.length&&!loading?<Txt size={11} mut>No registered paid packages.</Txt>:null}
-   <View style={{flexDirection:'row',gap:8}}><OutlineBtn disabled={page===0||loading} onPress={()=>setPage(n=>n-1)}>Previous</OutlineBtn><OutlineBtn disabled={data.packages.length<100||loading} onPress={()=>setPage(n=>n+1)}>Next</OutlineBtn></View>
+   {!testing?<View style={{flexDirection:'row',gap:8}}><OutlineBtn disabled={page===0||loading} onPress={()=>setPage(n=>n-1)}>Previous</OutlineBtn><OutlineBtn disabled={data.packages.length<100||loading} onPress={()=>setPage(n=>n+1)}>Next</OutlineBtn></View>:null}
   </Section>
   {p?<Section title="Selected package operations">
    <Txt size={12}>{p.piece_reference}</Txt>
-   {p.received_at?<KonsolissWarehouseEvidence key={p.id+':'+(session.userId||'')} piece={p} onChanged={()=>void refresh()}/>:null}
+   {p.received_at&&testing?<><WarehouseSampleGallery photoCount={p.photo_count||0} locale="en" colors={{tx:'#2B1210',mu:'#7a5a52',bd:'#D6C8A5'}} verified={!!p.verified_at} repacked={!!p.repacked_at} returned={!!p.warehouse_returned_at}/><OutlineBtn disabled={busy||!!p.warehouse_returned_at} onPress={()=>void call('preview_add_evidence',{p_piece:p.id})}>Add test evidence</OutlineBtn></>:p.received_at?<KonsolissWarehouseEvidence key={p.id+':'+(session.userId||'')} piece={p} onChanged={()=>void refresh()}/>:null}
    {p.received_at&&p.storage?<Card>
     <Txt size={12}>Storage charges · {p.storage.chargeable?'Customer-caused hold':'Not currently chargeable'}</Txt>
     <Txt size={11}>Accrued {usd(p.storage.accrued_cents)} · Paid {usd(p.storage.paid_cents)} · Waived {usd(p.storage.waived_cents)} · Due {usd(p.storage.due_cents)}</Txt>
@@ -122,9 +160,9 @@ export function KonsolissWarehouseOperations({initialPieceId}:{initialPieceId?:s
    </Card>:null}
    {p.received_at&&!p.warehouse_returned_at&&(!p.return_id||p.return_status==='rejected')?<Card>
     <Txt size={12}>Consolidation</Txt><Txt size={11} mut>Existing assigned filling container only. Route must be verified and compatible with the booking; genuine customs approval and measured receipt are required.</Txt>
-    {input('container','Container UUID')}{input('route','Verified booking route code')}{input('evidence','Physical stage/load scan or documented route evidence')}
-    <OutlineBtn disabled={busy||!form.container.trim()||!form.route.trim()||!evidence} onPress={()=>void call('konsoliss_warehouse_container_route',{p_container:form.container,p_route:form.route,p_evidence:form.evidence})}>Record verified container route</OutlineBtn>
-    {p.allocation_status==='staged'?<OutlineBtn disabled={busy||!evidence} onPress={()=>void call('konsoliss_warehouse_allocate',{p_piece:p.id,p_container:p.container_id,p_action:'load',p_evidence:form.evidence})}>Record physical loading scan</OutlineBtn>:p.allocation_status==='loaded'?<Txt size={11}>Physically loaded</Txt>:<OutlineBtn disabled={busy||!form.container.trim()||!evidence||!!p.storage?.due_cents} onPress={()=>void call('konsoliss_warehouse_allocate',{p_piece:p.id,p_container:form.container,p_action:'stage',p_evidence:form.evidence})}>Move out for consolidation</OutlineBtn>}
+    {testing?<Txt size={11}>Test container: preview-container</Txt>:<>{input('container','Container UUID')}{input('route','Verified booking route code')}</>}{input('evidence','Physical stage/load scan or documented route evidence')}
+    {!testing?<OutlineBtn disabled={busy||!form.container.trim()||!form.route.trim()||!evidence} onPress={()=>void call('konsoliss_warehouse_container_route',{p_container:form.container,p_route:form.route,p_evidence:form.evidence})}>Record verified container route</OutlineBtn>:null}
+    {p.allocation_status==='staged'?<OutlineBtn disabled={busy||!evidence} onPress={()=>void call('konsoliss_warehouse_allocate',{p_piece:p.id,p_container:p.container_id,p_action:'load',p_evidence:form.evidence})}>Record physical loading scan</OutlineBtn>:p.allocation_status==='loaded'?<Txt size={11}>Physically loaded</Txt>:<OutlineBtn disabled={busy||(!testing&&!form.container.trim())||!evidence||!!p.storage?.due_cents} onPress={()=>void call('konsoliss_warehouse_allocate',{p_piece:p.id,p_container:testing?'preview-container':form.container,p_action:'stage',p_evidence:form.evidence})}>Move out for consolidation</OutlineBtn>}
    </Card>:null}
   </Section>:null}
   {notice?<Txt size={11} color="#1E8E3E">{notice}</Txt>:null}{error?<Txt size={11} color="#A90E02">{error}</Txt>:null}
