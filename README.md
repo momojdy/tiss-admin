@@ -1124,3 +1124,9 @@ All consumer features must reuse the common checkout flow and payment-account co
 ### 2026-12-26 — Dark dock icon visibility follow-up [IMPLEMENTED / device QA pending]
 
 A founder screenshot revealed that the earlier dark-background and text contrast change left the original Konsoliss PNG icon artwork almost invisible. Corrected the actual `CmsImage` rendering: dark-only `tintColor` makes inactive icons warm cream (`#F2E5D5`) and the selected icon coral (`#FF7969`); the oversized selected-icon bubble/border is removed. The restrained coral selection underline and explicit selected tab accessibility state remain. Original light-mode icon sizing is preserved, with smaller uniform dark-mode icon sizing to avoid overlap. The same source changes are mirrored in the Tiss Admin CMS preview and its source SHA-256 manifest is updated. No image assets, header/safe-area logic, 3D container, payments or backend state changed. **An actual iOS/Android screenshot of the latest build is still required to confirm the fix.**
+
+### 2026-12-26 — Warm glass-like bottom navigation in light mode [IMPLEMENTED]
+
+- Changed only the Konsoliss homepage light dock to warm ivory `rgba(255,251,230,0.93)`, with a soft red-tinted border `rgba(169,14,2,0.12)` and restrained warm shadow, instead of translucent bright white.
+- Refined the light-mode active state with a subtle wash `rgba(169,14,2,0.055)` and an 18×2px red underline. The existing PNG icons, tab order, positioning, light-mode icon sizes and labels remain intact. Dark-mode palette and contrast treatment are unchanged.
+- Consumer homepage and Tiss Admin CMS preview source were updated and the preview checksum manifest refreshed. No changes to the header, safe area, 3D renderer, booking or financial code. Native visual regression validation remains pending.
