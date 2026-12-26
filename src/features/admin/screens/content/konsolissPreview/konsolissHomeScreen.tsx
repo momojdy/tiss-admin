@@ -249,7 +249,7 @@ function Screen({onBack,onUniversalAction,unreadNotifications,unreadMessages,onW
       :{here:containerOccupancy?.yourAllocatedCbm??0,hereInbound:verifiedContainerInbound(containerOccupancy),sealed:selectedContainer!==null&&selectedContainer.status!=='filling',caption:liveUnassigned?'Not assigned yet':liveCaption});
   const nav = [copy['nav.home'], copy['nav.warehouse'], copy['nav.consolidated'], copy['nav.sourcing'], copy['nav.hub']];
   return <KonsolissContentContext.Provider value={{...editing,copy,images:content.images}}><View style={{flex: 1, backgroundColor: t.bg}}><StatusBarCompat barStyle={dark ? 'light-content' : 'dark-content'} translucent backgroundColor="transparent" />
-    <ScrollView ref={scrollRef} scrollEnabled={scroll} contentContainerStyle={{paddingTop: Math.max(14, insets.top), paddingBottom: 110 + insets.bottom}} showsVerticalScrollIndicator={false}>
+    <ScrollView ref={scrollRef} scrollEnabled={scroll} contentContainerStyle={{paddingTop: 0, paddingBottom: 110 + insets.bottom}} showsVerticalScrollIndicator={false}>
       <View style={[s.row, {height: 60, paddingHorizontal: 24}]}><View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}><Pressable accessibilityRole="button" accessibilityLabel={copy['a11y.back']} onPress={onBack} hitSlop={8}><Ic d={P.back} c={t.ac} s={22} w={2} /></Pressable><Pressable onPress={onBack}><Tx style={[s.logo, {color: t.ac}]}>{copy['home.brand']}</Tx></Pressable></View><Pressable accessibilityRole="button" accessibilityLabel={copy['a11y.chooseContainer']} accessibilityHint={copy['a11y.openContainers']}
         onPress={() => setContainerMenuOpen(true)}
         style={[s.pill,{backgroundColor:t.tint,flexDirection:'row',alignItems:'center',gap:5,maxWidth:'72%'}]}>
