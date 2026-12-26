@@ -1110,3 +1110,7 @@ Removed duplicate top safe-area padding from Konsoliss Home and Warehouse. Home 
 ### 2026-12-26 — Consolidated card title one-line fix
 
 The Konsoliss homepage's narrow `Consolidated` card no longer wraps its final letter onto a second line: only its shared `Head` rendering now supports an opt-in `singleLine` variant with 12px base text, `numberOfLines=1`, `adjustsFontSizeToFit`, and a 0.76 minimum font scale. Other card titles keep their previous sizes. The homepage header, 3D, layout, card dimensions and commercial state remain unchanged. The same component fix was mirrored into the Tiss Admin CMS preview. Device screenshot regression verification remains outstanding.
+
+### 2026-12-26 — Konsoliss Home-only top safe-area restoration [AGREED / IMPLEMENTED]
+
+Following on-device evidence of the compact homepage header overlapping the iOS status bar, restored `paddingTop: Math.max(14, insets.top)` **only on the Konsoliss Home scroll container**. The original 60px home header still has no stripe and retains the lighter typography. Warehouse/subpage 100px headers and 20px palette stripes are unchanged and retain their separate top-inset policy. The Tiss Admin generated homepage preview received the same correction. Source verified; native screenshot re-check remains pending.
