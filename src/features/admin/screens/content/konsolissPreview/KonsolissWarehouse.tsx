@@ -13,7 +13,7 @@ import KonsolissQuickMenu,{type KonsolissMenuAction} from './PreviewQuickMenu';
 import {konsolissDemoEnabled} from './konsolissPreviewScenarios';
 import {originIndicator,originColors} from '../../../featurePalette/featurePalette/contract';
 import {CourierMark,courierMatches} from './WarehouseCourierMark';
-import {makeWarehousePreview,applyWarehousePreview} from './warehousePreview';
+import {makeWarehousePreview,applyWarehousePreview,isWarehousePreviewPieceId} from './warehousePreview';
 
 export type ServiceOrder={id:string;kind:"verify"|"repack";status:string;quote_version:number;quoted_cents:number|null;quote_scope:string|null};
 type StorageBalance={accrued_cents:number;paid_cents:number;waived_cents:number;due_cents:number;chargeable:boolean;daily_cents:number|null};
@@ -59,9 +59,10 @@ const pickupCopy={
 const previewCopy={en:['Open test warehouse','View live packages'],fr:['Ouvrir entrepôt de test','Voir colis réels'],ht:['Louvri depo tès','Gade pake reyèl'],es:['Abrir almacén de prueba','Ver paquetes reales'],'zh-Hans':['打开测试仓库','查看真实包裹']} as const;
 export default function KonsolissWarehouse(props:WarehouseProps){
  const previewEnabled=props.fixtureOnly===true||konsolissDemoEnabled();
- const [previewMode,setPreviewMode]=useState(()=>previewEnabled&&!props.initialPieceId);
+ const previewTarget=previewEnabled&&isWarehousePreviewPieceId(props.initialPieceId);
+ const [previewMode,setPreviewMode]=useState(()=>previewEnabled&&(!props.initialPieceId||previewTarget));
  const preview=previewEnabled&&previewMode;
- return <WarehouseScreen key={preview?'sample':'live'} {...props} initialPieceId={preview?undefined:props.initialPieceId} previewMode={preview} previewEnabled={previewEnabled} onSwitchPreview={()=>setPreviewMode(v=>!v)}/>;
+ return <WarehouseScreen key={preview?'sample':'live'} {...props} initialPieceId={preview?(previewTarget?props.initialPieceId:undefined):(isWarehousePieceId(props.initialPieceId)?props.initialPieceId:undefined)} previewMode={preview} previewEnabled={previewEnabled} onSwitchPreview={()=>setPreviewMode(v=>!v)}/>;
 }
 function WarehouseScreen({onBack,onBook,initialPieceId,fixtureOnly,initialPage,stripeOverride,onUniversalAction,unreadNotifications=0,unreadMessages=0,previewMode,previewEnabled,onSwitchPreview}:WarehouseProps&{previewMode:boolean;previewEnabled:boolean;onSwitchPreview:()=>void}){
  const insets=useSafeAreaInsets(),{dark,toggle:toggleTheme}=useFeatureTheme('konsoliss.theme'),t=dark?night:light,content=useKonsolissHomepageContent();
@@ -70,9 +71,10 @@ function WarehouseScreen({onBack,onBook,initialPieceId,fixtureOnly,initialPage,s
  const l=(i:number)=>labels[language][i],demo=previewCopy[language],pc=pickupCopy[language],ic=intakeCopy[language];
  const extra=({en:['Check rates','Track','Select courier','Search couriers','No couriers found','Available space','Tracking','No warehouse address published'],fr:['Voir les tarifs','Suivre','Choisir un transporteur','Rechercher un transporteur','Aucun transporteur','Espace disponible','Suivi','Adresse non publiée'],ht:['Gade tarif','Swiv','Chwazi transpòtè','Chèche transpòtè','Pa gen transpòtè','Espas disponib','Swivi','Adrès poko pibliye'],es:['Ver tarifas','Rastrear','Elegir transportista','Buscar transportista','Sin transportistas','Espacio disponible','Seguimiento','Dirección no publicada'],'zh-Hans':['查看费用','跟踪','选择快递','搜索快递','无快递','可用空间','物流跟踪','地址尚未发布']})[language];
  const [data,setData]=useState<Data>(()=>fixtureOnly?makeWarehousePreview():EMPTY),[loading,setLoading]=useState(!fixtureOnly),[error,setError]=useState(''),[busy,setBusy]=useState(false);
- const [page,setPage]=useState<'list'|'form'|'details'|'return'|'rates'|'tracking'>(initialPage||(isWarehousePieceId(initialPieceId)?'details':'list')),[tab,setTab]=useState<'stored'|'incoming'>('stored'),[filter,setFilter]=useState<Filter>('received'),[query,setQuery]=useState(''),[sort,setSort]=useState(false),[menu,setMenu]=useState(false),[courierOpen,setCourierOpen]=useState(false),[courierQuery,setCourierQuery]=useState(''),[hasMore,setHasMore]=useState(true),[moreLoading,setMoreLoading]=useState(false);
+ const targetPieceId=previewMode?(isWarehousePreviewPieceId(initialPieceId)?initialPieceId:null):(isWarehousePieceId(initialPieceId)?initialPieceId:null);
+ const [page,setPage]=useState<'list'|'form'|'details'|'return'|'rates'|'tracking'>(targetPieceId?'details':initialPage||'list'),[tab,setTab]=useState<'stored'|'incoming'>('stored'),[filter,setFilter]=useState<Filter>('received'),[query,setQuery]=useState(''),[sort,setSort]=useState(false),[menu,setMenu]=useState(false),[courierOpen,setCourierOpen]=useState(false),[courierQuery,setCourierQuery]=useState(''),[hasMore,setHasMore]=useState(true),[moreLoading,setMoreLoading]=useState(false);
  const [focused,setFocused]=useState<PackageRow|null>(null),[focusLoading,setFocusLoading]=useState(false);
- const [selected,setSelected]=useState<string|null>(fixtureOnly&&initialPage==='details'?'preview-001':isWarehousePieceId(initialPieceId)?initialPieceId:null),[booking,setBooking]=useState(fixtureOnly?'preview-booking':''),[courier,setCourier]=useState(''),[track,setTrack]=useState(''),[cbm,setCbm]=useState(''),[desc,setDesc]=useState(''),[value,setValue]=useState(''),[cat,setCat]=useState<typeof categories[number]|''>(''),[destination,setDestination]=useState(''),[mode,setMode]=useState<'arranged'|'customer_courier'>('customer_courier');
+ const [selected,setSelected]=useState<string|null>(targetPieceId||(fixtureOnly&&initialPage==='details'?'preview-001':null)),[booking,setBooking]=useState(fixtureOnly?'preview-booking':''),[courier,setCourier]=useState(''),[track,setTrack]=useState(''),[cbm,setCbm]=useState(''),[desc,setDesc]=useState(''),[value,setValue]=useState(''),[cat,setCat]=useState<typeof categories[number]|''>(''),[destination,setDestination]=useState(''),[mode,setMode]=useState<'arranged'|'customer_courier'>('customer_courier');
  const [collection,setCollection]=useState<{returnId:string;readyAt:string;account:string|null;code:string}|null>(null),[codeLoading,setCodeLoading]=useState(false),[copied,setCopied]=useState(false);
  const seq=useRef(0),lock=useRef(false),mounted=useRef(true),identity=useRef(content.accountId||null),revision=useRef(0),cursor=useRef(0),paging=useRef(false);
  const refresh=useCallback(async(silent=false)=>{
@@ -132,7 +134,7 @@ function WarehouseScreen({onBack,onBook,initialPieceId,fixtureOnly,initialPage,s
  const storageInfo=policy?(policy.enabled?l(93)+' '+dollars(policy.rate_cents_cbm_day)+' '+l(94)+' · '+l(95)+' '+dollars(policy.minimum_cents_day):l(96)):l(72);
  const book=()=>{if(previewMode){setPage('rates');return;}onBook();};
  const openForm=()=>{if(!eligible){Alert.alert(l(14),l(26),[{text:l(42),style:'cancel'},{text:l(50),onPress:book}]);return}if(!data.warehouses.length){Alert.alert(l(49));return}setBooking(data.bookings.find(x=>x.remaining_cbm>0)?.id||'');setTrack('');setCourier('');setDesc('');setCbm('');setValue('');setCat('');setPage('form')};
- const back=()=>{if(page==='return')setPage('details');else if(page!=='list')setPage('list');else onBack()};
+ const back=()=>{if(page==='return')setPage('details');else if(page==='details'&&targetPieceId)onBack();else if(page!=='list')setPage('list');else onBack()};
  const button=(label:string,press:()=>void,disabled=false,primary=false)=><Pressable accessibilityRole="button" disabled={disabled||busy} onPress={press} style={{paddingHorizontal:12,paddingVertical:10,borderWidth:.5,borderColor:primary?t.ac:t.bd,backgroundColor:primary?t.ac:t.tint,borderRadius:7,opacity:(disabled||busy)?0.5:1}}><Tx style={{fontSize:12,color:primary?(dark?'#17100F':'#FFFBD4'):t.tx,textAlign:'center'}}>{label}</Tx></Pressable>;
  const text=(s:string,small=false,color=t.tx)=><Tx style={{fontSize:small?11:13,color,lineHeight:small?16:19}}>{s}</Tx>;
  const input=(label:string,v:string,change:(s:string)=>void,numeric=false,optional=false)=><View style={{gap:2,flexShrink:1}}>{text(optional?label+' · '+ic.optional:label,true,t.mu)}<TextInput accessibilityLabel={label} value={v} onChangeText={change} keyboardType={numeric?'decimal-pad':'default'} autoCapitalize="none" placeholderTextColor={t.mu} style={{fontSize:13,color:t.tx,borderColor:t.bd,borderBottomWidth:.7,paddingVertical:9,paddingHorizontal:0,minHeight:36}}/></View>;

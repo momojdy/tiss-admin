@@ -2,6 +2,7 @@
 import type {Data,PackageRow,ServiceOrder} from './KonsolissWarehouse';
 const demoDate=(days=0)=>new Date(Date.now()-days*86400000).toISOString();
 const booking='preview-booking';
+export const isWarehousePreviewPieceId=(id:unknown):id is string=>typeof id==='string'&&/^preview-[A-Za-z0-9_-]{1,90}$/.test(id);
 const storage=(due=0)=>({accrued_cents:due,paid_cents:0,waived_cents:0,due_cents:due,chargeable:due>0,daily_cents:due>0?10:null});
 const piece=(id:string,desc:string|null,days:number|null,kind:Partial<PackageRow>={}):PackageRow=>({
  id:'preview-'+id,order_id:booking,piece_reference:'DEMO-'+id,description:desc,declared_category:'general',
