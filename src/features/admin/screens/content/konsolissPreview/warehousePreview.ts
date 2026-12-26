@@ -3,7 +3,7 @@ import type {Data,PackageRow,ServiceOrder} from './KonsolissWarehouse';
 const demoDate=(days=0)=>new Date(Date.now()-days*86400000).toISOString();
 const booking='preview-booking';
 const storage=(due=0)=>({accrued_cents:due,paid_cents:0,waived_cents:0,due_cents:due,chargeable:due>0,daily_cents:due>0?10:null});
-const piece=(id:string,desc:string,days:number|null,kind:Partial<PackageRow>={}):PackageRow=>({
+const piece=(id:string,desc:string|null,days:number|null,kind:Partial<PackageRow>={}):PackageRow=>({
  id:'preview-'+id,order_id:booking,piece_reference:'DEMO-'+id,description:desc,declared_category:'general',
  declared_cbm:.1,measured_cbm:days===null?null:.1,measured_kg:days===null?null:8,
  received_at:days===null?null:demoDate(days),warehouse_returned_at:null,days_in_storage:days,
@@ -47,10 +47,18 @@ export function previewNextAction(p:PackageRow):string|null{
 export function applyWarehousePreview(data:Data,name:string,args:Record<string,unknown>):Data{
  const find=data.packages.find(p=>p.id===args.p_piece||p.return_id===args.p_return||p.services?.some(s=>s.id===args.p_service));
  if(name==='konsoliss_warehouse_register'){
-  const b=data.bookings.find(x=>x.id===args.p_order),volume=Number(args.p_cbm),tracking=String(args.p_tracking||'').trim();
-  if(data.packages.length>=50||!data.couriers.some(c=>c.code===args.p_courier)||!b||!(volume>0)||volume>b.remaining_cbm||tracking.length<6||data.packages.some(p=>p.tracking_number===tracking))throw Error('PAID_CBM_INSUFFICIENT');
+  const b=data.bookings.find(x=>x.id===args.p_order),tracking=String(args.p_tracking||'').trim().toUpperCase(),courier=data.couriers.find(c=>c.code===args.p_courier);
+  const requested=args.p_cbm==null?null:Number(args.p_cbm),value=args.p_value==null?null:Number(args.p_value),description=String(args.p_description??'').trim()||null,category=String(args.p_category??'');
+  if(!/^[A-Z0-9._-]{6,90}$/.test(tracking)||!courier||!['unknown','general','electronics','battery','special'].includes(category)||(requested!==null&&(!Number.isFinite(requested)||requested<0.000001||requested>68))||(value!==null&&(!Number.isFinite(value)||value<0||value>100000000))||(description?.length||0)>400)throw Error('INVALID_PACKAGE_DECLARATION');
+  if(!b||b.active_cbm<=0)throw Error('PAID_CBM_REQUIRED');
+  const declared=requested===null?null:Number(requested.toFixed(6)),declaredValue=value===null?null:Number(value.toFixed(2));
+  const old=data.packages.find(p=>p.tracking_number?.toUpperCase()===tracking&&p.courier===courier.label);
+  if(old){if(old.carrier_status==='rejected'||old.order_id!==b.id||!!old.cbm_reserved_only!==(declared===null)||(declared!==null&&declared!==old.declared_cbm)||old.description!==description||old.declared_category!==category||(old.declared_value_usd??null)!==declaredValue)throw Error('TRACKING_UNAVAILABLE');return data;}
+  if(!data.warehouses.length)throw Error('WAREHOUSE_OR_COURIER_UNAVAILABLE');
+  const volume=declared??Math.min(.02,b.remaining_cbm);
+  if(data.packages.length>=50||volume<.000001||volume>b.remaining_cbm)throw Error('PAID_CBM_INSUFFICIENT');
   const id=String(Date.now())+'-'+data.packages.length;
-  return {...data,bookings:data.bookings.map(x=>x.id===b.id?{...x,remaining_cbm:Number((x.remaining_cbm-volume).toFixed(6))}:x),packages:[piece(id,String(args.p_description),null,{declared_cbm:volume,tracking_number:tracking,courier:data.couriers.find(c=>c.code===args.p_courier)?.label||'Sample courier',declared_category:String(args.p_category)}),...data.packages]};
+  return {...data,bookings:data.bookings.map(x=>x.id===b.id?{...x,remaining_cbm:Number((x.remaining_cbm-volume).toFixed(6))}:x),packages:[piece(id,description,null,{order_id:b.id,declared_cbm:volume,cbm_reserved_only:declared===null,declared_value_usd:declaredValue,tracking_number:tracking,courier:courier.label,declared_category:category}),...data.packages]};
  }
  if(!find||!find.id.startsWith('preview-'))throw Error('Preview package unavailable');
  const p=find;let next={...p};let capacity=0;
@@ -128,7 +136,7 @@ export function applyWarehousePreview(data:Data,name:string,args:Record<string,u
   // Isolated content editor fixture only; never exposed as a consumer action.
   const step=previewNextAction(p);if(!step)throw Error('Preview step unavailable');
   if(step==='confirm'){next.carrier_status='carrier_accepted';next.first_carrier_scan_at=demoDate();}
-  else if(step==='receive'){next={...next,received_at:demoDate(),days_in_storage:0,measured_cbm:p.declared_cbm,measured_kg:8,length_cm:50,width_cm:50,height_cm:40,photo_count:0};}
+  else if(step==='receive')return applyWarehousePreview(data,'konsoliss_warehouse_receive',{p_piece:p.id,p_length:50,p_width:50,p_height:40,p_kg:8});
   else if(step==='quote_service'){const s=p.services!.find(v=>v.status==='requested')!;changeService(s,quote(p,s.kind));}
   else if(step==='complete_service'){const s=p.services!.find(v=>v.status==='paid')!;changeService(s,{status:'completed'});setServiceState(s.kind,'completed');if(s.kind==='verify'){next.verified_at=demoDate();}else{next.repacked_at=demoDate();next.measured_cbm=Number(((p.measured_cbm||p.declared_cbm)*.8).toFixed(6));next.height_cm=Math.round((p.height_cm||40)*.8);capacity=(p.measured_cbm||p.declared_cbm)-next.measured_cbm;}}
   else if(step==='quote_return'){next.return_status='quoted';next.shipping_cents=p.return_mode==='customer_courier'?0:350;}

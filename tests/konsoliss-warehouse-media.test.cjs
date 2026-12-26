@@ -63,3 +63,10 @@ test('staff pickup controls require preparation, receipt scan, collection code a
  assert.match(ops,/p.return_status==='paid'&&p.return_mode==='customer_courier'/);
  assert.match(ops,/secureTextEntry=\{secret\}/);
 });
+
+test('staff list distinguishes paid-space reservation from measured volume in both live and test modes',()=>{
+ assert.match(ops,/x\.cbm_reserved_only&&x\.measured_cbm==null\?' reserved · Awaiting measurement'/);
+ const screen=read('src/features/admin/screens/content/konsolissPreview/KonsolissWarehouse.tsx');
+ assert.match(screen,/p_cbm:declaredCbm,p_description:desc\.trim\(\)\|\|null,p_category:cat,p_value:declaredValue/);
+ assert.match(screen,/!canRegister,true/);
+});
