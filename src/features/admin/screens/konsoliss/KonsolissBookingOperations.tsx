@@ -80,8 +80,8 @@ function ScopedBookingOperations({staff}:{staff:string}){
   if(!chosen||busy||quoteWrite.current||!current()||loadState!=='ready')return;
   if(note.trim().length<5){setError('Provide an audit note of at least five characters.');return}
   const dollars=Number(amount),cents=Math.round(dollars*100);
-  if(kind==='approve'&&(!scopeConfirmed||!Number.isFinite(dollars)||dollars<0||![included,excluded,customs,cargo,delivery,profit].every(v=>v.trim().length>=8))){
-   setError('Approval requires the itemized commercial scope, customs, cargo, exclusions, delivery commitment and margin review.');return;
+  if(kind==='approve'&&(!scopeConfirmed||!/^\d+(?:\.\d{1,2})?$/.test(amount.trim())||!Number.isSafeInteger(cents)||cents<=0||cents>2147483647||![included,excluded,customs,cargo,delivery,profit].every(v=>v.trim().length>=8))){
+   setError('Approval requires a positive USD amount with at most two decimals, complete commercial scope, customs, cargo, exclusions, delivery commitment and margin review.');return;
   }
   const scope=kind==='approve'?{
    services_included:included.trim().split('\n').filter(Boolean),services_excluded:excluded.trim().split('\n').filter(Boolean),
@@ -112,7 +112,7 @@ function ScopedBookingOperations({staff}:{staff:string}){
   }finally{
    quoteWrite.current=false;
    if(current()){
-    setSelected(null);setNote('');setScopeConfirmed(false);setBusy(false);
+    setSelected(null);setNote('');setAmount('');setIncluded('');setExcluded('');setCustoms('');setCargo('');setDelivery('');setProfit('');setScopeConfirmed(false);setBusy(false);
     await refresh();
    }
   }
@@ -194,7 +194,7 @@ function ScopedBookingOperations({staff}:{staff:string}){
      <Txt size={12} weight={600}>{q.shipping_mode} · {q.country} · {q.region} · {q.delivery}</Txt>
      <Txt size={10} mut>{q.status} · {q.goods_category} · {q.physical_cbm??q.container_count+' containers'} · {q.id.slice(0,8)}</Txt>
      <Txt size={10} mut>Customer {q.customer_id} · Estimate {fmt(q.requested_total_cents)} · Approved {fmt(q.approved_total_cents)}</Txt>
-     <OutlineBtn disabled={busy} onPress={()=>{setSelected(q.id);setAmount(q.approved_total_cents!=null?String(q.approved_total_cents/100):'');setNote(q.review_note||'');setScopeConfirmed(false)}}>{selected===q.id?'Selected':'Open review'}</OutlineBtn>
+     <OutlineBtn disabled={busy} onPress={()=>{setSelected(q.id);setAmount(q.approved_total_cents!=null?String(q.approved_total_cents/100):'');setNote('');setIncluded('');setExcluded('');setCustoms('');setCargo('');setDelivery('');setProfit('');setError('');setScopeConfirmed(false)}}>{selected===q.id?'Selected':'Open review'}</OutlineBtn>
    </View>)}
   </Section>
   {chosen?<Section title={'Quotation review · '+chosen.id.slice(0,8)}>
