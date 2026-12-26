@@ -12,7 +12,7 @@ type CargoPiece={id:string;order_id:string;customer_id:string;piece_reference:st
 type PieceCarrier={piece_id:string;order_id:string;tracking_number:string;status:string;first_carrier_scan_at:string|null;carrier_evidence:string|null};
 type DeliveryCommitment={piece_id:string;basis:string;original_due_at:string|null};
 type ServiceRequest={id:string;order_id:string;customer_id:string;request_kind:string;description:string;status:string;decision_note:string|null;created_at:string};
-type Route={code:string;country:string;region:string;shipping_mode:string;delivery:string;requests_enabled:boolean;service_verified:boolean;checkout_enabled:boolean;price_published:boolean;rate_version:number};
+type Route={code:string;country:string;region:string;shipping_mode:string;delivery:string;requests_enabled:boolean;service_verified:boolean;checkout_enabled:boolean;price_published:boolean;rate_version:number;rate_points:{cbm:number;usd:number}[]|null;density_kg_per_cbm:number;max_purchase_cbm:number};
 const field={borderWidth:1,borderColor:'#D5C8A5',backgroundColor:'#FFF9DF',borderRadius:6,padding:9,fontSize:12,color:'#2B1210',marginVertical:5} as const;
 const fmt=(n:number|null)=>(n==null?'Pending':('$'+(n/100).toFixed(2)));
 type QuoteAction='review'|'info'|'reject'|'approve'|'expire';
@@ -37,6 +37,8 @@ function ScopedBookingOperations({staff}:{staff:string}){
  const [included,setIncluded]=useState(''),[excluded,setExcluded]=useState(''),[customs,setCustoms]=useState(''),[cargo,setCargo]=useState(''),[delivery,setDelivery]=useState(''),[profit,setProfit]=useState('');
  const [newCountry,setNewCountry]=useState(''),[newRegion,setNewRegion]=useState('OTHER'),[newMode,setNewMode]=useState<'LCL'|'FCL'>('LCL'),[newDelivery,setNewDelivery]=useState<'pickup'|'door'>('pickup');
  const [scopeConfirmed,setScopeConfirmed]=useState(false);
+ const [tariffDraft,setTariffDraft]=useState<{code:string;version:number;points:string;slope:string;density:string;max:string;reason:string;confirmed:boolean}|null>(null);
+ const tariffWrite=useRef(false);
  const [cargoPieces,setCargoPieces]=useState<CargoPiece[]>([]),[carriers,setCarriers]=useState<PieceCarrier[]>([]),[commitments,setCommitments]=useState<DeliveryCommitment[]>([]);
  const [requests,setRequests]=useState<ServiceRequest[]>([]),[chosenRequest,setChosenRequest]=useState<string|null>(null),[requestNote,setRequestNote]=useState('');
  const chosen=quotes.find(q=>q.id===selected);
@@ -47,7 +49,7 @@ function ScopedBookingOperations({staff}:{staff:string}){
   reader.current=controller;
   const isCurrent=()=>!controller.signal.aborted&&active.current&&canOperate(staff);
   setLoadState('loading');
-  const clearSelections=()=>{setSelected(null);setSelectedPiece(null);setChosenRequest(null);setRouteCode('');};
+  const clearSelections=()=>{setTariffDraft(null);setSelected(null);setSelectedPiece(null);setChosenRequest(null);setRouteCode('');};
   try{
    const [q,r,s,p,t,d]=await Promise.all([
     supabase.from('konsoliss_booking_quotes').select('id,status,created_at,route_code,country,region,shipping_mode,delivery,physical_cbm,container_count,goods_category,goods_description,declared_value_usd,estimated_weight_kg,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,address,review_note,customer_id').order('created_at',{ascending:false}).limit(100).abortSignal(controller.signal),
@@ -137,6 +139,20 @@ function ScopedBookingOperations({staff}:{staff:string}){
   if(!current())return;
   if(e)setError(e.message);else{setNotice('New destination is saved as quotation-only and paused. Activate request intake only after reviewing the route.');setNewCountry('');setReason('');await refresh()}
   setBusy(false);
+ };
+ const publishTariff=async()=>{
+  const d=tariffDraft;if(!d||!d.confirmed||busy||tariffWrite.current||quoteWrite.current||!current()||loadState!=='ready')return;
+  const lines=d.points.trim().split('\n').map(line=>line.trim().split(/\s*,\s*/));
+  const decimal=/^\d+(?:\.\d+)?$/;
+  if(lines.some(p=>p.length!==2||p.some(v=>!decimal.test(v)))||![d.slope,d.density,d.max].every(v=>decimal.test(v.trim()))||d.reason.trim().length<5){setError('Enter numeric CBM,USD pairs, marginal USD/CBM, density, maximum and an audit reason.');return;}
+  tariffWrite.current=true;setBusy(true);setError('');setNotice('');
+  try{
+   const {data,error:e}=await supabase.rpc('konsoliss_admin_publish_lcl_rate',{p_route:d.code,p_expected_version:d.version,p_points:lines.map(([cbm,usd])=>({cbm:Number(cbm),usd:Number(usd)})),p_above_one_usd:Number(d.slope),p_density:Number(d.density),p_max_cbm:Number(d.max),p_reason:d.reason.trim()});
+   if(!current())return;
+   if(e||data?.route!==d.code||data?.version!==d.version+1)throw new Error(e?.message||'Unexpected tariff publication receipt');
+   setTariffDraft(null);setNotice('New indicative tariff revision published. Checkout and carrier verification were not changed.');await refresh();
+  }catch(e){if(current())setError(e instanceof Error?e.message:'Could not publish tariff');}
+  finally{tariffWrite.current=false;if(current())setBusy(false);}
  };
  const toggleRoute=async()=>{
   if(!current()||loadState!=='ready'||quoteWrite.current)return;
@@ -232,6 +248,17 @@ function ScopedBookingOperations({staff}:{staff:string}){
       <OutlineBtn disabled={busy} onPress={()=>{void reviewServiceRequest('approve_manual')}}>Approve for manual processing</OutlineBtn>
       <OutlineBtn onPress={()=>setChosenRequest(null)}>Close</OutlineBtn>
      </View>
+   </Card>:null}
+  </Section>
+  <Section title="LCL pricing and tariffs">
+   <Txt size={11} mut>Publish a new immutable indicative tariff revision. Confirm the approved business prices before publishing; this does not enable checkout. The above-one rate is a marginal USD per additional CBM.</Txt>
+   {routes.filter(r=>r.shipping_mode==='LCL').map(r=><View key={r.code} style={{paddingVertical:5,borderBottomWidth:.5,borderColor:'#E4DDCD'}}><Txt size={11}>{r.code} · {r.price_published?'Published v'+r.rate_version:'Unpriced'}</Txt><OutlineBtn disabled={busy} onPress={()=>setTariffDraft({code:r.code,version:r.rate_version,points:(r.rate_points||[]).map(p=>p.cbm+','+p.usd).join('\n'),slope:'',density:String(r.density_kg_per_cbm),max:String(r.max_purchase_cbm),reason:'',confirmed:false})}>Prepare revision</OutlineBtn></View>)}
+   {tariffDraft?<Card>
+    <Txt size={12} weight={500}>{tariffDraft.code} · next revision {tariffDraft.version+1}</Txt>
+    {([['points','Tariff points: one CBM,USD pair per line'],['slope','Additional USD per CBM above 1.000'],['density','Included billing kg per CBM'],['max','Maximum purchase CBM'],['reason','Approval and audit reason']] as const).map(([k,label])=><View key={k}><Txt size={11}>{label}</Txt><TextInput style={[field,k==='points'?{minHeight:100}:{}]} multiline={k==='points'||k==='reason'} value={tariffDraft[k]} onChangeText={v=>setTariffDraft(d=>d?{...d,[k]:v,confirmed:false}:null)} placeholder={label}/></View>)}
+    <Pill on={tariffDraft.confirmed} onPress={()=>setTariffDraft(d=>d?{...d,confirmed:!d.confirmed}:null)}>Confirm approved indicative tariff</Pill>
+    <OutlineBtn primary disabled={busy||!tariffDraft.confirmed} onPress={()=>void publishTariff()}>Publish new revision</OutlineBtn>
+    <OutlineBtn disabled={busy} onPress={()=>setTariffDraft(null)}>Discard draft</OutlineBtn>
    </Card>:null}
   </Section>
   <Section title="Destination service intake">
