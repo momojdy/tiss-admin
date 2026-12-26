@@ -1106,3 +1106,7 @@ Konsoliss Home retains its approved compact 60px header without a stripe (only t
 ### 2026-12-26 — Header vertical position correction
 
 Removed duplicate top safe-area padding from Konsoliss Home and Warehouse. Home retains its previously approved compact header without a stripe; Warehouse and its internal full-screen pages retain the 100px header and 20px feature-palette stripe. Bottom safe-area padding remains. The same change was made in the Tiss Admin preview. Native device screenshot verification is still pending.
+
+### 2026-12-26 — Consolidated card title one-line fix
+
+The Konsoliss homepage's narrow `Consolidated` card no longer wraps its final letter onto a second line: only its shared `Head` rendering now supports an opt-in `singleLine` variant with 12px base text, `numberOfLines=1`, `adjustsFontSizeToFit`, and a 0.76 minimum font scale. Other card titles keep their previous sizes. The homepage header, 3D, layout, card dimensions and commercial state remain unchanged. The same component fix was mirrored into the Tiss Admin CMS preview. Device screenshot regression verification remains outstanding.
