@@ -113,7 +113,7 @@ const KONSOLISS_DEMO_TOUR_ENABLED = true;
 
 const KONSOLISS_STEPS=[1,2,3,4,5];
 
-export default function KonsolissHomeScreen({onBack,onUniversalAction,unreadNotifications=0,unreadMessages=0}: {onBack?: () => void;onUniversalAction?:(action:KonsolissMenuAction)=>void;unreadNotifications?:number;unreadMessages?:number}) {
+export default function KonsolissHomeScreen({onBack,onUniversalAction,unreadNotifications=0,unreadMessages=0,onWarehouse,bookRequest=0}: {onWarehouse?:()=>void;bookRequest?:number;onBack?: () => void;onUniversalAction?:(action:KonsolissMenuAction)=>void;unreadNotifications?:number;unreadMessages?:number}) {
   return <SafeAreaProvider><Screen onBack={onBack} onUniversalAction={onUniversalAction} unreadNotifications={unreadNotifications} unreadMessages={unreadMessages} /></SafeAreaProvider>;
 }
 function DeadlineReminder({t,dueAt,remainingMs,copy}:{t:Th;dueAt?:string;remainingMs?:number;copy:KonsolissCopy}){
@@ -145,7 +145,8 @@ function Screen({onBack,onUniversalAction,unreadNotifications,unreadMessages}: {
   const currentContainer=snapshotMode?(loadProgress.kind==='loading'?{kind:'loading' as const}:loadProgress.kind==='unavailable'?{kind:'unavailable' as const}:latest?{kind:'assigned' as const,number:latest.number,status:latest.status}:{kind:'unassigned' as const}):legacyCurrent;
   const assignedContainers=snapshotMode?{containers:snapshotContainers,state:loadProgress.kind==='loading'?'loading' as const:loadProgress.kind==='unavailable'?'unavailable' as const:'ready' as const}:legacyAssigned;
   // Demo mode only swaps what is DISPLAYED. Live hooks keep running untouched underneath, so exiting restores genuine data.
-  const setSh=(value:typeof sh)=>{if(isDemo&&value!==null)return;setShState(value);};
+  const setSh=(value:typeof sh)=>{if(isDemo&&value!==null)return;if(value==='warehouse'&&onWarehouse){setShState(null);onWarehouse();return;}setShState(value);};
+  useEffect(()=>{if(bookRequest>0)setShState('book');},[bookRequest]);
   useEffect(()=>{setProgressView('customer');},[preview.index]);
   const displayLoadState=demoScenario?(demoScenario.data==='loading'?{kind:'loading' as const}:demoScenario.data==='unavailable'?{kind:'unavailable' as const}:demoProgressValue&&demoScenario.code!=='A1'?{kind:'recorded' as const,progress:demoProgressValue}:{kind:'unrecorded' as const}):loadProgress;
   const displayCurrentContainer=demoScenario?(demoScenario.data==='loading'?{kind:'loading' as const}:demoScenario.data==='unavailable'?{kind:'unavailable' as const}:demoRender?.container?{kind:'assigned' as const,number:demoRender.container.number,status:demoRender.container.status}:{kind:'unassigned' as const}):currentContainer;

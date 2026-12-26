@@ -1,0 +1,89 @@
+import React,{useCallback,useEffect,useRef,useState} from 'react';
+import {TextInput,View} from 'react-native';
+import {supabase} from '../../lib/supabase';
+import {session} from '../../state/access';
+import {Card,Section} from '../../ui/Card';
+import {OutlineBtn,Pill} from '../../ui/Controls';
+import {Txt} from '../../ui/Txt';
+
+type Piece={id:string;customer_id:string;order_id:string;piece_reference:string;description:string|null;courier:string|null;tracking_number:string|null;carrier_status:string|null;verification_address:string|null;declared_cbm:number;measured_cbm:number|null;measured_kg:number|null;received_at:string|null;warehouse_returned_at:string|null;verification_status:string|null;repack_status:string|null;return_id:string|null;return_status:string|null;return_mode:string|null;return_destination:string|null;service_cents:number|null;shipping_cents:number|null;allocation_status:string|null;container_id:string|null;unallocated:boolean};
+type Warehouse={id:string;label:string;address:string};
+type Data={packages:Piece[];warehouses:Warehouse[]};
+const field={borderWidth:.5,borderColor:'#D6C8A5',backgroundColor:'#FFFDF8',borderRadius:7,padding:10,fontSize:12,color:'#2B1210',marginVertical:4} as const;
+const usd=(n:number|null)=>n==null?'—':'USD '+(n/100).toFixed(2);
+const base={label:'',address:'',reason:'',scan:'',evidence:'',receipt:'',length:'',width:'',height:'',kg:'',shipping:'',container:'',route:''};
+export function KonsolissWarehouseOperations(){
+ const allowed=session.role==='super_admin'&&session.status==='active';
+ const [data,setData]=useState<Data>({packages:[],warehouses:[]}),[query,setQuery]=useState(''),[selected,setSelected]=useState(''),[tab,setTab]=useState('All'),[page,setPage]=useState(0),[form,setForm]=useState(base),[busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState('');
+ const request=useRef(0),lock=useRef(false),alive=useRef(true);
+ const refresh=useCallback(async()=>{if(!allowed)return;const r=++request.current;setLoading(true);setError('');const {data:d,error:e}=await supabase.rpc('konsoliss_warehouse_list',{p_admin:true,p_limit:100,p_offset:page*100});if(!alive.current||r!==request.current)return;setLoading(false);if(e||!d){setData({packages:[],warehouses:[]});setError('Warehouse records unavailable. Refresh or check staff permission.');}else setData(d as Data)},[allowed,page]);
+ useEffect(()=>{alive.current=true;void refresh();const timer=setInterval(()=>void refresh(),30000);return()=>{alive.current=false;request.current++;clearInterval(timer)}},[refresh]);
+ const call=async(name:string,args:Record<string,unknown>)=>{if(!allowed||lock.current)return;lock.current=true;setBusy(true);setError('');setNotice('');try{const {error:e}=await supabase.rpc(name,args);if(e)throw e;if(alive.current){setNotice('Action saved and audited.');setForm(base);await refresh()}}catch(e){if(alive.current)setError(String((e as {message?:string})?.message||'Operational action rejected.'))}finally{lock.current=false;if(alive.current)setBusy(false)}};
+ const input=(key:keyof typeof base,label:string,numeric=false)=><View><Txt size={10} mut>{label}</Txt><TextInput accessibilityLabel={label} value={form[key]} onChangeText={v=>setForm(f=>({...f,[key]:v}))} keyboardType={numeric?'decimal-pad':'default'} autoCapitalize="none" style={field}/></View>;
+ const p=data.packages.find(x=>x.id===selected);
+ const dims=()=>({p_length:Number(form.length),p_width:Number(form.width),p_height:Number(form.height),p_kg:Number(form.kg)});
+ const measurements=[form.length,form.width,form.height,form.kg].every(x=>x.trim()&&Number.isFinite(Number(x))&&Number(x)>0);
+ const evidence=form.evidence.trim().length>=15;
+ if(!allowed)return <Card><Txt>Active Super Admin required.</Txt></Card>;
+ return <View style={{gap:10}}>
+  <Section title="Warehouse address">
+   {data.warehouses.length?data.warehouses.map(w=><View key={w.id}><Txt size={12}>{w.label}</Txt><Txt size={11} mut>{w.address}</Txt></View>):<Txt size={11} color="#A90E02">No verified receiving address published. Registration is blocked.</Txt>}
+   {input('label','Official warehouse name')}{input('address','Full official warehouse receiving address')}{input('reason','Audit reason for new address version')}
+   <OutlineBtn disabled={busy||form.label.trim().length<2||form.address.trim().length<12||form.reason.trim().length<10} onPress={()=>void call('konsoliss_warehouse_configure',{p_label:form.label,p_address:form.address,p_reason:form.reason})}>Publish official receiving address</OutlineBtn>
+   <Txt size={10} mut>Only authenticated customers with active paid CBM can see the official address. Existing registrations retain their original address version.</Txt>
+  </Section>
+  <Section title="Warehouse packages">
+   <Txt size={11} mut>Do not accept unregistered or unpaid cargo into customer inventory. Physically refused shipments require a documented exception handled outside customer stock; do not invent receipt records.</Txt>
+   <TextInput accessibilityLabel="Search packages" value={query} onChangeText={setQuery} placeholder="Customer, tracking or reference" style={field}/>
+   <View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}>{['All','Incoming','Stored','Services','Returns','Consolidation'].map(x=><Pill key={x} on={tab===x} onPress={()=>{setTab(x);setSelected('')}}>{x}</Pill>)}</View>
+   <OutlineBtn onPress={()=>void refresh()} disabled={loading}>{loading?'Loading…':'Refresh'}</OutlineBtn>
+   {data.packages.filter(x=>tab==='All'||tab==='Incoming'&&!x.received_at||tab==='Stored'&&!!x.received_at&&!x.warehouse_returned_at||tab==='Services'&&(x.verification_status==='requested'||x.repack_status==='requested')||tab==='Returns'&&!!x.return_id||tab==='Consolidation'&&!!x.allocation_status).filter(x=>[x.customer_id,x.piece_reference,x.tracking_number,x.description].join(' ').toLowerCase().includes(query.toLowerCase())).map(x=><View key={x.id} style={{borderBottomWidth:.5,borderColor:'#D6C8A5',paddingVertical:8,gap:4}}>
+    <Txt size={12}>{x.courier||'—'} · {x.tracking_number||x.piece_reference}</Txt><Txt size={10} mut>{x.customer_id} · {x.description||'External purchase'}</Txt>
+    <Txt size={11}>{x.warehouse_returned_at?'Returned':x.allocation_status|| (x.received_at?'Stored':x.carrier_status||'Not registered')} · {x.measured_cbm??x.declared_cbm} CBM · {x.measured_kg??'—'} kg</Txt>
+    <OutlineBtn onPress={()=>{setSelected(x.id);setForm(base)}}>{x.id===selected?'Selected':'Open operations'}</OutlineBtn>
+   </View>)}
+   {!data.packages.length&&!loading?<Txt size={11} mut>No registered paid packages.</Txt>:null}
+   <View style={{flexDirection:'row',gap:8}}><OutlineBtn disabled={page===0||loading} onPress={()=>setPage(n=>n-1)}>Previous</OutlineBtn><OutlineBtn disabled={data.packages.length<100||loading} onPress={()=>setPage(n=>n+1)}>Next</OutlineBtn></View>
+  </Section>
+  {p?<Section title="Selected package operations">
+   <Txt size={12}>{p.piece_reference}</Txt>
+   {p.carrier_status==='submitted'?<Card>
+    <Txt size={11}>Verify both the actual delivery address and recipient/package ownership against the registered warehouse.</Txt>
+    <Txt size={11} mut>{p.verification_address||'No address available — do not confirm'}</Txt>
+    {input('scan','First actual carrier scan (ISO date/time with timezone)')}{input('evidence','Carrier evidence and address/recipient match or rejection reason')}
+    <OutlineBtn disabled={busy||!evidence||!Number.isFinite(Date.parse(form.scan))||!p.verification_address} onPress={()=>void call('konsoliss_warehouse_verify_carrier',{p_piece:p.id,p_match:true,p_first_scan:new Date(form.scan).toISOString(),p_evidence:form.evidence})}>Confirm carrier, warehouse address and ownership</OutlineBtn>
+    <OutlineBtn disabled={busy||!evidence} onPress={()=>void call('konsoliss_warehouse_verify_carrier',{p_piece:p.id,p_match:false,p_first_scan:null,p_evidence:form.evidence})}>Reject invalid destination or ownership</OutlineBtn>
+   </Card>:null}
+   {p.carrier_status==='carrier_accepted'&&!p.received_at?<Card>
+    <Txt size={11}>Record an actual physical intake. The server rejects receipt without active paid space or verified carrier/address ownership.</Txt>
+    {input('receipt','Unique physical scan / receipt reference')}{input('length','Length cm',true)}{input('width','Width cm',true)}{input('height','Height cm',true)}{input('kg','Gross kg',true)}
+    <OutlineBtn disabled={busy||form.receipt.trim().length<10||!measurements} onPress={()=>void call('konsoliss_warehouse_receive',{p_piece:p.id,p_reference:form.receipt,...dims()})}>Record measured warehouse receipt</OutlineBtn>
+   </Card>:null}
+   {p.received_at&&!p.warehouse_returned_at&&!p.allocation_status&&!p.return_id?<Card>
+    <Txt size={12}>Physical verification · {p.verification_status||'not requested'} / repackaging · {p.repack_status||'not requested'}</Txt>
+    {input('evidence','Actual inspection/repackaging evidence reference and notes')}
+    {p.verification_status==='requested'?<OutlineBtn disabled={busy||!evidence} onPress={()=>void call('konsoliss_warehouse_complete_service',{p_piece:p.id,p_kind:'verify',p_evidence:form.evidence})}>Complete verified inspection</OutlineBtn>:null}
+    {p.repack_status==='requested'?<>{input('length','New length cm',true)}{input('width','New width cm',true)}{input('height','New height cm',true)}{input('kg','New gross kg',true)}<OutlineBtn disabled={busy||!evidence||!measurements} onPress={()=>void call('konsoliss_warehouse_complete_service',{p_piece:p.id,p_kind:'repack',p_evidence:form.evidence,...dims()})}>Complete repack with measured dimensions</OutlineBtn></>:null}
+    <Txt size={11} mut>Do not confirm customs or freight from a physical inspection. Only record a genuine documented customs decision; approval here is limited to cases with no additional customs payment due.</Txt>
+    <View style={{flexDirection:'row',flexWrap:'wrap',gap:5}}>{['approved','held','rejected'].map(s=><OutlineBtn key={s} disabled={busy||!evidence} onPress={()=>void call('konsoliss_warehouse_customs_review',{p_piece:p.id,p_status:s,p_document:form.evidence})}>Customs: {s}</OutlineBtn>)}</View>
+   </Card>:null}
+   {p.return_id?<Card>
+    <Txt size={12}>Supplier return · {p.return_status}</Txt>
+    <Txt size={11}>Destination: {p.return_destination}</Txt><Txt size={11}>Mode: {p.return_mode} · Measured {p.measured_kg} kg</Txt><Txt size={11}>Service: {usd(p.service_cents)} · Shipping: {usd(p.shipping_cents)}</Txt>
+    {p.return_status==='requested'||p.return_status==='quoted'?<>
+     {p.return_mode==='arranged'?input('shipping','Verified shipping quote in USD',true):<Txt size={11} mut>Customer-arranged courier: customer pays directly. Verify courier and prepaid shipping arrangement; service fee remains payable.</Txt>}
+     {input('evidence','Carrier quote or verified customer prepaid courier arrangement')}
+     <OutlineBtn disabled={busy||!evidence||(p.return_mode==='arranged'&&(!form.shipping.trim()||!Number.isFinite(Number(form.shipping))||Number(form.shipping)<=0))} onPress={()=>void call('konsoliss_warehouse_quote_return',{p_return:p.return_id,p_shipping_cents:p.return_mode==='arranged'?Math.round(Number(form.shipping)*100):0,p_evidence:form.evidence})}>Publish return quote</OutlineBtn>
+    </>:null}
+    {p.return_status==='paid'?<>{input('evidence','Actual handover receipt, assigned courier and identity evidence')}<OutlineBtn primary disabled={busy||!evidence} onPress={()=>void call('konsoliss_warehouse_release_return',{p_return:p.return_id,p_evidence:form.evidence})}>Confirm physical handover to authorized courier</OutlineBtn></>:p.return_status!=='released'?<Txt size={11} color="#A90E02">Handover blocked until Wallet service fee and applicable shipping charges are actually paid. Never release to a customer-arranged courier without payment.</Txt>:<Txt size={11} mut>Physical handover recorded.</Txt>}
+   </Card>:null}
+   {p.received_at&&!p.warehouse_returned_at&&!p.return_id?<Card>
+    <Txt size={12}>Consolidation</Txt><Txt size={11} mut>Existing assigned filling container only. Route must be verified and compatible with the booking; genuine customs approval and measured receipt are required.</Txt>
+    {input('container','Container UUID')}{input('route','Verified booking route code')}{input('evidence','Physical stage/load scan or documented route evidence')}
+    <OutlineBtn disabled={busy||!form.container.trim()||!form.route.trim()||!evidence} onPress={()=>void call('konsoliss_warehouse_container_route',{p_container:form.container,p_route:form.route,p_evidence:form.evidence})}>Record verified container route</OutlineBtn>
+    {p.allocation_status==='staged'?<OutlineBtn disabled={busy||!evidence} onPress={()=>void call('konsoliss_warehouse_allocate',{p_piece:p.id,p_container:p.container_id,p_action:'load',p_evidence:form.evidence})}>Record physical loading scan</OutlineBtn>:p.allocation_status==='loaded'?<Txt size={11}>Physically loaded</Txt>:<OutlineBtn disabled={busy||!form.container.trim()||!evidence} onPress={()=>void call('konsoliss_warehouse_allocate',{p_piece:p.id,p_container:form.container,p_action:'stage',p_evidence:form.evidence})}>Move out for consolidation</OutlineBtn>}
+   </Card>:null}
+  </Section>:null}
+  {notice?<Txt size={11} color="#1E8E3E">{notice}</Txt>:null}{error?<Txt size={11} color="#A90E02">{error}</Txt>:null}
+ </View>
+}

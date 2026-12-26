@@ -9,10 +9,11 @@ import {OutlineBtn, Pill} from '../../ui/Controls';
 import {Txt} from '../../ui/Txt';
 import {KonsolissMeasurements} from './KonsolissMeasurements';
 import {KonsolissBookingOperations} from './KonsolissBookingOperations';
+import {KonsolissWarehouseOperations} from './KonsolissWarehouseOperations';
 
 type Container={id:string;container_number:string;status:'filling'|'filled'|'departed'|'arrived';updated_at:string;assigned_customers:number};
 const NEXT:Record<Container['status'],Container['status']|null>={filling:'filled',filled:'departed',departed:'arrived',arrived:null};
-const MODULES=['Overview','Requests and shipments','Container records','Providers','Documents','Quotes and bookings','Shipment status','Issues','Analytics'];
+const MODULES=['Overview','Warehouse','Requests and shipments','Container records','Providers','Documents','Quotes and bookings','Shipment status','Issues','Analytics'];
 const fieldStyle={borderWidth:1,borderColor:'#E5DCD0',backgroundColor:'#FFFDF8',borderRadius:12,padding:10,fontSize:13,color:'#2B1210',marginTop:6,marginBottom:10} as const;
 export function KonsolissAdminScreen(){
  useDb();
@@ -170,7 +171,7 @@ export function KonsolissAdminScreen(){
       </View>:null}
     </Section>
    </>:null}
-  </>:module==='Quotes and bookings'?<KonsolissBookingOperations/>:<Card><Txt size={12} weight={600}>{module}</Txt><Txt size={11} mut>Operational module reserved for a dedicated authorized Konsoliss workflow. No demo transactions or fake shipment records are displayed.</Txt></Card>}
+  </>:module==='Warehouse'?<KonsolissWarehouseOperations/>:module==='Quotes and bookings'?<KonsolissBookingOperations onWarehouse={()=>setModule('Warehouse')}/>:<Card><Txt size={12} weight={600}>{module}</Txt><Txt size={11} mut>Operational module reserved for a dedicated authorized Konsoliss workflow. No demo transactions or fake shipment records are displayed.</Txt></Card>}
   <Card><Txt size={10} mut>Only Super Admin can create containers, assign customers and advance Filling → Filled → Departed → Arrived. Actions are validated on the server and written to the Wantiss admin audit log. Customer content changes remain in Content Studio.</Txt><OutlineBtn onPress={() => go('editor', { editorFeature: 'Konsoliss', editorReturnSection: 'Editor', contentEditorGroup: 'Services', contentEditorPage: 'Konsoliss' })}>Open Konsoliss Content Editor</OutlineBtn></Card>
  </View>;
 }

@@ -19,7 +19,7 @@ type QuoteAction='review'|'info'|'reject'|'approve'|'expire';
 const quoteStatus:Record<QuoteAction,string>={review:'in_review',info:'more_info',reject:'declined',approve:'approved',expire:'expired'};
 const canOperate=(staff:string)=>session.userId===staff&&session.status==='active'&&session.role==='super_admin';
 
-export function KonsolissBookingOperations(){
+export function KonsolissBookingOperations({onWarehouse}:{onWarehouse?:()=>void}={}){
  useDb();
  const staff=session.userId;
  if(!staff||!canOperate(staff))return null;
@@ -38,8 +38,6 @@ function ScopedBookingOperations({staff}:{staff:string}){
  const [newCountry,setNewCountry]=useState(''),[newRegion,setNewRegion]=useState('OTHER'),[newMode,setNewMode]=useState<'LCL'|'FCL'>('LCL'),[newDelivery,setNewDelivery]=useState<'pickup'|'door'>('pickup');
  const [scopeConfirmed,setScopeConfirmed]=useState(false);
  const [cargoPieces,setCargoPieces]=useState<CargoPiece[]>([]),[carriers,setCarriers]=useState<PieceCarrier[]>([]),[commitments,setCommitments]=useState<DeliveryCommitment[]>([]);
- const [selectedPiece,setSelectedPiece]=useState<string|null>(null),[carrierScanAt,setCarrierScanAt]=useState(''),[carrierEvidence,setCarrierEvidence]=useState('');
- const [receiptRef,setReceiptRef]=useState(''),[receiptVolume,setReceiptVolume]=useState(''),[receiptWeight,setReceiptWeight]=useState('');
  const [requests,setRequests]=useState<ServiceRequest[]>([]),[chosenRequest,setChosenRequest]=useState<string|null>(null),[requestNote,setRequestNote]=useState('');
  const chosen=quotes.find(q=>q.id===selected);
  const refresh=useCallback(async()=>{
@@ -129,35 +127,7 @@ function ScopedBookingOperations({staff}:{staff:string}){
   if(e)setError(e.message);else{setNotice('Service request review recorded. No refund or carrier return has been executed.');setChosenRequest(null);setRequestNote('');await refresh()}
   setBusy(false);
  };
- const verifyCarrierPiece=async()=>{
-  if(!current()||loadState!=='ready'||quoteWrite.current)return;
-  if(busy||!selectedPiece||carrierEvidence.trim().length<10||!carrierScanAt.trim()){
-   setError('Select a piece and provide documented carrier scan time and evidence.');return;
-  }
-  const ms=Date.parse(carrierScanAt);if(!Number.isFinite(ms)||ms>Date.now()+60000){setError('Enter a valid scan date/time not in the future.');return}
-  setBusy(true);setError('');setNotice('');
-  const {error:e}=await supabase.rpc('konsoliss_admin_verify_piece_tracking',{
-   p_piece_id:selectedPiece,p_first_scan_at:new Date(ms).toISOString(),p_evidence:carrierEvidence.trim()
-  });
-  if(!current())return;
-  if(e)setError(e.message);else{setNotice('Real carrier first scan recorded, not a vessel departure or warehouse receipt.');setCarrierEvidence('');await refresh()}
-  setBusy(false);
- };
- const receiveCargoPiece=async()=>{
-  if(!current()||loadState!=='ready'||quoteWrite.current)return;
-  if(busy||!selectedPiece||receiptRef.trim().length<10||!Number.isFinite(Number(receiptVolume))||
-    Number(receiptVolume)<=0||!Number.isFinite(Number(receiptWeight))||Number(receiptWeight)<=0){
-   setError('A real scan reference, measured CBM and gross kilograms are required.');return;
-  }
-  setBusy(true);setError('');setNotice('');
-  const {error:e}=await supabase.rpc('konsoliss_admin_receive_piece',{
-   p_piece_id:selectedPiece,p_receipt_reference:receiptRef.trim(),p_measured_cbm:Number(receiptVolume),
-   p_measured_kg:Number(receiptWeight),p_receipt_at:new Date().toISOString()
-  });
-  if(!current())return;
-  if(e)setError(e.message);else{setNotice('Warehouse receipt recorded; cargo is NOT customs-cleared or physically loaded.');setReceiptRef('');setReceiptVolume('');setReceiptWeight('');await refresh()}
-  setBusy(false);
- };
+
  const createRoute=async()=>{
   if(!current()||loadState!=='ready'||quoteWrite.current)return;
   const country=newCountry.trim().toUpperCase(),region=newRegion.trim().toUpperCase();
@@ -239,21 +209,8 @@ function ScopedBookingOperations({staff}:{staff:string}){
      <Txt size={11}>{p.received_at?'Received '+p.received_at:'Not physically received'} · {p.received_at?(p.measured_cbm+' CBM / '+p.measured_kg+' kg'):'Awaiting measured receipt'}</Txt>
      {carriers.find(c=>c.piece_id===p.id)?<Txt size={11} mut>Carrier: {carriers.find(c=>c.piece_id===p.id)?.tracking_number} · {carriers.find(c=>c.piece_id===p.id)?.status}</Txt>:null}
      {commitments.find(c=>c.piece_id===p.id)?<Txt size={11} mut>Delivery: {commitments.find(c=>c.piece_id===p.id)?.basis} · {commitments.find(c=>c.piece_id===p.id)?.original_due_at||'Service-specific terms only'}</Txt>:null}
-     <OutlineBtn disabled={busy} onPress={()=>{setSelectedPiece(p.id);setCarrierScanAt('');setCarrierEvidence('');setReceiptRef('');setReceiptVolume('');setReceiptWeight('')}}>{selectedPiece===p.id?'Selected piece':'Select piece for verified operation'}</OutlineBtn>
    </View>)}
-   {selectedPiece?<Card>
-     <Txt size={12} weight={600}>Carrier acceptance · real evidence only</Txt>
-     <Txt size={10} mut>ISO date/time of the first carrier acceptance scan (UTC or with timezone), and a documented carrier proof reference.</Txt>
-     <TextInput style={field} value={carrierScanAt} onChangeText={setCarrierScanAt} placeholder="2026-11-25T13:30:00+08:00"/>
-     <TextInput multiline style={[field,{minHeight:50}]} value={carrierEvidence} onChangeText={setCarrierEvidence} placeholder="Carrier scan source / signed consignment reference"/>
-     <OutlineBtn disabled={busy||!carrierScanAt||carrierEvidence.trim().length<10} onPress={()=>{void verifyCarrierPiece()}}>Verify carrier acceptance</OutlineBtn>
-     <Txt size={12} weight={600}>China warehouse physical receipt</Txt>
-     <TextInput style={field} value={receiptRef} onChangeText={setReceiptRef} placeholder="Unique warehouse intake / scan receipt reference"/>
-     <TextInput style={field} keyboardType="decimal-pad" value={receiptVolume} onChangeText={setReceiptVolume} placeholder="Measured CBM"/>
-     <TextInput style={field} keyboardType="decimal-pad" value={receiptWeight} onChangeText={setReceiptWeight} placeholder="Gross kg"/>
-     <OutlineBtn disabled={busy||receiptRef.trim().length<10||!receiptVolume||!receiptWeight} onPress={()=>{void receiveCargoPiece()}}>Record verified warehouse receipt</OutlineBtn>
-     <OutlineBtn onPress={()=>setSelectedPiece(null)}>Close intake</OutlineBtn>
-   </Card>:null}
+   {onWarehouse?<OutlineBtn onPress={onWarehouse}>Open dedicated Warehouse operations</OutlineBtn>:null}
   </Section>
   <Section title="Customer refund, return and alternative-service requests">
    <Txt size={11} mut>Requests are submitted from authenticated customer bookings. Approval authorizes manual operational review only; it does not move money, return cargo or override safety and customs checks.</Txt>
