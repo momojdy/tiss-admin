@@ -159,8 +159,8 @@ export function LivePayments({onOpenWallet}: {onOpenWallet?:()=>void}={}) {
         <View style={{marginBottom: 12}}>
           {/* Same green wallet card as the Wallet feature home; it loads its own balance and stays live. */}
           <View style={{marginHorizontal: -16, marginTop: -13}}><WalletBalance contentLabel={label} /></View>
-          <Pressable accessibilityRole="button" accessibilityLabel={label('lbl.paymentCashIn', 'Cash in')} hitSlop={10} onPress={() => onOpenWallet ? onOpenWallet() : toast(label('lbl.paymentOpenWallet','Open Wantiss Wallet from the main menu to add funds.'))} style={{alignSelf: 'flex-start', marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 6}}>
-            <Icon name="plus" size={16} color={th.br} /><T cmsKey={'lbl.paymentTopup'} size={13.5} weight="600" color={th.br}>{label('lbl.paymentCashIn', 'Cash in')}</T>
+          <Pressable accessibilityRole="button" accessibilityLabel={label('lbl.paymentTopup', 'Cash in').replace(/^top[\s-]*up$/i, 'Cash in')} hitSlop={10} onPress={() => onOpenWallet ? onOpenWallet() : toast(label('lbl.paymentOpenWallet','Open Wantiss Wallet from the main menu to add funds.'))} style={{alignSelf: 'flex-start', marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 6}}>
+            <Icon name="plus" size={16} color={th.br} /><T cmsKey={'lbl.paymentTopup'} size={13.5} weight="600" color={th.br}>{label('lbl.paymentTopup', 'Cash in').replace(/^top[\s-]*up$/i, 'Cash in')}</T>
           </Pressable>
         </View>
       ) : (
