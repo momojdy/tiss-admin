@@ -41,7 +41,11 @@ function ScopedBookingOperations({staff,onWarehouse}:{staff:string;onWarehouse?:
  const tariffWrite=useRef(false);
  const [cargoPieces,setCargoPieces]=useState<CargoPiece[]>([]),[carriers,setCarriers]=useState<PieceCarrier[]>([]),[commitments,setCommitments]=useState<DeliveryCommitment[]>([]);
  const [requests,setRequests]=useState<ServiceRequest[]>([]),[chosenRequest,setChosenRequest]=useState<string|null>(null),[requestNote,setRequestNote]=useState('');
- const chosen=quotes.find(q=>q.id===selected);
+ const [showPrevious,setShowPrevious]=useState(false);
+ const isException=(q:Quote)=>q.shipping_mode==='FCL'||['battery','special'].includes(q.goods_category);
+ const exceptions=quotes.filter(isException),previous=quotes.filter(q=>!isException(q));
+ const visibleQuotes=showPrevious?previous:exceptions;
+ const chosen=visibleQuotes.find(q=>q.id===selected);
  const refresh=useCallback(async()=>{
   if(!active.current||!canOperate(staff))return;
   reader.current?.abort();
@@ -163,20 +167,21 @@ function ScopedBookingOperations({staff,onWarehouse}:{staff:string;onWarehouse?:
   if(e)setError(e.message);else{setNotice('Route quotation intake updated. This does not enable checkout or verify a carrier.');setReason('');await refresh()}
   setBusy(false);
  };
- if(loadState!=='ready')return <Section title="Booking quotations">
+ if(loadState!=='ready')return <Section title="Booking exceptions">
   {loadState==='loading'?<Txt mut>Loading booking operations…</Txt>:<View accessibilityRole="alert">
    <Txt>Could not load booking operations. Check your Super Admin access and connection.</Txt>
    <OutlineBtn onPress={()=>void refresh()}>Retry booking operations</OutlineBtn>
   </View>}
  </Section>;
  return <View>
-  <Section title="Booking quotations · live shared Supabase">
-   <Txt size={11} mut>Real customers can submit requests, including space before buying goods. A submitted request is NOT a paid reservation. No checkout is enabled until capacity, provider verification and binding policies are implemented.</Txt>
-   <OutlineBtn onPress={()=>{void refresh()}} disabled={busy}>Refresh requests</OutlineBtn>
+  <Section title="Booking exceptions">
+   <Txt size={11} mut>Only full-container or specialist cargo cases enter this queue. Standard shared-space bookings do not require staff approval. Existing requests are preserved separately.</Txt>
+   <OutlineBtn onPress={()=>{void refresh()}} disabled={busy}>Refresh</OutlineBtn>
    {error?<Txt size={11} color="#A90E02">{error}</Txt>:null}
    {notice?<Txt size={11} color="#14773F">{notice}</Txt>:null}
-   {quotes.length===0?<Txt size={11} mut>No quote requests have been submitted.</Txt>:null}
-   {quotes.map(q=><View key={q.id} style={{borderBottomWidth:.5,borderColor:'#D5C8A5',paddingVertical:8}}>
+   {previous.length>0?<OutlineBtn disabled={busy} onPress={()=>{setShowPrevious(x=>!x);setSelected(null);setScopeConfirmed(false)}}>{showPrevious?'Back to exceptions':'Previous requests ('+previous.length+')'}</OutlineBtn>:null}
+   {visibleQuotes.length===0?<Txt size={11} mut>{showPrevious?'No previous requests.':'No booking exceptions.'}</Txt>:null}
+   {visibleQuotes.map(q=><View key={q.id} style={{borderBottomWidth:.5,borderColor:'#D5C8A5',paddingVertical:8}}>
      <Txt size={12} weight={600}>{q.shipping_mode} · {q.country} · {q.region} · {q.delivery}</Txt>
      <Txt size={10} mut>{q.status} · {q.goods_category} · {q.physical_cbm??q.container_count+' containers'} · {q.id.slice(0,8)}</Txt>
      <Txt size={10} mut>Customer {q.customer_id} · Estimate {fmt(q.requested_total_cents)} · Approved {fmt(q.approved_total_cents)}</Txt>
