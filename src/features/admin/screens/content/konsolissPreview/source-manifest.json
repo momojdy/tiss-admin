@@ -21,6 +21,7 @@
     "konsolissPreviewScenarios.ts": "5e8ad3204070ec9059d3bf524131dd3bdd7a2d4f37d40ab9b6ec211bcba110c6",
     "useKonsolissPreviewController.ts": "214467673103f8cdc5d7ace9f688fe5d786c8956c883a5fbf912f04b2cc512f2",
     "shared/ui/bottomNavigation.ts": "5c72d892e58a1121c02cd0c8fd549fea80c40ac2b6e08f13675df374a5ad7378",
+    "shared/assets/wantiss-home-logo.png": "e4f8bdd1778d405c7783ce54107f7bb2f1d153cdaba2adab0f71817b60b5d4c9",
     "KonsolissQuickMenuView.tsx": "ec7644ddd44164200b541bb2badd49634c5322aa2e4cee15c6f4187e41919a97"
   },
   "generated": {
@@ -35,6 +36,7 @@
     "useKonsolissPreviewController.ts": "214467673103f8cdc5d7ace9f688fe5d786c8956c883a5fbf912f04b2cc512f2",
     "ThinMenuIcon.tsx": "d52aff8e9ec0e60f3da5fcf4f1335765f4d3e40cc38f606f5578ec2e6f3565f6",
     "bottomNavigation.ts": "5c72d892e58a1121c02cd0c8fd549fea80c40ac2b6e08f13675df374a5ad7378",
-    "KonsolissQuickMenuView.tsx": "ca08614a2fe6de24cd90a41ee09cc07c12de95cd3d737049a2feaf83e89e2845"
+    "wantiss-home-logo.png": "e4f8bdd1778d405c7783ce54107f7bb2f1d153cdaba2adab0f71817b60b5d4c9",
+    "KonsolissQuickMenuView.tsx": "c544050770f871ad5d11a3d4480f1eb8d90dcc47896084509e57b913bad92c6e"
   }
 }
