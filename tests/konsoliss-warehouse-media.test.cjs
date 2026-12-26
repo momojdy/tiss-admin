@@ -46,3 +46,9 @@ test('Admin test workspace uses the same isolated versioned preview records and 
  assert.match(editor,/originIndicator\(palette,'konsoliss',dark\?'dark':'light','notificationIndicator'/);
  assert.match(read('src/features/admin/screens/content/FeaturePaletteEditor.tsx'),/Warehouse page stripe · notification indicator/);
 });
+
+test('optional photos are collapsed in staff operations and in customer preview',()=>{
+ assert.match(media,/const \[open,setOpen\]=useState\(false\)/);
+ assert.match(media,/open\?<WarehouseEvidencePanel/);
+ assert.match(ops,/WarehousePhotoDisclosure/);
+});

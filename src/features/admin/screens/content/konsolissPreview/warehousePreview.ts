@@ -11,7 +11,7 @@ const piece=(id:string,desc:string,days:number|null,kind:Partial<PackageRow>={})
  first_carrier_scan_at:days===null?null:demoDate(days),length_cm:days===null?null:50,width_cm:days===null?null:50,height_cm:days===null?null:40,
  verification_status:'not_requested',repack_status:'not_requested',verified_at:null,repacked_at:null,return_id:null,return_status:null,
  return_mode:null,return_destination:null,service_cents:null,shipping_cents:null,allocation_status:null,container_id:null,unallocated:true,
- services:[],storage:storage(),photo_count:days===null?0:1,...kind,
+ services:[],storage:storage(),photo_count:0,...kind,
 });
 const quote=(p:PackageRow,kind:ServiceOrder['kind'],status='quoted'):ServiceOrder=>({id:p.id+'-'+kind,kind,status,quote_version:status==='requested'?0:1,quoted_cents:status==='requested'?null:kind==='verify'?250:400,quote_scope:status==='requested'?null:kind==='verify'?'Inspect contents, condition and photos.':'Repack and measure the carton.'});
 export function makeWarehousePreview():Data{
@@ -83,7 +83,7 @@ export function applyWarehousePreview(data:Data,name:string,args:Record<string,u
   if(p.received_at||p.carrier_status!=='carrier_accepted')throw Error('CARRIER_VERIFICATION_REQUIRED');
   const [length,width,height,kg]=['p_length','p_width','p_height','p_kg'].map(k=>Number(args[k]));if(![length,width,height,kg].every(x=>Number.isFinite(x)&&x>0))throw Error('Measurements required');
   const measured=Number((length*width*height/1000000).toFixed(6));capacity=p.declared_cbm-measured;if(capacity<0&&(data.bookings.find(b=>b.id===p.order_id)?.remaining_cbm||0)<-capacity)throw Error('PAID_CBM_INSUFFICIENT');
-  next={...next,received_at:demoDate(),days_in_storage:0,measured_cbm:measured,measured_kg:kg,length_cm:length,width_cm:width,height_cm:height,photo_count:1};break;}
+  next={...next,received_at:demoDate(),days_in_storage:0,measured_cbm:measured,measured_kg:kg,length_cm:length,width_cm:width,height_cm:height,photo_count:0};break;}
  case 'konsoliss_warehouse_quote_service':{
   const service=p.services?.find(v=>v.id===args.p_service);const amount=Number(args.p_cents);
   if(!eligible||!service||!['requested','quoted'].includes(service.status)||service.quote_version!==args.p_expected_version||!Number.isInteger(amount)||amount<1||String(args.p_scope||'').trim().length<10)throw Error('SERVICE_QUOTE_CHANGED');
@@ -91,16 +91,16 @@ export function applyWarehousePreview(data:Data,name:string,args:Record<string,u
  case 'konsoliss_warehouse_complete_service':{
   const service=p.services?.find(v=>v.kind===args.p_kind);if(!eligible||!service||service.status!=='paid'||String(args.p_evidence||'').length<15)throw Error('SERVICE_PAYMENT_REQUIRED');
   changeService(service,{status:'completed'});setServiceState(service.kind,'completed');
-  if(service.kind==='verify'){next.verified_at=demoDate();next.photo_count=(p.photo_count||0)+1;}else{
+  if(service.kind==='verify'){next.verified_at=demoDate();}else{
    const [length,width,height,kg]=['p_length','p_width','p_height','p_kg'].map(k=>Number(args[k]));if(![length,width,height,kg].every(x=>Number.isFinite(x)&&x>0))throw Error('Measurements required');
    const measured=Number((length*width*height/1000000).toFixed(6));capacity=(p.measured_cbm||p.declared_cbm)-measured;if(capacity<0&&(data.bookings.find(b=>b.id===p.order_id)?.remaining_cbm||0)<-capacity)throw Error('PAID_CBM_INSUFFICIENT');
-   next={...next,repacked_at:demoDate(),photo_count:(p.photo_count||0)+2,measured_cbm:measured,measured_kg:kg,length_cm:length,width_cm:width,height_cm:height};}break;}
+   next={...next,repacked_at:demoDate(),measured_cbm:measured,measured_kg:kg,length_cm:length,width_cm:width,height_cm:height};}break;}
  case 'konsoliss_warehouse_quote_return':
   if(!['requested','quoted'].includes(p.return_status||'')||String(args.p_evidence||'').length<15||p.return_mode==='arranged'&&!(Number(args.p_shipping_cents)>0))throw Error('Return quotation unavailable');
   next.return_status='quoted';next.shipping_cents=p.return_mode==='customer_courier'?0:Number(args.p_shipping_cents);break;
  case 'konsoliss_warehouse_release_return':
   if(p.return_status!=='paid'||String(args.p_evidence||'').length<15||p.storage?.due_cents)throw Error('STORAGE_PAYMENT_REQUIRED');
-  next={...next,return_status:'released',warehouse_returned_at:demoDate(),unallocated:false,photo_count:(p.photo_count||0)+1};capacity=p.measured_cbm||p.declared_cbm;break;
+  next={...next,return_status:'released',warehouse_returned_at:demoDate(),unallocated:false};capacity=p.measured_cbm||p.declared_cbm;break;
  case 'konsoliss_warehouse_set_storage_hold':
   if(!p.storage||!eligible||String(args.p_reason||'').length<15)throw Error('Storage hold unavailable');next.storage={...p.storage,chargeable:!!args.p_chargeable};break;
  case 'konsoliss_warehouse_waive_storage':
@@ -117,11 +117,11 @@ export function applyWarehousePreview(data:Data,name:string,args:Record<string,u
   // Isolated content editor fixture only; never exposed as a consumer action.
   const step=previewNextAction(p);if(!step)throw Error('Preview step unavailable');
   if(step==='confirm'){next.carrier_status='carrier_accepted';next.first_carrier_scan_at=demoDate();}
-  else if(step==='receive'){next={...next,received_at:demoDate(),days_in_storage:0,measured_cbm:p.declared_cbm,measured_kg:8,length_cm:50,width_cm:50,height_cm:40,photo_count:1};}
+  else if(step==='receive'){next={...next,received_at:demoDate(),days_in_storage:0,measured_cbm:p.declared_cbm,measured_kg:8,length_cm:50,width_cm:50,height_cm:40,photo_count:0};}
   else if(step==='quote_service'){const s=p.services!.find(v=>v.status==='requested')!;changeService(s,quote(p,s.kind));}
-  else if(step==='complete_service'){const s=p.services!.find(v=>v.status==='paid')!;changeService(s,{status:'completed'});setServiceState(s.kind,'completed');if(s.kind==='verify'){next.verified_at=demoDate();next.photo_count=(p.photo_count||0)+1;}else{next.repacked_at=demoDate();next.photo_count=(p.photo_count||0)+2;next.measured_cbm=Number(((p.measured_cbm||p.declared_cbm)*.8).toFixed(6));next.height_cm=Math.round((p.height_cm||40)*.8);capacity=(p.measured_cbm||p.declared_cbm)-next.measured_cbm;}}
+  else if(step==='complete_service'){const s=p.services!.find(v=>v.status==='paid')!;changeService(s,{status:'completed'});setServiceState(s.kind,'completed');if(s.kind==='verify'){next.verified_at=demoDate();}else{next.repacked_at=demoDate();next.photo_count=(p.photo_count||0)+2;next.measured_cbm=Number(((p.measured_cbm||p.declared_cbm)*.8).toFixed(6));next.height_cm=Math.round((p.height_cm||40)*.8);capacity=(p.measured_cbm||p.declared_cbm)-next.measured_cbm;}}
   else if(step==='quote_return'){next.return_status='quoted';next.shipping_cents=p.return_mode==='customer_courier'?0:350;}
-  else if(step==='release_return'){next.return_status='released';next.warehouse_returned_at=demoDate();next.unallocated=false;next.photo_count=(p.photo_count||0)+1;capacity=p.measured_cbm||p.declared_cbm;}
+  else if(step==='release_return'){next.return_status='released';next.warehouse_returned_at=demoDate();next.unallocated=false;capacity=p.measured_cbm||p.declared_cbm;}
   else if(step==='stage'){next.allocation_status='staged';next.container_id='preview-container';next.unallocated=false;}
   else if(step==='load'){next.allocation_status='loaded';}
   break;}

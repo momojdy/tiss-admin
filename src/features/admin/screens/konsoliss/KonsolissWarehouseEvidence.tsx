@@ -13,7 +13,11 @@ const KINDS=[['receipt','Receipt'],['verification','Verification'],['repack_befo
 type Kind=typeof KINDS[number][0];
 type Photo={id:string;kind:Kind;path:string;state:'pending'|'ready'|'discarding';published_at:string|null};
 type Service={kind:string;status:string};
-export function KonsolissWarehouseEvidence({piece,onChanged}:{piece:{id:string;received_at:string|null;warehouse_returned_at:string|null;verification_status:string|null;repack_status:string|null;return_status:string|null;services?:Service[];photo_count?:number};onChanged:()=>void}){
+export function KonsolissWarehouseEvidence(props:{piece:{id:string;received_at:string|null;warehouse_returned_at:string|null;verification_status:string|null;repack_status:string|null;return_status:string|null;services?:Service[];photo_count?:number};onChanged:()=>void}){
+ const [open,setOpen]=useState(false);
+ return <View style={{gap:5}}><OutlineBtn onPress={()=>setOpen(v=>!v)}>{open?'Hide package photos':'Package photos'+(props.piece.photo_count?' · '+props.piece.photo_count:' (optional)')}</OutlineBtn>{open?<WarehouseEvidencePanel {...props}/>:null}</View>;
+}
+function WarehouseEvidencePanel({piece,onChanged}:{piece:{id:string;received_at:string|null;warehouse_returned_at:string|null;verification_status:string|null;repack_status:string|null;return_status:string|null;services?:Service[];photo_count?:number};onChanged:()=>void}){
  const staff=session.userId;
  const active=useRef(true),lock=useRef(false);
  const [photos,setPhotos]=useState<Photo[]>([]),[urls,setUrls]=useState<Record<string,string>>({}),[kind,setKind]=useState<Kind>('receipt'),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState('');

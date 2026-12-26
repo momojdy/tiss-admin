@@ -4,7 +4,7 @@ import {ActivityIndicator,Alert,AppState,FlatList,Pressable,ScrollView,TextInput
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Svg,{Path} from 'react-native-svg';
 import {Image} from 'react-native';
-import {WarehousePhotoGallery,WarehouseSampleGallery,WarehouseSamplePhoto,useWarehousePhotoUrls,isWarehousePieceId} from './KonsolissWarehousePhotos';
+import {WarehousePhotoDisclosure,WarehousePhotoGallery,WarehouseSampleGallery,WarehouseSamplePhoto,useWarehousePhotoUrls,isWarehousePieceId} from './KonsolissWarehousePhotos';
 import {disabledWarehouseApi as warehouseApi,usePaletteDocument} from './warehouseFixtureAdapter';
 import {useFeatureTheme} from './previewData';
 import {useKonsolissHomepageContent} from './previewData';
@@ -111,37 +111,30 @@ function WarehouseScreen({onBack,onBook,initialPieceId,fixtureOnly,initialPage,s
  const returnStatus=(p:PackageRow)=>p.return_status==='requested'?l(63):p.return_status==='quoted'?l(64):p.return_status==='paid'?l(65):p.return_status==='released'?l(66):p.return_status==='rejected'?l(77):p.return_status||'—';
  const rows=data.packages.filter(p=>page==='tracking'?!!p.tracking_number:tab==='incoming'?!p.received_at:!!p.received_at&&(filter==='returned'?!!p.warehouse_returned_at:!p.warehouse_returned_at)&& (filter==='returned'?true:filter==='verified'?!!p.verified_at:filter==='repack'?!!p.repacked_at:filter==='out'? !!p.allocation_status:!p.allocation_status)).filter(p=>!query.trim()||[p.tracking_number,p.courier,p.description,p.piece_reference].join(' ').toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort?String(a.received_at||a.id).localeCompare(String(b.received_at||b.id)):0);
  useEffect(()=>{if(!previewMode&&!loading&&!moreLoading&&hasMore&&rows.length<12&&cursor.current>0&&(page==='list'||page==='tracking'))void loadMore();},[previewMode,loading,moreLoading,hasMore,rows.length,page,query,filter,tab]);
- const row=(p:PackageRow)=><Pressable accessibilityRole="button" onPress={()=>{setSelected(p.id);setPage('details')}} style={{flexDirection:'row',alignItems:'center',gap:11,paddingVertical:10,borderBottomWidth:.5,borderColor:t.bd}}>
+ const row=(p:PackageRow,detail=false)=>{const layout={flexDirection:'row' as const,alignItems:'center' as const,gap:11,paddingVertical:10,borderBottomWidth:.5,borderColor:t.bd};const summary=<>
   <View style={{height:55,width:55,borderRadius:8,backgroundColor:t.tint,alignItems:'center',justifyContent:'center',overflow:'hidden'}} >{previewMode&&p.received_at?<WarehouseSamplePhoto variant={p.repacked_at?3:p.verified_at?1:0}/>:p.photo_path&&thumbs[p.photo_path]?<Image source={{uri:thumbs[p.photo_path]}} style={{width:55,height:55}} resizeMode="cover"/>:<Icon name="box" color={t.mu} size={34}/>}</View>
   <View style={{flex:1,minWidth:0,gap:3}}>{text(status(p),false,p.received_at?t.tx:p.carrier_status==='carrier_accepted'?t.gr:t.ac)}
   <Tx numberOfLines={1} style={{fontSize:11,color:t.mu}}>{[p.courier,p.tracking_number].filter(Boolean).join(' ')}</Tx>
-  <View style={{flexDirection:'row',gap:6,alignItems:'center'}}><Tx numberOfLines={1} style={{fontSize:11,color:t.mu,flex:1}}>{p.description||l(11)}</Tx>{p.verified_at?<WarehouseSeal kind="verified" color={t.gr}/>:null}{p.repacked_at?<WarehouseSeal kind="repacked" color={t.ac}/>:null}</View>
-  </View><Icon name="chevron" color={t.mu} size={16}/>
- </Pressable>;
+  <View style={{flexDirection:'row',gap:6,alignItems:'center'}}><Tx numberOfLines={1} style={{fontSize:11,color:t.mu,flex:1}}>{p.description||l(11)}</Tx>{!detail&&p.verified_at?<WarehouseSeal kind="verified" color={t.gr}/>:null}{!detail&&p.repacked_at?<WarehouseSeal kind="repacked" color={t.ac}/>:null}</View>
+  </View>{detail?null:<Icon name="chevron" color={t.mu} size={16}/>}</>;return detail?<View style={layout}>{summary}</View>:<Pressable accessibilityRole="button" onPress={()=>{setSelected(p.id);setPage('details')}} style={layout}>{summary}</Pressable>};
  const pay=(p:PackageRow)=>{if(p.service_cents==null||p.shipping_cents==null||!p.return_id)return;const total=p.service_cents+p.shipping_cents;Alert.alert(l(41),dollars(total),[{text:l(42),style:'cancel'},{text:l(40),onPress:()=>void run('konsoliss_warehouse_pay_return',{p_return:p.return_id,p_expected_cents:total})}])};
  return <View style={{flex:1,backgroundColor:t.bg,paddingTop:insets.top,paddingBottom:insets.bottom}}>
   <View style={{flexDirection:'row',alignItems:'center',paddingHorizontal:16,minHeight:52,gap:10}}>
    <Pressable accessibilityRole="button" accessibilityLabel={l(70)} onPress={back} hitSlop={10}><Icon name="back" color={t.ac} size={22}/></Pressable>
-   <Tx style={{flex:1,fontSize:17,color:t.tx}}>{page==='form'?l(15):page==='details'?l(30):page==='return'?l(33):page==='rates'?extra[0]:page==='tracking'?extra[6]:l(0)}</Tx>
+   <View style={{flex:1}}><Tx style={{fontSize:17,color:t.tx}} onLongPress={previewEnabled&&!fixtureOnly&&page==='list'?()=>Alert.alert(l(0),undefined,[{text:l(42),style:'cancel'},{text:previewMode?demo[1]:demo[0],onPress:onSwitchPreview}]):undefined}>{page==='form'?l(15):page==='details'?l(30):page==='return'?l(33):page==='rates'?extra[0]:page==='tracking'?extra[6]:l(0)}</Tx></View>
    {page==='list'?<Pressable accessibilityRole="button" accessibilityLabel={l(14)} hitSlop={10} onPress={openForm}><Icon name="plus" color={t.ac} size={22}/></Pressable>:null}
-   <Pressable accessibilityRole="button" accessibilityLabel={l(61)} onPress={()=>setMenu(true)} accessibilityState={{expanded:menu}} style={{width:42,height:30,borderRadius:20,backgroundColor:dark?'#6B1D16':'#A90E02',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3}}>{[0,1,2].map(n=><View key={n} style={{width:4,height:4,borderRadius:2,backgroundColor:'#FFFBD4'}}/>)}</Pressable>
+   <Pressable accessibilityRole="button" accessibilityLabel={l(61)} onPress={()=>setMenu(true)} accessibilityState={{expanded:menu}} style={{width:49,height:42,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:3,backgroundColor:dark?'#6B1D16':'#A90E02',borderRadius:22,elevation:8,shadowColor:'#000',shadowOpacity:0.15,shadowRadius:5,shadowOffset:{width:0,height:2}}}><View style={{width:5,height:5,borderRadius:3,backgroundColor:'#FFFBD4'}}/><View style={{width:7,height:7,borderRadius:4,backgroundColor:'#FFFBD4'}}/><View style={{width:10,height:10,borderRadius:5,backgroundColor:'#FFFBD4'}}/></Pressable>
   </View>
-  <View style={{height:20,backgroundColor:stripeColor}}/>
+  <View style={{height:14,backgroundColor:stripeColor}}/>
   <KonsolissContentContext.Provider value={{copy:content.copy,images:content.images}}>
-   <KonsolissQuickMenu visible={menu} close={()=>setMenu(false)} dark={dark} unreadNotifications={unreadNotifications} unreadMessages={unreadMessages} onAction={action=>{if(action==='dark'){toggleTheme();return;}if(fixtureOnly)return;if(onUniversalAction)onUniversalAction(action);else if(action==='home')onBack();}} extraActions={[
-    {label:l(28),onPress:()=>Alert.alert(l(28),previewMode?extra[7]:data.warehouses.map(w=>w.label+'\n'+w.address).join('\n\n')||l(26))},
-    {label:l(29),onPress:()=>void refresh()},
-    {label:l(45),onPress:()=>{setPage('list');setTab('stored');setFilter('returned')}},
-    {label:extra[0],onPress:()=>setPage('rates')},
-    ...(previewEnabled&&!fixtureOnly?[{label:previewMode?demo[1]:demo[0],onPress:onSwitchPreview}]:[]),
-   ]}/>
+   <KonsolissQuickMenu visible={menu} close={()=>setMenu(false)} dark={dark} unreadNotifications={unreadNotifications} unreadMessages={unreadMessages} onAction={action=>{if(action==='dark'){toggleTheme();return;}if(fixtureOnly)return;if(onUniversalAction)onUniversalAction(action);else if(action==='home')onBack();}}/>
   </KonsolissContentContext.Provider>
   {error?<View style={{paddingHorizontal:16,paddingVertical:6}}>{text(fail,true,t.ac)}{button(l(29),()=>void refresh())}</View>:null}
   {page==='list'?<>
    <View style={{flexDirection:'row',justifyContent:'space-around',borderBottomWidth:.5,borderColor:t.bd,paddingHorizontal:12}}>
     {(['stored','incoming'] as const).map((k,i)=><Pressable key={k} accessibilityRole="tab" accessibilityState={{selected:tab===k}} onPress={()=>{setTab(k);setQuery('')}} style={{alignItems:'center',paddingVertical:12,paddingHorizontal:18,gap:6}}>{text(l(i+1),false,tab===k?t.ac:t.mu)}<View style={{height:2,width:24,backgroundColor:tab===k?t.ac:'transparent'}}/></Pressable>)}
    </View>
-   {tab==='stored'?<><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flexGrow:0,height:52}} contentContainerStyle={{gap:6,paddingHorizontal:12,alignItems:'center'}}>{(['received','verified','repack','out'] as const).map((f,i)=><React.Fragment key={f}>{strip(l(i+3),()=>setFilter(f),filter===f)}</React.Fragment>)}{strip(extra[0],()=>setPage('rates'),false)}{strip(extra[1],()=>{setQuery('');setPage('tracking')},false)}</ScrollView><View style={{height:1,backgroundColor:t.bd}}/>
+   {tab==='stored'?<><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flexGrow:0,height:52}} contentContainerStyle={{gap:6,paddingHorizontal:12,alignItems:'center'}}>{(['received','verified','repack','out'] as const).map((f,i)=><React.Fragment key={f}>{strip(l(i+3),()=>setFilter(f),filter===f)}</React.Fragment>)}{strip(extra[0],()=>setPage('rates'),false)}{strip(extra[1],()=>{setQuery('');setPage('tracking')},false)}{strip(l(45),()=>setFilter('returned'),filter==='returned')}</ScrollView><View style={{height:1,backgroundColor:t.bd}}/>
    <View style={{flexDirection:'row',alignItems:'center',gap:7,paddingHorizontal:15,paddingVertical:8}}><View style={{flex:1}}>{text(l(25),true,t.mu)}</View><Pressable accessibilityRole="button" accessibilityLabel={l(71)} onPress={()=>Alert.alert(l(71),l(25)+'\n'+storageInfo)}><Icon name="info" color={t.mu}/></Pressable><Pressable accessibilityRole="button" accessibilityLabel={sort?l(59):l(60)} onPress={()=>setSort(!sort)}><Icon name="sort" color={t.mu}/></Pressable></View></>:null}
    <View style={{paddingHorizontal:16,paddingVertical:5,flexDirection:'row',alignItems:'center',gap:6}}><Icon name="search" color={t.mu}/><TextInput accessibilityLabel={l(13)} placeholder={l(13)} placeholderTextColor={t.mu} value={query} onChangeText={setQuery} style={{fontSize:12,color:t.tx,flex:1,padding:8}}/></View>
    {!eligible&&!loading&&data.packages.length===0?<View style={{padding:16,gap:8}}>{text(l(26),true,t.ac)}{button(l(50),book,false,true)}</View>:null}
@@ -156,24 +149,29 @@ function WarehouseScreen({onBack,onBook,initialPieceId,fixtureOnly,initialPage,s
    {button(l(24),()=>void run('konsoliss_warehouse_register',{p_order:booking,p_courier:courier,p_tracking:track,p_cbm:Number(cbm),p_description:desc.trim()||l(11),p_category:cat,p_value:Number(value)},()=>{setPage('list');setTab('incoming')}),!b||!courier||track.trim().length<6||!cbm.trim()||!Number.isFinite(Number(cbm))||Number(cbm)<=0||Number(cbm)>(b?.remaining_cbm||0)||!value.trim()||!Number.isFinite(Number(value))||Number(value)<0,true)}
    {text(l(51),true,t.mu)}{previewMode?null:data.warehouses.map(w=><View key={w.id}>{text(w.label)}{text(w.address,true,t.mu)}</View>)}
   </ScrollView>:selectedPiece?<ScrollView contentContainerStyle={{padding:16,gap:11}} keyboardShouldPersistTaps="handled">
-   {row(selectedPiece)}
+   {row(selectedPiece,true)}
    {page==='details'?<>
-    {text(l(69)+': '+status(selectedPiece),true,t.mu)}
-    {text(l(68)+': '+(selectedPiece.measured_cbm??selectedPiece.declared_cbm)+' CBM')}{text(l(67)+': '+(selectedPiece.measured_kg??'—')+' kg')}
-    {selectedPiece.length_cm?text([selectedPiece.length_cm,selectedPiece.width_cm,selectedPiece.height_cm].join(' × ')+' cm'):null}
-    {selectedPiece.received_at?(previewMode?<WarehouseSampleGallery key={selectedPiece.id} photoCount={selectedPiece.photo_count||0} locale={content.locale} colors={t} verified={!!selectedPiece.verified_at} repacked={!!selectedPiece.repacked_at} returned={!!selectedPiece.warehouse_returned_at}/>:<WarehousePhotoGallery key={selectedPiece.id+':'+(content.accountId||'')} pieceId={selectedPiece.id} photoCount={selectedPiece.photo_count||0} accountId={content.accountId} locale={content.locale} colors={t}/>):null}
+    <View accessibilityLabel={[l(selectedPiece.measured_cbm==null?21:68)+': '+(selectedPiece.measured_cbm??selectedPiece.declared_cbm)+' CBM',selectedPiece.measured_kg!=null?l(67)+': '+selectedPiece.measured_kg+' kg':'',selectedPiece.length_cm?[selectedPiece.length_cm,selectedPiece.width_cm,selectedPiece.height_cm].join(' × ')+' cm':''].filter(Boolean).join(', ')} style={{flexDirection:'row',alignItems:'center',flexWrap:'wrap',columnGap:8,rowGap:3}}>
+     {text((selectedPiece.measured_cbm==null?l(21)+': ':'')+(selectedPiece.measured_cbm??selectedPiece.declared_cbm)+' CBM',true,t.mu)}
+     {selectedPiece.measured_kg!=null?text('· '+selectedPiece.measured_kg+' kg',true,t.mu):null}
+     {selectedPiece.length_cm?text('· '+[selectedPiece.length_cm,selectedPiece.width_cm,selectedPiece.height_cm].join(' × ')+' cm',true,t.mu):null}
+    </View>
+    {selectedPiece.verified_at||selectedPiece.repacked_at?<View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',columnGap:18,rowGap:6,paddingVertical:2}}>
+     {selectedPiece.verified_at?<View accessibilityLabel={l(4)+' · '+l(58)} style={{flexDirection:'row',alignItems:'center',gap:5}}><WarehouseSeal kind="verified" color={t.gr}/>{text(l(4),true,t.gr)}</View>:null}
+     {selectedPiece.repacked_at?<View accessibilityLabel={l(5)+' · '+l(58)} style={{flexDirection:'row',alignItems:'center',gap:5}}><WarehouseSeal kind="repacked" color={t.ac}/>{text(l(5),true,t.ac)}</View>:null}
+    </View>:null}
+    {selectedPiece.received_at?<WarehousePhotoDisclosure key={selectedPiece.id+':'+(content.accountId||'')} photoCount={selectedPiece.photo_count||0} locale={content.locale} colors={t}>{previewMode?<WarehouseSampleGallery photoCount={selectedPiece.photo_count||0} locale={content.locale} colors={t} verified={!!selectedPiece.verified_at} repacked={!!selectedPiece.repacked_at} returned={!!selectedPiece.warehouse_returned_at}/>:<WarehousePhotoGallery pieceId={selectedPiece.id} photoCount={selectedPiece.photo_count||0} accountId={content.accountId} locale={content.locale} colors={t}/>}</WarehousePhotoDisclosure>:null}
     {selectedPiece.received_at&&selectedPiece.storage?<View style={{gap:6,paddingTop:8,borderTopWidth:.5,borderColor:t.bd}}>
-     {text(l(85))}{text(storageInfo,true,t.mu)}{text(selectedPiece.storage.chargeable?l(91):l(92),true,t.mu)}
-     {text(l(86)+': '+dollars(selectedPiece.storage.accrued_cents)+' · '+l(87)+': '+dollars(selectedPiece.storage.paid_cents),true,t.mu)}
+     <View style={{flexDirection:'row',alignItems:'center',gap:6}}>{text(l(85))}<Pressable accessibilityRole="button" accessibilityLabel={l(71)} hitSlop={8} onPress={()=>Alert.alert(l(71),storageInfo+'\n'+(selectedPiece.storage!.chargeable?l(91):l(92))+'\n'+l(86)+': '+dollars(selectedPiece.storage!.accrued_cents)+' · '+l(87)+': '+dollars(selectedPiece.storage!.paid_cents)+(selectedPiece.storage!.waived_cents>0?'\n'+l(88)+': '+dollars(selectedPiece.storage!.waived_cents):''))}><Icon name="info" color={t.mu} size={16}/></Pressable><View style={{flex:1}}/>{text(l(89)+': '+dollars(selectedPiece.storage.due_cents),false,selectedPiece.storage.due_cents>0?t.ac:t.tx)}</View>
+     {selectedPiece.storage.accrued_cents>0||selectedPiece.storage.paid_cents>0?text(l(86)+': '+dollars(selectedPiece.storage.accrued_cents)+' · '+l(87)+': '+dollars(selectedPiece.storage.paid_cents),true,t.mu):null}
      {selectedPiece.storage.waived_cents>0?text(l(88)+': '+dollars(selectedPiece.storage.waived_cents),true,t.mu):null}
-     {text(l(89)+': '+dollars(selectedPiece.storage.due_cents),false,selectedPiece.storage.due_cents>0?t.ac:t.tx)}
      {selectedPiece.storage.due_cents>0?button(l(90)+' · '+dollars(selectedPiece.storage.due_cents),()=>{const fee=selectedPiece.storage!;Alert.alert(l(41),dollars(fee.due_cents),[{text:l(42),style:'cancel'},{text:l(40),onPress:()=>void run('konsoliss_warehouse_pay_storage',{p_piece:selectedPiece.id,p_expected_cents:fee.due_cents,p_expected_paid_cents:fee.paid_cents})}])},false,true):null}
     </View>:null}
     {!selectedPiece.received_at&&selectedPiece.carrier_status==='submitted'?button(l(75),()=>Alert.alert(l(75),'',[{text:l(70),style:'cancel'},{text:l(42),style:'destructive',onPress:()=>void run('konsoliss_warehouse_cancel_incoming',{p_piece:selectedPiece.id})}])):null}
     {selectedPiece.received_at&&!selectedPiece.warehouse_returned_at&&selectedPiece.unallocated&&(!selectedPiece.return_id||selectedPiece.return_status==='rejected')?<>
      {(['verify','repack'] as const).map((kind,i)=>{const order=selectedPiece.services?.find(x=>x.kind===kind);const done=kind==='verify'?!!selectedPiece.verified_at:!!selectedPiece.repacked_at;
-      return <View key={kind} style={{gap:5}}>
-       {done?text(l(i===0?4:5)+' · '+l(58),true,t.gr):!order||['cancelled','refunded'].includes(order.status)?button(l(i===0?31:32),()=>void run('konsoliss_warehouse_request_service',{p_piece:selectedPiece.id,p_kind:kind})):<>
+      if(done)return null;return <View key={kind} style={{gap:5}}>
+       {!order||['cancelled','refunded'].includes(order.status)?button(l(i===0?31:32),()=>void run('konsoliss_warehouse_request_service',{p_piece:selectedPiece.id,p_kind:kind})):<>
         {text(l(i===0?31:32)+' · '+(order.status==='requested'?l(79):order.status==='quoted'?l(78):order.status==='paid'?l(81):l(58)),true,t.mu)}
         {order.quote_scope&&order.quoted_cents!=null?text(l(97)+': '+order.quote_scope+' · '+dollars(order.quoted_cents)):null}
         {order.status==='quoted'?button(l(80)+' · '+dollars(order.quoted_cents),()=>Alert.alert(l(41),dollars(order.quoted_cents),[{text:l(42),style:'cancel'},{text:l(40),onPress:()=>void run('konsoliss_warehouse_pay_service',{p_service:order.id,p_expected_cents:order.quoted_cents,p_expected_version:order.quote_version})}]),false,true):null}

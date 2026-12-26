@@ -14,6 +14,19 @@ const copy={
 const kinds=['receipt','verification','repack_before','repack_after','handover'];
 export const PHOTO_BUCKET=BUCKET;
 export const isWarehousePieceId=(s:unknown):s is string=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+// Evidence is optional at intake. Only show the disclosure when actual published photos exist.
+export function WarehousePhotoDisclosure({photoCount,locale,colors,children}:{photoCount:number;locale:string;colors:{tx:string;mu:string;bd:string};children:React.ReactNode}){
+ const l=copy[locale as keyof typeof copy]||copy.en;
+ const [expanded,setExpanded]=useState(false);
+ if(photoCount<=0)return null;
+ return <View style={{borderTopWidth:.5,borderColor:colors.bd}}>
+  <Pressable accessibilityRole="button" accessibilityLabel={l[0]+' · '+photoCount} accessibilityState={{expanded}} onPress={()=>setExpanded(v=>!v)} style={{minHeight:36,flexDirection:'row',alignItems:'center',gap:7}}>
+   <Svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke={colors.mu} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><Path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15 9h.01"/></Svg>
+   <Tx style={{fontSize:12,color:colors.tx,flex:1}}>{l[0]+' · '+photoCount}</Tx><Svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke={colors.mu} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"><Path d={expanded?'m6 15 6-6 6 6':'m6 9 6 6 6-6'}/></Svg>
+  </Pressable>
+  {expanded?children:null}
+ </View>;
+}
 // Signed URLs are short-lived and held only in component state, never saved to local storage.
 
 export function useWarehousePhotoUrls(_paths:readonly string[],_accountId?:string|null):Record<string,string>{return {};}
@@ -37,8 +50,7 @@ export function WarehouseSampleGallery({photoCount,locale,colors,verified,repack
  const l=copy[locale as keyof typeof copy]||copy.en;
  const [view,setView]=useState<number|null>(null);
  const stages=[0,...(verified?[1]:[]),...(repacked?[2,3]:[]),...(returned?[4]:[])].slice(0,photoCount);while(stages.length<photoCount)stages.push(stages.length+5);
- return <View style={{gap:8,paddingVertical:10,borderTopWidth:.5,borderColor:colors.bd}}>
-  <Tx style={{fontSize:13,color:colors.tx}}>{l[0]}</Tx>
+ return <View style={{gap:8,paddingBottom:8}}>
   {!stages.length?<Tx style={{fontSize:11,color:colors.mu}}>{l[6]}</Tx>:<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:9}}>
    {stages.map(i=><Pressable key={i} accessibilityRole="button" accessibilityLabel={l[(i%5)+1]} onPress={()=>setView(i)} style={{width:126,gap:5}}>
     <View style={{width:126,height:108,borderRadius:7,overflow:'hidden'}}><WarehouseSamplePhoto variant={i}/></View><Tx style={{fontSize:10,color:colors.mu}}>{l[(i%5)+1]}</Tx>

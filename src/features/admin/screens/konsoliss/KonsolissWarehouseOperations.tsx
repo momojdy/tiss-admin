@@ -2,7 +2,7 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Alert,TextInput,View} from 'react-native';
 import {makeWarehousePreview,applyWarehousePreview} from '../content/konsolissPreview/warehousePreview';
 import type {Data as PreviewData} from '../content/konsolissPreview/KonsolissWarehouse';
-import {WarehouseSampleGallery} from '../content/konsolissPreview/KonsolissWarehousePhotos';
+import {WarehousePhotoDisclosure,WarehouseSampleGallery} from '../content/konsolissPreview/KonsolissWarehousePhotos';
 import {KonsolissWarehouseEvidence} from './KonsolissWarehouseEvidence';
 import {supabase} from '../../lib/supabase';
 import {session} from '../../state/access';
@@ -104,7 +104,7 @@ export function KonsolissWarehouseOperations({initialPieceId}:{initialPieceId?:s
   </Section>
   {p?<Section title="Selected package operations">
    <Txt size={12}>{p.piece_reference}</Txt>
-   {p.received_at&&testing?<><WarehouseSampleGallery photoCount={p.photo_count||0} locale="en" colors={{tx:'#2B1210',mu:'#7a5a52',bd:'#D6C8A5'}} verified={!!p.verified_at} repacked={!!p.repacked_at} returned={!!p.warehouse_returned_at}/><OutlineBtn disabled={busy||!!p.warehouse_returned_at} onPress={()=>void call('preview_add_evidence',{p_piece:p.id})}>Add test evidence</OutlineBtn></>:p.received_at?<KonsolissWarehouseEvidence key={p.id+':'+(session.userId||'')} piece={p} onChanged={()=>void refresh()}/>:null}
+   {p.received_at&&testing?<><WarehousePhotoDisclosure key={p.id} photoCount={p.photo_count||0} locale="en" colors={{tx:'#2B1210',mu:'#7a5a52',bd:'#D6C8A5'}}><WarehouseSampleGallery photoCount={p.photo_count||0} locale="en" colors={{tx:'#2B1210',mu:'#7a5a52',bd:'#D6C8A5'}} verified={!!p.verified_at} repacked={!!p.repacked_at} returned={!!p.warehouse_returned_at}/></WarehousePhotoDisclosure><OutlineBtn disabled={busy||!!p.warehouse_returned_at} onPress={()=>void call('preview_add_evidence',{p_piece:p.id})}>Add test evidence</OutlineBtn></>:p.received_at?<KonsolissWarehouseEvidence key={p.id+':'+(session.userId||'')} piece={p} onChanged={()=>void refresh()}/>:null}
    {p.received_at&&p.storage?<Card>
     <Txt size={12}>Storage charges · {p.storage.chargeable?'Customer-caused hold':'Not currently chargeable'}</Txt>
     <Txt size={11}>Accrued {usd(p.storage.accrued_cents)} · Paid {usd(p.storage.paid_cents)} · Waived {usd(p.storage.waived_cents)} · Due {usd(p.storage.due_cents)}</Txt>

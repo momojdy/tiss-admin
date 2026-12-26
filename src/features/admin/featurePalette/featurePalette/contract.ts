@@ -72,7 +72,7 @@ export function featurePalette(document: PaletteDocument, feature: unknown, mode
 export const MIXED_QUICK_MENU_COLOR = '#BD279F';
 export const originColors: Partial<Record<Feature, string>> = {
   goodies:'#FD802E', gatherz:'#A36BE8', flyz:'#4A67B0', wallet:'#81C56C',
-  frenzies:'#B3DF4B', konsoliss:'#899294', woulib:'#FEC509', stayz:'#579BC7', glowz:'#D49E2B',
+  frenzies:'#B3DF4B', konsoliss:'#A90E02', woulib:'#FEC509', stayz:'#579BC7', glowz:'#D49E2B',
 };
 
 export function indicator(palette: Palette, field: ColorField, fallback: string): string {

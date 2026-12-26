@@ -285,7 +285,7 @@ export function PaletteWorkspace({owner, canEdit, canPublish}: {
           <OutlineBtn disabled={disabled || current.menuOpacity===undefined} onPress={()=>{setOpacity(null);edit('menuOpacity',undefined);}}>Use original opacity</OutlineBtn>
         </Section>
         <Section title="Preview">
-          {feature==='konsoliss'?<View style={{gap:5}}><Txt size={11} color={previewInk}>Warehouse page stripe · notification indicator</Txt><View style={{height:20,backgroundColor:notificationColor,borderRadius:2}}/></View>:null}
+          {feature==='konsoliss'?<View style={{gap:5}}><Txt size={11} color={previewInk}>Warehouse page stripe · notification indicator</Txt><View style={{height:14,backgroundColor:notificationColor,borderRadius:2}}/></View>:null}
           <View style={{backgroundColor:surface,padding:16,gap:12,borderRadius:10}}>
             <View style={{flexDirection:'row',alignItems:'center',gap:10}}>
               <View style={{width:25,height:20,borderRadius:10,backgroundColor:badgeColor,alignItems:'center',justifyContent:'center'}}>
