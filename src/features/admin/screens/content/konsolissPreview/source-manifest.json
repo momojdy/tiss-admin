@@ -1,7 +1,7 @@
 {
   "generator": "sync-konsoliss-preview.cjs",
   "sources": {
-    "konsolissHomeScreen.tsx": "bbb0b01012ca25d89c573ce6e96942f248fe4bcc4cfbbbcf939d4f8266a6c5e9",
+    "konsolissHomeScreen.tsx": "c9f3aaf2502e6988f84ea5c753d04ba8481872f35769182df800791d570f9aad",
     "assets/how-it-works/step1.png": "9ab2509813ab6adf290805734eb6c75b972c01a4ebfab44a780e409a8274b28d",
     "assets/how-it-works/step2.png": "fca6862902a05b85f26a0f1989dc72768cc3c731a3fc323d32d73cb8fc0c563f",
     "assets/how-it-works/step3.png": "cc53f84b9e50f98ac49efc8d6f6b1c4f2be3ff1f3269e18cbce316ba904311be",
@@ -29,7 +29,7 @@
     "KonsolissWarehousePhotos.tsx": "b596a592447c65a29d67dfc6dc2fa8754ea70be165b4831c223dbdfcd94d25a8"
   },
   "generated": {
-    "konsolissHomeScreen.tsx": "9b75e946a6bda72d9373884ceb14b3e447dbc88a4412bf996c4902351fd31699",
+    "konsolissHomeScreen.tsx": "d44990fe75cbdfd9c59002cbd79e30f669381de6cb06761c92c709a2488c6e0a",
     "KonsolissContent.tsx": "38cecf3a9c88cca239d81f51e7c65bbe96465995982ab02641028c51eb45ffb2",
     "cms/catalog.ts": "d232af8400356bc47551c0f90252debb0d4a74fefdc91034aed7cf42f2e1718a",
     "cms/model.ts": "4928e9f4827f91c49f6cf1569ee1f3e3cc27f3db618fde582c4e63365d5097a6",
