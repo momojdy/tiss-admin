@@ -64,12 +64,15 @@ jobs:
       - name: Bundle iOS application
         run: npx expo export --platform ios --output-dir dist/ios
       - name: Verify Konsoliss preview source synchronization
+        if: ${{ !cancelled() }}
         env:
           KONSOLISS_ADMIN_ROOT: ${{ github.workspace }}/tiss-admin
         run: node ../konsoliss-consumer/scripts/sync-konsoliss-preview.cjs --check
       - name: Konsoliss CMS and operations boundary tests
+        if: ${{ !cancelled() }}
         env:
           KONSOLISS_CONSUMER_ROOT: ${{ github.workspace }}/konsoliss-consumer
         run: npm run test:konsoliss
       - name: Konsoliss isolated CMS and measurement integration
+        if: ${{ !cancelled() }}
         run: npm run test:konsoliss:backend

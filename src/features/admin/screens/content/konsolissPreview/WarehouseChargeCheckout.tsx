@@ -1,6 +1,6 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,Modal,Pressable,ScrollView,View,Text} from 'react-native';
-import {disabledWarehouseApi as supabase} from './warehouseFixtureAdapter';
+import {disabledWarehouseApi as warehouseApi} from './warehouseFixtureAdapter';
 const CheckoutPaymentAccount=(_props:any)=>null;
 import {CheckoutFlow,CheckoutWalletRecovery,walletShortfallCents} from './CheckoutFlow';
 export type WarehouseCharge={kind:'return'|'service'|'storage';title:string;pieceId:string;reference:string;cents:number;rpc:string;args:Record<string,unknown>};
@@ -12,17 +12,17 @@ export default function WarehouseChargeCheckout({charge,owner,illustrative,t,onB
  const l=(k:string,f:string)=>tx('warehouse.checkout.'+k,f),cash=(c:number)=>'USD '+(c/100).toFixed(2);
  const refresh=useCallback(async()=>{const seq=++guard.current;const current=()=>alive.current&&guard.current===seq;setLoading(true);setError('');setWalletAccess('unknown');
   if(illustrative){setBalance(10000);setWalletAccess('active');setLoading(false);return;}
-  try{const before=await supabase.auth.getUser();if(!owner||before.error||before.data.user?.id!==owner)throw Error('Account changed');
-   const [{data,error:e},access]=await Promise.all([supabase.from('wallets').select('balance').eq('user_id',owner).maybeSingle(),supabase.rpc('get_my_wallet_access_status')]);
-   const after=await supabase.auth.getUser();if(!current())return;if(after.error||after.data.user?.id!==owner||e||!['active','blocked','under_review'].includes(access.data))throw Error('Wallet unavailable');setWalletAccess(access.data);
+  try{const before=await warehouseApi.auth.getUser();if(!owner||before.error||before.data.user?.id!==owner)throw Error('Account changed');
+   const [{data,error:e},access]=await Promise.all([warehouseApi.from('wallets').select('balance').eq('user_id',owner).maybeSingle(),warehouseApi.rpc('get_my_wallet_access_status')]);
+   const after=await warehouseApi.auth.getUser();if(!current())return;if(after.error||after.data.user?.id!==owner||e||!['active','blocked','under_review'].includes(access.data))throw Error('Wallet unavailable');setWalletAccess(access.data);
    const n=data?.balance==null?null:Number(data.balance);setBalance(n!==null&&Number.isSafeInteger(Math.round(n*100))&&n>=0?Math.round(n*100):null);
   }catch{if(current()){setBalance(null);setWalletAccess('unknown');setError('Wallet unavailable. Try again.')}}finally{if(current())setLoading(false)}
  },[owner,illustrative]);
  useEffect(()=>{alive.current=true;void refresh();return()=>{alive.current=false;guard.current++}},[refresh]);
  const due=walletShortfallCents(charge.cents,balance),ready=!loading&&walletAccess==='active'&&due===0&&charge.cents>0;
  const submit=async()=>{if(lock.current||!ready||stage!==1)return;lock.current=true;setPaying(true);setError('');
-  try{if(!illustrative){const a=await supabase.auth.getUser();if(!owner||a.error||a.data.user?.id!==owner)throw Error('Account changed');}
-   const id=await settle();if(!alive.current)return;if(!illustrative){const after=await supabase.auth.getUser();if(!alive.current||after.error||after.data.user?.id!==owner)return;}if(!id)throw Error('Payment could not be verified. Refresh the package and try again.');setReceipt(id);setStage(2);
+  try{if(!illustrative){const a=await warehouseApi.auth.getUser();if(!owner||a.error||a.data.user?.id!==owner)throw Error('Account changed');}
+   const id=await settle();if(!alive.current)return;if(!illustrative){const after=await warehouseApi.auth.getUser();if(!alive.current||after.error||after.data.user?.id!==owner)return;}if(!id)throw Error('Payment could not be verified. Refresh the package and try again.');setReceipt(id);setStage(2);
   }catch(e){if(alive.current){const message=e instanceof Error?e.message:'Payment unavailable';setError(message.includes('INSUFFICIENT_WALLET_BALANCE')?'Insufficient wallet balance. Open Wallet to add funds.':message.includes('CHANGED')?'The amount changed. Return to package details and review again.':message);}}
   finally{lock.current=false;if(alive.current)setPaying(false)}};
  const txt=(s:string,size=13,color=t.tx,medium=false)=><Text style={{fontSize:size,color,fontWeight:medium?'500':'400',lineHeight:size*1.5}}>{s}</Text>;
