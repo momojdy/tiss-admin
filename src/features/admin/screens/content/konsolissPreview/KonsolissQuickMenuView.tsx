@@ -30,7 +30,8 @@ export default function KonsolissQuickMenu({visible,close,onAction,dark,unreadNo
    <View style={{backgroundColor:menuBackground(palette,surface),borderTopLeftRadius:26,borderTopRightRadius:26,paddingTop:12,paddingBottom:28}}>
     <View style={{width:38,height:4,borderRadius:3,backgroundColor:palette.accent??accent,alignSelf:'center',marginBottom:22}}/>
     <View style={{flexDirection:'row',paddingHorizontal:12}}>{top.map(x=>tile(x,true))}</View>
-{inbox.status==='unavailable'?<Pressable accessibilityRole="button" onPress={inbox.retry} style={{paddingHorizontal:16,paddingVertical:8}}><Tx contentKey="menu.unreadUnavailable" style={{color:accent,fontSize:11}}>{copy['menu.unreadUnavailable']}</Tx></Pressable>:null}    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal:12,paddingTop:12}}>{bottom.map(x=>tile(x,false))}</ScrollView>
+{inbox.status==='unavailable'?<Pressable accessibilityRole="button" onPress={inbox.retry} style={{paddingHorizontal:16,paddingVertical:8}}><Tx contentKey="menu.unreadUnavailable" style={{color:accent,fontSize:11}}>{copy['menu.unreadUnavailable']}</Tx></Pressable>:null}
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal:12,paddingTop:12}}>{bottom.map(x=>tile(x,false))}</ScrollView>
     <Pressable accessibilityRole="button" onPress={close} style={{marginHorizontal:16,marginTop:14,padding:14,backgroundColor:dark?'#342522':'#FFFFFF',borderRadius:14,alignItems:'center',borderWidth:1,borderColor:accent+'35'}}><Tx style={{color:palette.menuText??accent,fontWeight:'700'}}>{copy['common.cancel']}</Tx></Pressable>
    </View>
   </View>
