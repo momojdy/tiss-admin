@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {Pressable,ScrollView,Text,View} from 'react-native';
+import {FlatList,Pressable,Text,View} from 'react-native';
 import Svg,{Path} from 'react-native-svg';
 
 // Temporary UI-only fixtures. No Supabase insert, mutation, or tracking-number impersonation.
@@ -25,6 +25,8 @@ const dateText=(iso:string)=>new Date(iso).toLocaleDateString('en-US',{month:'sh
 
 export default function KonsolissShipmentSamples({dark=false,onShowLive}:{dark?:boolean;onShowLive?:()=>void}){
  const [open,setOpen]=useState<number|null>(1);
+ const [visibleCount,setVisibleCount]=useState(10);
+ const visibleSamples=samples.slice(0,visibleCount);
  const ink=dark?'#FFF5DB':'#2B1210',muted=dark?'#BDB08C':'#80665A',edge=dark?'rgba(255,251,212,.14)':'rgba(169,14,2,.13)';
  const surface=dark?'#2B201D':'#FFF8DF',accent=dark?'#FF7969':'#A90E02';
  const statusColor=(value:Status)=>value==='Delivered'||value==='Ready for pickup'?'#32875A':value==='Departed'||value==='In transit'?'#4F87B8':value==='Preparing'||value==='Warehouse received'?'#A77C28':value==='Customs review'?'#AE6A42':accent;
@@ -38,8 +40,7 @@ export default function KonsolissShipmentSamples({dark=false,onShowLive}:{dark?:
    </View>
    <Text style={{fontSize:11,lineHeight:16,color:muted}}>Temporary visual examples only. These bookings, containers, dates and statuses are fictional and are not saved to your account.</Text>
   </View>
-  <ScrollView showsVerticalScrollIndicator contentContainerStyle={{paddingHorizontal:12,paddingBottom:22,gap:9}}>
-   {samples.map((item,i)=>{
+  <FlatList style={{flex:1,minHeight:0}} data={visibleSamples} keyExtractor={item=>item.reference} showsVerticalScrollIndicator contentContainerStyle={{paddingHorizontal:12,paddingBottom:22,gap:9}} initialNumToRender={7} windowSize={7} onEndReachedThreshold={0.4} onEndReached={()=>setVisibleCount(v=>Math.min(SAMPLE_SHIPMENT_COUNT,v+10))} ListFooterComponent={visibleCount<SAMPLE_SHIPMENT_COUNT?<Text style={{color:muted,fontSize:11,textAlign:'center',padding:10}}>Loading more samples…</Text>:<Text style={{color:muted,fontSize:11,textAlign:'center',padding:10}}>All 20 temporary sample shipments shown · real history loads more as you scroll.</Text>} renderItem={({item,index:i})=>{
     const expanded=open===item.id,clr=statusColor(item.status);
     return <View key={item.reference} style={{backgroundColor:surface,borderWidth:1,borderColor:edge,borderRadius:15,overflow:'hidden'}}>
      <Pressable accessibilityRole="button" accessibilityLabel={'Open sample shipment '+item.id} accessibilityState={{expanded}} onPress={()=>setOpen(expanded?null:item.id)} style={{padding:13,gap:8}}>
@@ -70,8 +71,7 @@ export default function KonsolissShipmentSamples({dark=false,onShowLive}:{dark?:
       </View>)}
       <Text style={{fontSize:10,color:accent,marginTop:2}}>Preview only · no tracking or payment actions</Text>
      </View>:null}
-    </View>
-   })}
-  </ScrollView>
+    </View>;
+   }}/>
  </View>;
 }
