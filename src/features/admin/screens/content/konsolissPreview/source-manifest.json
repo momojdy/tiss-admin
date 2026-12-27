@@ -13,7 +13,7 @@
     "assets/icons/sourcingicon.png": "6588c651bc6a89bb61a4ea0071aa85b21c90c76effe05676d910dafde32796e8",
     "assets/icons/hub.png": "7f5b1a01f70b91fbd273790d623d240a09513868b82a54b25f5878a0aa1507e7",
     "KonsolissContent.tsx": "38cecf3a9c88cca239d81f51e7c65bbe96465995982ab02641028c51eb45ffb2",
-    "cms/catalog.ts": "a2066ab0c76a49c6dca8c2c4562e243f3dd6e7762f7282016faff1d40ab2fa4d",
+    "cms/catalog.ts": "6b7ed6ab113f52f18224306a6a3f918f0966b1d450c76c41b6cd08fc1cec3927",
     "cms/model.ts": "4928e9f4827f91c49f6cf1569ee1f3e3cc27f3db618fde582c4e63365d5097a6",
     "konsolissNumbers.ts": "2b2a71ea03fefd9bc8ae4eb2b7d425042572258f2b3ed69df070478acf8cbaca",
     "konsolissLoadModel.ts": "35c88a57bf47b27b033f02b53e953793f74ba54412d2dcb278297516a115a0b3",
@@ -32,7 +32,7 @@
     "cbm/KonsolissCbmCalculator.tsx": "702763d9f745ea14906531f440ee423bbf029d5a964b20c77db70930a714cb21",
     "cbm/KonsolissCbmCalculator.web.tsx": "e02cfc1bfdf0496a3458d0d314dab6a8c9802ef19ccab2af9c245554289bddfe",
     "cbm/copy.ts": "b2cf050df79d956507f80001935fabc124812556af040d232c73d24d2c74b396",
-    "cbm/document.ts": "eab75e87377a2922a6291725861b3c682021bc8f69dadbae2eae3b9dd2320ed1",
+    "cbm/document.ts": "4d1c478e393e4ee369816887525e3619fe49498aed86aa422caaa53d9113f34d",
     "cbm/layout.ts": "23109687bbbb790a2e1e68d0c8d1d05f3c916c27c8e13f103c5559d47c30352c",
     "cbm/payload.ts": "b78c01c73e5aa2f0b0dfd2cba27d84d50f70247283d7fdb2fc3add111850256c",
     "cbm/payload00.ts": "d61a863636c11c82b6b226d2511c4ccdabd5d6b2335f903d3030ad9a0e6648e6",
@@ -58,12 +58,12 @@
     "cbm/payload20.ts": "372ef4c27a67ad1b04d072317b4b4b3ce62fb99765bfe7e53a3a22a1dc3ff0ef",
     "cbm/payload21.ts": "1deef9a4d165b45c55bf883dab0964fcff4b7a8f8be21d7a1fb4cd26a784b6b5",
     "cbm/payload22.ts": "5436e3d859a9d8525774d6911d4c7c438c40efe4e2813a8260bbb0ccf1a88afe",
-    "cbm/payload23.ts": "a1bc78415ec352213e82d8cccc1688497f0e1209323261d66eb67ce011b83342"
+    "cbm/payload23.ts": "dd0af98818abfe99e97f87b862fe1f92ad4345363805f88c2d875da9b304acea"
   },
   "generated": {
-    "konsolissHomeScreen.tsx": "cd52987962e8c708cb785d336f701def39cef8dc63c6db68720a30c98d6ae312",
+    "konsolissHomeScreen.tsx": "1a579ef8b98c63131270f2d7256cc50a872e86e7cfa2e798f4d08776594f4e01",
     "KonsolissContent.tsx": "38cecf3a9c88cca239d81f51e7c65bbe96465995982ab02641028c51eb45ffb2",
-    "cms/catalog.ts": "a2066ab0c76a49c6dca8c2c4562e243f3dd6e7762f7282016faff1d40ab2fa4d",
+    "cms/catalog.ts": "6b7ed6ab113f52f18224306a6a3f918f0966b1d450c76c41b6cd08fc1cec3927",
     "cms/model.ts": "4928e9f4827f91c49f6cf1569ee1f3e3cc27f3db618fde582c4e63365d5097a6",
     "konsolissNumbers.ts": "2b2a71ea03fefd9bc8ae4eb2b7d425042572258f2b3ed69df070478acf8cbaca",
     "konsolissLoadModel.ts": "35c88a57bf47b27b033f02b53e953793f74ba54412d2dcb278297516a115a0b3",
@@ -83,7 +83,7 @@
     "cbm/KonsolissCbmCalculator.tsx": "702763d9f745ea14906531f440ee423bbf029d5a964b20c77db70930a714cb21",
     "cbm/KonsolissCbmCalculator.web.tsx": "e02cfc1bfdf0496a3458d0d314dab6a8c9802ef19ccab2af9c245554289bddfe",
     "cbm/copy.ts": "b2cf050df79d956507f80001935fabc124812556af040d232c73d24d2c74b396",
-    "cbm/document.ts": "eab75e87377a2922a6291725861b3c682021bc8f69dadbae2eae3b9dd2320ed1",
+    "cbm/document.ts": "4d1c478e393e4ee369816887525e3619fe49498aed86aa422caaa53d9113f34d",
     "cbm/layout.ts": "23109687bbbb790a2e1e68d0c8d1d05f3c916c27c8e13f103c5559d47c30352c",
     "cbm/payload.ts": "b78c01c73e5aa2f0b0dfd2cba27d84d50f70247283d7fdb2fc3add111850256c",
     "cbm/payload00.ts": "d61a863636c11c82b6b226d2511c4ccdabd5d6b2335f903d3030ad9a0e6648e6",
@@ -109,6 +109,6 @@
     "cbm/payload20.ts": "372ef4c27a67ad1b04d072317b4b4b3ce62fb99765bfe7e53a3a22a1dc3ff0ef",
     "cbm/payload21.ts": "1deef9a4d165b45c55bf883dab0964fcff4b7a8f8be21d7a1fb4cd26a784b6b5",
     "cbm/payload22.ts": "5436e3d859a9d8525774d6911d4c7c438c40efe4e2813a8260bbb0ccf1a88afe",
-    "cbm/payload23.ts": "a1bc78415ec352213e82d8cccc1688497f0e1209323261d66eb67ce011b83342"
+    "cbm/payload23.ts": "dd0af98818abfe99e97f87b862fe1f92ad4345363805f88c2d875da9b304acea"
   }
 }

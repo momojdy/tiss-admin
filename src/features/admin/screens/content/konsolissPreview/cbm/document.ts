@@ -11,11 +11,12 @@ const color = (s:string, fallback:string) => /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s]+\
 
 // A session keeps its initial document inputs. Unrelated CMS updates must not
 // reset a customer's shipment; current content is picked up on the next open.
+let bundleSignature:string|undefined;
+const hashText=(source:string,hash=2166136261)=>{for(let i=0;i<source.length;i++)hash=Math.imul(hash^source.charCodeAt(i),16777619);return hash>>>0;};
+function bundleKey(){return bundleSignature??=(hashText(layout,hashText(payload))).toString(16);}
 export function calculatorCacheKey(t:CalculatorTheme,copy:KonsolissCopy,locale:string) {
-  const signature=JSON.stringify([payload.length,layout.length,locale,t.bg,t.ac,t.tx,t.mu,t.bd,t.inp,t.tint,t.gr,Object.keys(copy).filter(k=>k.startsWith('calc.')).sort().map(k=>[k,copy[k]])]);
-  let hash=2166136261;
-  for(let i=0;i<signature.length;i++)hash=Math.imul(hash^signature.charCodeAt(i),16777619);
-  return 'konsoliss-cbm-v20261228b-'+(hash>>>0).toString(16)+'.html';
+  const signature=JSON.stringify([bundleKey(),locale,t.bg,t.ac,t.tx,t.mu,t.bd,t.inp,t.tint,t.gr,Object.keys(copy).filter(k=>k.startsWith('calc.')).sort().map(k=>[k,copy[k]])]);
+  return 'konsoliss-cbm-v20261228c-'+hashText(signature).toString(16)+'.html';
 }
 export const minimumDocumentBytes=payload.length+layout.length;
 
@@ -30,17 +31,12 @@ export function calculatorDocument(t:CalculatorTheme,copy:KonsolissCopy,locale:s
   ${dark?'#konsolissFull #view{background:radial-gradient(ellipse at 50% 28%,#2a201e,#17100f 75%)} #konsolissFull .seg,#konsolissFull #zoom button,#konsolissFull .caps .chip:not([aria-pressed=true]),#konsolissFull .actions button[aria-pressed=true],#konsolissFull .step>button,#konsolissFull .bar{background:var(--soft)} #konsolissFull .dim{background:#241a18} #konsolissFull .thumb{background:#29201e}':''}
   </style>`;
   let html=layout.replace('<html>','<html lang="'+esc(locale)+'">').replace('</style>','</style>'+style);
-  html=html.replace('<b>CBM calculator</b>','<b>'+esc(copy['calc.heading']||'CBM calculator')+'</b>');
-  for (const [id,key,label] of [['inL','calc.length','Length'],['inW','calc.width','Width'],['inH','calc.height','Height'],['inQ','calc.quantity','Quantity']]) {
-    html=html.replace('>'+label+'<input id="'+id+'"','>'+esc(copy[key]||label)+'<input id="'+id+'"');
-  }
-  // Translate only literal text/attributes, before the runtime is appended. Never inject markup from CMS.
-  for(const [key,source] of Object.entries(CALCULATOR_COPY_DEFAULTS)){
-    if(!copy[key])continue;
-    html=html.replaceAll('>'+source+'<','>'+esc(copy[key])+'<')
-      .replaceAll('>'+source+'</','>'+esc(copy[key])+'</')
-      .replaceAll('placeholder="'+source+'"','placeholder="'+esc(copy[key])+'"');
-  }
+  // One pass over the original literals: CMS copy is escaped and never re-translated.
+  // Callback replacements also preserve literal dollar signs in administrator copy.
+  const labels=new Map(Object.entries(CALCULATOR_COPY_DEFAULTS).map(([key,source])=>[source,copy[key]||source]));
+  for(const [key,source] of [['heading','CBM calculator'],['length','Length'],['width','Width'],['height','Height'],['quantity','Quantity']])labels.set(source,copy['calc.'+key]||source);
+  html=html.replace(/>([^<>]+)(?=<)/g,(whole,source)=>labels.has(source)?'>'+esc(labels.get(source)):whole)
+    .replace(/placeholder="([^"]*)"/g,(whole,source)=>labels.has(source)?'placeholder="'+esc(labels.get(source))+'"':whole);
   const localized=Object.fromEntries(Object.keys(CALCULATOR_COPY_DEFAULTS).map(k=>[k,copy[k]||CALCULATOR_COPY_DEFAULTS[k]]));
   // Navigation is limited to a close action and explicitly tapped HTTPS source references.
   const bridge=`window.__KONSOLISS_EMBEDDED__=true;
