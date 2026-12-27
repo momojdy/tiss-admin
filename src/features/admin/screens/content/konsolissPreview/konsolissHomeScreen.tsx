@@ -32,6 +32,9 @@ const StatusBarCompat: any = StatusBar;
 const L = {bg: '#FFFBD4', tx: '#2B1210', mu: '#7a5a52', ac: '#A90E02', tint: 'rgba(169,14,2,0.1)', nav: '#FFFBD4', card: 'rgba(255,255,255,0.55)', bd: 'rgba(169,14,2,0.12)', gr: '#1E8E3E', inp: '#fff9c2'};
 const Dk: typeof L = {bg: '#17100F', tx: '#FFFBD4', mu: '#BDB08C', ac: '#FF5B4A', tint: 'rgba(255,251,212,0.09)', nav: '#1E1514', card: 'rgba(255,251,212,0.06)', bd: 'rgba(255,251,212,0.1)', gr: '#5FD38A', inp: '#241a18'};
 type Th = typeof L;
+// Homepage-only light card finish. Keep dark-mode and all other surfaces unchanged.
+const homeCardFill = (t: Th) => t === L ? '#FFFDF8' : t.card;
+const homeCardBorder = (t: Th) => t === L ? 'rgba(169,14,2,0.20)' : t.bd;
 const RED = '#A90E02', CREAM = '#FFFBD4';
 
 const P: Record<string, string> = {
@@ -77,7 +80,7 @@ const KONSOLISS_HOW_IMAGES = [
 ];
 
 function Card({t, i, title, sub, onPress, red, right, style}: {t: Th; i: string; title: string; sub: string; onPress?: () => void; red?: boolean; right?: React.ReactNode; style?: object}) {
-  return <Pressable onPress={onPress} style={[s.card, {backgroundColor: red ? RED : t.card, borderColor: red ? RED : t.bd}, red && s.redSh, style, {paddingHorizontal: 5}]}><Ic d={P[i]} c={red ? CREAM : t.ac} /><View style={{flex: 1, minWidth: 0}}><Tx numberOfLines={1} ellipsizeMode="tail" style={[s.ct, {color: red ? CREAM : t.tx}]}>{title}</Tx><Tx numberOfLines={1} ellipsizeMode="tail" style={[s.cs, {color: red ? 'rgba(255,251,212,0.75)' : t.mu}]}>{sub}</Tx></View>{right}<Ic d={P.ch} c={red ? CREAM : t.mu} s={16} w={2} /></Pressable>;
+  return <Pressable onPress={onPress} style={[s.card, {backgroundColor: red ? RED : homeCardFill(t), borderColor: red ? RED : homeCardBorder(t), borderWidth: red ? 1 : 0.5}, red && s.redSh, style, {paddingHorizontal: 5}]}><Ic d={P[i]} c={red ? CREAM : t.ac} /><View style={{flex: 1, minWidth: 0}}><Tx numberOfLines={1} ellipsizeMode="tail" style={[s.ct, {color: red ? CREAM : t.tx}]}>{title}</Tx><Tx numberOfLines={1} ellipsizeMode="tail" style={[s.cs, {color: red ? 'rgba(255,251,212,0.75)' : t.mu}]}>{sub}</Tx></View>{right}<Ic d={P.ch} c={red ? CREAM : t.mu} s={16} w={2} /></Pressable>;
 }
 const Head = ({t, i, title, singleLine = false}: {t: Th; i: string; title: string; singleLine?: boolean}) => <View style={{flexDirection: 'row', alignItems: 'center', gap: 4}}><Ic d={P[i]} c={t.ac} s={16} /><Tx numberOfLines={1} style={{flex: 1, minWidth: 0, fontSize: 14, lineHeight: 18, fontWeight: '600', color: t.tx}}>{title}</Tx><Ic d={P.ch} c={t.mu} s={16} w={2} /></View>;
 
@@ -336,9 +339,9 @@ function Screen({onBack,onUniversalAction,unreadNotifications,unreadMessages,onW
           </View>
         </>}
       </View>
-      <View style={{paddingHorizontal: 24, paddingTop: 22, gap: 12}}><View style={{flexDirection: 'row', gap: 12}}><Card t={t} i="box" title={copy['home.book.title']} sub={copy['home.book.subtitle']} red style={{flex: 1, height: 70}} onPress={() => setSh('book')} /><Card t={t} i="load" title={copy['home.load.title']} sub={copy['home.load.subtitle']} onPress={()=>setSh('load')} style={{flex: 1, height: 70, borderWidth: 0.5}} /></View><Card t={t} i="calc" title={copy['home.calc.title']} sub={copy['home.calc.subtitle']} onPress={() => setSh('calc')} style={{borderWidth: 0.5}} /><View style={{flexDirection: 'row', gap: 12}}><Pressable accessibilityRole="button" accessibilityLabel={copy['a11y.myPackages']} onPress={()=>{if(onWarehouse)onWarehouse({page:'list'});else setSh('warehouse')}} style={[s.card2, {backgroundColor: t.card, borderColor: t.bd, borderWidth: 0.5, paddingHorizontal: 9, paddingTop: 10, paddingBottom: 9, minHeight: 88}]}><Head t={t} i="packages" title={copy['home.packages.title']} singleLine /><Tx style={[s.body, {color: t.tx}]}>{copy['home.packages.subtitle']}</Tx><View style={{position: 'absolute', right: 10, bottom: 8}}><Svg width={38} height={42} viewBox="0 0 20 22"><CP c={t.ac} /></Svg></View></Pressable><Pressable accessibilityRole="button" accessibilityLabel={copy['a11y.myShipments']}
+      <View style={{paddingHorizontal: 24, paddingTop: 22, gap: 12}}><View style={{flexDirection: 'row', gap: 12}}><Card t={t} i="box" title={copy['home.book.title']} sub={copy['home.book.subtitle']} red style={{flex: 1, height: 70}} onPress={() => setSh('book')} /><Card t={t} i="load" title={copy['home.load.title']} sub={copy['home.load.subtitle']} onPress={()=>setSh('load')} style={{flex: 1, height: 70, borderWidth: 0.5}} /></View><Card t={t} i="calc" title={copy['home.calc.title']} sub={copy['home.calc.subtitle']} onPress={() => setSh('calc')} style={{borderWidth: 0.5}} /><View style={{flexDirection: 'row', gap: 12}}><Pressable accessibilityRole="button" accessibilityLabel={copy['a11y.myPackages']} onPress={()=>{if(onWarehouse)onWarehouse({page:'list'});else setSh('warehouse')}} style={[s.card2, {backgroundColor: homeCardFill(t), borderColor: homeCardBorder(t), borderWidth: 0.5, paddingHorizontal: 9, paddingTop: 10, paddingBottom: 9, minHeight: 88}]}><Head t={t} i="packages" title={copy['home.packages.title']} singleLine /><Tx style={[s.body, {color: t.tx}]}>{copy['home.packages.subtitle']}</Tx><View style={{position: 'absolute', right: 10, bottom: 8}}><Svg width={38} height={42} viewBox="0 0 20 22"><CP c={t.ac} /></Svg></View></Pressable><Pressable accessibilityRole="button" accessibilityLabel={copy['a11y.myShipments']}
   onPress={() => setSh('shipments')}
-  style={[s.card2, {backgroundColor: t.card, borderColor: t.bd, borderWidth: 0.5, paddingHorizontal: 9, paddingTop: 10, paddingBottom: 9, minHeight: 88}]}>
+  style={[s.card2, {backgroundColor: homeCardFill(t), borderColor: homeCardBorder(t), borderWidth: 0.5, paddingHorizontal: 9, paddingTop: 10, paddingBottom: 9, minHeight: 88}]}>
   <Head t={t} i="shipments" title={copy['home.shipments.title']} singleLine />
   <Tx style={[s.body,{color:t.mu}]}>{copy['home.shipments.subtitle']}</Tx>
 </Pressable></View><Card t={t} i="ln" title={copy['home.sourcing.title']} sub={copy['home.sourcing.subtitle']} onPress={()=>setSh('sourcing')} right={<Ic d={P.gl} c={t.tx} s={20} />} style={{borderWidth: 0.5}} /></View>
