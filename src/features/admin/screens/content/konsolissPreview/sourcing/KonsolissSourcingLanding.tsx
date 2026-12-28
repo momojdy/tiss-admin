@@ -1,9 +1,11 @@
 import React,{useContext,useEffect,useState} from 'react';
 import {BackHandler,Platform,Pressable,ScrollView,StyleSheet,View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import Svg,{Circle,Path} from 'react-native-svg';
+import Svg,{Path} from 'react-native-svg';
 import {CmsImage,KonsolissContentContext,Tx} from '../KonsolissContent';
 import type {KonsolissCopy} from '../cms/catalog';
+import {usePaletteDocument} from '../warehouseFixtureAdapter';
+import {originIndicator,originColors} from '../../../../featurePalette/featurePalette/contract';
 import {SOURCING_CARD_COLORS,SOURCING_THEMES,sourcingLayout} from './layout';
 
 export type SourcingService='smart'|'buy';
@@ -11,6 +13,21 @@ const SERVICES=[
  {id:'smart',artwork:require('./smart-sourcing.png'),benefits:3},
  {id:'buy',artwork:require('./buy-for-me.png'),benefits:4},
 ] as const;
+
+// Exactly the existing Konsoliss Warehouse header geometry; safe-area is included in 100.
+export function SourcingHeader({copy,dark,title,titleKey,onBack,onMenu}:{copy:KonsolissCopy;dark:boolean;title:string;titleKey?:string;onBack:()=>void;onMenu:()=>void}){
+ const palette=usePaletteDocument();
+ const colors=dark?SOURCING_THEMES.dark:SOURCING_THEMES.light;
+ const stripe=originIndicator(palette,'konsoliss',dark?'dark':'light','notificationIndicator',originColors.konsoliss!);
+ return <>
+  <View testID="konsoliss-sourcing-standard-header" style={{flexDirection:'row',alignItems:'flex-end',paddingHorizontal:16,height:100,paddingBottom:12,gap:10}}>
+   <Pressable accessibilityRole="button" accessibilityLabel={copy['a11y.back']} onPress={onBack} hitSlop={10}><Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.accent} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><Path d="M15 6l-6 6 6 6"/></Svg></Pressable>
+   <View style={{flex:1,minWidth:0}}><Tx contentKey={titleKey} style={{fontSize:17,color:colors.heading,fontWeight:'400'}}>{title}</Tx></View>
+   <Pressable accessibilityRole="button" accessibilityLabel={copy['a11y.quickMenu']} onPress={onMenu} style={{width:49,height:42,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:3,backgroundColor:dark?'#6B1D16':'#A90E02',borderRadius:22,elevation:8,shadowColor:'#000',shadowOpacity:.15,shadowRadius:5,shadowOffset:{width:0,height:2}}}>{[5,7,10].map(size=><View key={size} style={{width:size,height:size,borderRadius:size/2,backgroundColor:'#FFFBD4'}}/>)}</Pressable>
+  </View>
+  <View testID="konsoliss-sourcing-standard-header-stripe" style={{height:20,backgroundColor:stripe}}/>
+ </>;
+}
 
 export default function KonsolissSourcingLanding({copy,dark,onBack,onMenu,onService}:{copy:KonsolissCopy;dark:boolean;onBack:()=>void;onMenu:()=>void;onService:(service:SourcingService)=>void}){
  const insets=useSafeAreaInsets();
@@ -24,16 +41,8 @@ export default function KonsolissSourcingLanding({copy,dark,onBack,onMenu,onServ
  // Both the native Image and its admin edit wrapper receive finite numeric dimensions.
  // An aspectRatio/% width inside an auto-height flex row previously expanded the 500px
  // source images beyond the screen. No intrinsic dimensions participate in layout now.
- return <View testID="konsoliss-sourcing-landing" accessibilityViewIsModal onLayout={event=>setPageWidth(event.nativeEvent.layout.width)} style={[styles.page,{paddingTop:insets.top,backgroundColor:colors.page}]}>
-  <View style={[styles.header,{height:54.33*u,paddingHorizontal:17.33*u,borderBottomColor:colors.divider}]}>
-   <Pressable accessibilityRole="button" accessibilityLabel={copy['a11y.back']} onPress={onBack} hitSlop={8} style={[styles.headerButton,{width:24*u,height:44*u}]}>
-    <Svg width={22*u} height={22*u} viewBox="0 0 24 24" fill="none" stroke={colors.accent} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><Path d="M22 12H3m9-9-9 9 9 9"/></Svg>
-   </Pressable>
-   <View style={[styles.headerTitle,{paddingLeft:8*u}]}><Tx contentKey="sourcing.heading" style={{color:colors.heading,fontSize:18*u,lineHeight:23*u,fontWeight:'400'}}>{copy['sourcing.heading']}</Tx></View>
-   <Pressable accessibilityRole="button" accessibilityLabel={copy['a11y.quickMenu']} onPress={onMenu} hitSlop={8} style={[styles.headerButton,{width:26*u,height:44*u}]}>
-    <Svg width={20*u} height={20*u} viewBox="0 0 24 24" fill={colors.accent}><Circle cx={5} cy={12} r={1.65}/><Circle cx={12} cy={12} r={1.65}/><Circle cx={19} cy={12} r={1.65}/></Svg>
-   </Pressable>
-  </View>
+ return <View testID="konsoliss-sourcing-landing" accessibilityViewIsModal onLayout={event=>setPageWidth(event.nativeEvent.layout.width)} style={[styles.page,{backgroundColor:colors.page}]}>
+  <SourcingHeader copy={copy} dark={dark} title={copy['sourcing.heading']} titleKey="sourcing.heading" onBack={onBack} onMenu={onMenu}/>
   <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{alignItems:'center',paddingBottom:Math.max(insets.bottom,24)}}>
    {layout.width>0?<View style={{width:layout.width,paddingHorizontal:layout.margin,paddingTop:26.67*u}}>
     <View style={[styles.row,{gap:layout.gap}]}>

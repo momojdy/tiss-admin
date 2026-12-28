@@ -33,7 +33,7 @@ test('reference geometry and colors are stable at actual phone-frame widths, not
 });
 
 test('all twelve source-backed Sourcing+ labels and both artwork slots match the deployed CMS contract',()=>{
- const sql=fs.readFileSync(path.join(repo,'supabase/migrations/20261228061329_konsoliss_sourcing_assisted_operations_and_cms.sql'),'utf8');
+ const sql=fs.readFileSync(path.join(repo,'supabase/migrations/20261228093209_konsoliss_sourcing_production_foundation.sql'),'utf8');
  const server=JSON.parse(sql.match(/required_labels jsonb := '(.*?)'::jsonb/s)[1].replaceAll("''","'"));
  assert.deepEqual(defaults,server);
  assert.equal(names.length,12);
@@ -45,7 +45,7 @@ test('supplied transparent PNGs are bundled and the landing uses CMS text and ar
  assert.equal(hash('sourcing/buy-for-me.png'),'f35c6b2c7af2c00434c9e5a14437fb141f35adf424db4010d02811f2ad57c839');
  const content=read('sourcing/KonsolissSourcingLanding.tsx');
  assert.match(content,/CmsImage slot=\{prefix\+'\.artwork'\}/);
- assert.match(content,/contentKey="sourcing.heading"/);
+ assert.match(content,/titleKey="sourcing.heading"/);
  assert.match(content,/contentKey=\{key\}/);
  assert.match(content,/benefits:3/);assert.match(content,/benefits:4/);
  assert.doesNotMatch(content,/supabase|fetch\(/);
@@ -69,4 +69,24 @@ test('both homepage entry points open the real sourcing flow, with offline admin
   const manifest=JSON.parse(read('source-manifest.json'));
   for(const name of ['sourcing/smart-sourcing.png','sourcing/buy-for-me.png','sourcing/KonsolissSourcingLanding.tsx','sourcing/layout.ts','sourcing/model.ts','sourcing/KonsolissSourcingFlow.tsx','cms/catalog.ts','konsolissHomeScreen.tsx'])assert.equal(hash(name),manifest.generated[name],name);
  }
+});
+
+test('Smart Sourcing has a distinct service brief and Buy for Me uses server commission',()=>{
+ const m=require(path.join(screen,'sourcing/model.ts'));
+ assert.equal(m.validSmartBrief('Supplier','Find verified manufacturers',''),true);
+ assert.equal(m.validSmartBrief('Supplier','too short',''),false);
+ assert.equal(m.validSmartBrief('Supplier','Find verified manufacturers','0'),false);
+ assert.equal(m.SERVICE_CODES.length,7);
+ const pricing={commission_bps:500,minimum_cents:200};
+ assert.equal(m.commissionCents(1000,pricing),200);
+ assert.equal(m.commissionCents(10000,pricing),500);
+ const landing=read('sourcing/KonsolissSourcingLanding.tsx');
+ assert.match(landing,/height:100/);assert.match(landing,/height:20/);
+ assert.match(landing,/width:49,height:42/);assert.match(landing,/\[5,7,10\]/);
+ const flow=read('sourcing/KonsolissSourcingFlow.tsx');
+ assert.match(flow,/api.submit\(smartKey.current,'smart'/);
+ assert.match(flow,/api.submit\(key.current,'buy'/);
+ assert.match(flow,/payment\?\.status==='awaiting_payment'&&detail\?\.pricing\?\.wallet_enabled/);
+ assert.match(flow,/service_code:service/);
+ for(const locale of locales)for(const name of Object.keys(defaults).filter(n=>n.startsWith('sourcing.flow.')))assert.ok(konsolissLocaleDefaults(locale)[name]?.trim(),locale+' '+name);
 });
