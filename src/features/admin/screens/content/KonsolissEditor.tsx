@@ -12,7 +12,7 @@ import {DEFAULT_PALETTE,FEATURE_PALETTE_KEY,FEATURE_PALETTE_LOCALE,decodePublish
 import {PhoneFrame} from './PhoneFrame';
 import KonsolissConsumerPreviewScreen from './KonsolissConsumerPreviewScreen';
 import type {SourcingPage} from './konsolissPreview/sourcing/KonsolissSourcingFlow';
-const sourcingPages: SourcingPage[]=['landing','assistant','smart','guide','share','platforms','manual','custom','cart','requests','requestDetails','results','compare','product','quote','cargo','checkout','messages','policies'];
+const sourcingPages: SourcingPage[]=['landing','assistant','smart','guide','share','platforms','manual','custom','cart','requests','requestDetails','results','compare','product','quote','cargo','checkout','checkoutPayment','checkoutConfirmation','supplierChange','refund','findings','video','tracking','messages','policies'];
 import KonsolissBookingCopyEditor from './KonsolissBookingCopyEditor';
 import {KONSOLISS_COPY_DEFAULTS as DEFAULTS,KONSOLISS_LOCALES,KONSOLISS_IMAGE_SLOTS,konsolissLocaleDefaults,type KonsolissLocale} from './konsolissPreview/cms/catalog';
 import {publicationErrors,placeholders,type HomepagePayload} from './konsolissPreview/cms/model';

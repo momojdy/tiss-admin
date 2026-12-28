@@ -25,6 +25,10 @@ const admin='10000000-0000-4000-8000-000000000001',editor='10000000-0000-4000-80
  const productionMigration=fs.readFileSync(path.join(root,'supabase/migrations/20261228093209_konsoliss_sourcing_production_foundation.sql'),'utf8');
  const productionCmsStart=productionMigration.indexOf('-- Add all Sourcing+ subpage CMS labels');assert.ok(productionCmsStart>0);
  await db.exec(productionMigration.slice(productionCmsStart));
+ const lifecycleMigration=fs.readFileSync(path.join(root,'supabase/migrations/20261228101720_konsoliss_sourcing_lifecycle_and_checkout.sql'),'utf8');
+ const lifecycleCmsStart=lifecycleMigration.indexOf('-- Add all Sourcing+ subpage CMS labels');assert.ok(lifecycleCmsStart>0);
+ await db.exec(lifecycleMigration.slice(lifecycleCmsStart));
+ await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261228102402_konsoliss_combined_konso_sourcing_cms_contract.sql'),'utf8'));
  await db.query('insert into auth.users values($1),($2),($3),($4)',[admin,editor,customer,other]);await db.query("insert into wantiss_admin_staff values($1,'super_admin','active'),($2,'editor','active')",[admin,editor]);
  const session=async user=>{await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[user]);};
  const full={v:2,labels,reviewed:Object.keys(labels),images:{}};
