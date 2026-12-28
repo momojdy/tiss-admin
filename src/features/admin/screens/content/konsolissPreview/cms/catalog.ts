@@ -158,6 +158,25 @@ export function calculatorCopy(locale:string):Record<string,string>{
 }
 export const CALCULATOR_COPY_DEFAULTS=calculatorCopy('en');
 
+// Sourcing+ landing copy shares the existing reviewed multilingual CMS contract.
+const sourcingCopyRows = [
+ ["heading", "Sourcing+", "Sourcing+", "Sourcing+", "Sourcing+", "Sourcing+"],
+ ["smart.title", "Smart sourcing", "Sourcing intelligent", "Apwovizyònman entelijan", "Abastecimiento inteligente", "智能采购"],
+ ["smart.description", "We handle the searching so you get the best choice", "Nous recherchons pour vous afin de trouver le meilleur choix", "Nou fè rechèch la pou ou pou w jwenn pi bon chwa a", "Buscamos por ti para que obtengas la mejor opción", "我们为您搜索，帮您找到最佳选择"],
+ ["smart.benefit1", "Search top suppliers", "Rechercher les meilleurs fournisseurs", "Chèche pi bon founisè yo", "Buscar los mejores proveedores", "搜索优质供应商"],
+ ["smart.benefit2", "Compare prices and deals automatically", "Comparer automatiquement les prix et les offres", "Konpare pri ak òf otomatikman", "Comparar precios y ofertas automáticamente", "自动比较价格与优惠"],
+ ["smart.benefit3", "Receive recommendations based on your preferences", "Recevoir des recommandations selon vos préférences", "Resevwa rekòmandasyon selon preferans ou", "Recibir recomendaciones según tus preferencias", "根据您的偏好提供推荐"],
+ ["buy.title", "Buy for me", "Achetez pour moi", "Achte pou mwen", "Compra por mí", "代我购买"],
+ ["buy.description", "Submit a product link and we’ll take care of the buying", "Envoyez un lien produit, nous nous occupons de l’achat", "Voye yon lyen pwodwi, n ap jere acha a", "Envía un enlace del producto y nos encargamos de la compra", "提交商品链接，其余采购由我们负责"],
+ ["buy.benefit1", "Personalized shopping", "Achats personnalisés", "Acha pèsonalize", "Compras personalizadas", "个性化购物"],
+ ["buy.benefit2", "Direct purchase and delivery", "Achat direct et livraison", "Acha dirèk ak livrezon", "Compra directa y entrega", "直接购买与配送"],
+ ["buy.benefit3", "Secure payment", "Paiement sécurisé", "Peman sekirize", "Pago seguro", "安全支付"],
+ ["buy.benefit4", "Warehouse care", "Prise en charge en entrepôt", "Swen nan depo", "Cuidado en almacén", "仓储服务"],
+] as const;
+function sourcingCopy(locale:string):Record<string,string>{
+ const i=Math.max(0,calculatorCopyLanguages.indexOf(locale as typeof calculatorCopyLanguages[number]))+1;
+ return Object.fromEntries(sourcingCopyRows.map(row=>['sourcing.'+row[0],row[i]??row[1]] as const));
+}
 export const KONSOLISS_CONTENT_KEY="konsoliss.content";
 export const KONSOLISS_LOCALES=["en","fr","ht","es","zh-Hans"] as const;
 export type KonsolissLocale=typeof KONSOLISS_LOCALES[number];
@@ -312,7 +331,7 @@ export const KONSOLISS_COPY_DEFAULTS:Record<string,string>={
   "a11y.closeMenu": "Close Konsoliss menu"
 };
 KONSOLISS_COPY_DEFAULTS['lifecycle.hint']='This notice closes automatically. Tap the container status anytime to read it again.';
-export const KONSOLISS_IMAGE_SLOTS=["how.1", "how.2", "how.3", "how.4", "how.5", "nav.home", "nav.warehouse", "nav.consolidated", "nav.sourcing", "nav.hub", "menu.logo"] as const;
+export const KONSOLISS_IMAGE_SLOTS=["how.1", "how.2", "how.3", "how.4", "how.5", "nav.home", "nav.warehouse", "nav.consolidated", "nav.sourcing", "nav.hub", "menu.logo", "sourcing.smart.artwork", "sourcing.buy.artwork"] as const;
 export type KonsolissCopy=Record<string,string>;
 
 // Scoped My Current Load / 3D text contract. English defaults preserve approved UI.
@@ -747,7 +766,7 @@ export const KONSOLISS_LOAD_TRANSLATIONS:Record<string,Record<string,string>>={
   }
 };
 export const KONSOLISS_LOAD_COPY_KEYS=["load.nothingSent","load.labelCreated","load.warehouseInbound","load.atWarehouse","load.inboundWarehousePart","load.notSentVolume","load.allocatedNotLoaded","load.loadedVolume","load.inboundVolume","load.unassignedVolume","load.remainingVolume","load.unusedVolume","load.split","load.preparingShipment","load.incident","load.expired","load.awaitingCustoms","load.illustration","load.loading","load.unavailable","deadline.reminder","deadline.reached","deadline.days","deadline.clock","deadline.clockDays","container.notAssigned","container.unassignedCaption","canvas.reservedHere","canvas.preview","a11y.unassigned","home.load.heading","home.available","home.otherCargo","home.yourSpace","home.free","home.noAssignment","home.filled","home.loadedInbound","home.loading","home.noAccountContainer","home.measurementsUnavailable","status.loading","status.unassigned","status.unavailable","status.preparing","status.filling","status.filled","status.departed","status.arrived","load.loaded","load.inbound","load.notAllocated","load.breakdown","load.reserved","load.sent","load.physical","load.inboundDetail","load.allocated","load.warehouseTransit","load.notSent","load.notCommitted","load.explanation","warehouse.amount","warehouse.empty","warehouse.unavailable","container.detailsUnavailable","container.choose","container.count","canvas.current","canvas.free","canvas.ceiling","lifecycle.filling.title","lifecycle.filling.description","lifecycle.filled.title","lifecycle.filled.description","lifecycle.departed.title","lifecycle.departed.description","lifecycle.arrived.title","lifecycle.arrived.description","lifecycle.hint","a11y.chooseContainer","a11y.openContainers","a11y.loadDetails","a11y.progress","a11y.progressHint","a11y.consolidated","a11y.closeDetails","a11y.closeBreakdown","a11y.closeList","a11y.closeSelector","a11y.selectContainer","a11y.explainContainer","a11y.dismissStatus","a11y.statusExplanation","a11y.closeStatus","common.close","home.consolidated.title"] as const;
-export function konsolissLocaleDefaults(locale:string):KonsolissCopy{return {...KONSOLISS_COPY_DEFAULTS,...KONSOLISS_LOAD_TRANSLATIONS[locale],...calculatorCopy(locale)};}
+export function konsolissLocaleDefaults(locale:string):KonsolissCopy{return {...KONSOLISS_COPY_DEFAULTS,...KONSOLISS_LOAD_TRANSLATIONS[locale],...calculatorCopy(locale),...sourcingCopy(locale)};}
 
 // Draft translations for the remaining existing homepage fields, required by the homepage-wide publication contract.
 const HOMEPAGE_TRANSLATIONS:Record<string,Record<string,string>>={
@@ -1090,4 +1109,4 @@ const HOMEPAGE_TRANSLATIONS:Record<string,Record<string,string>>={
 };
 for(const locale of Object.keys(HOMEPAGE_TRANSLATIONS))Object.assign(KONSOLISS_LOAD_TRANSLATIONS[locale],HOMEPAGE_TRANSLATIONS[locale]);
 
-Object.assign(KONSOLISS_COPY_DEFAULTS,CALCULATOR_COPY_DEFAULTS);
+Object.assign(KONSOLISS_COPY_DEFAULTS,CALCULATOR_COPY_DEFAULTS,sourcingCopy('en'));

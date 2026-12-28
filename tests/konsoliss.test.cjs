@@ -23,7 +23,7 @@ test('operational workspace and measurements require active Super Admin while CM
  const route=get('screens/content/CustomerPageEditorScreen.tsx');assert.match(route,/KonsolissEditor canEdit=\{can\(\.\.\.REQ\.content\)\} canPublish=\{can\(\.\.\.REQ\.publish\)\}/);
 });
 test('every supported locale and image slot is part of the homepage contract',()=>{
- const contract=load('src/features/admin/screens/content/konsolissPreview/cms/catalog.ts');assert.deepEqual([...contract.KONSOLISS_LOCALES],['en','fr','ht','es','zh-Hans']);assert.equal(contract.KONSOLISS_IMAGE_SLOTS.length,11);for(const key of ['home.load.heading','load.physical','menu.help','lifecycle.arrived.description','a11y.selectContainer'])assert.equal(typeof contract.KONSOLISS_COPY_DEFAULTS[key],'string');
+ const contract=load('src/features/admin/screens/content/konsolissPreview/cms/catalog.ts');assert.deepEqual([...contract.KONSOLISS_LOCALES],['en','fr','ht','es','zh-Hans']);assert.equal(contract.KONSOLISS_IMAGE_SLOTS.length,13);assert.ok(contract.KONSOLISS_IMAGE_SLOTS.includes('sourcing.smart.artwork'));assert.ok(contract.KONSOLISS_IMAGE_SLOTS.includes('sourcing.buy.artwork'));for(const key of ['home.load.heading','load.physical','menu.help','lifecycle.arrived.description','a11y.selectContainer'])assert.equal(typeof contract.KONSOLISS_COPY_DEFAULTS[key],'string');
 });
 const api=load('src/features/admin/lib/konsolissHomepageCms.ts');const {KONSOLISS_COPY_DEFAULTS:labels}=load('src/features/admin/screens/content/konsolissPreview/cms/catalog.ts');
 function client(row,rpcError=null){return {rpc:async()=>({data:row.id,error:rpcError}),from:()=>({select(){return this;},eq(){return this;},single:async()=>({data:row,error:null})})};}

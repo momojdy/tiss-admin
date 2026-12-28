@@ -1,0 +1,42 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const repo=path.resolve(__dirname,'..');
+const admin=fs.existsSync(path.join(repo,'src/features/admin/screens/content/konsolissPreview'));
+const screen=path.join(repo,admin?'src/features/admin/screens/content/konsolissPreview':'src/screens/Konsoliss');
+const {KONSOLISS_COPY_DEFAULTS:defaults,KONSOLISS_IMAGE_SLOTS:slots,KONSOLISS_LOCALES:locales,konsolissLocaleDefaults}=require(path.join(screen,'cms/catalog.ts'));
+const read=name=>fs.readFileSync(path.join(screen,name),'utf8');
+const hash=name=>crypto.createHash('sha256').update(fs.readFileSync(path.join(screen,name))).digest('hex');
+const names=Object.keys(defaults).filter(key=>key.startsWith('sourcing.'));
+test('all twelve source-backed Sourcing+ labels and both artwork slots match the deployed CMS contract',()=>{
+ const sql=fs.readFileSync(path.join(repo,'supabase/migrations/20261228024029_konsoliss_sourcing_landing_cms_contract.sql'),'utf8');
+ const server=JSON.parse(sql.match(/required_labels jsonb := '(.*?)'::jsonb/s)[1].replaceAll("''","'"));
+ assert.deepEqual(defaults,server);
+ assert.equal(names.length,12);
+ for(const locale of locales)for(const name of names)assert.ok(konsolissLocaleDefaults(locale)[name]?.trim(),locale+' '+name);
+ for(const slot of ['sourcing.smart.artwork','sourcing.buy.artwork']){assert.ok(slots.includes(slot));assert.ok(sql.includes("'"+slot+"'"));}
+});
+test('supplied transparent PNGs are bundled and the landing uses CMS text and art',()=>{
+ assert.equal(hash('sourcing/smart-sourcing.png'),'24c4e53c899b408fed930e6d2628e84cac582d4268008f67977f7ca4c9869180');
+ assert.equal(hash('sourcing/buy-for-me.png'),'f35c6b2c7af2c00434c9e5a14437fb141f35adf424db4010d02811f2ad57c839');
+ const content=read('sourcing/KonsolissSourcingLanding.tsx');
+ assert.match(content,/CmsImage slot=\{prefix\+'\.artwork'\}/);
+ assert.match(content,/contentKey="sourcing.heading"/);
+ assert.match(content,/contentKey=\{key\}/);
+ assert.match(content,/benefits:3/);assert.match(content,/benefits:4/);
+ assert.doesNotMatch(content,/supabase|fetch\(/);
+});
+test('both homepage entry points open landing and service selections reuse existing support only',()=>{
+ const home=read('konsolissHomeScreen.tsx');
+ assert.match(home,/onPress=\{\(\)=>setSh\('sourcing'\)\}/);
+ assert.match(home,/k===3\)setSh\('sourcing'\)/);
+ assert.match(home,/sh==='sourcing'\?<View.*<KonsolissSourcingLanding/);
+ assert.match(home,/sh==='sourcing'&&sourcingRequest\?<Sheet/);
+ assert.match(home,/subject:copy\['sourcing\.'\+service\+'\.title'\]/);
+ assert.match(home,/sh!=='load' && sh!=='sourcing'/);
+ if(admin){
+  const editor=fs.readFileSync(path.join(screen,'../KonsolissEditor.tsx'),'utf8');
+  const preview=fs.readFileSync(path.join(screen,'../KonsolissConsumerPreviewScreen.tsx'),'utf8');
+  assert.match(editor,/\["sourcing","Sourcing\+"\]/);assert.match(preview,/initialPage=\{sourcingPage\?'sourcing':undefined\}/);
+  const manifest=JSON.parse(read('source-manifest.json'));
+  for(const name of ['sourcing/smart-sourcing.png','sourcing/buy-for-me.png','sourcing/KonsolissSourcingLanding.tsx','cms/catalog.ts','konsolissHomeScreen.tsx'])assert.equal(hash(name),manifest.generated[name],name);
+ }
+});
