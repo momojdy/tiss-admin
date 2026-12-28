@@ -59,7 +59,8 @@
     "cbm/payload21.ts": "1deef9a4d165b45c55bf883dab0964fcff4b7a8f8be21d7a1fb4cd26a784b6b5",
     "cbm/payload22.ts": "5436e3d859a9d8525774d6911d4c7c438c40efe4e2813a8260bbb0ccf1a88afe",
     "cbm/payload23.ts": "dd0af98818abfe99e97f87b862fe1f92ad4345363805f88c2d875da9b304acea",
-    "sourcing/KonsolissSourcingLanding.tsx": "fdf0424c0ec5dbf6e71bd98e7257a6cae0c52a65c8b50361fd3381e55ca655b6",
+    "sourcing/KonsolissSourcingLanding.tsx": "d06c1bd76883c4366374d5fb1d669fda5706438d0c4dabf04ced1d26d9091575",
+    "sourcing/layout.ts": "3596eaac9546e532885e350ab8099371ec0fcae5a5f0cf2dd2356a4d1a8eba62",
     "sourcing/smart-sourcing.png": "24c4e53c899b408fed930e6d2628e84cac582d4268008f67977f7ca4c9869180",
     "sourcing/buy-for-me.png": "f35c6b2c7af2c00434c9e5a14437fb141f35adf424db4010d02811f2ad57c839"
   },
@@ -113,7 +114,8 @@
     "cbm/payload21.ts": "1deef9a4d165b45c55bf883dab0964fcff4b7a8f8be21d7a1fb4cd26a784b6b5",
     "cbm/payload22.ts": "5436e3d859a9d8525774d6911d4c7c438c40efe4e2813a8260bbb0ccf1a88afe",
     "cbm/payload23.ts": "dd0af98818abfe99e97f87b862fe1f92ad4345363805f88c2d875da9b304acea",
-    "sourcing/KonsolissSourcingLanding.tsx": "fdf0424c0ec5dbf6e71bd98e7257a6cae0c52a65c8b50361fd3381e55ca655b6",
+    "sourcing/KonsolissSourcingLanding.tsx": "d06c1bd76883c4366374d5fb1d669fda5706438d0c4dabf04ced1d26d9091575",
+    "sourcing/layout.ts": "3596eaac9546e532885e350ab8099371ec0fcae5a5f0cf2dd2356a4d1a8eba62",
     "sourcing/smart-sourcing.png": "24c4e53c899b408fed930e6d2628e84cac582d4268008f67977f7ca4c9869180",
     "sourcing/buy-for-me.png": "f35c6b2c7af2c00434c9e5a14437fb141f35adf424db4010d02811f2ad57c839"
   }

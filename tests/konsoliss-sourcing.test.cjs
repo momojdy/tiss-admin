@@ -6,6 +6,32 @@ const {KONSOLISS_COPY_DEFAULTS:defaults,KONSOLISS_IMAGE_SLOTS:slots,KONSOLISS_LO
 const read=name=>fs.readFileSync(path.join(screen,name),'utf8');
 const hash=name=>crypto.createHash('sha256').update(fs.readFileSync(path.join(screen,name))).digest('hex');
 const names=Object.keys(defaults).filter(key=>key.startsWith('sourcing.'));
+const {sourcingLayout,SOURCING_CARD_COLORS,SOURCING_THEMES}=require(path.join(screen,'sourcing/layout.ts'));
+test('reference geometry and colors are stable at actual phone-frame widths, not global window width',()=>{
+ const reference=sourcingLayout(375);
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<.01,a+' != '+b);
+ near(reference.margin,52/3);near(reference.gap,34/3);near(reference.cardWidth,493.5/3);near(reference.cardMinHeight,698/3);near(reference.artworkSize,150);
+ assert.equal(SOURCING_CARD_COLORS.card,'#FFF9C2');assert.equal(SOURCING_CARD_COLORS.title,'#2B1210');assert.equal(SOURCING_CARD_COLORS.description,'#7A5A52');
+ assert.equal(SOURCING_THEMES.light.page,'#FFFBD4');assert.equal(SOURCING_THEMES.dark.page,'#17100F');
+ assert.equal(SOURCING_THEMES.light.accent,'#A90E02');assert.equal(SOURCING_THEMES.dark.accent,'#FF5B4A');
+ for(const width of [320,360,375,390,430,768]){
+  const l=sourcingLayout(width);
+  assert.ok(Number.isFinite(l.cardWidth)&&l.cardWidth>0&&l.artworkSize>0);
+  near(l.margin*2+l.gap+l.cardWidth*2,l.width);
+  assert.ok(l.artworkSize+14*l.scale<=l.cardWidth);
+  assert.ok(l.artworkSize<l.cardMinHeight);
+  assert.ok(l.width<=width);
+ }
+ assert.equal(sourcingLayout(0).width,0);
+ const ui=read('sourcing/KonsolissSourcingLanding.tsx');
+ assert.match(ui,/onLayout=\{event=>setPageWidth\(event.nativeEvent.layout.width\)\}/);
+ assert.match(ui,/const artworkDimensions=\{width:layout.artworkSize,height:layout.artworkSize\}/);
+ assert.match(ui,/resizeMode="contain" style=\{artworkDimensions\}/);
+ assert.match(ui,/artworkFrame:\{flexShrink:0,alignSelf:'center',overflow:'hidden'\}/);
+ assert.match(ui,/backgroundColor:SOURCING_CARD_COLORS.card/);
+ assert.doesNotMatch(ui,/aspectRatio\s*:/);
+});
+
 test('all twelve source-backed Sourcing+ labels and both artwork slots match the deployed CMS contract',()=>{
  const sql=fs.readFileSync(path.join(repo,'supabase/migrations/20261228024029_konsoliss_sourcing_landing_cms_contract.sql'),'utf8');
  const server=JSON.parse(sql.match(/required_labels jsonb := '(.*?)'::jsonb/s)[1].replaceAll("''","'"));
@@ -37,6 +63,6 @@ test('both homepage entry points open landing and service selections reuse exist
   const preview=fs.readFileSync(path.join(screen,'../KonsolissConsumerPreviewScreen.tsx'),'utf8');
   assert.match(editor,/\["sourcing","Sourcing\+"\]/);assert.match(preview,/initialPage=\{sourcingPage\?'sourcing':undefined\}/);
   const manifest=JSON.parse(read('source-manifest.json'));
-  for(const name of ['sourcing/smart-sourcing.png','sourcing/buy-for-me.png','sourcing/KonsolissSourcingLanding.tsx','cms/catalog.ts','konsolissHomeScreen.tsx'])assert.equal(hash(name),manifest.generated[name],name);
+  for(const name of ['sourcing/smart-sourcing.png','sourcing/buy-for-me.png','sourcing/KonsolissSourcingLanding.tsx','sourcing/layout.ts','cms/catalog.ts','konsolissHomeScreen.tsx'])assert.equal(hash(name),manifest.generated[name],name);
  }
 });
