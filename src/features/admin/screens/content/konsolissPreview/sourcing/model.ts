@@ -1,0 +1,23 @@
+export type Kind='smart'|'buy';
+export type Status='submitted'|'in_review'|'needs_information'|'quoted'|'quote_selected'|'declined'|'cancelled';
+export type Photo={uri:string;base64:string;key:string};
+export type Item={title:string;source:string;quantity:number;specifications:string;budget:string;platform:string;photo?:Photo;photo_path?:string|null};
+export type Request={id:string;customer_id:string;kind:Kind;items:Item[];destination:string;notes:string;status:Status;revision:number;selected_offer_id:string|null;created_at:string;updated_at:string};
+export type QuoteLine={index:number;title:string;supplier_url:string;sku:string;quantity:number;source_price:string;usd_cents:number};
+export type Offer={id:string;request_id:string;title:string;lines:QuoteLine[];items_usd_cents:number;domestic_usd_cents:number;service_usd_cents:number;total_usd_cents:number;fx_note:string;verification_note:string;expires_at:string;created_at:string};
+export type Message={id:string;sender_kind:'customer'|'staff';body:string;created_at:string};
+export type Detail={request:Request;offers:Offer[];messages:Message[];photos:Record<string,string>};
+export type SourcingApi={
+ list:(account?:string|null)=>Promise<Request[]>; detail:(id:string,account?:string|null)=>Promise<Detail>;
+ submit:(key:string,kind:Kind,items:Item[],destination:string,notes:string,account?:string|null)=>Promise<Request>;
+ message:(id:string,key:string,body:string,account?:string|null)=>Promise<void>;
+ transition:(id:string,revision:number,action:'select_offer'|'cancel',offer:string|null,account?:string|null)=>Promise<void>;
+ pickPhoto:()=>Promise<Photo|null>;
+};
+export const freshKey=()=> 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,key=>{const n=Math.floor(Math.random()*16);return (key==='x'?n:(n&3)|8).toString(16);});
+export const money=(cents:number)=>'USD $'+(cents/100).toFixed(2);
+export const validQuantity=(q:string)=>/^\d{1,5}$/.test(q)&&Number(q)>=1&&Number(q)<=10000;
+export const terminal=(s:Status)=>s==='cancelled'||s==='declined';
+export const canSelect=(request:Request,offer:Offer,now=Date.now())=>request.status==='quoted'&&offer.request_id===request.id&&Date.parse(offer.expires_at)>now;
+export const isReferenceLink=(s:string)=>/^https?:\/\/|^www\.|(?:m\.tb\.cn|qr\.1688\.com|taobao\.com|tmall\.com|1688\.com)\//i.test(s);
+export const previewSourcingApi:SourcingApi={list:async()=>[],detail:async()=>{throw Error('Preview only')},submit:async()=>{throw Error('Preview only')},message:async()=>{throw Error('Preview only')},transition:async()=>{throw Error('Preview only')},pickPhoto:async()=>null};

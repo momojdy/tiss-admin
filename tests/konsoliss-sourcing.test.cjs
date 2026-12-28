@@ -5,7 +5,7 @@ const screen=path.join(repo,admin?'src/features/admin/screens/content/konsolissP
 const {KONSOLISS_COPY_DEFAULTS:defaults,KONSOLISS_IMAGE_SLOTS:slots,KONSOLISS_LOCALES:locales,konsolissLocaleDefaults}=require(path.join(screen,'cms/catalog.ts'));
 const read=name=>fs.readFileSync(path.join(screen,name),'utf8');
 const hash=name=>crypto.createHash('sha256').update(fs.readFileSync(path.join(screen,name))).digest('hex');
-const names=Object.keys(defaults).filter(key=>key.startsWith('sourcing.'));
+const names=Object.keys(defaults).filter(key=>key.startsWith('sourcing.')&&!key.startsWith('sourcing.flow.'));
 const {sourcingLayout,SOURCING_CARD_COLORS,SOURCING_THEMES}=require(path.join(screen,'sourcing/layout.ts'));
 test('reference geometry and colors are stable at actual phone-frame widths, not global window width',()=>{
  const reference=sourcingLayout(375);
@@ -33,7 +33,7 @@ test('reference geometry and colors are stable at actual phone-frame widths, not
 });
 
 test('all twelve source-backed Sourcing+ labels and both artwork slots match the deployed CMS contract',()=>{
- const sql=fs.readFileSync(path.join(repo,'supabase/migrations/20261228024029_konsoliss_sourcing_landing_cms_contract.sql'),'utf8');
+ const sql=fs.readFileSync(path.join(repo,'supabase/migrations/20261228061329_konsoliss_sourcing_assisted_operations_and_cms.sql'),'utf8');
  const server=JSON.parse(sql.match(/required_labels jsonb := '(.*?)'::jsonb/s)[1].replaceAll("''","'"));
  assert.deepEqual(defaults,server);
  assert.equal(names.length,12);
@@ -50,19 +50,23 @@ test('supplied transparent PNGs are bundled and the landing uses CMS text and ar
  assert.match(content,/benefits:3/);assert.match(content,/benefits:4/);
  assert.doesNotMatch(content,/supabase|fetch\(/);
 });
-test('both homepage entry points open landing and service selections reuse existing support only',()=>{
+test('both homepage entry points open the real sourcing flow, with offline admin preview',()=>{
  const home=read('konsolissHomeScreen.tsx');
  assert.match(home,/onPress=\{\(\)=>setSh\('sourcing'\)\}/);
  assert.match(home,/k===3\)setSh\('sourcing'\)/);
- assert.match(home,/sh==='sourcing'\?<View.*<KonsolissSourcingLanding/);
- assert.match(home,/sh==='sourcing'&&sourcingRequest\?<Sheet/);
- assert.match(home,/subject:copy\['sourcing\.'\+service\+'\.title'\]/);
- assert.match(home,/sh!=='load' && sh!=='sourcing'/);
+ assert.match(home,/<KonsolissSourcingFlow/);
+ assert.match(home,/onMenu=\{\(\)=>setQuickMenuOpen\(true\)\}/);
+ assert.match(home,/sh!=='load'\s*&&\s*sh!=='sourcing'/);
+ const flow=read('sourcing/KonsolissSourcingFlow.tsx');
+ assert.match(flow,/fontWeight:'400'/);
+ assert.match(flow,/sourcing-platform-compact/);
+ assert.match(flow,/api.submit\(/);
+ assert.match(flow,/api.transition\(/);
  if(admin){
   const editor=fs.readFileSync(path.join(screen,'../KonsolissEditor.tsx'),'utf8');
   const preview=fs.readFileSync(path.join(screen,'../KonsolissConsumerPreviewScreen.tsx'),'utf8');
   assert.match(editor,/\["sourcing","Sourcing\+"\]/);assert.match(preview,/initialPage=\{sourcingPage\?'sourcing':undefined\}/);
   const manifest=JSON.parse(read('source-manifest.json'));
-  for(const name of ['sourcing/smart-sourcing.png','sourcing/buy-for-me.png','sourcing/KonsolissSourcingLanding.tsx','sourcing/layout.ts','cms/catalog.ts','konsolissHomeScreen.tsx'])assert.equal(hash(name),manifest.generated[name],name);
+  for(const name of ['sourcing/smart-sourcing.png','sourcing/buy-for-me.png','sourcing/KonsolissSourcingLanding.tsx','sourcing/layout.ts','sourcing/model.ts','sourcing/KonsolissSourcingFlow.tsx','cms/catalog.ts','konsolissHomeScreen.tsx'])assert.equal(hash(name),manifest.generated[name],name);
  }
 });
