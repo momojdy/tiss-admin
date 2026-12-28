@@ -1,3 +1,73 @@
+// English, French, Haitian Creole, Spanish, Simplified Chinese. All keys use the existing CMS publication contract.
+const rows=[
+ ['title','Konso','Konso','Konso','Konso','集运'],
+ ['detail','Consolidation details','Détails de consolidation','Detay konsolidasyon','Detalles de consolidación','集运详情'],
+ ['active','Active','Actives','Aktif','Activas','进行中'],
+ ['unassigned','Unassigned','Non affectées','San asiyasyon','Sin asignar','待分配'],
+ ['completed','Completed','Terminées','Fini','Completadas','已完成'],
+ ['available','Available consolidations','Consolidations disponibles','Konsolidasyon disponib','Consolidaciones disponibles','可查询集运'],
+ ['space','My space','Mon espace','Espas mwen','Mi espacio','我的空间'],
+ ['purchased','Purchased','Acheté','Achte','Comprado','已购'],
+ ['allocated','Allocated','Affecté','Asiyen','Asignado','已分配'],
+ ['loaded','Loaded','Chargé','Chaje','Cargado','已装载'],
+ ['awaiting','{volume} CBM awaiting allocation','{volume} CBM en attente d’affectation','{volume} CBM k ap tann asiyasyon','{volume} CBM pendientes de asignación','{volume} CBM 待分配'],
+ ['bookings','{count} booking(s)','{count} réservation(s)','{count} rezèvasyon','{count} reserva(s)','{count} 笔预订'],
+ ['containers','My containers','Mes conteneurs','Kontenè mwen yo','Mis contenedores','我的集装箱'],
+ ['past','Past consolidations','Consolidations passées','Konsolidasyon ki fini','Consolidaciones anteriores','历史集运'],
+ ['preview','Preview data','Données de démonstration','Done demonstrasyon','Datos de demostración','演示数据'],
+ ['live','Back to live','Retour aux données réelles','Retounen nan done reyèl','Volver a datos reales','返回真实数据'],
+ ['showPreview','View preview','Voir la démonstration','Wè demonstrasyon','Ver demostración','查看演示'],
+ ['shared','Shared space','Espace partagé','Espas pataje','Espacio compartido','拼箱'],
+ ['full','Full container','Conteneur complet','Kontenè konplè','Contenedor completo','整柜'],
+ ['china','China','Chine','Lachin','China','中国'],
+ ['unknownRoute','Route not confirmed','Itinéraire non confirmé','Wout la poko konfime','Ruta sin confirmar','路线未确认'],
+ ['occupancy','Container occupancy','Remplissage du conteneur','Ranplisaj kontenè','Ocupación del contenedor','集装箱装载率'],
+ ['loadedOf','{loaded} of {capacity} CBM loaded','{loaded} sur {capacity} CBM chargés','{loaded} sou {capacity} CBM chaje','{loaded} de {capacity} CBM cargados','已装载 {loaded} / {capacity} CBM'],
+ ['free','{volume} CBM free','{volume} CBM libres','{volume} CBM vid','{volume} CBM libres','剩余物理空间 {volume} CBM'],
+ ['myAllocated','My allocated','Mon espace affecté','Espas mwen asiyen','Mi espacio asignado','我的已分配空间'],
+ ['myLoaded','My loaded','Mon espace chargé','Espas mwen chaje','Mi espacio cargado','我的已装载空间'],
+ ['myLoadedSpace','My loaded space','Mon volume chargé','Volim mwen chaje','Mi volumen cargado','我的已装载体积'],
+ ['myPackages','My packages','Mes colis','Pake mwen yo','Mis paquetes','我的包裹'],
+ ['packages','Packages','Colis','Pake','Paquetes','包裹'],
+ ['packageCount','{count} package(s)','{count} colis','{count} pake','{count} paquete(s)','{count} 件包裹'],
+ ['cutoff','Loading cutoff','Date limite de chargement','Dat limit chajman','Fecha límite de carga','装载截止日期'],
+ ['departure','Estimated departure','Départ estimé','Depa estime','Salida estimada','预计出发'],
+ ['schedule','Loading schedule','Calendrier de chargement','Kalandriye chajman','Calendario de carga','装载计划'],
+ ['notConfirmed','Not confirmed','Non confirmé','Poko konfime','Sin confirmar','未确认'],
+ ['details','View details','Voir les détails','Wè detay yo','Ver detalles','查看详情'],
+ ['bookMore','Book more space','Réserver plus d’espace','Rezève plis espas','Reservar más espacio','预订更多空间'],
+ ['loadItems','Load items','Charger des articles','Chaje atik','Cargar artículos','装载货物'],
+ ['manageAllocation','Manage allocation','Gérer l’affectation','Jere asiyasyon','Gestionar asignación','管理分配'],
+ ['documents','Documents','Documents','Dokiman','Documentos','文件'],
+ ['requestDocuments','Request records','Demander les documents','Mande dokiman','Solicitar documentos','申请文件'],
+ ['viewShipment','View shipment','Voir l’expédition','Wè chajman an','Ver envío','查看运输'],
+ ['track','Track shipment','Suivre l’expédition','Swiv chajman an','Rastrear envío','追踪运输'],
+ ['booking','Booking {reference}','Réservation {reference}','Rezèvasyon {reference}','Reserva {reference}','预订 {reference}'],
+ ['register','Register packages','Enregistrer des colis','Anrejistre pake','Registrar paquetes','登记包裹'],
+ ['review','Review packages','Consulter les colis','Gade pake yo','Revisar paquetes','查看包裹'],
+ ['trackingDue','Tracking deadline','Date limite de suivi','Dat limit swivi','Fecha límite de seguimiento','物流截止日期'],
+ ['notAssigned','Not assigned yet','Pas encore affecté','Poko asiyen','Aún sin asignar','尚未分配'],
+ ['reconcile','Allocation is being reconciled.','L’affectation est en cours de rapprochement.','Y ap verifye asiyasyon an.','La asignación está en conciliación.','分配正在核对。'],
+ ['empty','No consolidations yet','Aucune consolidation','Pa gen konsolidasyon ankò','Aún no hay consolidaciones','暂无集运记录'],
+ ['noOffers','No published upcoming consolidations','Aucune consolidation à venir publiée','Pa gen konsolidasyon k ap vini ki pibliye','No hay consolidaciones próximas publicadas','暂无已发布的集运计划'],
+ ['enquiry','Check availability','Vérifier la disponibilité','Tcheke disponiblite','Consultar disponibilidad','查询可用空间'],
+ ['offerNotice','Availability is confirmed by the team. An enquiry does not reserve space or charge you.','L’équipe confirme la disponibilité. Une demande ne réserve aucun espace et ne vous facture pas.','Ekip la konfime disponiblite. Yon demann pa rezève espas ni fè w peye.','El equipo confirma la disponibilidad. La consulta no reserva espacio ni cobra.','可用空间由团队确认，查询不会预留空间或扣款。'],
+ ['committed','Allocated capacity','Capacité affectée','Kapasite asiyen','Capacidad asignada','已分配容量'],
+ ['previewOnly','Preview only — no request or charge','Démo uniquement — aucune demande ni facturation','Demonstrasyon sèlman — pa gen demann ni peman','Solo demostración: sin solicitud ni cargo','仅供演示，不会发起请求或扣款'],
+ ['noPackages','No packages assigned to this container yet','Aucun colis affecté à ce conteneur','Pa gen pake asiyen nan kontenè sa a','No hay paquetes asignados al contenedor','此集装箱暂无已分配包裹'],
+ ['staged','Staged','Préparé','Prepare','Preparado','待装载'],
+ ['physicallyLoaded','Physically loaded','Chargé physiquement','Chaje fizikman','Cargado físicamente','已实际装载'],
+ ['more','Load more','Charger plus','Chaje plis','Cargar más','加载更多'],
+ ['error','Unable to load consolidations','Impossible de charger les consolidations','Pa ka chaje konsolidasyon yo','No se pudieron cargar las consolidaciones','无法加载集运'],
+ ['actionRequired','Action required','Action requise','Aksyon nesesè','Acción requerida','需要操作'],
+ ['support','Booking support','Assistance réservation','Sipò rezèvasyon','Soporte de reservas','预订支持'],
+ ['sampleCountryDO','Dominican Republic','République dominicaine','Repiblik Dominikèn','República Dominicana','多米尼加共和国'],
+ ['sampleCountryHT','Haiti','Haïti','Ayiti','Haití','海地'],
+ ['portPAP','Port-au-Prince','Port-au-Prince','Pòtoprens','Puerto Príncipe','太子港'],
+ ['portCAP','Cap-Haïtien','Cap-Haïtien','Okap','Cabo Haitiano','海地角'],
+ ['portCAY','Les Cayes','Les Cayes','Okay','Los Cayos','莱凯'],
+] as const;
+export function konsoCopy(locale:string):Record<string,string>{const i=({en:1,fr:2,ht:3,es:4,'zh-Hans':5} as Record<string,number>)[locale]||1;return Object.fromEntries(rows.map(row=>['konso.'+row[0],row[i]??row[1]]));}
 // Shared calculator CMS contract. Stable IDs, never translated product identifiers or packing data.
 const calculatorCopyRows = [
  ['front','Front','Face','Devan','Frente','正面'],
@@ -880,7 +950,7 @@ export const KONSOLISS_LOAD_TRANSLATIONS:Record<string,Record<string,string>>={
   }
 };
 export const KONSOLISS_LOAD_COPY_KEYS=["load.nothingSent","load.labelCreated","load.warehouseInbound","load.atWarehouse","load.inboundWarehousePart","load.notSentVolume","load.allocatedNotLoaded","load.loadedVolume","load.inboundVolume","load.unassignedVolume","load.remainingVolume","load.unusedVolume","load.split","load.preparingShipment","load.incident","load.expired","load.awaitingCustoms","load.illustration","load.loading","load.unavailable","deadline.reminder","deadline.reached","deadline.days","deadline.clock","deadline.clockDays","container.notAssigned","container.unassignedCaption","canvas.reservedHere","canvas.preview","a11y.unassigned","home.load.heading","home.available","home.otherCargo","home.yourSpace","home.free","home.noAssignment","home.filled","home.loadedInbound","home.loading","home.noAccountContainer","home.measurementsUnavailable","status.loading","status.unassigned","status.unavailable","status.preparing","status.filling","status.filled","status.departed","status.arrived","load.loaded","load.inbound","load.notAllocated","load.breakdown","load.reserved","load.sent","load.physical","load.inboundDetail","load.allocated","load.warehouseTransit","load.notSent","load.notCommitted","load.explanation","warehouse.amount","warehouse.empty","warehouse.unavailable","container.detailsUnavailable","container.choose","container.count","canvas.current","canvas.free","canvas.ceiling","lifecycle.filling.title","lifecycle.filling.description","lifecycle.filled.title","lifecycle.filled.description","lifecycle.departed.title","lifecycle.departed.description","lifecycle.arrived.title","lifecycle.arrived.description","lifecycle.hint","a11y.chooseContainer","a11y.openContainers","a11y.loadDetails","a11y.progress","a11y.progressHint","a11y.consolidated","a11y.closeDetails","a11y.closeBreakdown","a11y.closeList","a11y.closeSelector","a11y.selectContainer","a11y.explainContainer","a11y.dismissStatus","a11y.statusExplanation","a11y.closeStatus","common.close","home.consolidated.title"] as const;
-export function konsolissLocaleDefaults(locale:string):KonsolissCopy{return {...KONSOLISS_COPY_DEFAULTS,...KONSOLISS_LOAD_TRANSLATIONS[locale],...calculatorCopy(locale),...sourcingCopy(locale)};}
+export function konsolissLocaleDefaults(locale:string):KonsolissCopy{return {...KONSOLISS_COPY_DEFAULTS,...KONSOLISS_LOAD_TRANSLATIONS[locale],...calculatorCopy(locale),...sourcingCopy(locale),...konsoCopy(locale)};}
 
 // Draft translations for the remaining existing homepage fields, required by the homepage-wide publication contract.
 const HOMEPAGE_TRANSLATIONS:Record<string,Record<string,string>>={
@@ -1223,4 +1293,4 @@ const HOMEPAGE_TRANSLATIONS:Record<string,Record<string,string>>={
 };
 for(const locale of Object.keys(HOMEPAGE_TRANSLATIONS))Object.assign(KONSOLISS_LOAD_TRANSLATIONS[locale],HOMEPAGE_TRANSLATIONS[locale]);
 
-Object.assign(KONSOLISS_COPY_DEFAULTS,CALCULATOR_COPY_DEFAULTS,sourcingCopy('en'));
+Object.assign(KONSOLISS_COPY_DEFAULTS,CALCULATOR_COPY_DEFAULTS,sourcingCopy('en'),konsoCopy('en'));

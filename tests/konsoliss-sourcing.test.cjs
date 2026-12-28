@@ -35,7 +35,7 @@ test('reference geometry and colors are stable at actual phone-frame widths, not
 test('all twelve source-backed Sourcing+ labels and both artwork slots match the deployed CMS contract',()=>{
  const sql=fs.readFileSync(path.join(repo,'supabase/migrations/20261228093209_konsoliss_sourcing_production_foundation.sql'),'utf8');
  const server=JSON.parse(sql.match(/required_labels jsonb := '(.*?)'::jsonb/s)[1].replaceAll("''","'"));
- assert.deepEqual(defaults,server);
+ assert.deepEqual(Object.fromEntries(Object.entries(defaults).filter(([k])=>!k.startsWith('konso.'))),server);
  assert.equal(names.length,12);
  for(const locale of locales)for(const name of names)assert.ok(konsolissLocaleDefaults(locale)[name]?.trim(),locale+' '+name);
  for(const slot of ['sourcing.smart.artwork','sourcing.buy.artwork']){assert.ok(slots.includes(slot));assert.ok(sql.includes("'"+slot+"'"));}
@@ -65,7 +65,7 @@ test('both homepage entry points open the real sourcing flow, with offline admin
  if(admin){
   const editor=fs.readFileSync(path.join(screen,'../KonsolissEditor.tsx'),'utf8');
   const preview=fs.readFileSync(path.join(screen,'../KonsolissConsumerPreviewScreen.tsx'),'utf8');
-  assert.match(editor,/\["sourcing","Sourcing\+"\]/);assert.match(preview,/initialPage=\{sourcingPage\?'sourcing':undefined\}/);
+  assert.match(editor,/\["sourcing","Sourcing\+"\]/);assert.match(preview,/initialPage=\{konsoPage\?'konso':sourcingPage\?'sourcing':undefined\}/);
   const manifest=JSON.parse(read('source-manifest.json'));
   for(const name of ['sourcing/smart-sourcing.png','sourcing/buy-for-me.png','sourcing/KonsolissSourcingLanding.tsx','sourcing/layout.ts','sourcing/model.ts','sourcing/KonsolissSourcingFlow.tsx','cms/catalog.ts','konsolissHomeScreen.tsx'])assert.equal(hash(name),manifest.generated[name],name);
  }
