@@ -61,10 +61,10 @@
     "cbm/payload23.ts": "dd0af98818abfe99e97f87b862fe1f92ad4345363805f88c2d875da9b304acea",
     "sourcing/KonsolissSourcingLanding.tsx": "d06c1bd76883c4366374d5fb1d669fda5706438d0c4dabf04ced1d26d9091575",
     "sourcing/layout.ts": "3596eaac9546e532885e350ab8099371ec0fcae5a5f0cf2dd2356a4d1a8eba62",
-    "sourcing/smart-sourcing.png": "24c4e53c899b408fed930e6d2628e84cac582d4268008f67977f7ca4c9869180",
-    "sourcing/buy-for-me.png": "f35c6b2c7af2c00434c9e5a14437fb141f35adf424db4010d02811f2ad57c839",
     "sourcing/model.ts": "588aea03d7606ca00083f6e3a9ea9f9fdbd3fbbdfed16b3670c1a7edca829881",
-    "sourcing/KonsolissSourcingFlow.tsx": "eae79f82b5a86a131d4024407885c815079e2ec327ab8fef1f75195e5e42232f"
+    "sourcing/KonsolissSourcingFlow.tsx": "eae79f82b5a86a131d4024407885c815079e2ec327ab8fef1f75195e5e42232f",
+    "sourcing/smart-sourcing.png": "24c4e53c899b408fed930e6d2628e84cac582d4268008f67977f7ca4c9869180",
+    "sourcing/buy-for-me.png": "f35c6b2c7af2c00434c9e5a14437fb141f35adf424db4010d02811f2ad57c839"
   },
   "generated": {
     "konsolissHomeScreen.tsx": "1f40facbf41525aa289e9ac8fa704a9c237457e0365a61110a01de42b298af4c",
@@ -118,9 +118,9 @@
     "cbm/payload23.ts": "dd0af98818abfe99e97f87b862fe1f92ad4345363805f88c2d875da9b304acea",
     "sourcing/KonsolissSourcingLanding.tsx": "d06c1bd76883c4366374d5fb1d669fda5706438d0c4dabf04ced1d26d9091575",
     "sourcing/layout.ts": "3596eaac9546e532885e350ab8099371ec0fcae5a5f0cf2dd2356a4d1a8eba62",
-    "sourcing/smart-sourcing.png": "24c4e53c899b408fed930e6d2628e84cac582d4268008f67977f7ca4c9869180",
-    "sourcing/buy-for-me.png": "f35c6b2c7af2c00434c9e5a14437fb141f35adf424db4010d02811f2ad57c839",
     "sourcing/model.ts": "588aea03d7606ca00083f6e3a9ea9f9fdbd3fbbdfed16b3670c1a7edca829881",
-    "sourcing/KonsolissSourcingFlow.tsx": "eae79f82b5a86a131d4024407885c815079e2ec327ab8fef1f75195e5e42232f"
+    "sourcing/KonsolissSourcingFlow.tsx": "eae79f82b5a86a131d4024407885c815079e2ec327ab8fef1f75195e5e42232f",
+    "sourcing/smart-sourcing.png": "24c4e53c899b408fed930e6d2628e84cac582d4268008f67977f7ca4c9869180",
+    "sourcing/buy-for-me.png": "f35c6b2c7af2c00434c9e5a14437fb141f35adf424db4010d02811f2ad57c839"
   }
 }

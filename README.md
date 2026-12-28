@@ -1208,3 +1208,5 @@ Founder rejected the experimental `#FFFDF8` card fill and enhanced border. Resto
 - Shared migration `20261228061329_konsoliss_sourcing_assisted_operations_and_cms.sql` adds customer-scoped RLS, audited RPCs and private reference-photo storage. No change to existing wallet/card checkout, supplier actor billing, warehouse or carrier workflows. Automatic Apify lookup, supplier purchasing and linked freight/payment settlement remain unavailable until separately validated.
 
 Verification: focused Sourcing+ regressions (8 tests across both repositories), isolated actual-component React Native Web render checks at 320/375/430 px in light and dark mode, and production database rollback-only authorization, idempotency, quotation and transition checks. No persistent test rows. Full repository lint/typecheck, native Expo device testing and payment/Apify execution are not verified by this change.
+
+Preview follow-up: canonical manifest ordering matches the consumer sync generator; generated homepage content has been compared byte-for-byte using the unchanged published asset hashes.
