@@ -65,7 +65,7 @@ export function KonsolissSourcingOperations(){
  const paid=payment?.status==='paid';
  const w=request?.work_state;
  const hasReason=note.trim().length>=10;
- const rpcAction=(rpc:string,params:Record<string,unknown>,success:string)=>{if(!request||!hasReason)return;void run(()=>supabase.rpc(rpc,{p_request:request.id,p_revision:request.revision,...params}),success);};
+ const rpcAction=(rpc:string,params:Record<string,unknown>,success:string)=>{if(!request||!hasReason)return;void run(async()=>await supabase.rpc(rpc,{p_request:request.id,p_revision:request.revision,...params}),success);};
  const loadFulfillment=async()=>{const r=await supabase.rpc('konsoliss_sourcing_fulfillment_options');if(r.error){setError('Verified destinations unavailable.');return;}setRoutes(r.data?.routes??[]);setWarehouses(r.data?.warehouses??[]);};
  const work=(action:string)=>rpcAction('konsoliss_sourcing_work',{p_action:action,p_note:note.trim(),p_reference:reference.trim()||null,p_count:Number(count)||null},'Work status updated with evidence.');
  const loadPieces=async()=>{if(!request)return;const r=await supabase.rpc('konsoliss_sourcing_piece_options',{p_request:request.id});if(r.error){setError('Verified parcel options unavailable.');return;}setPieces(r.data??[]);};
