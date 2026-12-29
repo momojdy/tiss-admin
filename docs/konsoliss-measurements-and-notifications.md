@@ -13,3 +13,9 @@ Shipment changes to filled, departed and arrived notify owners of positively loa
 ## Verification limits
 
 The mirrored preview and isolated checks do not certify actual device delivery or staff and customer sessions. Verify authorized roles, concurrent allocation, handoff, all account languages and native lifecycle before release. The final confirmation and collection restriction remains in force. No ledger, provider, payment, publishing or dispatch setting is enabled by these changes.
+
+## Warehouse policy publishing · 30 December 2026
+
+Version 20261229164756 is already deployed on the shared project. Start from the latest authorized warehouse list. Include the original storage or pickup revision when publishing. A conflicting edit is rejected. Compare the refreshed policy and re-enter intended changes, keeping the parcel hold reason separate from the rate change reason. A duplicate storage policy does not restart partially completed days. Legacy callers without revisions still use the previous staff-only path. Staff must use the updated Admin for conflict detection.
+
+Storage rate entry supports four USD decimal places. Service amounts, minimums and arranged shipping use whole cents. A point or comma can mark the decimal. Never enter a thousands separator, an exponent or an amount that would require rounding. Refresh an uncertain result before another attempt. No live charge or refund is required to validate a quote. The release matrix and verification limits remain in the consumer master specification.
