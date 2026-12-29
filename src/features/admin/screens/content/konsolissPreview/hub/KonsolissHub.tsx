@@ -59,13 +59,9 @@ function Hub({active=true,stripeOverride,t,dark,copy,locale,owner,api,preview=fa
  const [month,setMonth]=useState('');const paymentRows=paymentScope==='wallet'?data.payments:data.paymentRecords,hasOlder=Object.keys(data.paymentNext[paymentScope]).length>0;const months=[...new Set(paymentRows.map(paymentMonth).filter(Boolean))].sort().reverse();const payments=month?paymentRows.filter(r=>paymentMonth(r)===month):paymentRows;const list=page==='search'?searchHub(data,query):page==='home'?[]:page==='payments'?payments:data[page];
  const share=async(value:string)=>{if(preview){setNotice(tx('preview'));return;}try{await Share.share({message:value});}catch{setNotice(tx('error'));}};
  return <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1,backgroundColor:t.bg}}>
-  <View testID="hub-standard-header" style={{height:100,paddingBottom:12,paddingHorizontal:16,flexDirection:'row',alignItems:'flex-end',gap:10}}>
-   <Pressable testID="hub-back" accessibilityRole="button" accessibilityLabel={copy['a11y.back']??copy['common.back']} onPress={back} hitSlop={10} style={{paddingBottom:9}}><Icon name="back" color={t.ac} size={22}/></Pressable>
-   <View style={{flex:1,minWidth:0,paddingBottom:9}}>{label(selected?(selected.target.kind==='ticket'?'conversation':'record'):ticketForm?'newTicket':page==='home'?'title':page,17,t.tx,'400')}</View>
+  <KonsolissHeader t={t} dark={dark} stripe={stripe} back={back} backLabel={copy['a11y.back']??copy['common.back']} menuLabel={copy['a11y.quickMenu']} onMenu={onMenu} title={label(selected?(selected.target.kind==='ticket'?'conversation':'record'):ticketForm?'newTicket':page==='home'?'title':page,17,t.tx,'400')}>
    {!selected&&!ticketForm?<Pressable accessibilityRole="button" accessibilityLabel={tx('search')} onPress={()=>go('search')} hitSlop={8} style={{paddingBottom:9,paddingRight:4}}><Icon name="search" color={t.ac} size={22}/></Pressable>:null}
-   <Pressable accessibilityRole="button" accessibilityLabel={copy['a11y.quickMenu']} onPress={onMenu} style={{width:49,height:42,borderRadius:22,backgroundColor:dark?'#6B1D16':'#A90E02',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3,elevation:8,shadowColor:'#000',shadowOpacity:.15,shadowRadius:5,shadowOffset:{width:0,height:2}}}>{[5,7,10].map(n=><View key={n} style={{width:n,height:n,borderRadius:n/2,backgroundColor:'#FFFBD4'}}/>)}</Pressable>
-  </View>
-  <View testID="hub-standard-header-stripe" style={{height:20,backgroundColor:stripe}}/>
+  </KonsolissHeader>
   <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingHorizontal:18,paddingTop:12,paddingBottom:Math.max(18,insets.bottom)+8,gap:7}} refreshControl={<RefreshControl refreshing={loading&&!preview} onRefresh={()=>{void load();if(selected?.target.kind==='ticket'&&selected.target.id)void loadThread(selected.target.id);}} tintColor={t.ac} colors={[t.ac]}/>}>
    {preview?label('preview',10,t.mu):null}
    {error?<View style={{gap:6,paddingVertical:12}}>{label(owner?'error':'signIn',12,t.mu)}{btn(tx('retry'),()=>void load())}</View>:null}
@@ -125,4 +121,19 @@ export function HubBookingPreview({t,copy,dark,showSamples=true,onClose}:{t:Pale
   </View>
   {samples?<KonsolissShipmentSamples dark={dark} onShowLive={()=>setSamples(false)}/>:<ScrollView style={{flexShrink:1}} contentContainerStyle={{gap:12,padding:12}}><Tx contentKey="hub.preview" style={{fontSize:11,color:t.mu}}>{copy['hub.preview']}</Tx>{(selected?[selected]:fixtureHub.bookings).map(r=><Pressable key={r.id} onPress={()=>setSelected(r)} style={{padding:12,backgroundColor:t.card,borderRadius:9,gap:4}}><Tx style={{color:t.tx,fontSize:13}}>{r.title}</Tx><Tx style={{color:t.mu,fontSize:11}}>{r.reference} · {r.status}</Tx></Pressable>)}</ScrollView>}
  </View>;
+}
+
+export function KonsolissHeader({t,dark,stripe,back,backLabel,menuLabel,onMenu,title,children}:{
+ t:{ac:string};dark:boolean;stripe:string;back:()=>void;backLabel:string;menuLabel:string;onMenu:()=>void;title:React.ReactNode;children?:React.ReactNode
+}){
+ const {top}=useSafeAreaInsets();
+ return <>
+  <View testID="hub-standard-header" style={{height:100+Math.max(0,top-46),paddingBottom:12,paddingHorizontal:16,flexDirection:'row',alignItems:'flex-end',gap:10}}>
+   <Pressable testID="hub-back" accessibilityRole="button" accessibilityLabel={backLabel} onPress={back} hitSlop={10} style={{paddingBottom:9}}><Icon name="back" color={t.ac} size={22}/></Pressable>
+   <View style={{flex:1,minWidth:0,paddingBottom:9}}>{title}</View>
+   {children}
+   <Pressable accessibilityRole="button" accessibilityLabel={menuLabel} onPress={onMenu} style={{width:49,height:42,borderRadius:22,backgroundColor:dark?'#6B1D16':'#A90E02',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3,elevation:8,shadowColor:'#000',shadowOpacity:.15,shadowRadius:5,shadowOffset:{width:0,height:2}}}>{[5,7,10].map(n=><View key={n} style={{width:n,height:n,borderRadius:n/2,backgroundColor:'#FFFBD4'}}/>)}</Pressable>
+  </View>
+  <View testID="hub-standard-header-stripe" style={{height:20,backgroundColor:stripe}}/>
+ </>;
 }

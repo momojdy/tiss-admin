@@ -161,17 +161,12 @@ function WarehouseScreen({onBack,onBook,initialPieceId,initialOrderId,initialLoa
   </View>{detail?null:<Icon name="chevron" color={t.mu} size={16}/>}</>;return detail?<View style={layout}>{summary}</View>:<Pressable accessibilityRole="button" onPress={()=>{setDetailsFrom(page==='tracking'?'tracking':'list');setSelected(p.id);setPage('details')}} style={layout}>{summary}</Pressable>};
  const pay=(p:PackageRow)=>{if(p.service_cents==null||p.shipping_cents==null||!p.return_id)return;const total=p.service_cents+p.shipping_cents;setCharge({kind:'return',title:l(33),pieceId:p.id,reference:p.piece_reference,cents:total,rpc:'konsoliss_warehouse_pay_return',args:{p_return:p.return_id,p_expected_cents:total}})};
  const settleCharge=async():Promise<string|null>=>{
-  if(!charge||lock.current)return null;
+  if(!previewMode||!charge||lock.current)return null;
   lock.current=true;const account=identity.current;
   try{
    if(previewMode){const updated=applyWarehousePreview(data,charge.rpc,charge.args);if(fixtureOnly)setData(updated);else{const {data:d,error:e}=await warehouseApi.rpc('konsoliss_warehouse_preview_save',{p_owner:null,p_revision:revision.current,p_action:charge.rpc,p_data:updated});if(e||!d)throw Error(e?.message||'Unavailable');if(!mounted.current||identity.current!==account)return null;revision.current=d.revision;setData(d.data as Data);}return 'practice';}
-   const auth=await warehouseApi.auth.getUser();if(!account||auth.error||auth.data.user?.id!==account)throw Error('Account changed');
-   if(Object.values(charge.args).some(v=>typeof v==='string'&&v.startsWith('preview-')))throw Error('Invalid package');
-   const {data:receipt,error:e}=await warehouseApi.rpc(charge.rpc,charge.args);
-   if(e)throw Error(e.message);
-   if(!mounted.current||identity.current!==account)return null;
-   if(!isWarehousePieceId(receipt))throw Error('Payment receipt unavailable');
-   return receipt;
+   // Only the isolated preview may simulate settlement.
+   return null;
   }finally{lock.current=false;}
  };
  return <View style={{flex:1,backgroundColor:t.bg,paddingTop:0,paddingBottom:insets.bottom}}>

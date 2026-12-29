@@ -3,7 +3,7 @@ export type KonsoStatus='filling'|'filled'|'departed'|'arrived';
 export type KonsoRoute={country:string|null;region:string|null;shipping_mode:string|null;delivery:string|null};
 export type KonsoContainer=KonsoRoute&{id:string;number:string;status:KonsoStatus;capacity_cbm:number|null;loaded_cbm:number|null;allocated_cbm:number|null;my_loaded_cbm:number|null;my_allocated_cbm:number|null;package_count:number;order_ids:string[];cutoff_at:string|null;departure_at:string|null};
 export type KonsoBooking=KonsoRoute&{id:string;purchased_cbm:number;unassigned_cbm:number;tracking_due_at:string|null;ready_count:number;package_count:number;payment_count:number};
-export type KonsoOffer=KonsoRoute&{id:string;number:string;cutoff_at:string;departure_at:string;allocated_percent:number|null};
+export type KonsoOffer=KonsoRoute&{id:string;number:string;cutoff_at:string;departure_at:string;allocated_percent:number|null;capacity_cbm:number;allocated_cbm:number;loaded_cbm:number;my_allocated_cbm:number;my_loaded_cbm:number;bookable_cbm:0;booking_status:'closed'};
 export type KonsoPackage={id:string;reference:string;description:string|null;cbm:number;state:'staged'|'loaded'};
 export type KonsoSummary={purchased_cbm:number;allocated_cbm:number;loaded_cbm:number;unassigned_cbm:number};
 export type KonsoSnapshot={summary:KonsoSummary|null;containers:KonsoContainer[];unassigned:KonsoBooking[];offers:KonsoOffer[];allocation_reconciled:boolean};
@@ -29,7 +29,10 @@ export function parseSnapshot(value:unknown):KonsoSnapshot {
  if(x.summary&&(![x.summary.purchased_cbm,x.summary.allocated_cbm,x.summary.loaded_cbm,x.summary.unassigned_cbm].every(vol)||x.summary.loaded_cbm>x.summary.allocated_cbm||x.summary.allocated_cbm>x.summary.purchased_cbm+.00001||Math.abs(x.summary.purchased_cbm-x.summary.allocated_cbm-x.summary.unassigned_cbm)>.0011))throw Error('Invalid space summary');
  if(x.containers.some(c=>!isUuid(c.id)||!str(c.number)||!['filling','filled','departed','arrived'].includes(c.status)||!routeValid(c)||!Number.isSafeInteger(c.package_count)||c.package_count<0||!Array.isArray(c.order_ids)||!c.order_ids.every(isUuid)||!optionalDate(c.cutoff_at)||!optionalDate(c.departure_at)||![c.capacity_cbm,c.loaded_cbm,c.allocated_cbm,c.my_loaded_cbm,c.my_allocated_cbm].every(v=>v===null||vol(v))|| (c.loaded_cbm!==null&&(c.capacity_cbm!==68||c.my_loaded_cbm===null||c.my_allocated_cbm===null||c.my_loaded_cbm>c.loaded_cbm||c.my_loaded_cbm>c.my_allocated_cbm||c.loaded_cbm>68))|| (c.allocated_cbm!==null&&(c.capacity_cbm!==68||c.loaded_cbm===null||c.loaded_cbm>c.allocated_cbm||c.allocated_cbm>68))))throw Error('Invalid container data');
  if(x.unassigned.some(b=>!isUuid(b.id)||!routeValid(b)||!vol(b.purchased_cbm)||!vol(b.unassigned_cbm)||b.unassigned_cbm>b.purchased_cbm||!optionalDate(b.tracking_due_at)||![b.ready_count,b.package_count,b.payment_count].every(v=>Number.isSafeInteger(v)&&v>=0)))throw Error('Invalid booking data');
- if(x.offers.some(o=>!isUuid(o.id)||!str(o.number)||!routeValid(o)||!str(o.cutoff_at)||!str(o.departure_at)||!optionalDate(o.cutoff_at)||!optionalDate(o.departure_at)||Date.parse(o.cutoff_at)>Date.parse(o.departure_at)||!(o.allocated_percent===null||vol(o.allocated_percent)&&o.allocated_percent<=100)))throw Error('Invalid availability data');
+ if(x.offers.some(o=>o.capacity_cbm!==68||o.booking_status!=='closed'||o.bookable_cbm!==0||
+  ![o.allocated_cbm,o.loaded_cbm,o.my_allocated_cbm,o.my_loaded_cbm].every(vol)||
+  o.allocated_cbm>o.capacity_cbm||o.loaded_cbm>o.allocated_cbm||o.my_allocated_cbm>o.allocated_cbm||
+  o.my_loaded_cbm>o.my_allocated_cbm||o.my_loaded_cbm>o.loaded_cbm||!isUuid(o.id)||!str(o.number)||!routeValid(o)||!str(o.cutoff_at)||!str(o.departure_at)||!optionalDate(o.cutoff_at)||!optionalDate(o.departure_at)||Date.parse(o.cutoff_at)>Date.parse(o.departure_at)||!(o.allocated_percent===null||vol(o.allocated_percent)&&o.allocated_percent<=100)))throw Error('Invalid availability data');
  return x;
 }
 export function parsePackages(value:unknown):KonsoPackage[]{if(!Array.isArray(value)||value.length>PAGE_SIZE||value.some(p=>!isUuid(p.id)||!str(p.reference)||!vol(p.cbm)||!['staged','loaded'].includes(p.state)||!(p.description===null||typeof p.description==='string')))throw Error('Invalid package list');return value;}
@@ -45,7 +48,7 @@ export const fixtureKonso:KonsoSnapshot={
   {...demoRoute,id:'sample-kon-so-19',number:'KNS-40HQ-0019',status:'arrived',capacity_cbm:68,loaded_cbm:68,allocated_cbm:68,my_loaded_cbm:1.2,my_allocated_cbm:1.2,package_count:8,order_ids:['sample-booking-19'],cutoff_at:'2026-10-10T12:00:00Z',departure_at:'2026-10-16T12:00:00Z'}
  ],
  unassigned:[{...demoRoute,id:'sample-booking-42',purchased_cbm:.5,unassigned_cbm:.5,tracking_due_at:'2027-01-08T12:00:00Z',ready_count:0,package_count:0,payment_count:0}],
- offers:[{...demoRoute,id:'sample-offer-58',number:'KNS-40HQ-0058',cutoff_at:'2027-01-25T12:00:00Z',departure_at:'2027-01-31T12:00:00Z',allocated_percent:82}]
+ offers:[{...demoRoute,id:'sample-offer-58',number:'KNS-40HQ-0058',cutoff_at:'2027-01-25T12:00:00Z',departure_at:'2027-01-31T12:00:00Z',allocated_percent:82,capacity_cbm:68,allocated_cbm:55.76,loaded_cbm:52,my_allocated_cbm:0,my_loaded_cbm:0,bookable_cbm:0,booking_status:'closed'}]
 };
 export const fixtureSpaceBreakdown={sent:2.7,warehouseOrTransit:.2,notSent:.3} as const;
 export function fixturePackages(c:KonsoContainer):KonsoPackage[]{

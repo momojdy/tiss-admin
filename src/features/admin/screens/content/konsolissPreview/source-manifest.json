@@ -1,9 +1,9 @@
 {
   "generator": "sync-konsoliss-preview.cjs",
   "sources": {
-    "konsolissHomeScreen.tsx": "f2a6939ebaa28f3ca3c9e0c595464340cb186d8ad201a3d86ac35a3a461f60c2",
+    "konsolissHomeScreen.tsx": "6df58ee58d31bb053abe4cc0fe5eb98f9a009b51dc43a63531d766aa724ff253",
     "hub/model.ts": "f42bd4d409de0ac98dca65a6622a7658580b8b3382b5353179e3b6a7b1e1b884",
-    "hub/KonsolissHub.tsx": "ba9973887ed63e36306fc73362b2a547c5b4ca61b13a58a07842da5e0cde8153",
+    "hub/KonsolissHub.tsx": "aed0532887a7857bf629afebc461a71631c0625f2e7fba47a7e94032c3cce61d",
     "assets/how-it-works/step1.png": "9ab2509813ab6adf290805734eb6c75b972c01a4ebfab44a780e409a8274b28d",
     "assets/how-it-works/step2.png": "fca6862902a05b85f26a0f1989dc72768cc3c731a3fc323d32d73cb8fc0c563f",
     "assets/how-it-works/step3.png": "cc53f84b9e50f98ac49efc8d6f6b1c4f2be3ff1f3269e18cbce316ba904311be",
@@ -17,7 +17,7 @@
     "KonsolissContent.tsx": "38cecf3a9c88cca239d81f51e7c65bbe96465995982ab02641028c51eb45ffb2",
     "KonsolissShipmentSamples.tsx": "6252a1e19bf1191429322e7a5f67b3e5a858ea3bf8d168f2edf10a8ad9601069",
     "formLayout.ts": "eef7a6824c840615a66eb7fedc3cd04d978c764e7dcf197729e6f9eae8ff97ab",
-    "cms/catalog.ts": "14cc37abb8684e5b251b83d7b6dbb22538750432665ff11adeb2579e2dc114a7",
+    "cms/catalog.ts": "0d3ec889a6dedb4d11ac031d59738e41e3aaadd918df0de27b31867680c4577a",
     "cms/model.ts": "303cf0766fc5b18dd3e7465de2f3411b601f3bbbbbd1d39c268e92fb06074952",
     "konsolissNumbers.ts": "2b2a71ea03fefd9bc8ae4eb2b7d425042572258f2b3ed69df070478acf8cbaca",
     "konsolissLoadModel.ts": "35c88a57bf47b27b033f02b53e953793f74ba54412d2dcb278297516a115a0b3",
@@ -27,8 +27,8 @@
     "shared/ui/bottomNavigation.ts": "5c72d892e58a1121c02cd0c8fd549fea80c40ac2b6e08f13675df374a5ad7378",
     "root-assets/wantiss-home-logo.png": "e4f8bdd1778d405c7783ce54107f7bb2f1d153cdaba2adab0f71817b60b5d4c9",
     "KonsolissQuickMenuView.tsx": "66c413e1142a7297eba87569b1e08c7257d917556cf457b478e33e769ebb3835",
-    "KonsolissWarehouse.tsx": "43c427b916816abf1c14de4ec0b31c250b8087610c168bce5190ecb1b2ab31c7",
-    "WarehouseChargeCheckout.tsx": "314178d0f113d7b7d984a30123d6b69ef31680c6cff28687a8f520a2ea149a08",
+    "KonsolissWarehouse.tsx": "9e261a97fdbeccf278a4354a5e8b98a35454fcebb2e5f4662067bf8ffd935511",
+    "WarehouseChargeCheckout.tsx": "e11ea56856c83b410c90f73ac002c03dca4309eb5df0f9c62f6ef9088a3eca7e",
     "shared/checkout/CheckoutFlow.tsx": "432f116f935f0489369ae83026c1aac9a878f5f84fe4c3f74bc5e1041d39377c",
     "warehousePreview.ts": "889c29b5b715ca69a7a43191f9120af0dbd1346ce3a66b2c248218bc99343944",
     "WarehouseCourierMark.tsx": "78dde025b1716f5ee68af851941252a734d206f23c55b3a0b21184c7dc3f9997",
@@ -74,18 +74,18 @@
     "sourcing/guide-open.png": "bbf7e83ff9e5523bd22c7c2364df34e064d83bc8bbd81b74a0f3fe98144399b6",
     "sourcing/smart-sourcing.png": "24c4e53c899b408fed930e6d2628e84cac582d4268008f67977f7ca4c9869180",
     "sourcing/buy-for-me.png": "f35c6b2c7af2c00434c9e5a14437fb141f35adf424db4010d02811f2ad57c839",
-    "konso/model.ts": "3d3f483f799a10c043eb022f917417e7ff3e491f882d2b55b0706ceed12348ff",
-    "konso/KonsoScreen.tsx": "185e41f2cf586eb18304497777aeb5ad58e94ef5a51044ee19be0473630607be",
-    "KonsolissLoadItems.tsx": "cdadb3dd433b525ab81990ca335142272f9c0a3cf47db926c057e1f19f1cccdb"
+    "konso/model.ts": "bd9468434af881b1ca5a77a2c8bf6ebd03cc4481b3177020692a13ef8ec81529",
+    "konso/KonsoScreen.tsx": "226f67f0494ad6fe9cf05c8e2e6f5d97b471c56a95e95adacae656eb3f00537b",
+    "KonsolissLoadItems.tsx": "ac17224726dac62c49d8ab464d318cf67efed00bbbdf4e6130813aac16fc9bc5"
   },
   "generated": {
     "hub/model.ts": "f42bd4d409de0ac98dca65a6622a7658580b8b3382b5353179e3b6a7b1e1b884",
-    "hub/KonsolissHub.tsx": "9b5f4fcabc9e0c4906f230a8afd0a07fcbab3b5a175708697f72026929822bb7",
+    "hub/KonsolissHub.tsx": "00c19e073b2b4b325a1c580fffd2d1e0d5070dfd794eae745eee53368ec14532",
     "konsolissHomeScreen.tsx": "59d56e331639339b0c2ba09d1b00a8b74b02e9165e9393719c004b1e45bbb302",
     "KonsolissContent.tsx": "38cecf3a9c88cca239d81f51e7c65bbe96465995982ab02641028c51eb45ffb2",
     "KonsolissShipmentSamples.tsx": "6252a1e19bf1191429322e7a5f67b3e5a858ea3bf8d168f2edf10a8ad9601069",
     "formLayout.ts": "eef7a6824c840615a66eb7fedc3cd04d978c764e7dcf197729e6f9eae8ff97ab",
-    "cms/catalog.ts": "14cc37abb8684e5b251b83d7b6dbb22538750432665ff11adeb2579e2dc114a7",
+    "cms/catalog.ts": "0d3ec889a6dedb4d11ac031d59738e41e3aaadd918df0de27b31867680c4577a",
     "cms/model.ts": "303cf0766fc5b18dd3e7465de2f3411b601f3bbbbbd1d39c268e92fb06074952",
     "konsolissNumbers.ts": "2b2a71ea03fefd9bc8ae4eb2b7d425042572258f2b3ed69df070478acf8cbaca",
     "konsolissLoadModel.ts": "35c88a57bf47b27b033f02b53e953793f74ba54412d2dcb278297516a115a0b3",
@@ -96,8 +96,8 @@
     "bottomNavigation.ts": "5c72d892e58a1121c02cd0c8fd549fea80c40ac2b6e08f13675df374a5ad7378",
     "wantiss-home-logo.png": "e4f8bdd1778d405c7783ce54107f7bb2f1d153cdaba2adab0f71817b60b5d4c9",
     "KonsolissQuickMenuView.tsx": "feff307fa47d47b43ab78002c4a63bed68fd400c1ad6d389b066badc5a52d9f3",
-    "KonsolissWarehouse.tsx": "6bfe328d909f82e7f2b679fe661dff7228ed848273d45aff03dd9c96a8729893",
-    "WarehouseChargeCheckout.tsx": "f2d2b3ed8b40232475a4d88b1be48d1f3737d0c48f068f7631415ebed84786a4",
+    "KonsolissWarehouse.tsx": "bc923279d8a589724d56ee7675ec4ec11691652424c07183d60fae137884ea06",
+    "WarehouseChargeCheckout.tsx": "8cec294ffac1ead651bc65f2be08b288d5a9ebede30c72fff8761d840b75b918",
     "CheckoutFlow.tsx": "432f116f935f0489369ae83026c1aac9a878f5f84fe4c3f74bc5e1041d39377c",
     "warehousePreview.ts": "889c29b5b715ca69a7a43191f9120af0dbd1346ce3a66b2c248218bc99343944",
     "WarehouseCourierMark.tsx": "78dde025b1716f5ee68af851941252a734d206f23c55b3a0b21184c7dc3f9997",
@@ -142,8 +142,8 @@
     "sourcing/guide-open.png": "bbf7e83ff9e5523bd22c7c2364df34e064d83bc8bbd81b74a0f3fe98144399b6",
     "sourcing/smart-sourcing.png": "24c4e53c899b408fed930e6d2628e84cac582d4268008f67977f7ca4c9869180",
     "sourcing/buy-for-me.png": "f35c6b2c7af2c00434c9e5a14437fb141f35adf424db4010d02811f2ad57c839",
-    "konso/model.ts": "3d3f483f799a10c043eb022f917417e7ff3e491f882d2b55b0706ceed12348ff",
-    "konso/KonsoScreen.tsx": "7dc48d8f6ebec5730592d373c046352fcb7ed036288c804df4a3ce9526522379",
-    "konso/KonsoLoadItemsFixture.tsx": "c5b03a3dc223d82090cc780a7056cc729503d9b34bd8e1d04f8e42fff8f5fbc7"
+    "konso/model.ts": "bd9468434af881b1ca5a77a2c8bf6ebd03cc4481b3177020692a13ef8ec81529",
+    "konso/KonsoScreen.tsx": "1c453674f25c535f144607c848f680e93d8b93d1f5eb0bb662e5fbf2ad2dba6d",
+    "konso/KonsoLoadItemsFixture.tsx": "b067a2efd4ec06a4356de209a5cd476e31e7a186a8689ac38fbc404d8739e517"
   }
 }

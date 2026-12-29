@@ -1262,3 +1262,13 @@ In Content Editor → Konsoliss → Sourcing+ → guide, edit the sourcing.flow.
 The shared validator migration is 20261229044630. The authenticated lookup function v2 accepts direct products and one-hop HTTPS product redirects from m.tb.cn/h.* and qr.1688.com/s/*. Script redirects, unsupported destinations and ambiguous shares require a direct product link. Only a user action reads clipboard text. Pasting does not dispatch extraction. Checkout remains disabled.
 
 Verified on Expo web using the repository sourcing component, in the isolated CMS database test and by comparing the live validator with both repositories. No live CMS publication, authenticated retrieval, native clipboard test or billed run was performed. Production extraction was disabled and the fresh cache was empty. Do not treat the manual request screen as a successful retrieval.
+
+## Konsoliss booking, availability and payment checkpoint
+
+General booking history uses the owner-scoped paid order, quote, package and financial-event queries. The historical sample component remains isolated to Content Editor previews. A missing Load Items booking no longer selects sample cargo. The account modal reuses the Hub header through an optional renderer. The global wallet retains its own presentation.
+
+Konso reads published verified schedules through the existing snapshot. Check availability refreshes the same projection and never submits a support request. Assigned and loaded volume are informational. New bookings remain closed. Admin must verify the route and publish confirmed dates before the schedule is visible. Migration 20261229045949 updates the projection and 20261229045944 updates the five-language copy contract. At verification no schedules were published.
+
+Migration 20261229045243 removes customer and service-role execution of the return, service, storage and sourcing payment functions. No production wallet debit is permitted. Keep these grants closed until explicit payment authorization and a verified reconciliation, refund, retry and capacity review. Do not regrant access as a general troubleshooting measure.
+
+Both TypeScript checks, the consumer and Admin Konsoliss suites and the isolated availability and CMS tests passed. Expo web captures used controlled in-memory test records and no customer session. Authenticated device journeys, delivery of native notifications and live operations remain unverified.

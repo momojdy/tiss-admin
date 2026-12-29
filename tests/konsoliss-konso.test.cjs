@@ -35,7 +35,9 @@ test('live model accepts verified empty state and rejects contradictory or inval
  assert.throws(()=>parseSnapshot({...empty,containers:[{...c,my_loaded_cbm:3,my_allocated_cbm:2}]}));
 });
 test('all Konso CMS keys match the deployed SQL validator, including placeholders in every locale',()=>{
- const server=JSON.parse(sql.match(/declare labels jsonb := '(.*?)'::jsonb/s)[1].replaceAll("''","'"));
+ const latest=fs.readFileSync(path.join(root,'supabase/migrations/20261229045944_konsoliss_availability_copy.sql'),'utf8');
+ const labels=JSON.parse(latest.match(/declare required_labels jsonb := '(.*?)'::jsonb/s)[1].replaceAll("''","'"));
+ const server=Object.fromEntries(Object.entries(labels).filter(([key])=>key.startsWith('konso.')));
  assert.deepEqual(konsoCopy('en'),server);
  const slots=s=>[...s.matchAll(/\{([a-zA-Z][a-zA-Z0-9]*)\}/g)].map(x=>x[1]).sort();
  for(const l of KONSOLISS_LOCALES)for(const [k,v] of Object.entries(server)){const text=konsolissLocaleDefaults(l)[k];assert.ok(text?.trim(),l+' '+k);assert.deepEqual(slots(text),slots(v));}
