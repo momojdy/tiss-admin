@@ -44,3 +44,18 @@ test('approved Hub full-screen presentation retains the booking card and all act
  assert.match(home,/sh!=='hub'&&!hubReturn&&sh!=='load'&&sh!=='sourcing'/);
  assert.match(home,/stripeOverride=\{konsoStripe\}/);
 });
+
+test('Content Editor Hub uses the unchanged original 20-booking sample component',()=>{
+ const home=fs.readFileSync(path.join(root,'konsolissHomeScreen.tsx'),'utf8');
+ const hub=fs.readFileSync(path.join(root,'hub/KonsolissHub.tsx'),'utf8');
+ const sample=fs.readFileSync(path.join(root,'KonsolissShipmentSamples.tsx'));
+ const manifest=JSON.parse(fs.readFileSync(path.join(root,'source-manifest.json'),'utf8'));
+ assert.match(home,/shipmentPreview=\{sh==='shipments'\|\|sh==='orders'\}/);
+ assert.match(home,/<HubBookingPreview t=\{t\} copy=\{copy\} dark=\{dark\} showSamples=\{!hubBooking\?\.id\}/);
+ assert.match(hub,/samples\?<KonsolissShipmentSamples dark=\{dark\} onShowLive=\{\(\)=>setSamples\(false\)\}/);
+ const hash=require('node:crypto').createHash('sha256').update(sample).digest('hex');
+ assert.equal(hash,'6252a1e19bf1191429322e7a5f67b3e5a858ea3bf8d168f2edf10a8ad9601069');
+ assert.equal(manifest.sources['KonsolissShipmentSamples.tsx'],hash);
+ assert.equal(manifest.generated['KonsolissShipmentSamples.tsx'],hash);
+ assert.doesNotMatch(sample.toString(),/supabase\.|\.rpc\(/);
+});

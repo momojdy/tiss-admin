@@ -1250,3 +1250,7 @@ Content Editor's isolated consumer preview mirrors the compact container manifes
 ### Konsoliss Hub — approved full-screen presentation
 - Retains the burgundy booking summary, prioritizes four primary actions, arranges the secondary services into compact rows, and presents recent activity with compact date/status metadata. Existing account-scoped Hub APIs, routing and CMS copy remain intact.
 - Uses the existing Konsoliss themed header stripe, signature menu and back arrow; hides the bottom navigation while Hub or a Hub-opened overlay is active. Back returns to Hub home or the Konsoliss home screen as appropriate. Admin uses the same generated presentation with the fixture-only data adapter and stripe preview override. Mobile-browser fixture renders are not physical-device Expo Go testing.
+
+### Konsoliss Hub — original My bookings screen restored (2026-12-29)
+
+Content Editor's Hub card restores the original 20 expandable shipment examples using the exact unchanged consumer `KonsolissShipmentSamples.tsx`. The booking sheet title uses the existing Hub CMS label; the preview's real-history switch remains fixture-only and never accesses customer bookings or payments. The sample source is now tracked by the consumer-to-admin synchronization manifest. The Hub landing, existing CMS bindings and Supabase services are unchanged. Five focused Hub tests passed; complete app validation runs in repository CI. No physical-device test.

@@ -4,6 +4,7 @@ import {ActivityIndicator,AppState,BackHandler,KeyboardAvoidingView,Linking,Plat
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Svg,{Path} from 'react-native-svg';
 import {Tx} from '../KonsolissContent';
+import KonsolissShipmentSamples from '../KonsolissShipmentSamples';
 import type {KonsolissCopy} from '../cms/catalog';
 import {usePaletteDocument} from '../warehouseFixtureAdapter';
 import {originIndicator,originColors} from '../../../../featurePalette/featurePalette/contract';
@@ -110,8 +111,18 @@ function Hub({active=true,stripeOverride,t,dark,copy,locale,owner,api,preview=fa
  </KeyboardAvoidingView>;
 }
 
-// Content Editor booking history: fixture-only, with no consumer booking or payment adapter.
-export function HubBookingPreview({t,copy,onClose}:{t:Palette;copy:KonsolissCopy;onClose:()=>void}){
- const [selected,setSelected]=useState<HubRecord|null>(null);
- return <View style={{gap:12,padding:12}}><Pressable onPress={selected?()=>setSelected(null):onClose}><Tx style={{color:t.ac,fontSize:13}}>{copy['common.back']??'Back'}</Tx></Pressable><Tx contentKey="hub.bookings" style={{fontSize:20,color:t.tx,fontWeight:'500'}}>{copy['hub.bookings']}</Tx><Tx contentKey="hub.preview" style={{fontSize:11,color:t.mu}}>{copy['hub.preview']}</Tx>{(selected?[selected]:fixtureHub.bookings).map(r=><Pressable key={r.id} onPress={()=>setSelected(r)} style={{padding:12,backgroundColor:t.card,borderRadius:9,gap:4}}><Tx style={{color:t.tx,fontSize:13}}>{r.title}</Tx><Tx style={{color:t.mu,fontSize:11}}>{r.reference} · {r.status}</Tx></Pressable>)}</View>;
+// Content Editor booking history: the original sample component, with fixture-only history.
+export function HubBookingPreview({t,copy,dark,showSamples=true,onClose}:{t:Palette;copy:KonsolissCopy;dark:boolean;showSamples?:boolean;onClose:()=>void}){
+ const [samples,setSamples]=useState(showSamples),[selected,setSelected]=useState<HubRecord|null>(null);
+ const line=dark?'rgba(255,251,212,.18)':'rgba(169,14,2,.16)';
+ const back=selected?()=>setSelected(null):onClose;
+ return <View style={{flex:1,minHeight:0,backgroundColor:t.bg}}>
+  <View style={{width:40,height:4,borderRadius:3,backgroundColor:dark?'#6D6050':'#C3B38F',alignSelf:'center',marginBottom:12}}/>
+  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:.5,borderBottomColor:line,paddingVertical:4,marginBottom:10}}>
+   <Pressable accessibilityRole="button" accessibilityLabel={copy['common.back']??'Back'} onPress={back} hitSlop={10} style={{paddingRight:9,paddingVertical:8}}><Svg width={20} height={20} viewBox="0 0 24 24" fill="none"><Path d="m15 6-6 6 6 6" stroke={t.tx} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/></Svg></Pressable>
+   <View style={{flex:1}}><Tx contentKey={selected?'bookspace.bookingDetails':'hub.bookings'} style={{fontSize:21,color:t.tx,fontWeight:'500',lineHeight:30.66}}>{selected?(copy['bookspace.bookingDetails']??'Booking details'):copy['hub.bookings']}</Tx></View>
+   <Pressable accessibilityRole="button" accessibilityLabel={copy['common.close']??'Close'} onPress={onClose}><Svg width={24} height={24} viewBox="0 0 24 24" fill="none"><Path d="M6 6l12 12M18 6 6 18" stroke={t.tx} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round"/></Svg></Pressable>
+  </View>
+  {samples?<KonsolissShipmentSamples dark={dark} onShowLive={()=>setSamples(false)}/>:<ScrollView style={{flexShrink:1}} contentContainerStyle={{gap:12,padding:12}}><Tx contentKey="hub.preview" style={{fontSize:11,color:t.mu}}>{copy['hub.preview']}</Tx>{(selected?[selected]:fixtureHub.bookings).map(r=><Pressable key={r.id} onPress={()=>setSelected(r)} style={{padding:12,backgroundColor:t.card,borderRadius:9,gap:4}}><Tx style={{color:t.tx,fontSize:13}}>{r.title}</Tx><Tx style={{color:t.mu,fontSize:11}}>{r.reference} · {r.status}</Tx></Pressable>)}</ScrollView>}
+ </View>;
 }
