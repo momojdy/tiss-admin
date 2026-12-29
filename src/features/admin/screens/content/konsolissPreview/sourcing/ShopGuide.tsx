@@ -45,7 +45,18 @@ export function ShopGuide({tx,dark,close}:Props & {close:string}){
  const sequence=/^(123|132|213|231|312|321)$/.test(order)?order:'123';
  const step=steps[Number(sequence[index??0])-1];
  const url=images['sourcing.guide.'+step.slot];
- const source=url&&!failed.includes(url)?{uri:url}:step.slot==='open'?require('./guide-open.png'):null;
+ const remote=!!url&&!failed.includes(url);
+ // The two generated marketplace examples share one bundled image. CMS replacements are individual captures.
+ const paired=!remote&&step.slot!=='open';
+ const source=remote?{uri:url}:paired?require('./guide-marketplace.png'):require('./guide-open.png');
+ const offset=paired&&step.slot==='copy'?1:0;
+ const x=paired?(offset ? .50:.908):step.x;
+ const y=paired?(offset ? .875:.601):step.y;
+ const screenHeight=size*(paired?2:844/390);
+ const zoom=paired&&!offset?3.25:2;
+ const imageWidth=size*(paired?2:1);
+ const ringWidth=step.slot==='open'?size*.29:26;
+ const onFailure=()=>{if(remote)setFailed(old=>old.includes(url)?old:[...old,url]);};
  const dismiss=()=>setIndex(null);
  const start=React.useRef([0,0]);
  const title=tx('guideIntro');
@@ -82,14 +93,17 @@ export function ShopGuide({tx,dark,close}:Props & {close:string}){
       </Pressable>
      </View>
      <ScrollView style={Platform.OS==='web'?{touchAction:'pan-y'} as import('react-native').ViewStyle:undefined} contentContainerStyle={{alignItems:'center',padding:18,gap:20}}>
-      {source&&<View style={{borderWidth:4,borderColor:'#302B2B',borderRadius:20,...shadow}}>
-       <Image source={source} onError={()=>setFailed(old=>[...old,url])} style={{width:size,height:size*844/390,borderRadius:16}}/>
-       <View style={{position:'absolute',top:size*844/390*step.y-39,left:step.x>.6?-26:size-55,...shadow}}>
+      <View testID={'shop-guide-'+step.slot} style={{borderWidth:4,borderColor:'#302B2B',borderRadius:20,...shadow}}>
+       <View style={{width:size,height:screenHeight,borderRadius:16,overflow:'hidden'}}>
+        <Image key={step.slot} source={source} resizeMode="stretch" onError={onFailure} style={{position:'absolute',left:-offset*size,width:imageWidth,height:screenHeight}}/>
+        <View pointerEvents="none" style={{position:'absolute',left:size*x-ringWidth/2,top:screenHeight*y-(step.slot==='open'?7:13),width:ringWidth,height:step.slot==='open'?14:26,borderRadius:13,borderWidth:1.5,borderColor:accent}}/>
+       </View>
+       <View style={{position:'absolute',top:Math.max(0,Math.min(screenHeight-80,screenHeight*y-(x>.6?96:54))),left:x>.6?size-36:size-28,borderRadius:41,...shadow}}>
         <View style={{width:82,height:82,borderRadius:41,borderWidth:2,borderColor:accent,overflow:'hidden',backgroundColor:t.page}}>
-         <Image source={source} style={{position:'absolute',width:size*2,height:size*2*844/390,left:39-size*2*step.x,top:39-size*2*844/390*step.y}}/>
+         <Image key={step.slot} source={source} resizeMode="stretch" style={{position:'absolute',width:imageWidth*zoom,height:screenHeight*zoom,left:39-size*zoom*(offset+x),top:39-screenHeight*zoom*y}}/>
         </View>
        </View>
-      </View>}
+      </View>
       <Tx accessibilityLiveRegion="polite" style={{textAlign:'center',fontSize:15,lineHeight:21,color:t.heading}}>{tx(step.label)}</Tx>
      </ScrollView>
      <View style={{flexDirection:'row',justifyContent:'center',alignItems:'center',paddingBottom:12}}>

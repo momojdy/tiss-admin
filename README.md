@@ -1290,3 +1290,9 @@ TypeScript passed in both repositories. Konsoliss tests passed 146 consumer and 
 The Hub again opens Payments, including Wallet activity and Verified payments. The consumer Wallet identifies Konsoliss ledger entries in Recent Activity and the full list. No extra transactions are created. Final collection remains disabled. The calculator treats shape as a preference, tries mixed layouts before suggesting more volume and shows a dismissible fit dialog. Booking, calculator, support and information sheets have header stripes. The homepage remains stripeless.
 
 Both TypeScript checks and Admin preview parity passed. Consumer 148 and Admin 55 Konsoliss tests and five Wallet tests passed. Consumer Expo lint returned zero errors and 1,943 warnings. Expo Web verified a three-item automatic fit and acceptance of a suggested capacity. Test activity was isolated. Native device testing and real-money transactions were excluded.
+
+### Konsoliss support conversation and Shop with Wantiss visuals
+
+Full secondary screens retain the stripe. The homepage and popup sheets omit it. The support conversation keeps the composer at the bottom with grouped messages, timestamps and a ticket header. Loading uses a small indicator without a simultaneous automatic refresh spinner. The first two Shop with Wantiss steps use generated marketplace illustrations with magnified controls. The third retains the existing Wantiss runtime capture. CMS overrides remain available and the Admin preview shares these default assets.
+
+Expo Web verified the guide, a test conversation, single Konso spinner and booking popup. Test messages were in memory only. Native keyboard and pull-to-refresh behavior remain unverified. No payments were enabled.

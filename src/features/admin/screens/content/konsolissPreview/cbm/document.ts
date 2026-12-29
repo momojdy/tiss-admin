@@ -25,8 +25,6 @@ export function calculatorDocument(t:CalculatorTheme,copy:KonsolissCopy,locale:s
   const style=`<style>
   html,body{background:${color(t.bg,'#FFFBD4')}}
   #konsolissFull{--bg:${color(t.bg,'#FFFBD4')};--red:${color(t.ac,'#A90E02')};--ink:${color(t.tx,'#2B1210')};--sub:${color(t.mu,'#7a5a52')};--line:${color(t.bd,'rgba(169,14,2,.12)')};--in:${color(t.inp,'#fff9c2')};--soft:${color(t.tint,'rgba(169,14,2,.1)')}}
-  #konsolissFull .header{margin-bottom:6px}
-  #konsolissFull .header+ .capacityStripe{height:20px;background:var(--red);margin:0 -12px 6px}
   #konsolissFull .fitDialog{color:var(--ink);background:var(--bg);border:none;border-radius:18px;padding:22px 18px 18px;width:min(315px,88vw);max-height:88vh;overflow:auto;box-shadow:0 12px 44px #0003}
   #konsolissFull .fitDialog::backdrop{background:rgba(20,10,8,.45)}
   #konsolissFull .fitDialog p{font-size:14px;line-height:1.55;margin:4px 28px 18px 0;overflow-wrap:anywhere}
@@ -37,7 +35,7 @@ export function calculatorDocument(t:CalculatorTheme,copy:KonsolissCopy,locale:s
   #konsolissFull .step input{background:transparent}
   ${dark?'#konsolissFull #view{background:radial-gradient(ellipse at 50% 28%,#2a201e,#17100f 75%)} #konsolissFull .seg,#konsolissFull #zoom button,#konsolissFull .caps .chip:not([aria-pressed=true]),#konsolissFull .actions button[aria-pressed=true],#konsolissFull .step>button,#konsolissFull .bar{background:var(--soft)} #konsolissFull .dim{background:#241a18} #konsolissFull .thumb{background:#29201e}':''}
   </style>`;
-  let html=layout.replace('<div class="chips caps"', '<div class="capacityStripe" aria-hidden="true"></div><div class="chips caps"').replace('<html>','<html lang="'+esc(locale)+'">').replace('</style>','</style>'+style);
+  let html=layout.replace('<html>','<html lang="'+esc(locale)+'">').replace('</style>','</style>'+style);
   // One pass over the original literals: CMS copy is escaped and never re-translated.
   // Callback replacements also preserve literal dollar signs in administrator copy.
   const labels=new Map(Object.entries(CALCULATOR_COPY_DEFAULTS).map(([key,source])=>[source,copy[key]||source]));

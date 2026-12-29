@@ -59,3 +59,25 @@ test('Content Editor Hub uses the unchanged original 20-booking sample component
  assert.equal(manifest.generated['KonsolissShipmentSamples.tsx'],hash);
  assert.doesNotMatch(sample.toString(),/supabase\.|\.rpc\(/);
 });
+test('the guide ships all three visuals without requiring an online CMS image',()=>{
+ const guide=fs.readFileSync(path.join(root,'sourcing/ShopGuide.tsx'),'utf8');
+ for(const name of ['guide-open.png','guide-marketplace.png']){
+  const image=fs.readFileSync(path.join(root,'sourcing',name));
+  assert.equal(image.toString('ascii',1,4),'PNG');
+  assert.ok(image.readUInt32BE(16)>=390);
+  assert.ok(guide.includes("require('./"+name+"')"));
+ }
+ assert.match(guide,/paired&&step.slot==='copy'\?1:0/);
+ assert.match(guide,/remote=!!url&&!failed.includes\(url\)/);
+});
+test('the conversation composer stays outside the scrolling messages and sheet stripes stay off',()=>{
+ const source=file=>fs.readFileSync(path.join(root,file),'utf8');
+ const chat=source('hub/KonsolissHub.tsx');
+ const start=chat.indexOf('testID="hub-conversation"');
+ assert.ok(start>0&&chat.indexOf('testID="hub-composer"')>chat.indexOf('</ScrollView>',start));
+ assert.match(chat,/hub-standard-header-stripe/);
+ assert.doesNotMatch(source('konsolissHomeScreen.tsx'),/konsoliss-request-header-stripe/);
+ assert.doesNotMatch(source('cbm/document.ts'),/capacityStripe/);
+ assert.doesNotMatch(source('konso/KonsoScreen.tsx'),/refreshing=\{busy\}/);
+ assert.match(source('konso/KonsoScreen.tsx'),/busy&&!illustrative\?<ActivityIndicator size="small"/);
+});
