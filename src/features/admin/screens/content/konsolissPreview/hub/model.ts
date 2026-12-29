@@ -1,6 +1,6 @@
 export type HubPage='home'|'messages'|'notifications'|'requests'|'payments'|'documents'|'addresses'|'claims'|'support'|'activity'|'search';
-export type HubTarget={kind:'bookings'|'sourcing'|'sourcingMessage'|'warehouse'|'support'|'ticket'|'notice'|'document'|'none';id?:string;bookingKind?:'order'|'quote';subject?:string};
-export type HubRecord={id:string;title:string;detail?:string;status?:string;date?:string;amount?:string;target:HubTarget;unread?:boolean;reference?:string;titleKey?:string;noticeId?:string;due?:string;direction?:string;originalAmount?:string;refundedAmount?:string};
+export type HubTarget={kind:'bookings'|'sourcing'|'sourcingMessage'|'warehouse'|'support'|'ticket'|'notice'|'document'|'none';id?:string;bookingKind?:'order'|'quote'|'draft';subject?:string};
+export type HubRecord={deadline?:number;id:string;title:string;detail?:string;status?:string;date?:string;amount?:string;target:HubTarget;unread?:boolean;reference?:string;titleKey?:string;noticeId?:string;due?:string;direction?:string;originalAmount?:string;refundedAmount?:string};
 export type HubMessage={id:string;body:string;mine:boolean;date:string};
 export type PaymentScope='wallet'|'records';
 export type PaymentSource='wallet'|'bookings'|'sourcing';
@@ -45,3 +45,46 @@ export function noticeTarget(n:{notification_type?:string|null;metadata?:Record<
 }
 export const fixtureHub:HubData={...emptyHub(),counts:{active:3,pending:1,completed:8},unread:2,actions:[{id:'a1',title:'Submit carrier tracking',detail:'Booking KS-1024',status:'Tracking required',target:{kind:'warehouse',id:'fixture-piece'}},{id:'a2',title:'Review sourcing quotation',detail:'Smart Sourcing SS-1028',status:'Awaiting approval',target:{kind:'sourcing',id:'fixture-sourcing'}},{id:'a3',title:'Outstanding warehouse fee',detail:'Package PK-1042',amount:'USD 12.00',target:{kind:'warehouse',id:'fixture-piece'}}],messages:[{id:'fixture-sourcing',title:'Sourcing agent',detail:'Quotation for your request',date:'2026-12-28T09:00:00Z',target:{kind:'sourcingMessage',id:'fixture-sourcing'}},{id:'ticket-example',title:'Konsoliss support',detail:'Warehouse delivery question',target:{kind:'ticket',id:'ticket-example'}}],notifications:[{id:'n1',title:'Package received at warehouse',detail:'Guangzhou',date:'2026-12-28T08:00:00Z',unread:true,target:{kind:'warehouse',id:'fixture-piece'}},{id:'n2',title:'Quotation available',detail:'Smart Sourcing',unread:true,target:{kind:'sourcing',id:'fixture-sourcing'}}],requests:[{id:'r1',title:'Smart sourcing',detail:'Sample inspection',status:'quoted',target:{kind:'sourcing',id:'fixture-sourcing'}}],payments:[{id:'p1',title:'Shared space booking',amount:'USD 130.00',direction:'debit',date:'2026-12-28T08:00:00Z',status:'completed',target:{kind:'none'}}],paymentRecords:[{id:'booking-fixture',title:'Booking KS-1024',titleKey:'bookingPayment',reference:'KS-1024',amount:'USD 130.00',date:'2026-12-28T08:00:00Z',status:'reserved',target:{kind:'bookings'}}],documents:[{id:'d1',title:'Booking record KS-1024',detail:'Shared space · 0.2 CBM',target:{kind:'bookings'}}],addresses:[{id:'ad1',title:'Guangzhou warehouse',detail:'Illustrative receiving address',target:{kind:'none'}}],claims:[{id:'cl1',title:'Refund request',status:'submitted',target:{kind:'bookings'}}],support:[{id:'ticket-example',title:'Warehouse delivery question',status:'open',target:{kind:'ticket',id:'ticket-example'}}],activity:[{id:'ac1',title:'Package received at warehouse',detail:'Guangzhou',date:'2026-12-28T08:00:00Z',target:{kind:'warehouse',id:'fixture-piece'}}],bookings:[{id:'bk1',title:'Shared space · Haiti',reference:'KS-1024',status:'reserved',target:{kind:'bookings'}}]};
 export const previewHubApi:HubApi={load:async()=>fixtureHub,loadPayments:async(_owner,scope)=>({rows:scope==='wallet'?fixtureHub.payments:fixtureHub.paymentRecords,next:{},partial:false}),readNotice:async()=>{},thread:async()=>[{id:'preview',body:'We have received your request.',mine:false,date:'2026-12-28T08:00:00Z'}],reply:async()=>{},createTicket:async()=>{}};
+
+export function chatReferences(data:HubData){
+ const choices=new Map<string,HubRecord>();
+ for(const r of [...data.bookings,...data.requests,...data.actions]){
+  const {kind,id,bookingKind}=r.target;
+  if(!id||!uuid(id)||!['bookings','warehouse','sourcing'].includes(kind)||bookingKind==='draft')continue;
+  const key=kind+':'+id;
+  if(!choices.has(key))choices.set(key,r);
+ }
+ return [...choices.values()];
+}
+// Plain text travels through the existing ticket channel, including older staff clients.
+// Only share the chosen record reference. Never copy address, notes or financial fields.
+export function supportReference(r:HubRecord){
+ const {kind,bookingKind,id}=r.target;
+ const label=kind==='warehouse'?'Package':kind==='sourcing'?'Sourcing':bookingKind==='quote'?'Quotation':'Booking';
+ return label+' · '+id;
+}
+
+export const pendingLabels=(locale:string)=>({
+ en:pendingEnglish,
+ fr:['Continuer le paiement','Annuler la réservation','Confirmer l’annulation','Garder la réservation','Délai expiré','Paiement désactivé. Aucun espace réservé.'],
+ es:['Continuar el pago','Cancelar reserva','Confirmar cancelación','Mantener reserva','Plazo vencido','Pago desactivado. No hay espacio reservado.'],
+ ht:['Kontinye peman an','Anile rezèvasyon an','Konfime anilasyon an','Kenbe rezèvasyon an','Tan an fini','Peman dezaktive. Pa gen espas ki rezève.'],
+ zh:['继续付款','取消预订','确认取消','保留预订','付款已超时','付款已停用，尚未预留舱位。']
+}[locale.split('-')[0]]??pendingEnglish);
+const pendingEnglish=['Continue payment','Cancel booking','Confirm cancellation','Keep booking','Checkout expired','Payment remains disabled. No space reserved.'];
+export function pendingTime(deadline:number,now:number){
+ const seconds=Math.max(0,Math.ceil((deadline-now)/1000));
+ return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+}
+export function pendingDeadline(expires:string,now:string){
+ const ttl=Date.parse(expires)-Date.parse(now);
+ return ttl>0&&ttl<=1800000?Date.now()+ttl:0;
+}
+export function pendingRows(data:any):HubRecord[]{
+ if(!Array.isArray(data?.rows))return [];
+ return data.rows.flatMap((r:any)=>{
+  const deadline=pendingDeadline(r?.expires,data.now);
+  if(!deadline||!uuid(r?.id)||typeof r.route!=='string'||!Number.isSafeInteger(r.cents))return [];
+  return [{id:r.id,title:'Continue payment',date:r.created,detail:r.route,amount:amount(r.cents),deadline,target:{kind:'bookings',bookingKind:'draft',id:r.id}}];
+ });
+}

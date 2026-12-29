@@ -1,3 +1,4 @@
+import * as Clipboard from 'expo-clipboard';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Linking,Platform,TextInput,View} from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
@@ -52,7 +53,13 @@ export function KonsolissHubOperations({initialTab='support',onModule}:{initialT
   </Section>
   {tab==='support'?<Section title="Konsoliss conversations">
     {selected?<><OutlineBtn disabled={busy} onPress={()=>{setSelected(null);setReplies([]);setBody('');}}>All conversations</OutlineBtn><Card><Txt size={13} weight={600}>{selected.subject}</Txt><Txt size={11} mut>{selected.ticket_code} · {selected.status} · {selected.user_id}</Txt><Txt size={11}>{selected.message}</Txt></Card>
-     {replies.map(m=><Card key={m.id}><Txt size={10} mut>{m.sender_id===selected.user_id?'Customer':'Konsoliss staff'} · {new Date(m.created_at).toLocaleString()}</Txt><Txt size={12}>{m.body}</Txt></Card>)}
+     {replies.map(m=>{
+      const [line]=m.body.split('\n');
+      const [kind,id]=line.split(' · ');
+      const reference=m.sender_id===selected.user_id&&['Booking','Quotation','Package','Sourcing'].includes(kind)&&UUID.test(id)&&line===kind+' · '+id;
+      return <Card key={m.id}><Txt size={10} mut>{m.sender_id===selected.user_id?'Customer':'Konsoliss staff'} · {new Date(m.created_at).toLocaleString()}</Txt><Txt size={12}>{m.body}</Txt>
+      {reference?<OutlineBtn onPress={()=>void Clipboard.setStringAsync(id).then(ok=>setNotice(ok?'Reference copied':'Copy unavailable')).catch(()=>setError('Copy unavailable'))}>Copy {kind.toLowerCase()} ID</OutlineBtn>:null}
+     </Card>})}
      <TextInput value={body} onChangeText={v=>{setBody(v);replyKey.current=fresh();}} editable={!busy} maxLength={4000} multiline placeholder="Reply to this customer" style={[input,{minHeight:90}]}/><OutlineBtn primary disabled={busy||!body.trim()} onPress={send}>Send reply</OutlineBtn>
     </>:<>{tickets.filter(t=>!filter.trim()||UUID.test(filter.trim())||t.ticket_code?.toLowerCase().includes(filter.toLowerCase())||t.subject.toLowerCase().includes(filter.toLowerCase())).map(t=><Card key={t.id}><Txt size={12} weight={600}>{t.subject}</Txt><Txt size={10} mut>{t.ticket_code} · {t.status} · {t.user_id}</Txt><OutlineBtn disabled={busy} onPress={()=>{setSelected(t);setReplies([]);setBody('');replyKey.current=fresh();}}>Open conversation</OutlineBtn></Card>)}{!loading&&!tickets.length?<Txt size={11} mut>No Konsoliss support tickets yet.</Txt>:null}</>}
    </Section>:<Section title="Private customer documents">

@@ -1296,3 +1296,9 @@ Both TypeScript checks and Admin preview parity passed. Consumer 148 and Admin 5
 Full secondary screens retain the stripe. The homepage and popup sheets omit it. The support conversation keeps the composer at the bottom with grouped messages, timestamps and a ticket header. Loading uses a small indicator without a simultaneous automatic refresh spinner. The first two Shop with Wantiss steps use generated marketplace illustrations with magnified controls. The third retains the existing Wantiss runtime capture. CMS overrides remain available and the Admin preview shares these default assets.
 
 Expo Web verified the guide, a test conversation, single Konso spinner and booking popup. Test messages were in memory only. Native keyboard and pull-to-refresh behavior remain unverified. No payments were enabled.
+
+### Konsoliss support and pending checkout
+
+Staff can copy a customer-supplied booking, quotation, package or sourcing ID from a support reply. Check ownership in the relevant operations view before acting. The reference does not grant access. The Content Editor preview follows the consumer conversation layout.
+
+Migration `20261229064033` stores owner-scoped checkout reviews for 30 minutes. Expired records become inaccessible immediately and a scheduled job removes them every five minutes. No provider charge, capacity hold or final checkout is enabled. Run `node tests/backend/konsoliss-pending.cjs` for isolated expiry, ownership and cancellation checks.

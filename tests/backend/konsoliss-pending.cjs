@@ -1,0 +1,42 @@
+const {PGlite}=require('@electric-sql/pglite');
+const fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{
+ const db=new PGlite();
+ try{
+ const owner='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
+ await db.exec(`create schema auth; create schema private;create schema cron;create role anon;create role authenticated;
+ create function cron.schedule(text,text,text) returns int language sql as 'select 1';
+ create table auth.users(id uuid primary key);insert into auth.users values('${owner}'),('${other}');
+ create function auth.uid() returns uuid language sql as $$select current_setting('test.uid')::uuid$$;
+ set test.uid='${owner}';
+ create table public.konsoliss_booking_quotes(id uuid,customer_id uuid,status text,updated_at timestamptz);
+ create table public.konsoliss_booking_orders(quote_id uuid);
+ insert into public.konsoliss_booking_quotes values('${owner}','${owner}','submitted',now()),('${other}','${owner}','approved',now());
+ create function public.konsoliss_checkout_preview(text,numeric,numeric,int,text,text,numeric,text,text,jsonb,int,int) returns jsonb language sql as $$select '{"checkout_ready":false}'::jsonb$$;`);
+ const dir='supabase/migrations/';
+ await db.exec(fs.readFileSync(dir+fs.readdirSync(dir).find(f=>f.endsWith('_konsoliss_pending_checkout.sql')),'utf8'));
+ const call=async(action,id=null)=> (await db.query('select public.konsoliss_pending_checkout($1,$2,$3) as result',[action,id,JSON.stringify({p_route:'HT',p_expected_cents:100,wallet:'secret'})])).rows[0].result;
+ const d=await call('start');
+ assert.equal((await call('start')).id,d.id);
+ assert.equal((await call('resume',d.id)).expires,d.expires);
+ assert.equal((await call('list')).rows.length,1);
+ assert.equal((await db.query('select request from private.konsoliss_pending_reviews')).rows[0].request.wallet,undefined);
+ await db.exec(`set test.uid='${other}'`);
+ assert.equal((await call('list')).rows.length,0);
+ for(const a of ['resume','cancel'])await assert.rejects(call(a,d.id));
+ await assert.rejects(call('withdraw',owner));
+ await db.exec(`set test.uid='${owner}'`);
+ await assert.rejects(call('withdraw',other));
+ await db.exec(`insert into public.konsoliss_booking_orders values('${owner}')`);
+ await assert.rejects(call('withdraw',owner));
+ await db.exec('delete from public.konsoliss_booking_orders');
+ assert.ok((await call('withdraw',owner)).cancelled);
+ await assert.rejects(call('withdraw',owner));
+ await call('cancel',d.id);await assert.rejects(call('resume',d.id));
+ const next=await call('start');
+ await db.exec("update private.konsoliss_pending_reviews set expires_at=now()");
+ await assert.rejects(call('resume',next.id));
+ assert.equal((await call('list')).rows.length,0);
+ console.log('Pending checkout lifecycle passed');
+ }finally{await db.close()}
+})().catch(e=>{console.error(e.message);process.exitCode=1});
