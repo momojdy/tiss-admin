@@ -3,7 +3,7 @@
   "sources": {
     "konsolissHomeScreen.tsx": "d7e41f531058d40310d171e98bee744317a7677a5f2991ae0f85be08bd014dc3",
     "ChatTools.tsx": "cd495f22914186a7847457dc9fdd854761939985e487c45f6420ddbc360ee808",
-    "hub/model.ts": "8d521a374b3a60e70428414f3f2932a76f2f1e71963e855e318e08723df015c0",
+    "hub/model.ts": "4a120bafbe0d28cd9aa8bf9680d5ebc96cf91476bc587956cffa0f1c6c6b1289",
     "hub/KonsolissHub.tsx": "dee99caa9aa7d163e6c793d1d1805a86fe7e3ebb30d0c8bf6496e88bdb15ee29",
     "assets/how-it-works/step1.png": "9ab2509813ab6adf290805734eb6c75b972c01a4ebfab44a780e409a8274b28d",
     "assets/how-it-works/step2.png": "fca6862902a05b85f26a0f1989dc72768cc3c731a3fc323d32d73cb8fc0c563f",
@@ -82,7 +82,7 @@
   },
   "generated": {
     "ChatTools.tsx": "404a99b58f7d73e627dccd451c18dd79370d6ff1bbabc1c79a31bb9011acaa4c",
-    "hub/model.ts": "8d521a374b3a60e70428414f3f2932a76f2f1e71963e855e318e08723df015c0",
+    "hub/model.ts": "4a120bafbe0d28cd9aa8bf9680d5ebc96cf91476bc587956cffa0f1c6c6b1289",
     "hub/KonsolissHub.tsx": "ba1fee14cea9acb1b8fc37c83ffad78146224cdbd91007bc130dbe98fa189d88",
     "konsolissHomeScreen.tsx": "ed85b834b92c0bba89ef1ced33a90845616db7f04c580f8c0ca36494d3a049b3",
     "KonsolissContent.tsx": "38cecf3a9c88cca239d81f51e7c65bbe96465995982ab02641028c51eb45ffb2",

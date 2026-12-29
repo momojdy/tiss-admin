@@ -1309,3 +1309,7 @@ Migration `20261229064033` stores owner-scoped checkout reviews for 30 minutes. 
 The paired customer and Admin update uses migration 20261229080552. Pending checkout reviews carry physical CBM. Support and Sourcing+ messages support opposite-side read receipts, copy, quoted replies and sender-only recall. The customer conversation omits the stripe. Availability distinguishes unallocated and bookable space, and failed allocation loads no longer show a false empty state. Booking translations retain published overrides. No global messaging or Wallet changes.
 
 Verification covered 139 customer tests, 47 Admin tests, transaction-local Supabase role and review checks and React Native Web screen runs. Full build, Expo lint, native verification, actual CMS publication, provider and ledger certification remain outstanding. The preview check reused the unchanged step 5 asset digest. See the consumer docs/konsoliss/master-readiness.md for release blockers. Keep checkout disabled.
+
+## Konsoliss · 29 December 2026 · Booking estimate wording
+
+Resynced the Content Editor Hub model to show the estimate review wording and capped countdown. The customer shipment view remains outside the editor and the original isolated visual reference remains unchanged. Preview regeneration reused the recorded step 5 asset hash. Full native and publication checks remain open.

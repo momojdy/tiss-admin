@@ -66,14 +66,14 @@ export function supportReference(r:HubRecord){
 
 export const pendingLabels=(locale:string)=>({
  en:pendingEnglish,
- fr:['Continuer le paiement','Annuler la réservation','Confirmer l’annulation','Garder la réservation','Délai expiré','Paiement indisponible. Aucun espace réservé.'],
- es:['Continuar el pago','Cancelar reserva','Confirmar cancelación','Mantener reserva','Plazo vencido','Pago no disponible. No hay espacio reservado.'],
- ht:['Kontinye peman an','Anile rezèvasyon an','Konfime anilasyon an','Kenbe rezèvasyon an','Tan an fini','Peman pa disponib. Pa gen espas ki rezève.'],
- zh:['继续付款','取消预订','确认取消','保留预订','付款已超时','暂时无法付款，尚未预留舱位。']
+ fr:['Revoir le devis','Annuler la réservation','Confirmer l’annulation','Garder la réservation','Délai expiré','Paiement indisponible. Aucun espace réservé.'],
+ es:['Revisar importe','Cancelar reserva','Confirmar cancelación','Mantener reserva','Plazo vencido','Pago no disponible. No hay espacio reservado.'],
+ ht:['Revize estimasyon an','Anile rezèvasyon an','Konfime anilasyon an','Kenbe rezèvasyon an','Tan an fini','Peman pa disponib. Pa gen espas ki rezève.'],
+ zh:['查看预估费用','取消预订','确认取消','保留预订','付款已超时','暂时无法付款，尚未预留舱位。']
 }[locale.split('-')[0]]??pendingEnglish);
-const pendingEnglish=['Continue payment','Cancel booking','Confirm cancellation','Keep booking','Checkout expired','Payment is unavailable. No space reserved.'];
+const pendingEnglish=['Review estimate','Cancel booking','Confirm cancellation','Keep booking','Checkout expired','Payment is unavailable. No space reserved.'];
 export function pendingTime(deadline:number,now:number){
- const seconds=Math.max(0,Math.ceil((deadline-now)/1000));
+ const seconds=Math.min(1800,Math.max(0,Math.ceil((deadline-now)/1000)));
  return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
 }
 export function pendingDeadline(expires:string,now:string){
@@ -90,6 +90,6 @@ export function pendingRows(data:any):HubRecord[]{
   const deadline=pendingDeadline(r?.expires,data.now);
   if(!deadline||!uuid(r?.id)||typeof r.route!=='string'||!Number.isSafeInteger(r.cents))return [];
   const physicalCbm=typeof r.physical_cbm==='number'&&r.physical_cbm>=.02&&r.physical_cbm<=68?r.physical_cbm:undefined;
-  return [{physicalCbm,id:r.id,title:'Continue payment',date:r.created,detail:r.route,amount:amount(r.cents),deadline,target:{kind:'bookings',bookingKind:'draft',id:r.id}}];
+  return [{physicalCbm,id:r.id,title:'Review estimate',date:r.created,detail:r.route==='HT-PAP-LCL-PICKUP'?'Port-au-Prince':undefined,amount:amount(r.cents),deadline,target:{kind:'bookings',bookingKind:'draft',id:r.id}}];
  });
 }
