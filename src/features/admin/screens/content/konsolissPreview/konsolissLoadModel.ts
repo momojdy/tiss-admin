@@ -33,7 +33,7 @@ export function parseKonsolissLoadProgress(row:unknown):KonsolissLoadProgress|nu
   const inboundCbm=parse(data.inbound_to_container_cbm);
   if(![reservedCbm,sentCbm,loadedCbm,inboundCbm].every(Number.isFinite)
     ||reservedCbm<0||sentCbm<0||loadedCbm<0||inboundCbm<0
-    ||Math.round(1000*loadedCbm)+Math.round(1000*inboundCbm)>Math.round(1000*sentCbm)||Math.round(1000*loadedCbm)+Math.round(1000*inboundCbm)>Math.round(1000*reservedCbm))return null;
+    ||Math.round(1e6*loadedCbm)+Math.round(1e6*inboundCbm)>Math.round(1e6*sentCbm)||Math.round(1e6*loadedCbm)+Math.round(1e6*inboundCbm)>Math.round(1e6*reservedCbm))return null;
   const derived=[data.allocated_cbm,data.at_warehouse_or_in_transit_cbm,data.reserved_not_sent_cbm,data.not_allocated_cbm,data.allocated_percent];
   if(derived.some(v=>!Number.isFinite(parseCbm(v))))return null;
   const expected=[
@@ -44,7 +44,7 @@ export function parseKonsolissLoadProgress(row:unknown):KonsolissLoadProgress|nu
     reservedCbm>0?Math.round((loadedCbm+inboundCbm)/reservedCbm*10000)/100:0,
   ];
   // Numeric database fields may be serialized as strings; tolerate rounding only.
-  if(derived.some((v,i)=>v!==undefined&&v!==null&&Math.abs(Number(v)-expected[i])>(i===4?0.011:0.0001)))return null;
+  if(derived.some((v,i)=>v!==undefined&&v!==null&&Math.abs(Number(v)-expected[i])>(i===4?0.011:0.0000005)))return null;
   return {reservedCbm,sentCbm,loadedCbm,inboundCbm,
     allocatedCbm:loadedCbm+inboundCbm,
     atWarehouseOrInTransitCbm:Math.max(0,sentCbm-loadedCbm-inboundCbm),
@@ -67,14 +67,14 @@ export function trackingCountdown(deadline:number,now:number,copy:Record<string,
  * A null allocation is unknown, not evidence of inbound cargo. */
 export function verifiedContainerInbound(occupancy:{yourAllocatedCbm:number|null;yourSpaceCbm:number}|null):number{
   if(!occupancy||occupancy.yourAllocatedCbm===null)return 0;
-  return Math.max(0,Math.round((occupancy.yourAllocatedCbm-occupancy.yourSpaceCbm)*1000)/1000);
+  return Math.max(0,Math.round((occupancy.yourAllocatedCbm-occupancy.yourSpaceCbm)*1e6)/1e6);
 }
 /** Account-wide callout uses the single-container progress only when measurements agree.
  * An open unsent remainder is unassigned, not necessarily unused or abandoned. */
 export function liveLoadCallout(progress:KonsolissLoadProgress|null,occupancy:{yourAllocatedCbm:number|null;yourSpaceCbm:number}|null,split:boolean):string{
-  if(split)return progress?'My current loaded space '+progress.loadedCbm.toFixed(3)+' CBM':'My current loaded space —';
+  if(split)return progress?'My current loaded space '+progress.loadedCbm.toLocaleString('en',{minimumFractionDigits:3,maximumFractionDigits:6,useGrouping:false})+' CBM':'My current loaded space —';
   if(!progress||!occupancy||occupancy.yourAllocatedCbm===null)return '';
-  const r=(n:number)=>Math.round(n*1000)/1000;
+  const r=(n:number)=>Math.round(n*1e6)/1e6;
   const loaded=r(occupancy.yourSpaceCbm),inbound=verifiedContainerInbound(occupancy),remaining=r(Math.max(0,progress.reservedCbm-loaded-inbound));
   if(loaded!==r(progress.loadedCbm)||inbound!==r(progress.inboundCbm)||loaded<=0)return '';
   const parts=[String(loaded)+' CBM loaded'];
@@ -96,8 +96,8 @@ export function parseKonsolissHomeSnapshot(raw:unknown):KonsolissLoadProgressSta
  const progress=parseKonsolissLoadProgress(row.progress);
  const warehouseCbm=parseCbm(row.warehouse_cbm),transitCbm=parseCbm(row.transit_cbm);
  if(!progress||!Number.isFinite(warehouseCbm)||!Number.isFinite(transitCbm)
-   ||Math.abs(warehouseCbm+transitCbm-progress.sentCbm)>.0011
-   ||Math.round(progress.allocatedCbm*1000)>Math.round(warehouseCbm*1000))return unavailable;
+   ||Math.abs(warehouseCbm+transitCbm-progress.sentCbm)>.0000005
+   ||Math.round(progress.allocatedCbm*1e6)>Math.round(warehouseCbm*1e6))return unavailable;
  const validStatuses=['filling','filled','departed','arrived'];
  const validCodes=['nothing_sent','label_created','inbound_warehouse','warehouse','warehouse_and_transit','preparing','incident_review','expired'];
  if(row.status_code!=null&&(typeof row.status_code!=='string'||!validCodes.includes(row.status_code)))return unavailable;
@@ -110,14 +110,14 @@ export function parseKonsolissHomeSnapshot(raw:unknown):KonsolissLoadProgressSta
   ids.add(item.id);
   const occupancy=item.occupancy==null?null:parseKonsolissOccupancy(item.occupancy,item.id);
   if(item.occupancy!=null&&!occupancy)return unavailable;
-  if(occupancy&&(occupancy.yourAllocatedCbm===null||Math.round(occupancy.yourSpaceCbm*1000)>Math.round(progress.loadedCbm*1000)||Math.round(occupancy.yourAllocatedCbm*1000)>Math.round(progress.allocatedCbm*1000)))return unavailable;
+  if(occupancy&&(occupancy.yourAllocatedCbm===null||Math.round(occupancy.yourSpaceCbm*1e6)>Math.round(progress.loadedCbm*1e6)||Math.round(occupancy.yourAllocatedCbm*1e6)>Math.round(progress.allocatedCbm*1e6)))return unavailable;
   containers.push({id:item.id,number:item.number,status:item.status,demo:false,occupancy});
  }
  const measured=containers.filter(c=>c.occupancy!==null);
  const sum=(field:'yourSpaceCbm'|'yourAllocatedCbm')=>measured.reduce((n,c)=>n+(c.occupancy?.[field]??0),0);
- const l=sum('yourSpaceCbm'),a=sum('yourAllocatedCbm'),millis=(n:number)=>Math.round(n*1000);
- if(millis(l)>millis(progress.loadedCbm)||millis(a)>millis(progress.allocatedCbm))return unavailable;
- if(measured.length===containers.length&&(millis(l)!==millis(progress.loadedCbm)||millis(a)!==millis(progress.allocatedCbm)))return unavailable;
+ const l=sum('yourSpaceCbm'),a=sum('yourAllocatedCbm'),units=(n:number)=>Math.round(n*1e6);
+ if(units(l)>units(progress.loadedCbm)||units(a)>units(progress.allocatedCbm))return unavailable;
+ if(measured.length===containers.length&&(units(l)!==units(progress.loadedCbm)||units(a)!==units(progress.allocatedCbm)))return unavailable;
  if(row.tracking_due_at!=null&&(typeof row.tracking_due_at!=='string'||!Number.isFinite(Date.parse(row.tracking_due_at))||progress.reservedCbm<=0))return unavailable;
  const trackingDueAt=typeof row.tracking_due_at==='string'?row.tracking_due_at:undefined;
  return {kind:'recorded',progress,trackingDueAt,snapshot:{containers,statusCode,warehouseCbm,transitCbm}};
@@ -125,7 +125,7 @@ export function parseKonsolissHomeSnapshot(raw:unknown):KonsolissLoadProgressSta
 
 export function liveHomeStatus(snapshot:KonsolissHomeSnapshot|null|undefined,copy:Record<string,string>):string{
  if(!snapshot)return '';
- const fmt=(n:number)=>String(Math.round(n*1000)/1000),label=(key:string,values:Record<string,string|number>={})=>formatCopy(copy,key,values);
+ const fmt=(n:number)=>String(Math.round(n*1e6)/1e6),label=(key:string,values:Record<string,string|number>={})=>formatCopy(copy,key,values);
  switch(snapshot.statusCode){
   case 'nothing_sent':return label('load.nothingSent');
   case 'label_created':return label('load.labelCreated');
@@ -139,13 +139,13 @@ export function liveHomeStatus(snapshot:KonsolissHomeSnapshot|null|undefined,cop
  }
 }
 
-/** Exact millesimal CBM partition; no pixel gaps or rounded display percentages enter widths.
+/** Exact six-decimal CBM partition; no pixel gaps or rounded display percentages enter widths.
  * Null means unknown/not applicable, never a verified empty track. */
 export type KonsolissBarWidths={first:number;second:number;remaining:number};
 function barWidths(total:number,first:number,second:number):KonsolissBarWidths|null{
  const values=[total,first,second].map(parseCbm);
  if(values.some(n=>!Number.isFinite(n)))return null;
- const [den,a,b]=values.map(n=>Math.round(n*1000));
+ const [den,a,b]=values.map(n=>Math.round(n*1e6));
  if(den<=0||a+b>den)return null;
  return {first:a/den*100,second:b/den*100,remaining:(den-a-b)/den*100};
 }
@@ -156,7 +156,7 @@ export function containerBarWidths(occupancy:KonsolissContainerOccupancy|null,sp
  if(!occupancy||occupancy.capacityCbm!==68)return null;
  const {loadedCbm,otherCargoCbm,yourSpaceCbm,freeCbm}=occupancy;
  if([loadedCbm,otherCargoCbm,yourSpaceCbm,freeCbm].some(n=>!Number.isFinite(parseCbm(n))))return null;
- const milli=(n:number)=>Math.round(n*1000);
- if(milli(otherCargoCbm)+milli(yourSpaceCbm)!==milli(loadedCbm)||milli(loadedCbm)+milli(freeCbm)!==68000)return null;
+ const units=(n:number)=>Math.round(n*1e6);
+ if(units(otherCargoCbm)+units(yourSpaceCbm)!==units(loadedCbm)||units(loadedCbm)+units(freeCbm)!==68000000)return null;
  return barWidths(68,split?loadedCbm:otherCargoCbm,split?0:yourSpaceCbm);
 }

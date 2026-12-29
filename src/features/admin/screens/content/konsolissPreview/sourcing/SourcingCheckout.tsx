@@ -9,16 +9,16 @@ import {money,checkoutQuoteValid,type Offer,type Payment,type Request,type Suppl
 
 export type SourcingCheckoutStage='checkout'|'checkoutPayment'|'checkoutConfirmation';
 export type SourcingPaymentPreference='wallet'|'card';
-type Props={stage:SourcingCheckoutStage;copy:KonsolissCopy;dark:boolean;preview?:boolean;request?:Request;offer?:Offer;payment?:Payment|null;adjustment?:SupplierChange;preference:SourcingPaymentPreference|null;onPreference:(v:SourcingPaymentPreference)=>void};
+type Props={locale?:string;stage:SourcingCheckoutStage;copy:KonsolissCopy;dark:boolean;preview?:boolean;request?:Request;offer?:Offer;payment?:Payment|null;adjustment?:SupplierChange;preference:SourcingPaymentPreference|null;onPreference:(v:SourcingPaymentPreference)=>void};
 
 // This adapter is intentionally presentational: no wallet, card, order, or payment API.
-export default function SourcingCheckout({stage,copy,dark,request,offer,payment,adjustment,preference,onPreference,preview=false}:Props){
+export default function SourcingCheckout({locale='en',stage,copy,dark,request,offer,payment,adjustment,preference,onPreference,preview=false}:Props){
  const t=dark?SOURCING_THEMES.dark:SOURCING_THEMES.light;
  const tx=(k:string)=>copy['sourcing.flow.'+k]??k;
  const label=(k:string,size=13,color:string=t.heading)=><Tx contentKey={'sourcing.flow.'+k} style={{fontSize:size,lineHeight:size*1.35,fontWeight:'400',color,flexShrink:1}}>{tx(k)}</Tx>;
  const value=(v:string,size=13,color:string=t.heading)=><Tx style={{fontSize:size,lineHeight:size*1.35,fontWeight:'400',color,flexShrink:1}}>{v}</Tx>;
  const rule=<View style={{height:StyleSheet.hairlineWidth,backgroundColor:t.divider}}/>;
- const amount=(k:string,cents:number)=><View style={styles.row}>{label(k,12,t.benefit)}{value(money(cents),13,t.accent)}</View>;
+ const amount=(k:string,cents:number)=><View style={styles.row}>{label(k,12,t.benefit)}{value(money(cents,locale),13,t.accent)}</View>;
  const valid=preview||checkoutQuoteValid(request,offer,payment,Date.now(),adjustment);
  const revised=payment?.status==='paid'&&!!offer&&payment.effective_offer_id===offer.id;
  const total=(valid?adjustment?.new_total_cents:undefined)??payment?.effective_amount_cents??payment?.amount_cents;
@@ -29,7 +29,7 @@ export default function SourcingCheckout({stage,copy,dark,request,offer,payment,
   {offer.offer_kind!=='service'?<>{amount('items',offer.items_usd_cents)}{amount('domestic',offer.domestic_usd_cents)}</>:null}
   {amount('service',offer.service_usd_cents)}{rule}{amount('total',offer.total_usd_cents)}{adjustment?<>{amount('oldQuote',adjustment.old_total_cents)}{amount('adjustment',adjustment.delta_cents??0)}</>:null}
   {request?.kind==='buy'?<>{rule}{label('deliveryReview',12,t.benefit)}{label(request.delivery_mode==='external_china'?'externalChina':'konsolissWarehouse')}{request.destination?value(request.destination,12,t.benefit):null}{request.external_destination?value(Object.values(request.external_destination).filter(Boolean).join(' · '),12,t.benefit):null}{label(request.delivery_mode==='external_china'?(request.external_verified_at?'warehouseVerified':'externalVerify'):'shippingSeparate',11.5,t.benefit)}</>:null}
-  {value(tx('validUntil')+' '+new Date(offer.expires_at).toLocaleString(),11.5,t.benefit)}
+  {value(tx('validUntil')+' '+new Date(offer.expires_at).toLocaleString(locale),11.5,t.benefit)}
  </View>:null;
  const options=[{id:'wallet',title:tx('walletPreference'),subtitle:tx('preferenceOnly'),icon:'wallet'},{id:'card',title:tx('cardPreference'),subtitle:tx('preferenceOnly'),icon:'card'}] as const;
  const active=stage==='checkout'?0:stage==='checkoutPayment'?1:2;

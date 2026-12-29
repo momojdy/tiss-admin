@@ -377,3 +377,17 @@ export function validBookingText(source:string,translation:unknown):translation 
  const slots=(s:string)=>(s.match(/\{[a-zA-Z][a-zA-Z0-9]*\}/g)??[]).sort().join('|');
  return !/[{}]/.test(translation.replace(/\{[a-zA-Z][a-zA-Z0-9]*\}/g,''))&&slots(source)===slots(translation);
 }
+
+// Hermes and browser engines can fall back to device-language month names for ht.
+const htMonths=['janv.','fevr.','mas','avr.','me','jen','jiyè','out','sept.','okt.','nov.','des.'];
+export function konsolissShortDate(value:string,locale:string,utc=false,withYear=true):string {
+ const date=new Date(value);
+ if(!Number.isFinite(date.getTime()))return '—';
+ if(locale.split('-')[0]==='ht'){
+  const day=utc?date.getUTCDate():date.getDate();
+  const month=utc?date.getUTCMonth():date.getMonth();
+  const year=utc?date.getUTCFullYear():date.getFullYear();
+  return day+' '+htMonths[month]+(withYear?' '+year:'');
+ }
+ return date.toLocaleDateString(locale==='zh-Hans'?'zh-CN':locale,{month:'short',day:'numeric',...(withYear?{year:'numeric' as const}:{}),...(utc?{timeZone:'UTC'}:{})});
+}

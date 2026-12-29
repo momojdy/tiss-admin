@@ -1,3 +1,4 @@
+import {parseCbmInput} from '../content/konsolissPreview/konsolissNumbers';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Pressable, TextInput, View} from 'react-native';
 import {supabase} from '../../lib/supabase';
@@ -77,12 +78,14 @@ export function KonsolissAdminScreen(){
    }
    setBusy(false);
  };
+ const displayVolume=(value:number)=>Number.isFinite(value)?value.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:6,useGrouping:false}):'—';
+ const units=(v:number)=>Math.round(v*1e6);
  const saveLoadProgress=async()=>{
    if(!authorized||busy||progressForUser!==customerId.trim())return;
-   const reserved=Number(loadVolumes.reserved),sent=Number(loadVolumes.sent);
-   const inbound=Number(loadVolumes.inbound),loaded=Number(loadVolumes.loaded);
+   const reserved=parseCbmInput(loadVolumes.reserved),sent=parseCbmInput(loadVolumes.sent);
+   const inbound=parseCbmInput(loadVolumes.inbound),loaded=parseCbmInput(loadVolumes.loaded);
    if(Object.values(loadVolumes).some(value=>!value.trim())||![reserved,sent,inbound,loaded].every(Number.isFinite)
-     ||reserved<0||sent<0||inbound<0||loaded<0||inbound+loaded>sent||inbound+loaded>reserved){
+     ||reserved<0||sent<0||inbound<0||loaded<0||units(inbound)+units(loaded)>units(sent)||units(inbound)+units(loaded)>units(reserved)){
      setError('Enter valid measured CBM values. Inbound plus loaded must not exceed goods sent or reserved space. Each container has a separate 68 CBM limit.');return;
    }
    if(reason.trim().length<5){setError('A documented audit reason is required.');return;}
@@ -161,7 +164,7 @@ export function KonsolissAdminScreen(){
             onChangeText={value=>{setLoadVolumes(v=>({...v,[key]:value}));setProgressConfirm(false);}}
             style={fieldStyle}/>
         </View>)}
-        <Txt size={10} mut>{'Customer load commitment: '+((Number(loadVolumes.inbound)||0)+(Number(loadVolumes.loaded)||0)).toFixed(2)+' CBM of '+(Number(loadVolumes.reserved)||0).toFixed(2)+' CBM reserved'}</Txt>
+        <Txt size={10} mut>{'Customer load commitment: '+displayVolume(parseCbmInput(loadVolumes.inbound)+parseCbmInput(loadVolumes.loaded))+' CBM of '+displayVolume(parseCbmInput(loadVolumes.reserved))+' CBM reserved'}</Txt>
         <TextInput accessibilityLabel="Customer load audit reason" value={reason} onChangeText={setReason}
           placeholder="Reason and evidence for measured volumes" placeholderTextColor="#8D817A" style={fieldStyle}/>
         {!progressConfirm?<OutlineBtn disabled={busy} primary onPress={()=>setProgressConfirm(true)}>Review customer load update</OutlineBtn>:<View style={{borderWidth:2,borderColor:'#FFD93D',borderRadius:12,padding:10}}>

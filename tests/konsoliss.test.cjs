@@ -62,7 +62,9 @@ test('all 68,001 physical occupancy values at 0.001 CBM precision display strict
   previous=percent;
  }
  for(const [loaded,label] of [[0,'0%'],[.001,'0.001%'],[.02,'0.029%'],[34,'50%'],[51.7,'76.029%'],[67.32,'99%'],[67.9,'99.853%'],[67.999,'99.999%'],[68,'100%']])assert.equal(format(loaded,68),label);
- for(const value of [-.001,68.001,NaN,Infinity,.0001])assert.equal(format(value,68),'—');
+ assert.equal(format(.0001,68),'0.000147%');
+ assert.equal(format(67.999999,68),'99.999999%');
+ for(const value of [-.001,68.001,NaN,Infinity,.0000001])assert.equal(format(value,68),'—');
  assert.equal(format(34,67),'—');
 });
 

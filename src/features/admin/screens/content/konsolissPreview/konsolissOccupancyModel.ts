@@ -21,20 +21,18 @@ export function parseKonsolissOccupancy(data:unknown,containerId:string):Konsoli
         &&loadedCbm>=0&&loadedCbm<=capacityCbm
         &&yourSpaceCbm>=0&&yourSpaceCbm<=loadedCbm
         &&otherCargoCbm>=0&&freeCbm>=0
-        &&Math.round(otherCargoCbm*1000)+Math.round(yourSpaceCbm*1000)===Math.round(loadedCbm*1000)
-        &&Math.round(loadedCbm*1000)+Math.round(freeCbm*1000)===Math.round(capacityCbm*1000)
+        &&Math.round(otherCargoCbm*1e6)+Math.round(yourSpaceCbm*1e6)===Math.round(loadedCbm*1e6)
+        &&Math.round(loadedCbm*1e6)+Math.round(freeCbm*1e6)===Math.round(capacityCbm*1e6)
         &&(row.your_allocated_cbm==null||(Number.isFinite(allocated)&&allocated>=yourSpaceCbm&&allocated<=capacityCbm));
   return valid?{containerType:'40HQ',capacityCbm,loadedCbm,otherCargoCbm,yourSpaceCbm,yourAllocatedCbm:Number.isNaN(allocated)?null:allocated,freeCbm}:null;
 }
 
-/** Three decimal percentage places distinguish every 0.001 CBM step of a 68 CBM 40HQ.
- * Zero and 100% are reserved for exact physical endpoints. Never use purchased or inbound CBM.
- */
+/** Preserve the approved three-place display except where rounding would imply empty or full. */
 export function formatContainerFillPercent(loadedCbm:number,capacityCbm:number):string {
  const loaded=parseCbm(loadedCbm);
  if(capacityCbm!==68||!Number.isFinite(loaded)||loaded>68)return '—';
- const milliCbm=Math.round(loaded*1000);
- // Integer inputs avoid binary floating-point tie errors. SQL uses round(numeric,3).
- const thousandthsOfPercent=Math.floor((milliCbm*100000+34000)/68000);
- return String(thousandthsOfPercent/1000)+'%';
+ const units=Math.round(loaded*1e6);
+ const thousandths=Math.floor((units*100000+34000000)/68000000);
+ const endpoint=(thousandths===0&&units>0)||(thousandths===100000&&units<68000000);
+ return String(endpoint?Math.round(units*100/68)/1e6:thousandths/1000)+'%';
 }

@@ -1,5 +1,5 @@
 export type HubPage='home'|'messages'|'notifications'|'requests'|'payments'|'documents'|'addresses'|'claims'|'support'|'activity'|'search';
-export type HubTarget={kind:'bookings'|'sourcing'|'sourcingMessage'|'warehouse'|'support'|'ticket'|'notice'|'document'|'none';id?:string;bookingKind?:'order'|'quote'|'draft';subject?:string};
+export type HubTarget={kind:'bookings'|'sourcing'|'sourcingMessage'|'shipment'|'warehouse'|'support'|'ticket'|'notice'|'document'|'none';id?:string;offerId?:string;bookingKind?:'order'|'quote'|'draft';subject?:string};
 export type HubRecord={physicalCbm?:number;deadline?:number;id:string;title:string;detail?:string;status?:string;date?:string;amount?:string;target:HubTarget;unread?:boolean;reference?:string;titleKey?:string;noticeId?:string;due?:string;direction?:string;originalAmount?:string;refundedAmount?:string};
 export type HubMessage={read_at?:string|null;recalled_at?:string|null;reply_to_id?:string|null;original?:boolean;id:string;body:string;mine:boolean;date:string};
 export type PaymentScope='wallet'|'records';
@@ -34,6 +34,12 @@ export function readNoticeInData(data:HubData,id:string):HubData{
 }
 export function noticeTarget(n:{notification_type?:string|null;metadata?:Record<string,unknown>|null}):HubTarget{
  const m=n.metadata??{};
+ if(n.notification_type==='konsoliss_shipment_status')return uuid(m.container_id)?{kind:'shipment',id:m.container_id}:{kind:'none'};
+ if(n.notification_type==='konsoliss_sourcing_updated'){
+  if(!uuid(m.request_id))return {kind:'none'};
+  if(!Object.hasOwn(m,'offer_id'))return {kind:'sourcing',id:m.request_id};
+  return uuid(m.offer_id)?{kind:'sourcing',id:m.request_id,offerId:m.offer_id}:{kind:'none'};
+ }
  if(uuid(m.piece_id))return {kind:'warehouse',id:m.piece_id};
  if(uuid(m.request_id)&&n.notification_type==='konsoliss_sourcing_message')return {kind:'sourcingMessage',id:m.request_id};
  if(uuid(m.request_id)&&String(n.notification_type??'').toLowerCase().includes('sourcing'))return {kind:'sourcing',id:m.request_id};

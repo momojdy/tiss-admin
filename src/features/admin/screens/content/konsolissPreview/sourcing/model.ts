@@ -82,7 +82,8 @@ export type SourcingApi={
  pickPhoto:()=>Promise<Photo|null>;
 };
 export const freshKey=()=> 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,key=>{const n=Math.floor(Math.random()*16);return (key==='x'?n:(n&3)|8).toString(16);});
-export const money=(cents:number)=>'USD $'+(cents/100).toFixed(2);
+export const money=(cents:number,locale='en')=>'USD $'+(cents/100).toLocaleString(locale,{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false});
+export const offerForNotice=(requestId:string,offerId:string,offers:readonly Offer[])=>offers.find(o=>o.request_id===requestId&&o.id===offerId)??null;
 export const validQuantity=(q:string)=>/^\d{1,5}$/.test(q)&&Number(q)>=1&&Number(q)<=10000;
 export const validSmartBrief=(title:string,requirements:string,quantity:string)=>title.trim().length>0&&title.trim().length<=160&&requirements.trim().length>=10&&requirements.trim().length<=2000&&(!quantity.trim()||validQuantity(quantity.trim()));
 export const terminal=(s:Status)=>s==='cancelled'||s==='declined';

@@ -13,10 +13,10 @@ export const PAGE_SIZE=30;
 export function summaryFromHome(progress:{reservedCbm:number;allocatedCbm:number;loadedCbm:number}|null):KonsoSummary|null {
  if(!progress)return null;
  const {reservedCbm:purchased_cbm,allocatedCbm:allocated_cbm,loadedCbm:loaded_cbm}=progress;
- if(![purchased_cbm,allocated_cbm,loaded_cbm].every(n=>Number.isFinite(n)&&n>=0)||loaded_cbm>allocated_cbm||allocated_cbm>purchased_cbm+0.0005)return null;
+ if(![purchased_cbm,allocated_cbm,loaded_cbm].every(n=>Number.isFinite(n)&&n>=0)||loaded_cbm>allocated_cbm||allocated_cbm>purchased_cbm+0.0000005)return null;
  return {purchased_cbm,allocated_cbm,loaded_cbm,unassigned_cbm:Math.max(0,purchased_cbm-allocated_cbm)};
 }
-export function summariesAgree(a:KonsoSummary|null,b:KonsoSummary|null){return !!a&&!!b&&(['purchased_cbm','allocated_cbm','loaded_cbm','unassigned_cbm'] as const).every(k=>Math.abs(a[k]-b[k])<=0.0005);}
+export function summariesAgree(a:KonsoSummary|null,b:KonsoSummary|null){return !!a&&!!b&&(['purchased_cbm','allocated_cbm','loaded_cbm','unassigned_cbm'] as const).every(k=>Math.abs(a[k]-b[k])<=0.0000005);}
 
 export const emptyKonso:KonsoSnapshot={summary:null,containers:[],unassigned:[],offers:[],allocation_reconciled:true};
 export const isUuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
@@ -26,7 +26,7 @@ const optionalDate=(v:unknown)=>v===null||str(v)&&Number.isFinite(Date.parse(v))
 const routeValid=(r:any)=>r&&[r.country,r.region,r.shipping_mode,r.delivery].every(x=>x===null||str(x));
 export function parseSnapshot(value:unknown):KonsoSnapshot {
  const x=value as KonsoSnapshot;if(!x||!Array.isArray(x.containers)||!Array.isArray(x.unassigned)||!Array.isArray(x.offers)||typeof x.allocation_reconciled!=='boolean')throw Error('Invalid consolidation snapshot');
- if(x.summary&&(![x.summary.purchased_cbm,x.summary.allocated_cbm,x.summary.loaded_cbm,x.summary.unassigned_cbm].every(vol)||x.summary.loaded_cbm>x.summary.allocated_cbm||x.summary.allocated_cbm>x.summary.purchased_cbm+.00001||Math.abs(x.summary.purchased_cbm-x.summary.allocated_cbm-x.summary.unassigned_cbm)>.0011))throw Error('Invalid space summary');
+ if(x.summary&&(![x.summary.purchased_cbm,x.summary.allocated_cbm,x.summary.loaded_cbm,x.summary.unassigned_cbm].every(vol)||x.summary.loaded_cbm>x.summary.allocated_cbm||x.summary.allocated_cbm>x.summary.purchased_cbm+.0000005||Math.abs(x.summary.purchased_cbm-x.summary.allocated_cbm-x.summary.unassigned_cbm)>.0000005))throw Error('Invalid space summary');
  if(x.containers.some(c=>!isUuid(c.id)||!str(c.number)||!['filling','filled','departed','arrived'].includes(c.status)||!routeValid(c)||!Number.isSafeInteger(c.package_count)||c.package_count<0||!Array.isArray(c.order_ids)||!c.order_ids.every(isUuid)||!optionalDate(c.cutoff_at)||!optionalDate(c.departure_at)||![c.capacity_cbm,c.loaded_cbm,c.allocated_cbm,c.my_loaded_cbm,c.my_allocated_cbm].every(v=>v===null||vol(v))|| (c.loaded_cbm!==null&&(c.capacity_cbm!==68||c.my_loaded_cbm===null||c.my_allocated_cbm===null||c.my_loaded_cbm>c.loaded_cbm||c.my_loaded_cbm>c.my_allocated_cbm||c.loaded_cbm>68))|| (c.allocated_cbm!==null&&(c.capacity_cbm!==68||c.loaded_cbm===null||c.loaded_cbm>c.allocated_cbm||c.allocated_cbm>68))))throw Error('Invalid container data');
  if(x.unassigned.some(b=>!isUuid(b.id)||!routeValid(b)||!vol(b.purchased_cbm)||!vol(b.unassigned_cbm)||b.unassigned_cbm>b.purchased_cbm||!optionalDate(b.tracking_due_at)||![b.ready_count,b.package_count,b.payment_count].every(v=>Number.isSafeInteger(v)&&v>=0)))throw Error('Invalid booking data');
  if(x.offers.some(o=>o.capacity_cbm!==68||o.booking_status!=='closed'||o.bookable_cbm!==0||

@@ -5,7 +5,7 @@ import {session} from '../../state/access';
 import {Section} from '../../ui/Card';
 import {OutlineBtn} from '../../ui/Controls';
 import {Txt} from '../../ui/Txt';
-import {parseCbm} from '../content/konsolissPreview/konsolissNumbers';
+import {parseCbmInput} from '../content/konsolissPreview/konsolissNumbers';
 type Entry={container_id:string;container_number:string;capacity_cbm:number;loaded_cbm:string;allocated_cbm:string};
 type Progress={updated_at:string;reserved_cbm:number;sent_cbm:number;loaded_cbm:number;inbound_to_container_cbm:number};
 export function KonsolissMeasurements({customerId}:{customerId:string}){
@@ -16,8 +16,8 @@ export function KonsolissMeasurements({customerId}:{customerId:string}){
  const load=async()=>{if(!authorized||lock.current||!customerId.trim())return;const request=++generation.current;lock.current=true;setBusy(true);setError('');setNotice('');try{const reconciled=await supabase.rpc('konsoliss_admin_reconcile_home_progress',{p_customer_id:customerId.trim()});if(reconciled.error)throw reconciled.error;const result=await supabase.rpc('konsoliss_admin_get_container_measurements',{p_customer_id:customerId.trim()});if(result.error)throw result.error;if(request===generation.current)accept(result.data);}catch{if(request===generation.current)setError('Measurements could not be retrieved. Check customer ID and access, then retry.');}finally{if(request===generation.current){lock.current=false;setBusy(false);}}};
  const save=async()=>{
   if(!authorized||lock.current||!progress||!entries.length||!review)return;
-  const measurements=entries.map(entry=>({container_id:entry.container_id,loaded_cbm:parseCbm(entry.loaded_cbm),allocated_cbm:parseCbm(entry.allocated_cbm)}));
-  if(measurements.some(row=>!Number.isFinite(row.loaded_cbm)||!Number.isFinite(row.allocated_cbm)||row.loaded_cbm>row.allocated_cbm||row.allocated_cbm>68)){setError('Enter verified values with up to three decimal places: 0 ≤ loaded ≤ allocated ≤ 68.');return;}
+  const measurements=entries.map(entry=>({container_id:entry.container_id,loaded_cbm:parseCbmInput(entry.loaded_cbm),allocated_cbm:parseCbmInput(entry.allocated_cbm)}));
+  if(measurements.some(row=>!Number.isFinite(row.loaded_cbm)||!Number.isFinite(row.allocated_cbm)||row.loaded_cbm>row.allocated_cbm||row.allocated_cbm>68)){setError('Enter verified values with up to six decimal places. Loaded space cannot exceed allocated space or 68 CBM.');return;}
   if(reason.trim().length<5||reason.trim().length>500){setError('An audit reason of 5–500 characters is required.');return;}
   const request=++generation.current;lock.current=true;setBusy(true);setError('');setNotice('');
   try{const result=await supabase.rpc('konsoliss_admin_verify_container_measurements',{p_customer_id:customerId.trim(),p_measurements:measurements,p_expected_updated_at:progress.updated_at,p_reason:reason.trim()});if(result.error)throw result.error;if(request===generation.current){accept(result.data);setReason('');setNotice('Per-container measurements and customer totals committed together and read back.');}}

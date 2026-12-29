@@ -1,4 +1,4 @@
-import {bookingTerm} from '../bookingCopy';
+import {konsolissShortDate,bookingTerm} from '../bookingCopy';
 import {requestFieldLayout,requestMessageLayout,chatMessageLayout} from '../formLayout';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ActivityIndicator,AppState,BackHandler,KeyboardAvoidingView,Linking,Platform,Pressable,RefreshControl,ScrollView,Share,TextInput,View} from 'react-native';
@@ -73,7 +73,7 @@ function Hub({noticeId,onNoticeHandled,active=true,stripeOverride,t,dark,copy,lo
  const btn=(title:string,run:()=>void,primary=false,disabled=false)=><Pressable accessibilityRole="button" disabled={disabled} onPress={run} style={{padding:11,borderRadius:8,backgroundColor:primary?t.ac:t.tint,alignItems:'center',opacity:disabled?.5:1}}>{text(title,12,primary?'#FFFBD4':t.ac,'500')}</Pressable>;
  const direction=(v:string)=>['debit','out','outgoing'].includes(v.toLowerCase())?tx('debit'):['credit','in','incoming'].includes(v.toLowerCase())?tx('credit'):v;
  const status=(value:string)=>bookingTerm(locale,value);
- const shortDate=(value?:string)=>value&&Number.isFinite(Date.parse(value))?new Date(value).toLocaleDateString(locale==='zh-Hans'?'zh-CN':locale,{month:'short',day:'numeric',...(new Date(value).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})}):'';
+ const shortDate=(value?:string)=>value&&Number.isFinite(Date.parse(value))?konsolissShortDate(value,locale,false,new Date(value).getFullYear()!==new Date().getFullYear()):'';
  const [clock,setClock]=useState(Date.now);
 
  const ticking=data.actions.some(r=>r.deadline);
