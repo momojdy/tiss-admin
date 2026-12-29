@@ -11,7 +11,7 @@ import {SOURCING_THEMES} from './layout';
 import {checkoutQuoteValid,canSelect,freshKey,isReferenceLink,money,terminal,validQuantity,validSmartBrief,SERVICE_CODES,type ServiceCode,type SourcingApi,type Kind,type Item,type Request,type Detail,type Offer,type QuoteLine,type Photo,type DeliveryMode,type ExternalDestination,emptyExternal,validExternal,type Finding,type SupplierChange,type LookupResult,type Recommendation,type RecommendationMarket,activeComparableOffers} from './model';
 
 export type SourcingPage='landing'|'assistant'|'smart'|'guide'|'share'|'platforms'|'manual'|'custom'|'cart'|'requests'|'requestDetails'|'results'|'compare'|'product'|'quote'|'cargo'|'checkout'|'checkoutPayment'|'checkoutConfirmation'|'messages'|'policies'|'findings'|'video'|'supplierChange'|'refund'|'tracking'|'productCompare'|'recommendation';
-type Props={copy:KonsolissCopy;dark:boolean;account?:string|null;api:SourcingApi;preview?:boolean;initialPage?:SourcingPage;ordersNonce?:number;onBack:()=>void;onMenu:()=>void;onBook:()=>void;onCalculator:()=>void};
+type Props={copy:KonsolissCopy;dark:boolean;account?:string|null;api:SourcingApi;preview?:boolean;initialPage?:SourcingPage;initialRequestId?:string;ordersNonce?:number;onBack:()=>void;onMenu:()=>void;onBook:()=>void;onCalculator:()=>void};
 const icons:Record<string,string>={back:'M22 12H3m9-9-9 9 9 9',search:'M20 20l-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0',right:'m9 5 7 7-7 7',camera:'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',cart:'M2 3h3l3 13h11l3-10H6M9 21h.01M19 21h.01',plus:'M12 5v14M5 12h14',file:'M5 3h9l5 5v13H5zM14 3v5h5M8 12h8m-8 4h8',clock:'M12 7v5l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',message:'M3 4h18v14H9l-6 4z',check:'m4 12 5 5L20 6',box:'M12 3l9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9',close:'m6 6 12 12M18 6 6 18',share:'M12 16V3m-5 5 5-5 5 5M5 13v8h14v-8',down:'m6 9 6 6 6-6'};
 const fields={title:'',source:'',quantity:'1',specifications:'',budget:''};
 type Form=typeof fields;
@@ -24,7 +24,7 @@ const brands=[
 ] as const;
 const isTerminal=(r:Request)=>terminal(r.status);
 export default function KonsolissSourcingFlow(props:Props){return <Flow key={(props.account??'anonymous')+':'+String(props.preview)} {...props}/>;}
-function Flow({copy,dark,account,api,preview=false,initialPage='landing',ordersNonce=0,onBack,onMenu,onBook,onCalculator}:Props){
+function Flow({copy,dark,account,api,preview=false,initialPage='landing',initialRequestId,ordersNonce=0,onBack,onMenu,onBook,onCalculator}:Props){
  const t=dark?SOURCING_THEMES.dark:SOURCING_THEMES.light;
  const surface=dark?'#241A18':'#FFF9C2';const insets=useSafeAreaInsets();
  const tx=(k:string)=>copy['sourcing.flow.'+k]??k;
@@ -33,7 +33,7 @@ function Flow({copy,dark,account,api,preview=false,initialPage='landing',ordersN
  const [sheet,setSheet]=useState<'service'|'fees'|'markets'|null>(null),[marketOptions,setMarketOptions]=useState<RecommendationMarket[]>([]),[market,setMarket]=useState(''),[recommendations,setRecommendations]=useState<Recommendation[]>([]),[recLoading,setRecLoading]=useState(false),[recFailed,setRecFailed]=useState(false),[searchTerm,setSearchTerm]=useState(''),[compareIds,setCompareIds]=useState<string[]>([]),[recommendation,setRecommendation]=useState<Recommendation|null>(null),[smartDestination,setSmartDestination]=useState(''),[deadline,setDeadline]=useState(''),[badLogo,setBadLogo]=useState<string[]>([]);
  const [service,setService]=useState<ServiceCode>('find_product'),[smartForm,setSmartForm]=useState<Form>({...fields,quantity:''}),[smartPhoto,setSmartPhoto]=useState<Photo|null>(null);
  const [form,setForm]=useState<Form>(fields),[photo,setPhoto]=useState<Photo|null>(null),[cart,setCart]=useState<Item[]>([]),[destination,setDestination]=useState(''),[notes,setNotes]=useState('');
- const [requests,setRequests]=useState<Request[]>([]),[detail,setDetail]=useState<Detail|null>(null),[offer,setOffer]=useState<Offer|null>(null),[line,setLine]=useState<QuoteLine|null>(null),[requestId,setRequestId]=useState<string|null>(null),[filter,setFilter]=useState<'all'|Kind>('all');
+ const [requests,setRequests]=useState<Request[]>([]),[detail,setDetail]=useState<Detail|null>(null),[offer,setOffer]=useState<Offer|null>(null),[line,setLine]=useState<QuoteLine|null>(null),[requestId,setRequestId]=useState<string|null>(initialRequestId??null),[filter,setFilter]=useState<'all'|Kind>('all');
  const [deliveryMode,setDeliveryMode]=useState<DeliveryMode>('konsoliss'),[external,setExternal]=useState<ExternalDestination>(emptyExternal),[finding,setFinding]=useState<Finding|null>(null),[videoUrl,setVideoUrl]=useState(''),[refundReason,setRefundReason]=useState(''),[lookupResult,setLookupResult]=useState<LookupResult|null>(null);
  const [preference,setPreference]=useState<SourcingPaymentPreference|null>(null);
  const [loading,setLoading]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(''),[guide,setGuide]=useState<number|null>(null),[guideExample,setGuideExample]=useState(0);

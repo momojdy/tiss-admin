@@ -1236,3 +1236,8 @@ Migration `20261228101720_konsoliss_sourcing_lifecycle_and_checkout.sql` and the
 ### Konsoliss — Konso package and navigation preview parity
 
 Content Editor's isolated consumer preview mirrors the compact container manifest, shared space breakdown, shipment lifecycle, scoped allocation preview and contextual record/availability support forms. The preview uses local fixture identifiers and a disabled backend adapter, not real warehouse records, bookings, requests or payments. Existing Admin operational schedule controls and Supabase permissions are unchanged. Konso contract and source-manifest checks passed; native device and populated live shipment acceptance remain unverified.
+
+### Konsoliss Hub (2026-12-29)
+- Konsoliss → Hub includes customer support threads and private PDF drafts/publication; operational links lead to existing booking/claim, warehouse and Sourcing+ tools. Active Super Admin authorization, private storage and customer-scoped RLS guard document publication and support replies. PDF size limit is 10 MB.
+- Content Editor → Konsoliss → Hub includes all Hub subpages, five-locale text editing and fixture-only visual preview. The generated consumer mirror never imports the live Hub adapter. Other published Konsoliss/Sourcing content and operating workflows remain intact.
+- Focused regression: `node --experimental-strip-types --test tests/konsoliss-hub.test.cjs`.
