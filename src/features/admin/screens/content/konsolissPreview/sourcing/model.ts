@@ -52,4 +52,3 @@ export function checkoutQuoteValid(request?:Request,offer?:Offer,payment?:Paymen
  if(request?.status==='quote_selected'&&request.work_state==='supplier_change'&&offer&&offer.request_id===request.id&&payment?.status==='paid'&&payment.request_id===request.id&&adjustment?.status==='approved_pending_payment'&&adjustment.request_id===request.id&&adjustment.revised_offer_id===offer.id&&adjustment.new_total_cents===offer.total_usd_cents&&!offer.withdrawn_at&&Date.parse(offer.expires_at)>now)return true;
  return !!(request&&offer&&payment&&request.status==='quote_selected'&&payment.status==='awaiting_payment'&&request.selected_offer_id===offer.id&&offer.request_id===request.id&&payment.request_id===request.id&&payment.offer_id===offer.id&&payment.amount_cents===offer.total_usd_cents&&!offer.withdrawn_at&&Date.parse(offer.expires_at)>now);
 }
-

@@ -75,7 +75,7 @@
   "generated": {
     "konsolissHomeScreen.tsx": "3fada13aa0ba6f57813ada3bfab6053e6929de5347703db49e5a5435d565541e",
     "KonsolissContent.tsx": "38cecf3a9c88cca239d81f51e7c65bbe96465995982ab02641028c51eb45ffb2",
-    "cms/catalog.ts": "c642ada44c2de7ef972f22bdf7b7ef5c5279c30fcf5f9984f0275000e3bc7bb2",
+    "cms/catalog.ts": "36d71088a7124ef35f676ec72fb14b8dc9ba23797bfef0337e74de5798d979e4",
     "cms/model.ts": "4928e9f4827f91c49f6cf1569ee1f3e3cc27f3db618fde582c4e63365d5097a6",
     "konsolissNumbers.ts": "2b2a71ea03fefd9bc8ae4eb2b7d425042572258f2b3ed69df070478acf8cbaca",
     "konsolissLoadModel.ts": "35c88a57bf47b27b033f02b53e953793f74ba54412d2dcb278297516a115a0b3",
@@ -124,7 +124,7 @@
     "cbm/payload23.ts": "dd0af98818abfe99e97f87b862fe1f92ad4345363805f88c2d875da9b304acea",
     "sourcing/KonsolissSourcingLanding.tsx": "9ff2c275b72d2880883153d2bcba7280d07bd4cc7516fccbd87eeb0754d5549e",
     "sourcing/layout.ts": "3596eaac9546e532885e350ab8099371ec0fcae5a5f0cf2dd2356a4d1a8eba62",
-    "sourcing/model.ts": "c9b8177768ab638b993d19b644f1cfa498487612f5f736c9c1689ad7176b5408",
+    "sourcing/model.ts": "a8d48fb283a1c3072d6abe1c484ae5e8c8b2c904fc2d4c1357b0da2344189224",
     "sourcing/KonsolissSourcingFlow.tsx": "e7f3a2eebc070fdaa0d7247704d79413c82df3ca9c5dacdac2fe74d0f9c203ae",
     "sourcing/SourcingCheckout.tsx": "2019feb6745a9b228fb295b70649b490a40fe45896730ecd70dae2c21fbf7927",
     "sourcing/SourcingVideo.tsx": "5e25e7c44ec077b434fc399244403d17180b43b2e5f9dd1f105a1b31750d660a",
