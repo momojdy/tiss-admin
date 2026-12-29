@@ -1272,3 +1272,9 @@ Konso reads published verified schedules through the existing snapshot. Check av
 Migration 20261229045243 removes customer and service-role execution of the return, service, storage and sourcing payment functions. No production wallet debit is permitted. Keep these grants closed until explicit payment authorization and a verified reconciliation, refund, retry and capacity review. Do not regrant access as a general troubleshooting measure.
 
 Both TypeScript checks, the consumer and Admin Konsoliss suites and the isolated availability and CMS tests passed. Expo web captures used controlled in-memory test records and no customer session. Authenticated device journeys, delivery of native notifications and live operations remain unverified.
+
+### Konsoliss notifications and booked-space check
+
+Both main branches share owner-scoped record notices and the read-only General booked-space prerequisite. Availability separates loaded and allocated capacity. Development samples require explicit opt-in. General shipping selection and final collection remain disabled. See the consumer docs/konsoliss/master-readiness.md for scope and release gates.
+
+TypeScript passed in both repositories. Consumer 145 and Admin 53 Konsoliss tests, 16 push tests, five isolated backend suites and preview parity passed. Expo lint returned 0 errors and 1,943 warnings. Device delivery, live publication, General eligibility, refund rules and genuine marketplace lookup remain open.

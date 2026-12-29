@@ -77,6 +77,9 @@ export default function KonsoScreen({active:screenActive=true,homeSummary,onSpac
   <View style={row}>{label('cutoff',11,t.mu)}{txt(date(o.cutoff_at),12)}</View><View style={row}>{label('departure',11,t.mu)}{txt(date(o.departure_at),12)}</View>
   {o.allocated_percent!==null?<View><View style={[row,{marginBottom:5}]}>{label('committed',11,t.mu)}{txt(Number(o.allocated_percent.toFixed(3))+'%',12,t.ac)}</View><View style={{height:7,borderRadius:4,backgroundColor:t.tint,overflow:'hidden'}}><View style={{height:7,width:(`${o.allocated_percent}%` as const),backgroundColor:t.ac}}/></View></View>:null}
   <View style={row}>{label('committed',11,t.mu)}{txt(o.allocated_cbm.toFixed(3)+' / '+o.capacity_cbm+' CBM',12)}</View>
+  <View style={row}>{label('loaded',11,t.mu)}{txt(o.loaded_cbm.toFixed(3)+' / '+o.capacity_cbm+' CBM',12)}</View>
+  {o.my_allocated_cbm>0?<View style={row}>{label('myAllocated',11,t.mu)}{txt(o.my_allocated_cbm.toFixed(3)+' CBM',12)}</View>:null}
+  {o.my_allocated_cbm>0?<View style={row}>{label('myLoaded',11,t.mu)}{txt(o.my_loaded_cbm.toFixed(3)+' CBM',12)}</View>:null}
   {o.my_allocated_cbm>0?<View style={row}>{label('myRemaining',11,t.mu)}{txt((o.my_allocated_cbm-o.my_loaded_cbm).toFixed(3)+' CBM',12)}</View>:null}
   {label(o.allocated_cbm===o.capacity_cbm?'fullOffer':'offerNotice',11,t.mu)}
   {smallLink('enquiry',()=>void refresh())}

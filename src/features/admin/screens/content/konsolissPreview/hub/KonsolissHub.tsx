@@ -14,9 +14,9 @@ const paths:Record<string,string>={back:'M15 6l-6 6 6 6',search:'M20 20l-6-6m2-5
 function Icon({name,color,size=23}:{name:string;color:string;size?:number}){return <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={paths[name]??paths.right} stroke={color} strokeWidth={name==='back'?2:1.5} strokeLinecap="round" strokeLinejoin="round" fill="none"/></Svg>;}
 const primary:HubPage[]=['messages','notifications','requests','payments'];
 const secondary:HubPage[]=['documents','addresses','claims','support'];
-type Props={active?:boolean;stripeOverride?:string;t:Palette;dark:boolean;copy:KonsolissCopy;locale:string;owner:string|null;api:HubApi;preview?:boolean;initialPage?:HubPage;onOpen:(target:HubTarget)=>void;onMenu:()=>void;onDockBack?:()=>void};
+type Props={noticeId?:string;onNoticeHandled?:()=>void;active?:boolean;stripeOverride?:string;t:Palette;dark:boolean;copy:KonsolissCopy;locale:string;owner:string|null;api:HubApi;preview?:boolean;initialPage?:HubPage;onOpen:(target:HubTarget)=>void;onMenu:()=>void;onDockBack?:()=>void};
 export default function KonsolissHub(props:Props){return <Hub key={(props.owner??'anon')+':'+String(props.preview)} {...props}/>;}
-function Hub({active=true,stripeOverride,t,dark,copy,locale,owner,api,preview=false,initialPage='home',onOpen,onMenu,onDockBack}:Props){
+function Hub({noticeId,onNoticeHandled,active=true,stripeOverride,t,dark,copy,locale,owner,api,preview=false,initialPage='home',onOpen,onMenu,onDockBack}:Props){
  const insets=useSafeAreaInsets(),palette=usePaletteDocument(),stripe=stripeOverride||originIndicator(palette,'konsoliss',dark?'dark':'light','notificationIndicator',originColors.konsoliss!);const [data,setData]=useState<HubData>(emptyHub),[loading,setLoading]=useState(true),[error,setError]=useState(false),[page,setPage]=useState<HubPage>(initialPage),[query,setQuery]=useState('');
  const [selected,setSelected]=useState<HubRecord|null>(null),[thread,setThread]=useState<HubMessage[]>([]),[threadLoading,setThreadLoading]=useState(false),[ticketForm,setTicketForm]=useState(false),[subject,setSubject]=useState(''),[body,setBody]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
  const seq=useRef(0),threadSeq=useRef(0),alive=useRef(true),lock=useRef(false),key=useRef(hubKey());
@@ -38,6 +38,19 @@ function Hub({active=true,stripeOverride,t,dark,copy,locale,owner,api,preview=fa
   if(r.target.kind==='document'){if(preview){setSelected(r);return;}const url=await api.documentUrl?.(owner,r.target.id!);if(!alive.current)return;if(!url||!/^https:\/\//.test(url))throw Error();await Linking.openURL(url);return;}
   if(r.target.kind==='none'||(preview&&r.target.kind!=='bookings')){setSelected(r);return;}onOpen(r.target);
  }catch{if(alive.current)setNotice(tx('error'));}finally{opening.current=false;}};
+ // Re-read the target by notification ID even when it has paged out of the Hub list.
+ const handled=useRef<string|null>(null);
+ const noticeActions=useRef({open,onNoticeHandled,tx});
+ useEffect(()=>{noticeActions.current={open,onNoticeHandled,tx};});
+ useEffect(()=>{
+  if(!active||!noticeId||!owner||preview||!api.notice||handled.current===noticeId)return;
+  let cancelled=false;
+  void api.notice(owner,noticeId).then(row=>{
+   if(cancelled)return;
+   handled.current=noticeId;noticeActions.current.onNoticeHandled?.();void noticeActions.current.open(row);
+  }).catch(()=>{if(!cancelled){setNotice(noticeActions.current.tx('error'));noticeActions.current.onNoticeHandled?.();}});
+  return ()=>{cancelled=true;};
+ },[active,noticeId,owner,preview,api]);
  const write=async()=>{if(preview||lock.current||!body.trim()||(!selected&&!subject.trim()))return;lock.current=true;setBusy(true);setNotice('');try{if(selected?.target.id){await api.reply(owner,selected.target.id,body,key.current);if(alive.current)await loadThread(selected.target.id);}else{await api.createTicket(owner,subject,body,key.current);if(alive.current){setTicketForm(false);setSubject('');void load();}}if(alive.current){setBody('');key.current=hubKey();}}catch{if(alive.current)setNotice(tx('error'));}finally{lock.current=false;if(alive.current)setBusy(false);}};
  const text=(s:React.ReactNode,size=12,color=t.tx,weight:'400'|'500'|'600'='400')=><Tx style={{color,fontSize:size,fontWeight:weight,lineHeight:size+5}}>{s}</Tx>;
  const label=(id:string,size=12,color=t.tx,weight:'400'|'500'|'600'='400')=><Tx contentKey={'hub.'+id} style={{fontSize:size,color,fontWeight:weight,lineHeight:size+5}}>{tx(id)}</Tx>;

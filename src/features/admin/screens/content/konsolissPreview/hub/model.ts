@@ -10,7 +10,7 @@ export type HubPaymentPage={rows:HubRecord[];next:PaymentCursors;partial:boolean
 export const firstPaymentPage=(scope:PaymentScope):PaymentCursors=>scope==='wallet'?{wallet:null}:{bookings:null,sourcing:null};
 export const paymentPageSize=100;
 export type HubData={counts:{active:number;pending:number;completed:number}|null;unread:number|null;actions:HubRecord[];messages:HubRecord[];notifications:HubRecord[];requests:HubRecord[];payments:HubRecord[];paymentRecords:HubRecord[];paymentNext:{wallet:PaymentCursors;records:PaymentCursors};documents:HubRecord[];addresses:HubRecord[];claims:HubRecord[];support:HubRecord[];activity:HubRecord[];bookings:HubRecord[];errors:string[]};
-export type HubApi={load:(owner:string|null)=>Promise<HubData>;loadPayments:(owner:string|null,scope:PaymentScope,cursors:PaymentCursors)=>Promise<HubPaymentPage>;readNotice:(owner:string|null,id:string)=>Promise<void>;thread:(owner:string|null,id:string)=>Promise<HubMessage[]>;reply:(owner:string|null,id:string,body:string,key:string)=>Promise<void>;createTicket:(owner:string|null,subject:string,body:string,key:string)=>Promise<void>;documentUrl?:(owner:string|null,id:string)=>Promise<string>};
+export type HubApi={notice?:(owner:string|null,id:string)=>Promise<HubRecord>;load:(owner:string|null)=>Promise<HubData>;loadPayments:(owner:string|null,scope:PaymentScope,cursors:PaymentCursors)=>Promise<HubPaymentPage>;readNotice:(owner:string|null,id:string)=>Promise<void>;thread:(owner:string|null,id:string)=>Promise<HubMessage[]>;reply:(owner:string|null,id:string,body:string,key:string)=>Promise<void>;createTicket:(owner:string|null,subject:string,body:string,key:string)=>Promise<void>;documentUrl?:(owner:string|null,id:string)=>Promise<string>};
 export const emptyHub=():HubData=>({counts:null,unread:null,actions:[],messages:[],notifications:[],requests:[],payments:[],paymentRecords:[],paymentNext:{wallet:{},records:{}},documents:[],addresses:[],claims:[],support:[],activity:[],bookings:[],errors:[]});
 export const hubKey=()=> 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.floor(Math.random()*16);return(c==='x'?n:(n&3)|8).toString(16)});
 export const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
@@ -35,6 +35,7 @@ export function readNoticeInData(data:HubData,id:string):HubData{
 export function noticeTarget(n:{notification_type?:string|null;metadata?:Record<string,unknown>|null}):HubTarget{
  const m=n.metadata??{};
  if(uuid(m.piece_id))return {kind:'warehouse',id:m.piece_id};
+ if(uuid(m.request_id)&&n.notification_type==='konsoliss_sourcing_message')return {kind:'sourcingMessage',id:m.request_id};
  if(uuid(m.request_id)&&String(n.notification_type??'').toLowerCase().includes('sourcing'))return {kind:'sourcing',id:m.request_id};
  if(uuid(m.konsoliss_ticket_id))return {kind:'ticket',id:m.konsoliss_ticket_id};
  if(uuid(m.konsoliss_document_id))return {kind:'document',id:m.konsoliss_document_id};
