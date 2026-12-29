@@ -33,7 +33,7 @@ test('reference geometry and colors are stable at actual phone-frame widths, not
 });
 
 test('all twelve source-backed Sourcing+ labels and both artwork slots match the deployed CMS contract',()=>{
- const sql=fs.readFileSync(path.join(repo,'supabase/migrations/20261229014426_konsoliss_hub_preserve_sourcing_cms_contract.sql'),'utf8');
+ const sql=fs.readFileSync(path.join(repo,'supabase/migrations/20261229021750_konsoliss_hub_payment_history_cms.sql'),'utf8');
  const contract=sql.match(/required_labels jsonb := '(.*?)'::jsonb \|\| '(.*?)'::jsonb/s);
  assert.ok(contract,'combined Sourcing+ and Hub CMS contract');
  const parse=value=>JSON.parse(value.replaceAll("''","'"));

@@ -1241,3 +1241,8 @@ Content Editor's isolated consumer preview mirrors the compact container manifes
 - Konsoliss → Hub includes customer support threads and private PDF drafts/publication; operational links lead to existing booking/claim, warehouse and Sourcing+ tools. Active Super Admin authorization, private storage and customer-scoped RLS guard document publication and support replies. PDF size limit is 10 MB.
 - Content Editor → Konsoliss → Hub includes all Hub subpages, five-locale text editing and fixture-only visual preview. The generated consumer mirror never imports the live Hub adapter. Other published Konsoliss/Sourcing content and operating workflows remain intact.
 - Focused regression: `node --experimental-strip-types --test tests/konsoliss-hub.test.cjs`.
+
+
+### Konsoliss Hub payment history and refresh
+- Hub Payments separates account-scoped Konsoliss wallet ledger activity from verified booking and Sourcing+ payment records, including recorded refunds. These views can overlap; do not total them together. No payment or refund execution changes. Stable date/ID cursor pagination loads older entries without a fixed history ceiling; date filters and wallet statement sharing operate on loaded records only.
+- Background Hub refresh is quiet and pauses in payment history; notice read updates are idempotent. Five-locale payment copy is available to the Content Editor, with a fixture-only Admin preview and a matching CMS validation migration.

@@ -31,6 +31,7 @@ const admin='10000000-0000-4000-8000-000000000001',editor='10000000-0000-4000-80
  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261228102402_konsoliss_combined_konso_sourcing_cms_contract.sql'),'utf8'));
  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229013712_konsoliss_sourcing_refined_cms_contract.sql'),'utf8'));
  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229014426_konsoliss_hub_preserve_sourcing_cms_contract.sql'),'utf8'));
+ await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229021750_konsoliss_hub_payment_history_cms.sql'),'utf8'));
  await db.query('insert into auth.users values($1),($2),($3),($4)',[admin,editor,customer,other]);await db.query("insert into wantiss_admin_staff values($1,'super_admin','active'),($2,'editor','active')",[admin,editor]);
  const session=async user=>{await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[user]);};
  const full={v:2,labels,reviewed:Object.keys(labels),images:{}};

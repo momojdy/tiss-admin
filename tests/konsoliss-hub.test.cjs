@@ -18,3 +18,13 @@ test('publication guard uses the existing generated file path in BEFORE UPDATE',
  assert.match(sql,/Upload a private PDF before publication/);
  assert.match(sql,/konsoliss_hub_document/);
 });
+
+test('fixture payment history separates verified records and wallet activity without making live requests',async()=>{
+ const {firstPaymentPage}=require(path.join(root,'hub/model.ts'));
+ const wallet=await previewHubApi.loadPayments('preview','wallet',firstPaymentPage('wallet'));
+ const records=await previewHubApi.loadPayments('preview','records',firstPaymentPage('records'));
+ assert.deepEqual(wallet.rows,fixtureHub.payments);
+ assert.deepEqual(records.rows,fixtureHub.paymentRecords);
+ assert.ok(wallet.rows.length&&records.rows.length);
+ assert.deepEqual(wallet.next,{}); assert.deepEqual(records.next,{});
+});
