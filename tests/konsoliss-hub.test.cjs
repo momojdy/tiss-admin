@@ -11,3 +11,10 @@ test('Content Editor uses only the Hub fixture adapter',async()=>{
  assert.match(home,/HubBookingPreview/);
  assert.equal(await previewHubApi.load('preview'),fixtureHub);
 });
+test('publication guard uses the existing generated file path in BEFORE UPDATE',()=>{
+ const sql=fs.readFileSync(path.join(__dirname,'../supabase/migrations/20261229015246_konsoliss_hub_guard_existing_document_path.sql'),'utf8');
+ assert.match(sql,/o\.name=old\.storage_path/);
+ assert.doesNotMatch(sql,/o\.name=new\.storage_path/);
+ assert.match(sql,/Upload a private PDF before publication/);
+ assert.match(sql,/konsoliss_hub_document/);
+});
