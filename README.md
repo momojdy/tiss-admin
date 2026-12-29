@@ -1278,3 +1278,9 @@ Both TypeScript checks, the consumer and Admin Konsoliss suites and the isolated
 Both main branches share owner-scoped record notices and the read-only General booked-space prerequisite. Availability separates loaded and allocated capacity. Development samples require explicit opt-in. General shipping selection and final collection remain disabled. See the consumer docs/konsoliss/master-readiness.md for scope and release gates.
 
 TypeScript passed in both repositories. Consumer 145 and Admin 53 Konsoliss tests, 16 push tests, five isolated backend suites and preview parity passed. Expo lint returned 0 errors and 1,943 warnings. Device delivery, live publication, General eligibility, refund rules and genuine marketplace lookup remain open.
+
+### Konsoliss booking cards and Wallet navigation
+
+Consumer history now follows the ec998fb expanded shipment layout with real progress and compact details. The main Hub opens Wallet and skips the parallel payment feed. The checkout account retains its original balance card and Cash In. Admin preview sources were synchronized. All General sellers and customers may check paid space. Order review can open Book Space or My Bookings without changing the order or collecting payment. Warehouse staff measure unknown dimensions. The binding order handoff and automatic refunds remain disabled. See the consumer master-readiness.md for the recovered per-purchase dates from 5948a99d and unresolved 57% calculation.
+
+TypeScript passed in both repositories. Konsoliss tests passed 146 consumer and 53 Admin. General passed 197 of 204 with the same seven failures as the prior main baseline. Expo Web captures used isolated test sessions. Native and live settlement checks remain open.
