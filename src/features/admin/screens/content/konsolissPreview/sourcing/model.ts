@@ -24,7 +24,48 @@ export type LookupResult={status:'manual'|'pending'|'found';reason?:string;produ
 export type Detail={request:Request;offers:Offer[];messages:Message[];photos:Record<string,string>;payment?:Payment|null;pricing?:Pricing|null;findings?:Finding[];changes?:SupplierChange[];refunds?:RefundReview[];parcels?:ParcelLink[]};
 // The recommendation surface is reference-only, never a supplier quote or availability promise.
 export type RecommendationMarket={id:string;name:string};
-export type Recommendation={id:string;title:string;merchant:string;currency:string;priceMinor:number;minimumOrder:number;imageUrl:string};
+export type ReferenceTier={minimum_quantity:number;unit_price_minor:number};
+type ReferenceSku={name:string;available:boolean;stock?:number;price_minor:number;option_values?:Record<string,string>|null;display_option_values?:Record<string,string>|null;display_name?:string};
+export type PublishedReference={id:string;title:string;merchant_name:string;currency:string;price_minor:number;category?:string;display_category?:string;description?:string;quantity_minimum_order?:number;quantity_price_scope?:'product'|'sku';quantity_price_tiers?:ReferenceTier[];weight_grams?:number|null;skus?:ReferenceSku[]};
+export type Recommendation={id:string;title:string;merchant:string;currency:string;priceMinor:number;minimumOrder:number;imageUrl:string;category?:string;description?:string;weightGrams?:number;quantityScope?:'product'|'sku';tiers?:ReferenceTier[];available?:boolean;variantPrice?:[number,number];optionAxes?:Record<string,string[]>;legacyOptions?:string[]};
+const positiveInteger=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>0;
+export const referenceAvailable=(s:ReferenceSku)=>s.available&&(s.stock==null||s.stock>0);
+export function publishedRecommendation(p:PublishedReference,imageUrl:string):Recommendation{
+ const variants=(p.skus??[]).filter(referenceAvailable);
+ const prices=variants.map(s=>s.price_minor).filter(positiveInteger);
+ const tiers=(p.quantity_price_tiers??[]).filter(t=>positiveInteger(t.minimum_quantity)&&positiveInteger(t.unit_price_minor)).slice().sort((a,b)=>a.minimum_quantity-b.minimum_quantity);
+ const axes=new Map<string,Set<string>>(),legacy=new Set<string>();
+ for(const s of variants){
+  const values=s.display_option_values&&Object.keys(s.display_option_values).length?s.display_option_values:s.option_values;
+  let described=false;
+  for(const [key,value] of Object.entries(values??{})){if(typeof value!=='string'||!key.trim()||!value.trim())continue;described=true;const existing=axes.get(key)??new Set<string>();existing.add(value);axes.set(key,existing);}
+  const name=s.display_name||s.name;
+  if(!described&&name&&name.toLowerCase()!=='standard')legacy.add(name);
+ }
+ return {id:p.id,title:p.title,merchant:p.merchant_name,currency:p.currency,priceMinor:p.price_minor,minimumOrder:positiveInteger(p.quantity_minimum_order)?p.quantity_minimum_order:tiers[0]?.minimum_quantity??1,imageUrl,category:p.display_category||p.category||undefined,description:p.description?.trim()||undefined,weightGrams:positiveInteger(p.weight_grams)?p.weight_grams:undefined,quantityScope:p.quantity_price_scope,tiers,available:variants.length>0,variantPrice:prices.length?[Math.min(...prices),Math.max(...prices)]:undefined,optionAxes:Object.fromEntries([...axes].map(([k,v])=>[k,[...v]])),legacyOptions:[...legacy]};
+}
+export const REFERENCE_TOP_THRESHOLD=500;
+export const shouldShowReferenceTop=(offset:number)=>offset>REFERENCE_TOP_THRESHOLD;
+export function referenceComparisonRows(products:readonly Recommendation[],label:(key:string)=>string){
+ const price=(r:Recommendation,n:number)=>r.currency+' '+(n/100).toFixed(2);
+ const missing=label('compareNotListed'),none=label('compareNoTiers');
+ const row=(key:string,read:(r:Recommendation)=>string|undefined)=>({key,title:label(key),values:products.map(p=>read(p)||missing)});
+ const rows=[
+  row('compareUnitPrice',r=>r.variantPrice?(r.variantPrice[0]===r.variantPrice[1]?price(r,r.variantPrice[0]):price(r,r.variantPrice[0])+' – '+price(r,r.variantPrice[1])):price(r,r.priceMinor)),
+  row('minimumOrder',r=>String(r.minimumOrder)),
+  row('compareAvailability',r=>r.available==null?undefined:label(r.available?'compareAvailable':'compareUnavailable')),
+  row('compareSeller',r=>r.merchant),
+  row('compareCategory',r=>r.category),
+  row('compareQuantityScope',r=>r.quantityScope?label(r.quantityScope==='product'?'compareMixed':'compareSameSku'):undefined),
+  row('compareWholesale',r=>r.tiers?.length?r.tiers.map((tier,i)=>{const next=r.tiers?.[i+1]?.minimum_quantity;return (next?String(tier.minimum_quantity)+'–'+String(next-1):String(tier.minimum_quantity)+'+')+' · '+price(r,tier.unit_price_minor);}).join('\n'):r.tiers?none:undefined),
+ ];
+ const axes=[...new Set(products.flatMap(r=>Object.keys(r.optionAxes??{})))];
+ for(const axis of axes)rows.push({key:'axis:'+axis,title:axis,values:products.map(r=>r.optionAxes?.[axis]?.join(', ')||missing)});
+ if(products.some(r=>r.legacyOptions?.length))rows.push(row('spec',r=>r.legacyOptions?.join(', ')));
+ if(!axes.length&&!products.some(r=>r.legacyOptions?.length))rows.push(row('spec',()=>undefined));
+ rows.push(row('compareWeight',r=>r.weightGrams!=null?String(r.weightGrams)+' g':undefined),row('compareDescription',r=>r.description));
+ return rows;
+}
 export const activeComparableOffers=(offers:readonly Offer[],now=Date.now())=>offers.filter(o=>!o.withdrawn_at&&Date.parse(o.expires_at)>now);
 export type SourcingApi={
  markets?:(account?:string|null)=>Promise<RecommendationMarket[]>;

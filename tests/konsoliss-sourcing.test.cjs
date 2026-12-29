@@ -33,11 +33,10 @@ test('reference geometry and colors are stable at actual phone-frame widths, not
 });
 
 test('all twelve source-backed Sourcing+ labels and both artwork slots match the deployed CMS contract',()=>{
- const sql=fs.readFileSync(path.join(repo,'supabase/migrations/20261229021750_konsoliss_hub_payment_history_cms.sql'),'utf8');
- const contract=sql.match(/required_labels jsonb := '(.*?)'::jsonb \|\| '(.*?)'::jsonb/s);
- assert.ok(contract,'combined Sourcing+ and Hub CMS contract');
- const parse=value=>JSON.parse(value.replaceAll("''","'"));
- const server={...parse(contract[1]),...parse(contract[2])};
+ const sql=fs.readFileSync(path.join(repo,'supabase/migrations/20261229032305_konsoliss_sourcing_comparison_cms_contract.sql'),'utf8');
+ const declaration=sql.match(/required_labels jsonb := ((?:'(?:[^']|'')*'::jsonb)(?:\s*\|\|\s*'(?:[^']|'')*'::jsonb)*);/s);
+ assert.ok(declaration,'combined Sourcing+ and Hub CMS contract');
+ const server=Object.assign({},...[...declaration[1].matchAll(/'((?:[^']|'')*)'::jsonb/g)].map(value=>JSON.parse(value[1].replaceAll("''","'"))));
  assert.deepEqual(defaults,server);
  assert.equal(names.length,12);
  for(const locale of locales)for(const name of names)assert.ok(konsolissLocaleDefaults(locale)[name]?.trim(),locale+' '+name);
@@ -131,6 +130,32 @@ test('shopping assistant uses a compact search, real references, comparisons and
   const api=read('sourcing/api.ts');
   assert.match(api,/wantiss_general_discover/);
   assert.match(api,/getGeneralCoverBatch/);
-  assert.match(api,/s\.available&&\(s\.stock==null\|\|s\.stock>0\)/);
+  assert.match(api,/r\.skus\?\.some\(referenceAvailable\)/);assert.match(api,/publishedRecommendation\(p,url\)/);
  }
+});
+
+test('reference comparison aligns real listing attributes and never invents unavailable variants or tier discounts',()=>{
+ const m=require(path.join(screen,'sourcing/model.ts'));
+ const example={id:'p',title:'Fixture product',merchant_name:'Fixture seller',currency:'USD',price_minor:500,category:'Clothing',description:'Cotton specification',weight_grams:210,quantity_minimum_order:2,quantity_price_scope:'product',quantity_price_tiers:[{minimum_quantity:2,unit_price_minor:500},{minimum_quantity:8,unit_price_minor:450}],skus:[{name:'Red M',available:true,stock:3,price_minor:500,option_values:{Color:'Red',Size:'M'}},{name:'Blue L',available:true,price_minor:600,option_values:{Color:'Blue',Size:'L'}},{name:'Green XL',available:false,stock:0,price_minor:100,option_values:{Color:'Green',Size:'XL'}},{name:'Yellow S',available:true,stock:0,price_minor:200,option_values:{Color:'Yellow',Size:'S'}}]};
+ const a=m.publishedRecommendation(example,'https://example.invalid/a.jpg'), b=m.publishedRecommendation({...example,id:'b',title:'Other',merchant_name:'Other seller',currency:'HTG',price_minor:1000,quantity_price_scope:'sku',quantity_minimum_order:4,quantity_price_tiers:[],description:'',weight_grams:null,skus:[{name:'Standard',available:true,price_minor:1000}]},'https://example.invalid/b.jpg');
+ assert.deepEqual(a.variantPrice,[500,600]);
+ assert.deepEqual(a.optionAxes,{Color:['Red','Blue'],Size:['M','L']});
+ assert.equal(a.minimumOrder,2);assert.equal(b.minimumOrder,4);
+ const rows=m.referenceComparisonRows([a,b],k=>k);
+ const get=k=>rows.find(r=>r.key===k).values;
+ assert.deepEqual(get('compareUnitPrice'),['USD 5.00 – USD 6.00','HTG 10.00']);
+ assert.deepEqual(get('compareSeller'),['Fixture seller','Other seller']);
+ assert.deepEqual(get('minimumOrder'),['2','4']);
+ assert.deepEqual(get('compareQuantityScope'),['compareMixed','compareSameSku']);
+ assert.deepEqual(get('compareWholesale'),['2–7 · USD 5.00\n8+ · USD 4.50','compareNoTiers']);
+ assert.deepEqual(get('axis:Color'),['Red, Blue','compareNotListed']);
+ assert.deepEqual(get('compareWeight'),['210 g','compareNotListed']);
+ assert.deepEqual(get('compareDescription'),['Cotton specification','compareNotListed']);
+ assert.equal(m.shouldShowReferenceTop(0),false);assert.equal(m.shouldShowReferenceTop(500),false);assert.equal(m.shouldShowReferenceTop(501),true);
+ const flow=read('sourcing/KonsolissSourcingFlow.tsx');
+ assert.match(flow,/sourcing-assistant-shortcuts/);assert.match(flow,/platforms\(true\)/);
+ assert.match(flow,/sourcing-assistant-return-top/);assert.match(flow,/scrollTo\(\{y:0,animated:true\}\)/);
+ assert.match(flow,/shouldShowReferenceTop\(event\.nativeEvent\.contentOffset\.y\)/);
+ assert.match(flow,/sourcing-product-comparison-table/);assert.match(flow,/compareRows\.map/);
+ assert.match(flow,/r\.values\.map/);
 });
