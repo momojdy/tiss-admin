@@ -128,6 +128,6 @@ test('shopping assistant uses a compact search, real references, comparisons and
   const api=read('sourcing/api.ts');
   assert.match(api,/wantiss_general_discover/);
   assert.match(api,/getGeneralCoverBatch/);
-  assert.match(api,/s\.available&&s\.stock>0/);
+  assert.match(api,/s\.available&&\(s\.stock==null\|\|s\.stock>0\)/);
  }
 });

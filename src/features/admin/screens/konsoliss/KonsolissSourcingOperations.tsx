@@ -33,7 +33,7 @@ export function KonsolissSourcingOperations(){
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[loading,setLoading]=useState(false),[busy,setBusy]=useState(false);
  const [note,setNote]=useState(''),[body,setBody]=useState(''),[quote,setQuote]=useState(false),[title,setTitle]=useState(''),[lines,setLines]=useState<LineDraft[]>([]);
  const [domestic,setDomestic]=useState(''),[fee,setFee]=useState(''),[fx,setFx]=useState(''),[verification,setVerification]=useState(''),[days,setDays]=useState('3'),[confirmed,setConfirmed]=useState(false);
- const chatScroll=useRef<ScrollView>(null);
+ const chatScroll=useRef<React.ComponentRef<typeof ScrollView>>(null);
  const qseq=useRef(0),dseq=useRef(0),lock=useRef(false),messageKey=useRef(freshKey());
  const reloadPricing=useCallback(async()=>{if(!authorized)return;const r=await supabase.from('konsoliss_sourcing_pricing').select('*').eq('id',true).single();if(r.error){setError('Cannot load pricing.');return;}const v=r.data as Pricing;setPricing(v);setBps(String(v.commission_bps/100));setMinimum((v.minimum_cents/100).toFixed(2));},[authorized]);
  const reloadLimits=useCallback(async()=>{if(!authorized)return;const r=await supabase.from('konsoliss_sourcing_lookup_policy').select('*').eq('id',true).single();if(r.error){setError('Lookup limits unavailable.');return;}const v=r.data;setLookupPolicy(v);setLimits({free:String(v.free_daily),day:String(v.daily_budget_microusd/1e6),month:String(v.monthly_budget_microusd/1e6),run:String(v.per_run_microusd/1e6),cache:String(v.cache_hours),extra:String(v.extra_lookup_fee_cents/100)});},[authorized]);

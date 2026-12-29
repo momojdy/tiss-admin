@@ -37,7 +37,7 @@ function Flow({copy,dark,account,api,preview=false,initialPage='landing',ordersN
  const [deliveryMode,setDeliveryMode]=useState<DeliveryMode>('konsoliss'),[external,setExternal]=useState<ExternalDestination>(emptyExternal),[finding,setFinding]=useState<Finding|null>(null),[videoUrl,setVideoUrl]=useState(''),[refundReason,setRefundReason]=useState(''),[lookupResult,setLookupResult]=useState<LookupResult|null>(null);
  const [preference,setPreference]=useState<SourcingPaymentPreference|null>(null);
  const [loading,setLoading]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(''),[guide,setGuide]=useState<number|null>(null),[guideExample,setGuideExample]=useState(0);
- const scrollRef=useRef<ScrollView>(null),recSeq=useRef(0);
+ const scrollRef=useRef<React.ComponentRef<typeof ScrollView>>(null),recSeq=useRef(0);
  const key=useRef(freshKey()),msgKey=useRef(freshKey()),write=useRef(false),seq=useRef(0),alive=useRef(true),lastOrders=useRef(ordersNonce);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;seq.current++;};},[]);
  const go=useCallback((p:SourcingPage)=>{setError('');setLoading(false);setStack(old=>old[old.length-1]===p?old:[...old,p]);},[]);
@@ -187,4 +187,3 @@ function Flow({copy,dark,account,api,preview=false,initialPage='landing',ordersN
  </KeyboardAvoidingView>;
 }
 const styles=StyleSheet.create({row:{flexDirection:'row',alignItems:'center',gap:9},headerButton:{width:26,height:44,alignItems:'center',justifyContent:'center'}});
-
