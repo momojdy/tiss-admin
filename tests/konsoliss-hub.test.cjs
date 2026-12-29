@@ -81,3 +81,13 @@ test('the conversation composer stays outside the scrolling messages and sheet s
  assert.doesNotMatch(source('konso/KonsoScreen.tsx'),/refreshing=\{busy\}/);
  assert.match(source('konso/KonsoScreen.tsx'),/busy&&!illustrative\?<ActivityIndicator size="small"/);
 });
+test('only live staff screens issue receipt and recall operations',()=>{
+ for(const module of ['KonsolissHubOperations','KonsolissSourcingOperations']){
+  const source=fs.readFileSync(path.join(root,'../../konsoliss',module+'.tsx'),'utf8');
+  assert.match(source,/konsoliss_chat_action/);
+  assert.match(source,/read_at,recalled_at,reply_to_id/);
+  assert.match(source,/Mark as read/);
+ }
+ const editor=fs.readFileSync(path.join(root,'ChatTools.tsx'),'utf8');
+ assert.doesNotMatch(editor,/supabase|shared\/messaging/);
+});

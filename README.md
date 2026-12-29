@@ -1302,3 +1302,10 @@ Expo Web verified the guide, a test conversation, single Konso spinner and booki
 Staff can copy a customer-supplied booking, quotation, package or sourcing ID from a support reply. Check ownership in the relevant operations view before acting. The reference does not grant access. The Content Editor preview follows the consumer conversation layout.
 
 Migration `20261229064033` stores owner-scoped checkout reviews for 30 minutes. Expired records become inaccessible immediately and a scheduled job removes them every five minutes. No provider charge, capacity hold or final checkout is enabled. Run `node tests/backend/konsoliss-pending.cjs` for isolated expiry, ownership and cancellation checks.
+
+
+## 29 December 2026 · Konsoliss conversations and Pay Later
+
+The paired customer and Admin update uses migration 20261229080552. Pending checkout reviews carry physical CBM. Support and Sourcing+ messages support opposite-side read receipts, copy, quoted replies and sender-only recall. The customer conversation omits the stripe. Availability distinguishes unallocated and bookable space, and failed allocation loads no longer show a false empty state. Booking translations retain published overrides. No global messaging or Wallet changes.
+
+Verification covered 139 customer tests, 47 Admin tests, transaction-local Supabase role and review checks and React Native Web screen runs. Full build, Expo lint, native verification, actual CMS publication, provider and ledger certification remain outstanding. The preview check reused the unchanged step 5 asset digest. See the consumer docs/konsoliss/master-readiness.md for release blockers. Keep checkout disabled.

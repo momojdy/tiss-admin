@@ -31,6 +31,10 @@ export default function KonsoScreen({active:screenActive=true,homeSummary,onSpac
  const data=illustrative?fixtureKonso:{...live,summary,allocation_reconciled:live.allocation_reconciled&&matched,unassigned:matched?live.unassigned:[]};
  const selected=data.containers.find(c=>c.id===detailId)??null;
  const k=(name:string)=>copy['konso.'+name]??name;
+ const availabilityCopy=({
+  en:['Unallocated space','Bookable space now'],fr:['Espace non attribué','Espace réservable maintenant'],
+  ht:['Espas ki poko asiyen','Espas ou ka rezève kounye a'],es:['Espacio sin asignar','Disponible para reservar'],zh:['未分配空间','当前可预订空间']
+ } as Record<string,string[]>)[locale.split('-')[0]]??['Unallocated space','Bookable space now'];
  const f=(name:string,vars:Record<string,string|number>)=>formatCopy(copy,'konso.'+name,vars);
  const txt=(value:React.ReactNode,size=12,color=t.tx,weight:'400'|'500'|'600'='400',key?:string)=><Tx contentKey={key?'konso.'+key:undefined} style={{fontSize:size,lineHeight:size+4,fontWeight:weight,color}}>{value}</Tx>;
  const label=(key:string,size=12,color=t.tx,weight:'400'|'500'|'600'='400')=>txt(k(key),size,color,weight,key);
@@ -81,8 +85,9 @@ export default function KonsoScreen({active:screenActive=true,homeSummary,onSpac
   {o.my_allocated_cbm>0?<View style={row}>{label('myAllocated',11,t.mu)}{txt(o.my_allocated_cbm.toFixed(3)+' CBM',12)}</View>:null}
   {o.my_allocated_cbm>0?<View style={row}>{label('myLoaded',11,t.mu)}{txt(o.my_loaded_cbm.toFixed(3)+' CBM',12)}</View>:null}
   {o.my_allocated_cbm>0?<View style={row}>{label('myRemaining',11,t.mu)}{txt((o.my_allocated_cbm-o.my_loaded_cbm).toFixed(3)+' CBM',12)}</View>:null}
+  <View style={row}>{txt(availabilityCopy[0],11,t.mu)}{txt((o.capacity_cbm-o.allocated_cbm).toLocaleString(locale,{maximumFractionDigits:6})+' CBM',12)}</View>
+  <View style={row}>{txt(availabilityCopy[1],11,t.mu)}{txt(o.bookable_cbm.toLocaleString(locale,{maximumFractionDigits:6})+' CBM',12,t.ac)}</View>
   {label(o.allocated_cbm===o.capacity_cbm?'fullOffer':'offerNotice',11,t.mu)}
-  {smallLink('enquiry',()=>void refresh())}
  </View>;
  const headerTitle=previewAction?(previewAction.kind==='book'?'bookMore':previewAction.subject==='register'?'register':'review'):previewPackage?'details':packageMode?'packages':tracking?'track':selected?'detail':tab==='available'?'available':'title';
  const header=<><View testID="konso-standard-header" style={{height:100,paddingBottom:12,paddingHorizontal:16,flexDirection:'row',alignItems:'flex-end',gap:10}}><Pressable accessibilityRole="button" accessibilityLabel={copy['a11y.back']} onPress={back} hitSlop={10} style={{paddingBottom:9}}><Icon name="back" color={t.ac} size={22}/></Pressable><View style={{flex:1,paddingBottom:9}}>{label(headerTitle,17,t.tx)}</View><Pressable accessibilityRole="button" accessibilityLabel={copy['a11y.quickMenu']} onPress={onMenu} style={{width:49,height:42,borderRadius:22,backgroundColor:dark?'#6B1D16':'#A90E02',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3,elevation:8,shadowColor:'#000',shadowOpacity:.15,shadowRadius:5,shadowOffset:{width:0,height:2}}}>{[5,7,10].map(n=><View key={n} style={{width:n,height:n,borderRadius:n/2,backgroundColor:'#FFFBD4'}}/>)}</Pressable></View><View testID="konso-standard-header-stripe" style={{height:20,backgroundColor:stripe}}/></>;
@@ -135,13 +140,13 @@ export default function KonsoScreen({active:screenActive=true,homeSummary,onSpac
    {appNotice}{!illustrative&&(!account||error)?<View style={{padding:13,borderWidth:.5,borderColor:t.bd,borderRadius:13}}>{label('error',12,t.ac)}{smallLink('more',()=>void refresh())}</View>:null}{busy&&!illustrative?<ActivityIndicator size="small" color={t.ac}/>:null}
    {tab==='active'?<View style={{paddingHorizontal:13,paddingVertical:10,borderRadius:18,backgroundColor:t.tint,gap:7}}><Pressable testID="konso-space-breakdown" accessibilityRole="button" accessibilityLabel={copy['load.breakdown']} disabled={!onSpaceDetails} onPress={()=>onSpaceDetails?.(illustrative)} style={{gap:7}}><View style={row}><View style={{flexDirection:'row',alignItems:'center',gap:5}}>{label('space',13,t.tx,'500')}<Icon name="chevron" color={t.ac} size={13}/></View>{txt(illustrative?'CBM · '+k('preview'):'CBM',10.5,t.mu)}</View><View style={{flexDirection:'row',gap:8}}>{metric('purchased',fmt(summary?.purchased_cbm))}{metric('allocated',fmt(summary?.allocated_cbm))}{metric('loaded',fmt(summary?.loaded_cbm))}</View></Pressable><View style={{height:.5,backgroundColor:t.bd}}/><Pressable onPress={()=>setTab('unassigned')} style={row}>{txt(f('awaiting',{volume:fmt(summary?.unassigned_cbm)}),11,t.mu)}{data.allocation_reconciled?txt(f('bookings',{count:data.unassigned.length}),10.5,t.ac):txt('—',10.5,t.mu)}</Pressable></View>:null}
    {tab==='active'||tab==='unassigned'?<Pressable testID="konso-available-link" accessibilityRole="button" accessibilityLabel={k('available')} onPress={()=>{setTab('available');setNotice('');onDetail(true);void refresh();}} style={[row,{paddingVertical:8,borderBottomWidth:.5,borderColor:t.bd}]}><View style={{flexDirection:'row',alignItems:'center',gap:7}}><Icon name="container" color={t.ac} size={17}/>{label('available',12,t.ac)}</View><Icon name="chevron" size={15} color={t.ac}/></Pressable>:null}
-   <View style={[row,{gap:6}]}>{label(tab==='active'?'containers':tab==='completed'?'past':tab==='unassigned'?'unassigned':'available',14)}{!fixtureOnly&&previewAllowed?<Pressable accessibilityRole="button" accessibilityLabel={k(illustrative?'live':'showPreview')} hitSlop={8} onPress={()=>{setDemo(v=>!v);setTab('active')}}>{label(illustrative?'preview':'showPreview',10.5,illustrative?t.mu:t.ac)}</Pressable>:illustrative?label('preview',10.5,t.mu):null}</View>
+   {tab!=='available'?<View style={[row,{gap:6}]}>{label(tab==='active'?'containers':tab==='completed'?'past':'unassigned',14)}{!fixtureOnly&&previewAllowed?<Pressable accessibilityRole="button" accessibilityLabel={k(illustrative?'live':'showPreview')} hitSlop={8} onPress={()=>{setDemo(v=>!v);setTab('active')}}>{label(illustrative?'preview':'showPreview',10.5,illustrative?t.mu:t.ac)}</Pressable>:illustrative?label('preview',10.5,t.mu):null}</View>:null}
    {tab==='active'&&summary&&!data.allocation_reconciled?label('reconcile',11,t.mu):null}
    {tab==='active'?active.map(containerCard):tab==='completed'?completed.map(containerCard):tab==='unassigned'?data.unassigned.map(unassignedCard):busy||error||(!illustrative&&!account)?null:data.offers.map(offerCard)}
    {!busy&&!error&&(illustrative||account)&&(tab==='active'&&!active.length||tab==='completed'&&!completed.length||tab==='unassigned'&&data.allocation_reconciled&&!data.unassigned.length||tab==='available'&&!data.offers.length)?label(tab==='available'?'noOffers':'empty',12,t.mu):null}
    {tab==='unassigned'&&!data.allocation_reconciled?label('reconcile',12,t.mu):null}
    {tab!=='completed'&&tab!=='available'?smallLink('bookMore',()=>perform({kind:'book'}),'plus'):null}
-   {tab==='available'&&(illustrative||account)&&!data.offers.length&&!busy&&!error?smallLink('enquiry',()=>void refresh()):null}
+   {tab==='available'&&(illustrative||account)&&!busy&&!error?<Pressable testID="konso-link-enquiry" accessibilityRole="button" onPress={()=>void refresh()} style={{alignSelf:'center',padding:12}}>{txt(copy['sourcing.flow.refresh']||k('enquiry'),12,t.ac)}</Pressable>:null}
   </ScrollView>
  </View>;
 }

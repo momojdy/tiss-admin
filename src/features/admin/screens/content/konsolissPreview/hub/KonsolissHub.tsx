@@ -8,7 +8,8 @@ import KonsolissShipmentSamples from '../KonsolissShipmentSamples';
 import type {KonsolissCopy} from '../cms/catalog';
 import {usePaletteDocument} from '../warehouseFixtureAdapter';
 import {originIndicator,originColors} from '../../../../featurePalette/featurePalette/contract';
-import {pendingLabels,pendingTime,chatReferences,supportReference,emptyHub,fixtureHub,hubKey,mergePaymentRows,paymentMonth,readNoticeInData,searchHub,type PaymentScope,type HubApi,type HubData,type HubMessage,type HubPage,type HubRecord,type HubTarget} from './model';
+import {useChatTools} from '../ChatTools';
+import {pendingAmount,pendingLabels,pendingTime,chatReferences,supportReference,emptyHub,fixtureHub,hubKey,mergePaymentRows,paymentMonth,readNoticeInData,searchHub,type PaymentScope,type HubApi,type HubData,type HubMessage,type HubPage,type HubRecord,type HubTarget} from './model';
 type Palette={bg:string;tx:string;mu:string;ac:string;tint:string;card:string;bd:string;inp:string};
 const paths:Record<string,string>={back:'M15 6l-6 6 6 6',search:'M20 20l-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0',right:'m9 5 7 7-7 7',menu:'M4 12h.01M12 12h.01M20 12h.01',messages:'M3 4h18v13H9l-6 4zM7 9h10M7 13h7',notifications:'M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9M10 21h4',requests:'M8 4h8v3H8zM8 5H5v16h14V5h-3M8 11h8M8 15h8',payments:'M4 3h16v18l-4-2-4 2-4-2-4 2zM8 8h8M8 12h5M8 16h8',documents:'M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h8',addresses:'M12 22s7-7 7-13a7 7 0 0 0-14 0c0 6 7 13 7 13zM12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6',claims:'M12 2l8 4v7c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6',support:'M3 13V9a9 9 0 0 1 18 0v4M3 12h4v7H3zM17 12h4v7h-4zM17 19l-3 3h-4',activity:'M12 8v5l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',bookings:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 5 9-5M12 12v9',send:'M3 3l18 9-18 9 4-9zM7 12h14',share:'M12 16V3m-5 5 5-5 5 5M5 13v8h14v-8'};
 function Icon({name,color,size=23}:{name:string;color:string;size?:number}){return <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={paths[name]??paths.right} stroke={color} strokeWidth={name==='back'?2:1.5} strokeLinecap="round" strokeLinejoin="round" fill="none"/></Svg>;}
@@ -26,9 +27,9 @@ function Hub({noticeId,onNoticeHandled,active=true,stripeOverride,t,dark,copy,lo
  const [paymentScope,setPaymentScope]=useState<PaymentScope>('wallet'),[paymentLoading,setPaymentLoading]=useState(false);
  const tx=(id:string)=>copy['hub.'+id]??id;
  const load=useCallback(async(quiet=false)=>{if(loadingLock.current||moreLock.current||opening.current)return;loadingLock.current=true;const n=++seq.current;if(!quiet){setLoading(true);setError(false);}try{let value=await api.load(owner);if(alive.current&&n===seq.current){for(const id of confirmedReads.current)value=readNoticeInData(value,id);setData(value);setError(false);}}catch(e){if(alive.current&&n===seq.current){if(e instanceof Error&&e.message==='Account changed')setData(emptyHub());setError(true);}}finally{if(n===seq.current){loadingLock.current=false;if(alive.current)setLoading(false);}}},[api,owner]);
- const loadThread=useCallback(async(id:string,quiet=false)=>{const n=++threadSeq.current;if(!quiet)setThreadLoading(true);try{const rows=await api.thread(owner,id);if(alive.current&&n===threadSeq.current)setThread(rows);}catch{if(alive.current&&n===threadSeq.current)setNotice(copy['hub.error']);}finally{if(alive.current&&n===threadSeq.current)setThreadLoading(false);}},[api,owner,copy]);
+ const loadThread=useCallback(async(id:string,quiet=false)=>{const n=++threadSeq.current;if(!quiet)setThreadLoading(true);try{const rows=await api.thread(owner,id);if(alive.current&&n===threadSeq.current){setThread(rows);}}catch{if(alive.current&&n===threadSeq.current)setNotice(copy['hub.error']);}finally{if(alive.current&&n===threadSeq.current)setThreadLoading(false);}},[api,owner,copy]);
  useEffect(()=>{alive.current=true;void load();const refreshInBackground=()=>{if(currentPage.current!=='payments'&&AppState.currentState==='active')void load(true);};const app=AppState.addEventListener('change',state=>{if(state==='active')refreshInBackground();});const timer=setInterval(refreshInBackground,30000);return()=>{alive.current=false;seq.current++;threadSeq.current++;loadingLock.current=false;clearInterval(timer);app.remove();};},[load]);
- useEffect(()=>{if(selected?.target.kind!=='ticket'||!selected.target.id)return;const id=selected.target.id;void loadThread(id);const timer=setInterval(()=>{if(AppState.currentState==='active')void loadThread(id,true);},12000);return()=>{threadSeq.current++;clearInterval(timer);};},[selected,loadThread]);
+ useEffect(()=>{if(!active||selected?.target.kind!=='ticket'||!selected.target.id)return;const id=selected.target.id;void loadThread(id);const timer=setInterval(()=>{if(AppState.currentState==='active')void loadThread(id,true);},12000);return()=>{threadSeq.current++;clearInterval(timer);};},[active,selected,loadThread]);
  const morePayments=async()=>{if(moreLock.current||loadingLock.current||preview)return;const scope=paymentScope,cursors=data.paymentNext[scope];if(!Object.keys(cursors).length)return;moreLock.current=true;setPaymentLoading(true);setNotice('');try{const next=await api.loadPayments(owner,scope,cursors);if(alive.current){setData(old=>({...old,...(scope==='wallet'?{payments:mergePaymentRows(old.payments,next.rows)}:{paymentRecords:mergePaymentRows(old.paymentRecords,next.rows)}),paymentNext:{...old.paymentNext,[scope]:next.next}}));if(next.partial)setNotice(tx('partial'));}}catch{if(alive.current)setNotice(tx('error'));}finally{moreLock.current=false;if(alive.current)setPaymentLoading(false);}};
  const go=useCallback((next:HubPage)=>{setPage(next);setSelected(null);setTicketForm(false);setNotice('');setQuery('');},[]);
  const [picking,setPicking]=useState(false),[attached,setAttached]=useState<HubRecord|null>(null);
@@ -58,7 +59,13 @@ function Hub({noticeId,onNoticeHandled,active=true,stripeOverride,t,dark,copy,lo
   }).catch(()=>{if(!cancelled){setNotice(noticeActions.current.tx('error'));noticeActions.current.onNoticeHandled?.();}});
   return ()=>{cancelled=true;};
  },[active,noticeId,owner,preview,api]);
- const write=async()=>{if(preview||lock.current||!message||message.length>4000||(!selected&&!subject.trim()))return;lock.current=true;setBusy(true);setNotice('');try{if(selected?.target.id){await api.reply(owner,selected.target.id,message,key.current);followLatest.current=true;if(alive.current)await loadThread(selected.target.id);}else{await api.createTicket(owner,subject,message,key.current);if(alive.current){setTicketForm(false);setSubject('');void load();}}if(alive.current){setAttached(null);setBody('');key.current=hubKey();}}catch{if(alive.current)setNotice(tx('error'));}finally{lock.current=false;if(alive.current)setBusy(false);}};
+ const ticketId=selected?.target.kind==='ticket'?selected.target.id:undefined;
+ const chat=useChatTools(ticketId,thread,locale,dark,{ink:t.tx,muted:t.mu,surface:t.card,accent:t.ac},preview||busy||!active,async(action,ids)=>{
+  if(!ticketId||!api.chatAction)throw Error();
+  await api.chatAction(owner,ticketId,action,ids);
+  if(alive.current)await loadThread(ticketId,true);
+ },()=>{key.current=hubKey();});
+ const write=async()=>{if(preview||lock.current||!message||message.length>4000||(!selected&&!subject.trim()))return;lock.current=true;setBusy(true);setNotice('');try{if(selected?.target.id){await api.reply(owner,selected.target.id,message,key.current,chat.reply);chat.clear();followLatest.current=true;if(alive.current)await loadThread(selected.target.id);}else{await api.createTicket(owner,subject,message,key.current);if(alive.current){setTicketForm(false);setSubject('');void load();}}if(alive.current){setAttached(null);setBody('');key.current=hubKey();}}catch{if(alive.current)setNotice(tx('error'));}finally{lock.current=false;if(alive.current)setBusy(false);}};
  const text=(s:React.ReactNode,size=12,color=t.tx,weight:'400'|'500'|'600'='400')=><Tx style={{color,fontSize:size,fontWeight:weight,lineHeight:size+5}}>{s}</Tx>;
  const label=(id:string,size=12,color=t.tx,weight:'400'|'500'|'600'='400')=><Tx contentKey={'hub.'+id} style={{fontSize:size,color,fontWeight:weight,lineHeight:size+5}}>{tx(id)}</Tx>;
  const date=(s?:string)=>s&&Number.isFinite(Date.parse(s))?new Date(s).toLocaleDateString(locale==='zh-Hans'?'zh-CN':locale):'';
@@ -82,15 +89,15 @@ function Hub({noticeId,onNoticeHandled,active=true,stripeOverride,t,dark,copy,lo
    <Icon name={icon&&icon!=='activity'?icon:rowIcon(r)} color={t.ac} size={19}/>
    <View style={{flex:1,minWidth:0,gap:3}}>
      <View style={{flexDirection:'row',alignItems:'center',gap:8}}><View style={{flex:1,minWidth:0}}>{text(r.deadline?pendingLabels(locale)[0]+' · '+pendingTime(r.deadline,clock):r.titleKey?tx(r.titleKey):r.title,12.5,t.tx)}</View>{compact&&r.date?text(shortDate(r.date),10.5,t.mu):null}</View>
-     {compact?<View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8}}><View style={{flex:1,minWidth:0}}>{r.detail?text(r.detail,11,t.mu):r.amount?text(r.amount,11,t.ac):r.reference?text(r.reference,11,t.mu):null}</View>{r.status?text(status(r.status),10.5,t.mu):null}</View>:<>{r.detail?text(r.detail,11.5,t.mu):null}{r.status||r.date||r.direction?text([r.direction?direction(r.direction):'',r.status?status(r.status):'',date(r.date)].filter(Boolean).join(' · '),10.5,t.mu):null}{r.amount?text(r.amount,11.5,t.ac):r.due?text(tx('due')+' '+date(r.due),11.5,t.ac):null}{r.originalAmount?text(tx('originalPaid')+' · '+r.originalAmount,10.5,t.mu):null}{r.refundedAmount?text(tx('refundedAmount')+' · '+r.refundedAmount,10.5,t.mu):null}</>}
-     {compact&&r.detail&&r.amount?text(r.amount,11.5,t.ac):null}{compact&&r.due?text(tx('due')+' '+date(r.due),11,t.ac):null}{compact&&r.direction?text(direction(r.direction),10.5,t.mu):null}{compact&&r.originalAmount?text(tx('originalPaid')+' · '+r.originalAmount,10.5,t.mu):null}{compact&&r.refundedAmount?text(tx('refundedAmount')+' · '+r.refundedAmount,10.5,t.mu):null}
+     {compact?<View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8}}><View style={{flex:1,minWidth:0}}>{r.detail?text(r.detail,11,t.mu):r.amount?text(pendingAmount(r,locale),11,t.ac):r.reference?text(r.reference,11,t.mu):null}</View>{r.status?text(status(r.status),10.5,t.mu):null}</View>:<>{r.detail?text(r.detail,11.5,t.mu):null}{r.status||r.date||r.direction?text([r.direction?direction(r.direction):'',r.status?status(r.status):'',date(r.date)].filter(Boolean).join(' · '),10.5,t.mu):null}{r.amount?text(pendingAmount(r,locale),11.5,t.ac):r.due?text(tx('due')+' '+date(r.due),11.5,t.ac):null}{r.originalAmount?text(tx('originalPaid')+' · '+r.originalAmount,10.5,t.mu):null}{r.refundedAmount?text(tx('refundedAmount')+' · '+r.refundedAmount,10.5,t.mu):null}</>}
+     {compact&&r.detail&&r.amount?text(pendingAmount(r,locale),11.5,t.ac):null}{compact&&r.due?text(tx('due')+' '+date(r.due),11,t.ac):null}{compact&&r.direction?text(direction(r.direction),10.5,t.mu):null}{compact&&r.originalAmount?text(tx('originalPaid')+' · '+r.originalAmount,10.5,t.mu):null}{compact&&r.refundedAmount?text(tx('refundedAmount')+' · '+r.refundedAmount,10.5,t.mu):null}
    </View>{r.unread?<View style={{width:6,height:6,borderRadius:3,backgroundColor:t.ac}}/>:null}<Icon name="right" color={t.mu} size={15}/>
  </Pressable>;
  const sectionHeader=(id:string,run?:()=>void)=><View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:5,marginBottom:2,minHeight:27}}>{label(id,14,t.tx,'400')}{run?<Pressable accessibilityRole="button" onPress={run} style={{paddingVertical:5,paddingLeft:10}}>{label('viewAll',11,t.ac)}</Pressable>:null}</View>;
  const [month,setMonth]=useState('');const paymentRows=paymentScope==='wallet'?data.payments:data.paymentRecords,hasOlder=Object.keys(data.paymentNext[paymentScope]).length>0;const months=[...new Set(paymentRows.map(paymentMonth).filter(Boolean))].sort().reverse();const payments=month?paymentRows.filter(r=>paymentMonth(r)===month):paymentRows;const list=page==='search'?searchHub(data,query):page==='home'?[]:page==='payments'?payments:data[page];
  const share=async(value:string)=>{if(preview){setNotice(tx('preview'));return;}try{await Share.share({message:value});}catch{setNotice(tx('error'));}};
  return <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1,backgroundColor:t.bg}}>
-  <KonsolissHeader t={t} dark={dark} stripe={stripe} back={back} backLabel={copy['a11y.back']??copy['common.back']} menuLabel={copy['a11y.quickMenu']} onMenu={onMenu} title={selected?.target.kind==='ticket'?<Tx numberOfLines={1} style={{fontSize:16,color:t.tx}}>{selected.titleKey?tx(selected.titleKey):selected.title}</Tx>:label(selected?'record':ticketForm?'newTicket':page==='home'?'title':page,17,t.tx,'400')}>
+  <KonsolissHeader hideStripe={!!ticketId} t={t} dark={dark} stripe={stripe} back={back} backLabel={copy['a11y.back']??copy['common.back']} menuLabel={copy['a11y.quickMenu']} onMenu={onMenu} title={selected?.target.kind==='ticket'?<Tx numberOfLines={1} style={{fontSize:16,color:t.tx}}>{selected.titleKey?tx(selected.titleKey):selected.title}</Tx>:label(selected?'record':ticketForm?'newTicket':page==='home'?'title':page,17,t.tx,'400')}>
    {!selected&&!ticketForm?<Pressable accessibilityRole="button" accessibilityLabel={tx('search')} onPress={()=>go('search')} hitSlop={8} style={{paddingBottom:9,paddingRight:4}}><Icon name="search" color={t.ac} size={22}/></Pressable>:null}
   </KonsolissHeader>
   {selected?.target.kind==='ticket'?<>
@@ -108,28 +115,30 @@ function Hub({noticeId,onNoticeHandled,active=true,stripeOverride,t,dark,copy,lo
      const time=day?new Date(m.date).toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit'}):'';
      const mine=m.mine;
      const [firstLine,...caption]=m.body.split('\n');
-     const shared=mine?choices.find(r=>supportReference(r)===firstLine):undefined;
+     const shared=mine&&!m.recalled_at?choices.find(r=>supportReference(r)===firstLine):undefined;
      return <React.Fragment key={m.id}>
       {newDay&&day?<View style={{alignSelf:'center',marginVertical:10,paddingHorizontal:12,paddingVertical:3,borderRadius:14}}>{text(day,11,t.mu)}</View>:null}
       <View style={{flexDirection:'row',justifyContent:mine?'flex-end':'flex-start',alignItems:'flex-end',gap:7,marginTop:first?10:4}}>
        {!mine?<View style={{width:30,height:30,borderRadius:15,backgroundColor:last?'#89182F':'transparent',alignItems:'center',justifyContent:'center'}}>{last?text('K',15,'#FFFBD4','600'):null}</View>:null}
        <View style={{maxWidth:'78%',alignItems:mine?'flex-end':'flex-start',gap:4}}>
         {!mine&&first?text('Konsoliss',11,t.mu,'500'):null}
-        <View style={{backgroundColor:mine?(dark?'#592E35':'#F7DBBE'):dark?'#322421':'#FFFFFF',borderRadius:8,paddingHorizontal:13,paddingVertical:9,gap:3}}>
+        <Pressable {...chat.actions(m)} style={{backgroundColor:mine?(dark?'#592E35':'#F7DBBE'):dark?'#322421':'#FFFFFF',borderRadius:8,paddingHorizontal:13,paddingVertical:9,gap:3}}>
+         {!m.recalled_at&&chat.quote(m.reply_to_id)}
          {shared?<Pressable accessibilityRole="button" onPress={()=>void open(shared)} style={{flexDirection:'row',alignItems:'center',gap:9,paddingVertical:4}}>
           <Icon name="bookings" color={t.ac} size={20}/>
           <View style={{flexShrink:1,gap:3}}>{text(shared.titleKey?tx(shared.titleKey):shared.title,14,t.tx)}{text([shared.detail?.slice(0,45),date(shared.date)].filter(Boolean).join(' · '),11,t.mu)}</View>
           <Icon name="right" color={t.mu} size={16}/>
          </Pressable>:null}
-         {!shared||caption.length?<Tx selectable style={{fontSize:14,lineHeight:21,color:t.tx}}>{shared?caption.join('\n'):m.body}</Tx>:null}
-         <Tx style={{fontSize:10,lineHeight:13,alignSelf:'flex-end',color:t.mu}}>{time}</Tx>
-        </View>
+         {!shared||caption.length?<Tx style={{fontSize:14,lineHeight:21,color:t.tx}}>{shared?caption.join('\n'):chat.body(m)}</Tx>:null}
+         <Tx style={{fontSize:10,lineHeight:13,alignSelf:'flex-end',color:t.mu}}>{time}{chat.receipt(m)}</Tx>
+        </Pressable>
        </View>
       </View>
      </React.Fragment>;
     })}
    </ScrollView>
    {notice?<Pressable accessibilityRole="button" accessibilityLabel={tx('retry')} onPress={()=>{setNotice('');void loadThread(selected.target.id!);}} style={{paddingHorizontal:16,paddingVertical:8}}>{text(notice+' · '+tx('retry'),12,t.ac)}</Pressable>:null}
+   {chat.tools}
    {picking?<ScrollView style={{maxHeight:215,flexGrow:0,backgroundColor:t.card}} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingHorizontal:16}}>
     {choices.map(r=><Pressable key={r.target.kind+r.target.id} accessibilityRole="button" onPress={()=>attach(r)} style={{paddingVertical:10,gap:3}}>
      {text(r.titleKey?tx(r.titleKey):r.title,14,t.tx)}
@@ -168,10 +177,10 @@ function Hub({noticeId,onNoticeHandled,active=true,stripeOverride,t,dark,copy,lo
     <View testID="hub-secondary-actions" style={{borderTopWidth:.5,borderBottomWidth:.5,borderColor:t.bd,paddingVertical:2,marginTop:-4}}>
      {[secondary.slice(0,2),secondary.slice(2)].map((group,i)=><View key={i} style={{flexDirection:'row',borderTopWidth:i?.5:0,borderColor:t.bd}}>{group.map((s,j)=><Pressable key={s} accessibilityRole="button" accessibilityLabel={tx(s)} onPress={()=>go(s)} style={{flex:1,flexDirection:'row',alignItems:'center',gap:8,minHeight:38,paddingHorizontal:j?10:1}}><Icon name={s} size={17} color={t.mu}/><View style={{flex:1,minWidth:0}}>{label(s,12,t.tx)}</View><Icon name="right" size={13} color={t.mu}/></Pressable>)}</View>)}
     </View>
-    {data.actions.length?<View style={{paddingTop:4}}>{sectionHeader('actions')}{data.actions.map(r=>row(r,'requests',true))}</View>:!loading&&!error&&!data.errors.includes('actions')?<View style={{flexDirection:'row',alignItems:'center',gap:6,paddingTop:5,paddingBottom:2}}><Icon name="claims" color={t.mu} size={15}/>{label('noActions',11,t.mu)}</View>:null}
+    {data.actions.length?<View style={{paddingTop:4}}>{sectionHeader('actions')}{data.actions.map(r=>row(r,'requests',true))}</View>:!loading&&!error&&!data.errors.length?<View style={{flexDirection:'row',alignItems:'center',gap:6,paddingTop:5,paddingBottom:2}}><Icon name="claims" color={t.mu} size={15}/>{label('noActions',11,t.mu)}</View>:null}
     <View testID="hub-activity-section" style={{paddingTop:4}}>
       {sectionHeader('activity',()=>go('activity'))}{data.activity.slice(0,5).map(r=>row(r,undefined,true))}
-      {!loading&&!data.activity.length?label('empty',12,t.mu):null}
+      {!loading&&!error&&!data.errors.length&&!data.activity.length?label('empty',12,t.mu):null}
     </View>
    </>:<>
     {page==='search'?<TextInput accessibilityLabel={tx('search')} placeholder={tx('searchHint')} placeholderTextColor={t.mu} value={query} onChangeText={setQuery} style={{fontSize:13,padding:12,color:t.tx,backgroundColor:t.inp,borderRadius:8}}/>:null}
@@ -208,8 +217,8 @@ export function HubBookingPreview({t,copy,dark,showSamples=true,onClose}:{t:Pale
  </View>;
 }
 
-export function KonsolissHeader({t,dark,stripe,back,backLabel,menuLabel,onMenu,title,children}:{
- t:{ac:string};dark:boolean;stripe:string;back:()=>void;backLabel:string;menuLabel:string;onMenu:()=>void;title:React.ReactNode;children?:React.ReactNode
+export function KonsolissHeader({hideStripe=false,t,dark,stripe,back,backLabel,menuLabel,onMenu,title,children}:{
+ hideStripe?:boolean;t:{ac:string};dark:boolean;stripe:string;back:()=>void;backLabel:string;menuLabel:string;onMenu:()=>void;title:React.ReactNode;children?:React.ReactNode
 }){
  const {top}=useSafeAreaInsets();
  return <>
@@ -219,6 +228,6 @@ export function KonsolissHeader({t,dark,stripe,back,backLabel,menuLabel,onMenu,t
    {children}
    <Pressable accessibilityRole="button" accessibilityLabel={menuLabel} onPress={onMenu} style={{width:49,height:42,borderRadius:22,backgroundColor:dark?'#6B1D16':'#A90E02',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3,elevation:8,shadowColor:'#000',shadowOpacity:.15,shadowRadius:5,shadowOffset:{width:0,height:2}}}>{[5,7,10].map(n=><View key={n} style={{width:n,height:n,borderRadius:n/2,backgroundColor:'#FFFBD4'}}/>)}</Pressable>
   </View>
-  <View testID="hub-standard-header-stripe" style={{height:20,backgroundColor:stripe}}/>
+  {!hideStripe?<View testID="hub-standard-header-stripe" style={{height:20,backgroundColor:stripe}}/>:null}
  </>;
 }

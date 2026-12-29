@@ -15,7 +15,7 @@ const SERVICES=[
 ] as const;
 
 // Exactly the existing Konsoliss Warehouse header geometry; safe-area is included in 100.
-export function SourcingHeader({copy,dark,title,titleKey,onBack,onMenu}:{copy:KonsolissCopy;dark:boolean;title:string;titleKey?:string;onBack:()=>void;onMenu:()=>void}){
+export function SourcingHeader({hideStripe=false,copy,dark,title,titleKey,onBack,onMenu}:{hideStripe?:boolean;copy:KonsolissCopy;dark:boolean;title:string;titleKey?:string;onBack:()=>void;onMenu:()=>void}){
  const palette=usePaletteDocument();
  const colors=dark?SOURCING_THEMES.dark:SOURCING_THEMES.light;
  const stripe=originIndicator(palette,'konsoliss',dark?'dark':'light','notificationIndicator',originColors.konsoliss!);
@@ -25,7 +25,7 @@ export function SourcingHeader({copy,dark,title,titleKey,onBack,onMenu}:{copy:Ko
    <View style={{flex:1,minWidth:0}}><Tx contentKey={titleKey} style={{fontSize:17,color:colors.heading,fontWeight:'400'}}>{title}</Tx></View>
    <Pressable accessibilityRole="button" accessibilityLabel={copy['a11y.quickMenu']} onPress={onMenu} style={{width:49,height:42,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:3,backgroundColor:dark?'#6B1D16':'#A90E02',borderRadius:22,elevation:8,shadowColor:'#000',shadowOpacity:.15,shadowRadius:5,shadowOffset:{width:0,height:2}}}>{[5,7,10].map(size=><View key={size} style={{width:size,height:size,borderRadius:size/2,backgroundColor:'#FFFBD4'}}/>)}</Pressable>
   </View>
-  <View testID="konsoliss-sourcing-standard-header-stripe" style={{height:20,backgroundColor:stripe}}/>
+  {!hideStripe?<View testID="konsoliss-sourcing-standard-header-stripe" style={{height:20,backgroundColor:stripe}}/>:null}
  </>;
 }
 

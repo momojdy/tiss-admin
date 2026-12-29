@@ -12,7 +12,7 @@ export type WorkState='not_started'|'researching'|'sample_ordered'|'research_com
 export type Request={id:string;customer_id:string;kind:Kind;items:Item[];destination:string;notes:string;delivery_mode?:DeliveryMode;external_destination?:ExternalDestination|null;work_state?:WorkState;research_started_at?:string|null;external_verified_at?:string|null;fulfillment_route?:string|null;fulfillment_warehouse_id?:string|null;supplier_order_reference?:string|null;expected_pieces?:number|null;external_tracking?:string|null;status:Status;revision:number;selected_offer_id:string|null;created_at:string;updated_at:string};
 export type QuoteLine={index:number;title:string;supplier_url:string;sku:string;quantity:number;source_price:string;usd_cents:number};
 export type Offer={id:string;request_id:string;title:string;offer_kind?:'merchandise'|'service'|'sample';withdrawn_at?:string|null;lines:QuoteLine[];items_usd_cents:number;domestic_usd_cents:number;service_usd_cents:number;total_usd_cents:number;fx_note:string;verification_note:string;expires_at:string;created_at:string};
-export type Message={id:string;sender_kind:'customer'|'staff';body:string;created_at:string};
+export type Message={read_at?:string|null;recalled_at?:string|null;reply_to_id?:string|null;id:string;sender_kind:'customer'|'staff';body:string;created_at:string};
 export type Pricing={revision:number;commission_bps:number;minimum_cents:number;wallet_enabled:boolean;extraction_enabled:boolean};
 export type Payment={request_id:string;offer_id:string;amount_cents:number;status:'awaiting_payment'|'paid'|'cancelled'|'refunded'|'partially_refunded';effective_offer_id?:string|null;effective_amount_cents?:number|null;refunded_cents?:number;wallet_transaction_id:string|null;refund_transaction_id:string|null};
 export const commissionCents=(items:number,pricing:Pricing)=>Math.max(pricing.minimum_cents,Math.round(items*pricing.commission_bps/10000));
@@ -72,7 +72,8 @@ export type SourcingApi={
  recommendations?:(marketId:string,query:string,account?:string|null)=>Promise<Recommendation[]>;
  list:(account?:string|null)=>Promise<Request[]>; detail:(id:string,account?:string|null)=>Promise<Detail>;
  submit:(key:string,kind:Kind,items:Item[],destination:string,notes:string,account?:string|null,delivery?:{mode:DeliveryMode;address:ExternalDestination|null})=>Promise<Request>;
- message:(id:string,key:string,body:string,account?:string|null)=>Promise<void>;
+ chatAction?:(id:string,action:'read'|'recall',ids:string[],account?:string|null)=>Promise<void>;
+ message:(id:string,key:string,body:string,account?:string|null,replyTo?:string)=>Promise<void>;
  transition:(id:string,revision:number,action:'select_offer'|'cancel',offer:string|null,account?:string|null)=>Promise<void>;
  requestRefund:(id:string,revision:number,reason:string,account?:string|null)=>Promise<void>;
  decideChange:(id:string,revision:number,change:string,action:'approve'|'reject',account?:string|null)=>Promise<void>;
