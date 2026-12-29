@@ -15,7 +15,16 @@ export type Offer={id:string;request_id:string;title:string;offer_kind?:'merchan
 export type Message={read_at?:string|null;recalled_at?:string|null;reply_to_id?:string|null;id:string;sender_kind:'customer'|'staff';body:string;created_at:string};
 export type Pricing={revision:number;commission_bps:number;minimum_cents:number;wallet_enabled:boolean;extraction_enabled:boolean};
 export type Payment={request_id:string;offer_id:string;amount_cents:number;status:'awaiting_payment'|'paid'|'cancelled'|'refunded'|'partially_refunded';effective_offer_id?:string|null;effective_amount_cents?:number|null;refunded_cents?:number;wallet_transaction_id:string|null;refund_transaction_id:string|null};
-export const commissionCents=(items:number,pricing:Pricing)=>Math.max(pricing.minimum_cents,Math.round(items*pricing.commission_bps/10000));
+export function commissionCents(items:number,pricing:Pricing){
+ if(!Number.isSafeInteger(items)||items<1||items>1000000000||
+    !Number.isInteger(pricing.commission_bps)||pricing.commission_bps<0||pricing.commission_bps>10000||
+    !Number.isInteger(pricing.minimum_cents)||pricing.minimum_cents<0||pricing.minimum_cents>100000)return NaN;
+ return Math.max(pricing.minimum_cents,Math.floor((items*pricing.commission_bps+5000)/10000));
+}
+export function sourcingCents(raw:string){
+ const match=/^(\d{1,7})(?:[.,](\d{1,2}))?$/.exec(raw.trim());
+ return match?Number(match[1])*100+Number((match[2]??'').padEnd(2,'0')):NaN;
+}
 export type Finding={id:string;request_id:string;kind:'report'|'video';remarks:string;object_path:string|null;status:'draft'|'published'|'withdrawn';created_at:string;published_at:string|null};
 export type SupplierChange={id:string;request_id:string;prior_offer_id:string;revised_offer_id:string|null;reason:string;status:'awaiting_quote'|'awaiting_approval'|'approved_pending_payment'|'approved'|'rejected'|'superseded';old_total_cents:number;new_total_cents:number|null;delta_cents:number|null;created_at:string};
 export type RefundReview={id:string;request_id:string;reason:string;status:'pending'|'approved'|'declined';decision_reason:string|null;refund_cents:number|null;created_at:string};
@@ -67,10 +76,18 @@ export function referenceComparisonRows(products:readonly Recommendation[],label
  return rows;
 }
 export const activeComparableOffers=(offers:readonly Offer[],now=Date.now())=>offers.filter(o=>!o.withdrawn_at&&Date.parse(o.expires_at)>now);
+export const REQUEST_PAGE_SIZE=50;
+export function requestPage(rows:Request[],offset:number,prev:Request[]=[]){
+ if(!Array.isArray(rows)||rows.some(row=>!row?.id||!Array.isArray(row.items)))throw Error('Request list unavailable');
+ const page=rows.slice(0,REQUEST_PAGE_SIZE);
+ const merged=new Map(prev.map(row=>[row.id,row]));
+ for(const row of page)merged.set(row.id,row);
+ return {rows:[...merged.values()],next:rows.length>REQUEST_PAGE_SIZE?offset+page.length:null};
+}
 export type SourcingApi={
  markets?:(account?:string|null)=>Promise<RecommendationMarket[]>;
  recommendations?:(marketId:string,query:string,account?:string|null)=>Promise<Recommendation[]>;
- list:(account?:string|null)=>Promise<Request[]>; detail:(id:string,account?:string|null)=>Promise<Detail>;
+ list:(account?:string|null,offset?:number,kind?:Kind|'all')=>Promise<Request[]>; detail:(id:string,account?:string|null)=>Promise<Detail>;
  submit:(key:string,kind:Kind,items:Item[],destination:string,notes:string,account?:string|null,delivery?:{mode:DeliveryMode;address:ExternalDestination|null})=>Promise<Request>;
  chatAction?:(id:string,action:'read'|'recall',ids:string[],account?:string|null)=>Promise<void>;
  message:(id:string,key:string,body:string,account?:string|null,replyTo?:string)=>Promise<void>;
@@ -82,16 +99,52 @@ export type SourcingApi={
  pickPhoto:()=>Promise<Photo|null>;
 };
 export const freshKey=()=> 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,key=>{const n=Math.floor(Math.random()*16);return (key==='x'?n:(n&3)|8).toString(16);});
-export const money=(cents:number,locale='en')=>'USD $'+(cents/100).toLocaleString(locale,{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false});
+export const money=(cents:number,locale='en')=>!Number.isSafeInteger(cents)?'—':'USD $'+(cents/100).toLocaleString(locale,{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false});
 export const offerForNotice=(requestId:string,offerId:string,offers:readonly Offer[])=>offers.find(o=>o.request_id===requestId&&o.id===offerId)??null;
 export const validQuantity=(q:string)=>/^\d{1,5}$/.test(q)&&Number(q)>=1&&Number(q)<=10000;
 export const validSmartBrief=(title:string,requirements:string,quantity:string)=>title.trim().length>0&&title.trim().length<=160&&requirements.trim().length>=10&&requirements.trim().length<=2000&&(!quantity.trim()||validQuantity(quantity.trim()));
 export const terminal=(s:Status)=>s==='cancelled'||s==='declined';
-export const canSelect=(request:Request,offer:Offer,now=Date.now())=>request.status==='quoted'&&offer.request_id===request.id&&!offer.withdrawn_at&&Date.parse(offer.expires_at)>now;
+export const canSelect=(request:Request,offer:Offer,now=Date.now())=>request.status==='quoted'&&validOfferAmounts(request,offer)&&!offer.withdrawn_at&&Date.parse(offer.expires_at)>now;
 export const isReferenceLink=(s:string)=>/^https?:\/\/|^www\.|(?:m\.tb\.cn|qr\.1688\.com|taobao\.com|tmall\.com|1688\.com)\//i.test(s);
 export const previewSourcingApi:SourcingApi={list:async()=>[],detail:async()=>{throw Error('Preview only')},submit:async()=>{throw Error('Preview only')},message:async()=>{throw Error('Preview only')},transition:async()=>{throw Error('Preview only')},requestRefund:async()=>{throw Error('Preview only')},decideChange:async()=>{throw Error('Preview only')},videoUrl:async()=>{throw Error('Preview only')},lookup:async()=>({status:'manual'}),pickPhoto:async()=>null};
 
+// Prices here are frozen offer amounts. Never reprice an existing offer at today's commission.
+export function validOfferAmounts(request:Request,offer:Offer):boolean {
+ if(!request?.id||!offer?.id||offer.request_id!==request.id||!Array.isArray(offer.lines)||
+    !Array.isArray(request.items)||!request.items.length||!Number.isFinite(Date.parse(offer.expires_at)))return false;
+ const {items_usd_cents:items,domestic_usd_cents:delivery,service_usd_cents:fee,total_usd_cents:total}=offer;
+ if(![items,delivery,fee,total].every(n=>Number.isSafeInteger(n)&&n>=0)||total<=0||total!==items+delivery+fee)return false;
+ if(offer.offer_kind==='service')return request.kind==='smart'&&offer.lines.length===0&&items===0&&delivery===0;
+ if(!offer.lines.length||offer.lines.length!==request.items.length)return false;
+ const seen=new Set<number>();let subtotal=0;
+ for(const line of offer.lines){
+  if(!line||!Number.isInteger(line.index)||seen.has(line.index)||!Number.isSafeInteger(line.usd_cents)||line.usd_cents<=0||
+     !Number.isInteger(line.quantity)||line.quantity<1||line.quantity>10000)return false;
+  const item=request.items[line.index];
+  if(!item||(item.quantity!==line.quantity&&!(offer.offer_kind==='sample'&&item.service_code==='sample'&&item.quantity==null)))return false;
+  seen.add(line.index);subtotal+=line.usd_cents;
+ }
+ return subtotal===items;
+}
+
+export function currentRevision(request:Request|undefined,offer:Offer|undefined,payment:Payment|null|undefined,change:SupplierChange|undefined,now=Date.now()){
+ if(!request||request.status!=='quote_selected'||request.work_state!=='supplier_change'||!offer||!payment||!change||
+    !validOfferAmounts(request,offer)||offer.withdrawn_at||!(Date.parse(offer.expires_at)>now)||
+    payment.request_id!==request.id||change.request_id!==request.id||
+    !change.prior_offer_id||change.prior_offer_id!==request.selected_offer_id||change.prior_offer_id===offer.id||
+    change.revised_offer_id!==offer.id||change.new_total_cents!==offer.total_usd_cents||
+    !Number.isSafeInteger(change.old_total_cents)||change.old_total_cents<=0||
+    change.delta_cents!==offer.total_usd_cents-change.old_total_cents)return false;
+ if(payment.status!=='paid'&&payment.status!=='awaiting_payment')return false;
+ if((payment.effective_offer_id??payment.offer_id)!==change.prior_offer_id||
+    (payment.effective_amount_cents??payment.amount_cents)!==change.old_total_cents)return false;
+ return change.status==='awaiting_approval'||(change.status==='approved_pending_payment'&&payment.status==='paid'&&change.delta_cents!==0);
+}
+
 export function checkoutQuoteValid(request?:Request,offer?:Offer,payment?:Payment|null,now=Date.now(),adjustment?:SupplierChange){
- if(request?.status==='quote_selected'&&request.work_state==='supplier_change'&&offer&&offer.request_id===request.id&&payment?.status==='paid'&&payment.request_id===request.id&&adjustment?.status==='approved_pending_payment'&&adjustment.request_id===request.id&&adjustment.revised_offer_id===offer.id&&adjustment.new_total_cents===offer.total_usd_cents&&!offer.withdrawn_at&&Date.parse(offer.expires_at)>now)return true;
- return !!(request&&offer&&payment&&request.status==='quote_selected'&&payment.status==='awaiting_payment'&&request.selected_offer_id===offer.id&&offer.request_id===request.id&&payment.request_id===request.id&&payment.offer_id===offer.id&&payment.amount_cents===offer.total_usd_cents&&!offer.withdrawn_at&&Date.parse(offer.expires_at)>now);
+ if(adjustment)return adjustment.status==='approved_pending_payment'&&currentRevision(request,offer,payment,adjustment,now);
+ return !!(request&&offer&&payment&&request.status==='quote_selected'&&request.work_state!=='supplier_change'&&
+   payment.status==='awaiting_payment'&&request.selected_offer_id===offer.id&&validOfferAmounts(request,offer)&&
+   payment.request_id===request.id&&payment.offer_id===offer.id&&payment.amount_cents===offer.total_usd_cents&&
+   !offer.withdrawn_at&&Date.parse(offer.expires_at)>now);
 }

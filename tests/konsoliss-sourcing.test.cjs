@@ -97,13 +97,13 @@ test('Smart Sourcing has a distinct service brief and Buy for Me uses server com
 
 test('checkout is presentational, applies Konsoliss palette, and rejects stale or mismatched quotes',()=>{
  const {checkoutQuoteValid,validExternal,emptyExternal}=require(path.join(screen,'sourcing/model.ts'));
- const r={id:'r',status:'quote_selected',selected_offer_id:'o',work_state:'not_started'},o={id:'o',request_id:'r',total_usd_cents:700,expires_at:new Date(Date.now()+60000).toISOString()},p={request_id:'r',offer_id:'o',status:'awaiting_payment',amount_cents:700};
+ const r={id:'r',kind:'buy',items:[{quantity:1}],status:'quote_selected',selected_offer_id:'o',work_state:'not_started'},o={id:'o',request_id:'r',items_usd_cents:500,domestic_usd_cents:0,service_usd_cents:200,lines:[{index:0,quantity:1,usd_cents:500}],total_usd_cents:700,expires_at:new Date(Date.now()+60000).toISOString()},p={request_id:'r',offer_id:'o',status:'awaiting_payment',amount_cents:700};
  assert.equal(checkoutQuoteValid(r,o,p),true);
  assert.equal(checkoutQuoteValid(r,o,{...p,amount_cents:701}),false);
  assert.equal(checkoutQuoteValid(r,{...o,withdrawn_at:'now'},p),false);
  assert.equal(checkoutQuoteValid(r,{...o,expires_at:'2020-01-01'},p),false);
  assert.equal(checkoutQuoteValid(r,o,{...p,request_id:'other'}),false);
- const change={request_id:'r',status:'approved_pending_payment',revised_offer_id:'new',new_total_cents:800},revised={...o,id:'new',total_usd_cents:800};
+ const change={request_id:'r',status:'approved_pending_payment',prior_offer_id:'o',old_total_cents:700,delta_cents:100,revised_offer_id:'new',new_total_cents:800},revised={...o,id:'new',domestic_usd_cents:100,total_usd_cents:800};
  assert.equal(checkoutQuoteValid({...r,work_state:'supplier_change'},revised,{...p,status:'paid'},Date.now(),change),true);
  assert.equal(checkoutQuoteValid({...r,work_state:'supplier_change'},revised,{...p,status:'paid'},Date.now(),{...change,status:'awaiting_approval'}),false);
  assert.equal(validExternal(emptyExternal),false);
@@ -158,4 +158,42 @@ test('reference comparison aligns real listing attributes and never invents unav
  assert.match(flow,/shouldShowReferenceTop\(event\.nativeEvent\.contentOffset\.y\)/);
  assert.match(flow,/sourcing-product-comparison-table/);assert.match(flow,/compareRows\.map/);
  assert.match(flow,/r\.values\.map/);
+});
+
+test('sourcing parses exact cents and rounds the rate once at merchandise subtotal',()=>{
+ const {sourcingCents,commissionCents,money}=require(path.join(screen,'sourcing/model.ts'));
+ const policy={commission_bps:500,minimum_cents:200};
+ assert.equal(sourcingCents('40,10'),4010);
+ assert.equal(sourcingCents(' 0.3 '),30);
+ for(const raw of ['','-1','1.005','0x10','3e2','4 00','12..5']) assert.ok(Number.isNaN(sourcingCents(raw)));
+ for(const [base,fee] of [[1,200],[4009,200],[4010,201],[10000,500]])assert.equal(commissionCents(base,policy),fee);
+ assert.ok(Number.isNaN(commissionCents(5000,{...policy,commission_bps:null})));
+ assert.equal(money(null),'—');
+});
+
+test('a supplier revision must reconcile the prior obligation, each item and the live delta before approval',()=>{
+ const m=require(path.join(screen,'sourcing/model.ts')),now=Date.parse('2026-01-01T00:00:00Z');
+ const r={id:'r',kind:'buy',items:[{quantity:2}],status:'quote_selected',work_state:'supplier_change',selected_offer_id:'b'};
+ const o={id:'c',request_id:'r',lines:[{index:0,quantity:2,usd_cents:4000}],items_usd_cents:4000,service_usd_cents:200,domestic_usd_cents:100,total_usd_cents:4300,expires_at:new Date(now+1).toISOString()};
+ const p={status:'awaiting_payment',request_id:'r',offer_id:'b',amount_cents:3900};
+ const change={id:'revision',status:'awaiting_approval',request_id:'r',prior_offer_id:'b',revised_offer_id:'c',old_total_cents:3900,new_total_cents:4300,delta_cents:400};
+ assert.ok(m.currentRevision(r,o,p,change,now));
+ for(const invalid of [{delta_cents:null},{delta_cents:399},{prior_offer_id:'a'},{request_id:'other'},{new_total_cents:0},{status:'superseded'}])assert.equal(m.currentRevision(r,o,p,{...change,...invalid},now),false);
+ for(const invalid of [{lines:[]},{service_usd_cents:null},{total_usd_cents:1},{lines:[{...o.lines[0],quantity:1}]},{lines:[{...o.lines[0],usd_cents:4001}]},{withdrawn_at:'2026-01-01'}])assert.equal(m.currentRevision(r,{...o,...invalid},p,change,now),false);
+ assert.equal(m.currentRevision(r,o,p,change,now+1),false);
+ assert.equal(m.currentRevision(r,o,{...p,effective_offer_id:'a'},change,now),false);
+ const selected={...r,selected_offer_id:'c'},pay={...p,amount_cents:4300,offer_id:'c'};
+ assert.equal(m.checkoutQuoteValid(selected,o,pay,now),false);
+ assert.ok(m.checkoutQuoteValid({...selected,work_state:null},o,pay,now));
+ assert.equal(m.canSelect({...r,status:'quoted'},o,now+1),false);
+});
+
+test('sourcing history reaches older requests and merges overlapping pages without duplicates',()=>{
+ const {requestPage}=require(path.join(screen,'sourcing/model.ts'));
+ const all=Array.from({length:102},(_,i)=>({id:String(i),items:[{quantity:1}]}));
+ const a=requestPage(all.slice(0,51),0);assert.equal(a.next,50);assert.equal(a.rows.length,50);
+ const b=requestPage(all.slice(49,100),a.next,a.rows);assert.equal(b.rows.length,99);assert.equal(b.next,100);
+ const c=requestPage(all.slice(99),b.next,b.rows);assert.equal(c.next,null);assert.deepEqual(c.rows,all);
+ assert.deepEqual(requestPage([],0),{rows:[],next:null});
+ for(const broken of [null,[null],[{}]])assert.throws(()=>requestPage(broken,0));
 });
