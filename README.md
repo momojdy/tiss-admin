@@ -1246,3 +1246,7 @@ Content Editor's isolated consumer preview mirrors the compact container manifes
 ### Konsoliss Hub payment history and refresh
 - Hub Payments separates account-scoped Konsoliss wallet ledger activity from verified booking and Sourcing+ payment records, including recorded refunds. These views can overlap; do not total them together. No payment or refund execution changes. Stable date/ID cursor pagination loads older entries without a fixed history ceiling; date filters and wallet statement sharing operate on loaded records only.
 - Background Hub refresh is quiet and pauses in payment history; notice read updates are idempotent. Five-locale payment copy is available to the Content Editor, with a fixture-only Admin preview and a matching CMS validation migration.
+
+### Konsoliss Hub — approved full-screen presentation
+- Retains the burgundy booking summary, prioritizes four primary actions, arranges the secondary services into compact rows, and presents recent activity with compact date/status metadata. Existing account-scoped Hub APIs, routing and CMS copy remain intact.
+- Uses the existing Konsoliss themed header stripe, signature menu and back arrow; hides the bottom navigation while Hub or a Hub-opened overlay is active. Back returns to Hub home or the Konsoliss home screen as appropriate. Admin uses the same generated presentation with the fixture-only data adapter and stripe preview override. Mobile-browser fixture renders are not physical-device Expo Go testing.

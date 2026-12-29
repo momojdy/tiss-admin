@@ -1,9 +1,9 @@
 {
   "generator": "sync-konsoliss-preview.cjs",
   "sources": {
-    "konsolissHomeScreen.tsx": "a6c476233a2cd06459aae77735d981c4c172734ff9b25bf5c6b66dd4543b8252",
+    "konsolissHomeScreen.tsx": "569006a972293ac216fd0cf4147f31dfd761bc3210185d2c48425030837c987b",
     "hub/model.ts": "f42bd4d409de0ac98dca65a6622a7658580b8b3382b5353179e3b6a7b1e1b884",
-    "hub/KonsolissHub.tsx": "e9f2fba43a8e68e328c318864216541dc39ebbd4525222c838bf8376f4f731b0",
+    "hub/KonsolissHub.tsx": "bd01b605b2a01f30d2bf4d43ee98dfe8c6b72e5b1ac69483c55850ca14d12871",
     "assets/how-it-works/step1.png": "9ab2509813ab6adf290805734eb6c75b972c01a4ebfab44a780e409a8274b28d",
     "assets/how-it-works/step2.png": "fca6862902a05b85f26a0f1989dc72768cc3c731a3fc323d32d73cb8fc0c563f",
     "assets/how-it-works/step3.png": "cc53f84b9e50f98ac49efc8d6f6b1c4f2be3ff1f3269e18cbce316ba904311be",
@@ -76,8 +76,8 @@
   },
   "generated": {
     "hub/model.ts": "f42bd4d409de0ac98dca65a6622a7658580b8b3382b5353179e3b6a7b1e1b884",
-    "hub/KonsolissHub.tsx": "e9f2fba43a8e68e328c318864216541dc39ebbd4525222c838bf8376f4f731b0",
-    "konsolissHomeScreen.tsx": "654402cdd3e06cf8ad572e6f6f0609e203ac96507d3bf3821ee7fe605fea0500",
+    "hub/KonsolissHub.tsx": "0a91600285c628da2aeea3ce5f16aaff3f7e311b988c0e7f065b936b31646c96",
+    "konsolissHomeScreen.tsx": "30387dd95cb038b1b36ed2bf537aab072dafe754eb5e5e8db0cb900e8ce9d9ca",
     "KonsolissContent.tsx": "38cecf3a9c88cca239d81f51e7c65bbe96465995982ab02641028c51eb45ffb2",
     "cms/catalog.ts": "3f8666bb5c5bb4faefa2e7fc21d78175c1c234445b1d0b7a9d5754cf38f6e04d",
     "cms/model.ts": "4928e9f4827f91c49f6cf1569ee1f3e3cc27f3db618fde582c4e63365d5097a6",

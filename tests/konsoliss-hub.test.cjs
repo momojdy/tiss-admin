@@ -28,3 +28,19 @@ test('fixture payment history separates verified records and wallet activity wit
  assert.ok(wallet.rows.length&&records.rows.length);
  assert.deepEqual(wallet.next,{}); assert.deepEqual(records.next,{});
 });
+
+test('approved Hub full-screen presentation retains the booking card and all action groups',()=>{
+ const hub=fs.readFileSync(path.join(root,'hub/KonsolissHub.tsx'),'utf8');
+ const home=fs.readFileSync(path.join(root,'konsolissHomeScreen.tsx'),'utf8');
+ assert.match(hub,/testID="hub-booking-summary"[^\n]*backgroundColor:'#A90E02'/);
+ assert.match(hub,/const primary:HubPage\[\]=\['messages','notifications','requests','payments'\]/);
+ assert.match(hub,/const secondary:HubPage\[\]=\['documents','addresses','claims','support'\]/);
+ assert.match(hub,/testID="hub-standard-header"[^\n]*height:100/);
+ assert.match(hub,/testID="hub-back"[^\n]*onPress=\{back\}/);
+ assert.match(hub,/testID="hub-standard-header-stripe"[^\n]*height:20,backgroundColor:stripe/);
+ assert.match(hub,/originIndicator\(palette,'konsoliss',dark\?'dark':'light','notificationIndicator'/);
+ assert.match(hub,/compact&&r.due\?text/);
+ assert.match(hub,/compact&&r.detail&&r.amount\?text/);
+ assert.match(home,/sh!=='hub'&&!hubReturn&&sh!=='load'&&sh!=='sourcing'/);
+ assert.match(home,/stripeOverride=\{konsoStripe\}/);
+});
