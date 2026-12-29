@@ -70,7 +70,7 @@
     "sourcing/buy-for-me.png": "f35c6b2c7af2c00434c9e5a14437fb141f35adf424db4010d02811f2ad57c839",
     "konso/model.ts": "3d3f483f799a10c043eb022f917417e7ff3e491f882d2b55b0706ceed12348ff",
     "konso/KonsoScreen.tsx": "185e41f2cf586eb18304497777aeb5ad58e94ef5a51044ee19be0473630607be",
-    "KonsolissLoadItems.tsx": "8a193590e9491f940310d488aca853fd6d3e5b6fd17de23f968298cce97f2ee0"
+    "KonsolissLoadItems.tsx": "cdadb3dd433b525ab81990ca335142272f9c0a3cf47db926c057e1f19f1cccdb"
   },
   "generated": {
     "konsolissHomeScreen.tsx": "3fada13aa0ba6f57813ada3bfab6053e6929de5347703db49e5a5435d565541e",
@@ -132,6 +132,6 @@
     "sourcing/buy-for-me.png": "f35c6b2c7af2c00434c9e5a14437fb141f35adf424db4010d02811f2ad57c839",
     "konso/model.ts": "3d3f483f799a10c043eb022f917417e7ff3e491f882d2b55b0706ceed12348ff",
     "konso/KonsoScreen.tsx": "7dc48d8f6ebec5730592d373c046352fcb7ed036288c804df4a3ce9526522379",
-    "konso/KonsoLoadItemsFixture.tsx": "857a0936e9194565470a46554933592718aa7dae31ddcc4cbd2c0f7a6081300f"
+    "konso/KonsoLoadItemsFixture.tsx": "c5b03a3dc223d82090cc780a7056cc729503d9b34bd8e1d04f8e42fff8f5fbc7"
   }
 }
