@@ -1313,3 +1313,9 @@ Verification covered 139 customer tests, 47 Admin tests, transaction-local Supab
 ## Konsoliss · 29 December 2026 · Booking estimate wording
 
 Resynced the Content Editor Hub model to show the estimate review wording and capped countdown. The customer shipment view remains outside the editor and the original isolated visual reference remains unchanged. Preview regeneration reused the recorded step 5 asset hash. Full native and publication checks remain open.
+
+## Konsoliss · 29 December 2026 · Booking wording and notifications
+
+The Content Editor now uses 136 generated Book Space, checkout and embedded account labels with English, French, Haitian Creole, Spanish and Simplified Chinese defaults. Rebuild the preview from consumer main with scripts/sync-konsoliss-preview.cjs and KONSOLISS_ADMIN_ROOT pointed at this checkout. Avoid hand edits to the generated files. The editor saves through konsoliss_save_booking_wording, checks the revision, reads the draft back and verifies published text through the customer RPC. Copy unsaved edits before reloading a conflict. Draft and publish permissions are separate. Commercial terms require owner review.
+
+Migration 20261229110402 is the same shared deployment in both repositories. Apply once. The scoped rollback tests for wording, notification language, quotation pricing and warehouse access live in the consumer repository. No checkout route was enabled. No active warehouse address was present at verification. Do not enable intake without an approved address and paid space. Authenticated device and staff journey testing remains open.

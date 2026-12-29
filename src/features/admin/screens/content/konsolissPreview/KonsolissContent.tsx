@@ -5,7 +5,7 @@ import {KONSOLISS_COPY_DEFAULTS,type KonsolissCopy} from './cms/catalog';
 export const KonsolissContentContext=createContext<{copy:KonsolissCopy;images:Record<string,string>;enabled?:boolean;previewIndex?:number;selected?:string;onSelect?:(key:string)=>void}>({copy:KONSOLISS_COPY_DEFAULTS,images:{}});
 
 export function Tx({contentKey,...props}:TextProps&{contentKey?:string}){
- const ctx=useContext(KonsolissContentContext);const key=contentKey??contentKeyForText(ctx.copy,props.children);
+ const ctx=useContext(KonsolissContentContext);const key=contentKey??(ctx.enabled?contentKeyForText(ctx.copy,props.children):undefined);
  const text=<Text {...props} style={[{includeFontPadding:false},props.style]}/>;
  if(!ctx.enabled||!key)return text;
  return <Pressable accessibilityRole="button" accessibilityLabel={'Edit '+key} onPress={event=>{event.stopPropagation();ctx.onSelect?.(key);}} style={ctx.selected===key?{borderWidth:1,borderStyle:'dotted',borderColor:'#FFD93D'}:undefined}>{text}</Pressable>;

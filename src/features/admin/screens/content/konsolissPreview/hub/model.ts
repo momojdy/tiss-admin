@@ -10,7 +10,7 @@ export type HubPaymentPage={rows:HubRecord[];next:PaymentCursors;partial:boolean
 export const firstPaymentPage=(scope:PaymentScope):PaymentCursors=>scope==='wallet'?{wallet:null}:{bookings:null,sourcing:null};
 export const paymentPageSize=100;
 export type HubData={counts:{active:number;pending:number;completed:number}|null;unread:number|null;actions:HubRecord[];messages:HubRecord[];notifications:HubRecord[];requests:HubRecord[];payments:HubRecord[];paymentRecords:HubRecord[];paymentNext:{wallet:PaymentCursors;records:PaymentCursors};documents:HubRecord[];addresses:HubRecord[];claims:HubRecord[];support:HubRecord[];activity:HubRecord[];bookings:HubRecord[];errors:string[]};
-export type HubApi={notice?:(owner:string|null,id:string)=>Promise<HubRecord>;load:(owner:string|null)=>Promise<HubData>;loadPayments:(owner:string|null,scope:PaymentScope,cursors:PaymentCursors)=>Promise<HubPaymentPage>;readNotice:(owner:string|null,id:string)=>Promise<void>;thread:(owner:string|null,id:string)=>Promise<HubMessage[]>;chatAction?:(owner:string|null,id:string,action:'read'|'recall',ids:string[])=>Promise<void>;reply:(owner:string|null,id:string,body:string,key:string,replyTo?:string)=>Promise<void>;createTicket:(owner:string|null,subject:string,body:string,key:string)=>Promise<void>;documentUrl?:(owner:string|null,id:string)=>Promise<string>};
+export type HubApi={notice?:(owner:string|null,id:string,locale?:string)=>Promise<HubRecord>;load:(owner:string|null,locale?:string)=>Promise<HubData>;loadPayments:(owner:string|null,scope:PaymentScope,cursors:PaymentCursors)=>Promise<HubPaymentPage>;readNotice:(owner:string|null,id:string)=>Promise<void>;thread:(owner:string|null,id:string)=>Promise<HubMessage[]>;chatAction?:(owner:string|null,id:string,action:'read'|'recall',ids:string[])=>Promise<void>;reply:(owner:string|null,id:string,body:string,key:string,replyTo?:string)=>Promise<void>;createTicket:(owner:string|null,subject:string,body:string,key:string)=>Promise<void>;documentUrl?:(owner:string|null,id:string)=>Promise<string>};
 export const emptyHub=():HubData=>({counts:null,unread:null,actions:[],messages:[],notifications:[],requests:[],payments:[],paymentRecords:[],paymentNext:{wallet:{},records:{}},documents:[],addresses:[],claims:[],support:[],activity:[],bookings:[],errors:[]});
 export const hubKey=()=> 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.floor(Math.random()*16);return(c==='x'?n:(n&3)|8).toString(16)});
 export const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
@@ -80,9 +80,17 @@ export function pendingDeadline(expires:string,now:string){
  const ttl=Date.parse(expires)-Date.parse(now);
  return ttl>0&&ttl<=1800000?Date.now()+ttl:0;
 }
+// Change only the separator of a canonical display amount. Never parse a ledger
+// value through a floating point number or infer a different currency.
+export function displayAmount(raw:string|undefined,locale:string){
+ if(!raw||!/^([A-Z]{3}) -?\d+\.\d+$/.test(raw))return raw;
+ const decimal=(1.1).toLocaleString(locale,{useGrouping:false}).slice(1,-1);
+ return raw.replace('.',decimal);
+}
 export function pendingAmount(r:HubRecord,locale:string){
- if(!r.deadline||!r.physicalCbm)return r.amount;
- return [r.physicalCbm.toLocaleString(locale,{maximumFractionDigits:6})+' CBM',r.amount].filter(Boolean).join(' · ');
+ const value=displayAmount(r.amount,locale);
+ if(!r.deadline||!r.physicalCbm)return value;
+ return [r.physicalCbm.toLocaleString(locale,{maximumFractionDigits:6})+' CBM',value].filter(Boolean).join(' · ');
 }
 export function pendingRows(data:any):HubRecord[]{
  if(!Array.isArray(data?.rows))return [];
