@@ -30,6 +30,7 @@ const admin='10000000-0000-4000-8000-000000000001',editor='10000000-0000-4000-80
  await db.exec(lifecycleMigration.slice(lifecycleCmsStart));
  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261228102402_konsoliss_combined_konso_sourcing_cms_contract.sql'),'utf8'));
  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229013712_konsoliss_sourcing_refined_cms_contract.sql'),'utf8'));
+ await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229014426_konsoliss_hub_preserve_sourcing_cms_contract.sql'),'utf8'));
  await db.query('insert into auth.users values($1),($2),($3),($4)',[admin,editor,customer,other]);await db.query("insert into wantiss_admin_staff values($1,'super_admin','active'),($2,'editor','active')",[admin,editor]);
  const session=async user=>{await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[user]);};
  const full={v:2,labels,reviewed:Object.keys(labels),images:{}};
@@ -59,12 +60,12 @@ const admin='10000000-0000-4000-8000-000000000001',editor='10000000-0000-4000-80
  const missingAsset=await save('en',{...full,images:{'how.1':'konsoliss.how.1.asset'}},3);await assert.rejects(db.query('select konsoliss_admin_publish_homepage($1,4)',[missingAsset]),/assets first/);
  await db.exec("insert into wantiss_cms_assets(asset_key,status,content_type) values('konsoliss.how.1.asset','published','image/png')");await db.query('select konsoliss_admin_publish_homepage($1,4)',[missingAsset]);
  const sourcingImages={'sourcing.smart.artwork':'konsoliss.sourcing.smart.test','sourcing.buy.artwork':'konsoliss.sourcing.buy.test'};
- const sourcingDraft=await save('en',{...full,labels:{...labels,'sourcing.heading':'Sourcing+ test'},images:sourcingImages},4);
+ const sourcingDraft=await save('en',{...full,labels:{...labels,'sourcing.heading':'Sourcing+ test','hub.title':'Hub test'},images:sourcingImages},4);
  await assert.rejects(db.query('select konsoliss_admin_publish_homepage($1,5)',[sourcingDraft]),/assets first/);
  await db.exec("insert into wantiss_cms_assets(asset_key,status,content_type) values('konsoliss.sourcing.smart.test','published','image/png'),('konsoliss.sourcing.buy.test','published','image/png')");
  await db.query('select konsoliss_admin_publish_homepage($1,5)',[sourcingDraft]);
  const sourcingPublished=(await db.query("select * from wantiss_cms_published_content('en')")).rows[0].payload;
- assert.equal(sourcingPublished.labels['sourcing.heading'],'Sourcing+ test');assert.deepEqual(sourcingPublished.images,sourcingImages);
+ assert.equal(sourcingPublished.labels['sourcing.heading'],'Sourcing+ test');assert.equal(sourcingPublished.labels['hub.title'],'Hub test');assert.deepEqual(sourcingPublished.images,sourcingImages);
  console.log('PASS: Sourcing+ artwork publication requires approved images and round-trips both slots');
  const oldDraft=await save('fr',full,1);const newerDraft=await save('fr',full,2);await assert.rejects(db.query('select konsoliss_admin_publish_homepage($1,2)',[oldDraft]),/changed/);await db.query('select konsoliss_admin_publish_homepage($1,3)',[newerDraft]);
  console.log('PASS: unreviewed/malformed/operational content and unpublished image references rejected');
