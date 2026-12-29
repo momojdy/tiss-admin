@@ -1254,3 +1254,11 @@ Content Editor's isolated consumer preview mirrors the compact container manifes
 ### Konsoliss Hub — original My bookings screen restored (2026-12-29)
 
 Content Editor's Hub card restores the original 20 expandable shipment examples using the exact unchanged consumer `KonsolissShipmentSamples.tsx`. The booking sheet title uses the existing Hub CMS label; the preview's real-history switch remains fixture-only and never accesses customer bookings or payments. The sample source is now tracked by the consumer-to-admin synchronization manifest. The Hub landing, existing CMS bindings and Supabase services are unchanged. Five focused Hub tests passed; complete app validation runs in repository CI. No physical-device test.
+
+## Konsoliss Shopping Guide
+
+In Content Editor → Konsoliss → Sourcing+ → guide, edit the sourcing.flow.tutorialShare, tutorialCopy and tutorialOpen instructions for each of en, fr, ht, es and zh-Hans. Set sourcing.flow.tutorialOrder to a permutation of 123 (Share, Copy, Open). Review each translation. Publish the approved images before publishing the locale. The sourcing.guide.share, sourcing.guide.copy and sourcing.guide.open slots follow the action when reordered. Use portrait captures at 390 × 844 points with controls centered at 87% / 47%, 46% / 76% and 17% / 23.4% respectively. Verify callout alignment in Preview. The first two steps currently fall back to text pending genuine marketplace assets. The third uses the bundled Expo web capture in English unless overridden.
+
+The shared validator migration is 20261229044630. The authenticated lookup function v2 accepts direct products and one-hop HTTPS product redirects from m.tb.cn/h.* and qr.1688.com/s/*. Script redirects, unsupported destinations and ambiguous shares require a direct product link. Only a user action reads clipboard text. Pasting does not dispatch extraction. Checkout remains disabled.
+
+Verified on Expo web using the repository sourcing component, in the isolated CMS database test and by comparing the live validator with both repositories. No live CMS publication, authenticated retrieval, native clipboard test or billed run was performed. Production extraction was disabled and the fresh cache was empty. Do not treat the manual request screen as a successful retrieval.

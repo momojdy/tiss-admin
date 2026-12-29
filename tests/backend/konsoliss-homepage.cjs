@@ -33,6 +33,7 @@ const admin='10000000-0000-4000-8000-000000000001',editor='10000000-0000-4000-80
  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229014426_konsoliss_hub_preserve_sourcing_cms_contract.sql'),'utf8'));
  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229021750_konsoliss_hub_payment_history_cms.sql'),'utf8'));
  await db.exec(fs.readFileSync(path.join(root,'supabase/migrations/20261229032305_konsoliss_sourcing_comparison_cms_contract.sql'),'utf8'));
+ await db.exec(fs.readFileSync(path.join(root,"supabase/migrations/20261229044630_konsoliss_shop_guide.sql"),"utf8"));
  await db.query('insert into auth.users values($1),($2),($3),($4)',[admin,editor,customer,other]);await db.query("insert into wantiss_admin_staff values($1,'super_admin','active'),($2,'editor','active')",[admin,editor]);
  const session=async user=>{await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[user]);};
  const full={v:2,labels,reviewed:Object.keys(labels),images:{}};
@@ -61,14 +62,17 @@ const admin='10000000-0000-4000-8000-000000000001',editor='10000000-0000-4000-80
  await assert.rejects(save('en',{...full,reserved_cbm:999},3),/operational fields/);
  const missingAsset=await save('en',{...full,images:{'how.1':'konsoliss.how.1.asset'}},3);await assert.rejects(db.query('select konsoliss_admin_publish_homepage($1,4)',[missingAsset]),/assets first/);
  await db.exec("insert into wantiss_cms_assets(asset_key,status,content_type) values('konsoliss.how.1.asset','published','image/png')");await db.query('select konsoliss_admin_publish_homepage($1,4)',[missingAsset]);
- const sourcingImages={'sourcing.smart.artwork':'konsoliss.sourcing.smart.test','sourcing.buy.artwork':'konsoliss.sourcing.buy.test'};
- const sourcingDraft=await save('en',{...full,labels:{...labels,'sourcing.heading':'Sourcing+ test','hub.title':'Hub test'},images:sourcingImages},4);
+ await assert.rejects(save('en',{...full,labels:{...labels,'sourcing.flow.tutorialOrder':'112'}},4),/Invalid tutorial order/);
+ const sourcingImages={'sourcing.guide.share':'konsoliss.sourcing.smart.test','sourcing.guide.copy':'konsoliss.sourcing.buy.test','sourcing.guide.open':'konsoliss.sourcing.smart.test','sourcing.smart.artwork':'konsoliss.sourcing.smart.test','sourcing.buy.artwork':'konsoliss.sourcing.buy.test'};
+ const sourcingDraft=await save('en',{...full,labels:{...labels,'sourcing.flow.tutorialOrder':'231','sourcing.flow.tutorialShare':'Share test','sourcing.heading':'Sourcing+ test','hub.title':'Hub test'},images:sourcingImages},4);
  await assert.rejects(db.query('select konsoliss_admin_publish_homepage($1,5)',[sourcingDraft]),/assets first/);
  await db.exec("insert into wantiss_cms_assets(asset_key,status,content_type) values('konsoliss.sourcing.smart.test','published','image/png'),('konsoliss.sourcing.buy.test','published','image/png')");
  await db.query('select konsoliss_admin_publish_homepage($1,5)',[sourcingDraft]);
  const sourcingPublished=(await db.query("select * from wantiss_cms_published_content('en')")).rows[0].payload;
+ assert.equal(sourcingPublished.labels['sourcing.flow.tutorialOrder'],'231');
+ assert.equal(sourcingPublished.labels['sourcing.flow.tutorialShare'],'Share test');
  assert.equal(sourcingPublished.labels['sourcing.heading'],'Sourcing+ test');assert.equal(sourcingPublished.labels['hub.title'],'Hub test');assert.deepEqual(sourcingPublished.images,sourcingImages);
- console.log('PASS: Sourcing+ artwork publication requires approved images and round-trips both slots');
+ console.log('PASS: Sourcing+ artwork publication requires approved images and round-trips both landing slots and all three tutorial slots, order and copy');
  const oldDraft=await save('fr',full,1);const newerDraft=await save('fr',full,2);await assert.rejects(db.query('select konsoliss_admin_publish_homepage($1,2)',[oldDraft]),/changed/);await db.query('select konsoliss_admin_publish_homepage($1,3)',[newerDraft]);
  console.log('PASS: unreviewed/malformed/operational content and unpublished image references rejected');
  await db.query('insert into konsoliss_containers(id,container_number) values($1,$2),($3,$4)',[first,'TEST-A',second,'TEST-B']);

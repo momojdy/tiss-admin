@@ -4,6 +4,7 @@ export const placeholders=(value:string)=>[...value.matchAll(/\{([a-zA-Z][a-zA-Z
 export function formatCopy(copy:KonsolissCopy,key:string,values:Record<string,string|number>={}){return (copy[key]??DEFAULTS[key]??key).replace(/\{(\w+)\}/g,(token,name)=>values[name]===undefined?token:String(values[name]));}
 export function publicationErrors(payload:HomepagePayload):string[]{
  const errors:string[]=[];
+ if(!/^(123|132|213|231|312|321)$/.test(payload.labels['sourcing.flow.tutorialOrder']))errors.push('Tutorial order must contain 1, 2 and 3 exactly once');
  if(payload.v!==2)return ['Unsupported homepage content version'];
  for(const [key,source] of Object.entries(DEFAULTS)){
   const value=payload.labels[key];

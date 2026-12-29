@@ -279,7 +279,13 @@ const sourcingCopyRows = [
  ["flow.compareScope", "Compare scope, quantities and total costs. Different offers may cover different services.", "Comparez le périmètre, les quantités et les coûts totaux. Les prestations peuvent différer.", "Konpare sa òf yo kouvri, kantite ak pri total. Yo ka kouvri sèvis diferan.", "Compara alcance, cantidades y costes totales. Las ofertas pueden cubrir servicios distintos.", "比较范围、数量及总费用。不同报价可能涵盖不同服务。"],
  ["flow.agentIntro", "Your sourcing conversation starts here. The agent will send questions, findings and quotations in this thread.", "Votre conversation commence ici. L’agent enverra ses questions, conclusions et devis dans ce fil.", "Konvèsasyon ap kòmanse isit. Ajan an ap voye kesyon, rezilta ak devi la.", "Tu conversación empieza aquí. El agente enviará preguntas, resultados y cotizaciones en este hilo.", "采购沟通从这里开始。专员将在此发送问题、结果及报价。"],
  ["flow.quoteReceived", "Quotation from your agent", "Devis de votre agent", "Devi ajan ou", "Cotización de tu agente", "专员报价"],
- ["flow.guideIntro", "Shop in China with Wantiss", "Achetez en Chine avec Wantiss", "Achte nan Lachin ak Wantiss", "Compra en China con Wantiss", "通过 Wantiss 在中国购物"],
+ ["flow.tutorialShare", "Open a product you like and tap Share.", "Ouvrez un produit qui vous plaît et touchez Partager.", "Ouvri yon pwodwi ou renmen epi peze Pataje.", "Abre un producto que te guste y toca Compartir.", "打开喜欢的商品，点击分享。"],
+ ["flow.tutorialCopy", "Copy the product link.", "Copiez le lien du produit.", "Kopye lyen pwodwi a.", "Copia el enlace del producto.", "复制商品链接。"],
+ ["flow.tutorialOpen", "Open Wantiss and view your product.", "Ouvrez Wantiss pour voir votre produit.", "Ouvri Wantiss pou wè pwodwi ou a.", "Abre Wantiss para ver tu producto.", "打开 Wantiss 查看商品。"],
+ ["flow.tutorialOrder", "123", "123", "123", "123", "123"],
+ ["flow.urlDetected", "Paste copied link", "Coller le lien copié", "Kole lyen ou kopye a", "Pegar enlace copiado", "粘贴已复制的链接"],
+ ["flow.badLink", "Paste one Taobao, Tmall or 1688 product link.", "Collez un seul lien produit Taobao, Tmall ou 1688.", "Kole yon sèl lyen pwodwi Taobao, Tmall oswa 1688.", "Pega un solo enlace de producto de Taobao, Tmall o 1688.", "请粘贴一个淘宝、天猫或 1688 商品链接。"],
+ ["flow.guideIntro", "Shop with Wantiss", "Achetez en Chine avec Wantiss", "Achte nan Lachin ak Wantiss", "Compra en China con Wantiss", "通过 Wantiss 在中国购物"],
  ["flow.shopByPlatform", "Browse marketplaces", "Explorer les plateformes", "Eksplore mache yo", "Explorar plataformas", "浏览购物平台"],
  ["flow.guidePurchase", "How to purchase", "Comment acheter", "Kijan pou achte", "Cómo comprar", "如何购买"],
  ["flow.guideDelivery", "Warehouse & delivery", "Entrepôt et livraison", "Depo ak livrezon", "Almacén y entrega", "仓储与配送"],
@@ -647,7 +653,7 @@ export const KONSOLISS_COPY_DEFAULTS:Record<string,string>={
   "a11y.closeMenu": "Close Konsoliss menu"
 };
 KONSOLISS_COPY_DEFAULTS['lifecycle.hint']='This notice closes automatically. Tap the container status anytime to read it again.';
-export const KONSOLISS_IMAGE_SLOTS=["how.1", "how.2", "how.3", "how.4", "how.5", "nav.home", "nav.warehouse", "nav.consolidated", "nav.sourcing", "nav.hub", "menu.logo", "sourcing.smart.artwork", "sourcing.buy.artwork"] as const;
+export const KONSOLISS_IMAGE_SLOTS=["how.1", "how.2", "how.3", "how.4", "how.5", "nav.home", "nav.warehouse", "nav.consolidated", "nav.sourcing", "nav.hub", "menu.logo", "sourcing.smart.artwork", "sourcing.buy.artwork", "sourcing.guide.share", "sourcing.guide.copy", "sourcing.guide.open"] as const;
 export type KonsolissCopy=Record<string,string>;
 
 // Scoped My Current Load / 3D text contract. English defaults preserve approved UI.

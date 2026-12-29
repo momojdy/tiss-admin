@@ -33,14 +33,14 @@ test('reference geometry and colors are stable at actual phone-frame widths, not
 });
 
 test('all twelve source-backed Sourcing+ labels and both artwork slots match the deployed CMS contract',()=>{
- const sql=fs.readFileSync(path.join(repo,'supabase/migrations/20261229032305_konsoliss_sourcing_comparison_cms_contract.sql'),'utf8');
+ const sql=fs.readFileSync(path.join(repo,'supabase/migrations/20261229044630_konsoliss_shop_guide.sql'),'utf8');
  const declaration=sql.match(/required_labels jsonb := ((?:'(?:[^']|'')*'::jsonb)(?:\s*\|\|\s*'(?:[^']|'')*'::jsonb)*);/s);
  assert.ok(declaration,'combined Sourcing+ and Hub CMS contract');
  const server=Object.assign({},...[...declaration[1].matchAll(/'((?:[^']|'')*)'::jsonb/g)].map(value=>JSON.parse(value[1].replaceAll("''","'"))));
  assert.deepEqual(defaults,server);
  assert.equal(names.length,12);
  for(const locale of locales)for(const name of names)assert.ok(konsolissLocaleDefaults(locale)[name]?.trim(),locale+' '+name);
- for(const slot of ['sourcing.smart.artwork','sourcing.buy.artwork']){assert.ok(slots.includes(slot));assert.ok(sql.includes("'"+slot+"'"));}
+ for(const slot of ['sourcing.smart.artwork','sourcing.buy.artwork','sourcing.guide.share','sourcing.guide.copy','sourcing.guide.open']){assert.ok(slots.includes(slot));assert.ok(sql.includes("'"+slot+"'"));}
 });
 test('supplied transparent PNGs are bundled and the landing uses CMS text and art',()=>{
  assert.equal(hash('sourcing/smart-sourcing.png'),'24c4e53c899b408fed930e6d2628e84cac582d4268008f67977f7ca4c9869180');
@@ -122,7 +122,7 @@ test('shopping assistant uses a compact search, real references, comparisons and
  assert.match(flow,/activeComparableOffers\(availableOffers\)/);
  assert.match(flow,/productCompare/);
  assert.match(flow,/setSheet\('fees'\)/);
- assert.match(flow,/guideArt/);
+ assert.match(flow,/<ShopGuide/);
  assert.match(flow,/setInterval\(/);
  assert.match(flow,/api\.message\(/);
  assert.match(flow,/smartKey/);
