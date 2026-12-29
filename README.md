@@ -1284,3 +1284,9 @@ TypeScript passed in both repositories. Consumer 145 and Admin 53 Konsoliss test
 Consumer history now follows the ec998fb expanded shipment layout with real progress and compact details. The main Hub opens Wallet and skips the parallel payment feed. The checkout account retains its original balance card and Cash In. Admin preview sources were synchronized. All General sellers and customers may check paid space. Order review can open Book Space or My Bookings without changing the order or collecting payment. Warehouse staff measure unknown dimensions. The binding order handoff and automatic refunds remain disabled. See the consumer master-readiness.md for the recovered per-purchase dates from 5948a99d and unresolved 57% calculation.
 
 TypeScript passed in both repositories. Konsoliss tests passed 146 consumer and 53 Admin. General passed 197 of 204 with the same seven failures as the prior main baseline. Expo Web captures used isolated test sessions. Native and live settlement checks remain open.
+
+### Konsoliss Payments, calculator and header corrections
+
+The Hub again opens Payments, including Wallet activity and Verified payments. The consumer Wallet identifies Konsoliss ledger entries in Recent Activity and the full list. No extra transactions are created. Final collection remains disabled. The calculator treats shape as a preference, tries mixed layouts before suggesting more volume and shows a dismissible fit dialog. Booking, calculator, support and information sheets have header stripes. The homepage remains stripeless.
+
+Both TypeScript checks and Admin preview parity passed. Consumer 148 and Admin 55 Konsoliss tests and five Wallet tests passed. Consumer Expo lint returned zero errors and 1,943 warnings. Expo Web verified a three-item automatic fit and acceptance of a suggested capacity. Test activity was isolated. Native device testing and real-money transactions were excluded.

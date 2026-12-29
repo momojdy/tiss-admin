@@ -105,3 +105,26 @@ test('master cartons never show occupied empty boxes or report the one-carton de
  Object.assign(a.state,{items:{tshirt:100},cbm:1,shape:'auto',fill:true,master:true,protect:false});
  a.compute();snap=a.snapshot();assert(snap.carton);assert(snap.result.placed.length>0);assert.equal(snap.result.unplaced.length,Math.max(0,100-snap.result.totals.tshirt));assert(snap.result.totals.tshirt>0);safe(snap);
 });
+
+test('flat is a preference, including when boots are added to an existing mix',()=>{
+ for(const items of [{boots:1},{boots:1,socks:1,charger:1},{charger:1,socks:1,boots:1}]){
+  const fit=a.packingChoice(items,.035,false,'flat');
+  assert.equal(fit.result.unplaced.length,0);
+  assert.equal(fit.result.placed.length,Object.keys(items).length);
+  assert.notEqual(fit.label,'flat');
+  assert(Math.abs(a.volumeS(fit.S)-35e6)<1);safe(fit);
+  const boots=fit.result.placed.find(c=>c.p.id==='boots');
+  assert.equal(boots.sy,a.P.boots.h);
+ }
+ assert.equal(a.packingChoice({boots:1},.05,false,'flat').label,'flat');
+});
+test('a real deficit never shrinks boots or drops the mix when recommending',async()=>{
+ const items={socks:1,charger:1,boots:1};
+ for(const shape of ['flat','tall','compact','auto']){
+  assert.equal(a.packingChoice({boots:1},.002,false,shape).result.placed.length,0);
+ }
+ const fit=await a.recommend(items,false,.02);
+ assert(fit.cbm>.026656&&fit.cbm<=.035);
+ assert.equal(fit.result.placed.length,3);safe(fit);
+ assert.equal(a.packingChoice({boots:1},.027,true,'flat').result.placed.length,0);
+});
