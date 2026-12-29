@@ -1,7 +1,7 @@
 {
   "generator": "sync-konsoliss-preview.cjs",
   "sources": {
-    "konsolissHomeScreen.tsx": "2ac7749098750c462d92df596e9515b987b1f8a46b1ef1a249f80a07cc319712",
+    "konsolissHomeScreen.tsx": "e75ca3fb444fbda3f01ae40884aa1e7d37e4b62a11fa6118c279802095c9b525",
     "assets/how-it-works/step1.png": "9ab2509813ab6adf290805734eb6c75b972c01a4ebfab44a780e409a8274b28d",
     "assets/how-it-works/step2.png": "fca6862902a05b85f26a0f1989dc72768cc3c731a3fc323d32d73cb8fc0c563f",
     "assets/how-it-works/step3.png": "cc53f84b9e50f98ac49efc8d6f6b1c4f2be3ff1f3269e18cbce316ba904311be",
@@ -68,11 +68,12 @@
     "sourcing/SourcingVideo.web.tsx": "e1c33ead782addf047e659e4c4335e845a8322f67dfbb30c4a3192b3e8ca19be",
     "sourcing/smart-sourcing.png": "24c4e53c899b408fed930e6d2628e84cac582d4268008f67977f7ca4c9869180",
     "sourcing/buy-for-me.png": "f35c6b2c7af2c00434c9e5a14437fb141f35adf424db4010d02811f2ad57c839",
-    "konso/model.ts": "0afcdfb2ceff4cf37f8cd6d70965e9d787dd91c03d66dde7e497e901efebbf71",
-    "konso/KonsoScreen.tsx": "73a16c673121ca3a3fb255886e8884008d4e53d03426fd0b63b55f5f2f70f50c"
+    "konso/model.ts": "3d3f483f799a10c043eb022f917417e7ff3e491f882d2b55b0706ceed12348ff",
+    "konso/KonsoScreen.tsx": "185e41f2cf586eb18304497777aeb5ad58e94ef5a51044ee19be0473630607be",
+    "KonsolissLoadItems.tsx": "8a193590e9491f940310d488aca853fd6d3e5b6fd17de23f968298cce97f2ee0"
   },
   "generated": {
-    "konsolissHomeScreen.tsx": "bcb3621828ea5e8657d3a5dbece1869bd4115007982a8a2503fd8f5d96ad637e",
+    "konsolissHomeScreen.tsx": "3fada13aa0ba6f57813ada3bfab6053e6929de5347703db49e5a5435d565541e",
     "KonsolissContent.tsx": "38cecf3a9c88cca239d81f51e7c65bbe96465995982ab02641028c51eb45ffb2",
     "cms/catalog.ts": "3432244838766ffd35415460a81b5fbf0c58c26d95e0e72b76f6253246f72a3d",
     "cms/model.ts": "4928e9f4827f91c49f6cf1569ee1f3e3cc27f3db618fde582c4e63365d5097a6",
@@ -129,7 +130,8 @@
     "sourcing/SourcingVideo.tsx": "5e25e7c44ec077b434fc399244403d17180b43b2e5f9dd1f105a1b31750d660a",
     "sourcing/smart-sourcing.png": "24c4e53c899b408fed930e6d2628e84cac582d4268008f67977f7ca4c9869180",
     "sourcing/buy-for-me.png": "f35c6b2c7af2c00434c9e5a14437fb141f35adf424db4010d02811f2ad57c839",
-    "konso/model.ts": "0afcdfb2ceff4cf37f8cd6d70965e9d787dd91c03d66dde7e497e901efebbf71",
-    "konso/KonsoScreen.tsx": "f070d3bf1713a2827143a7bc508615664b32d2e07b458491ef39103c93cf24ca"
+    "konso/model.ts": "3d3f483f799a10c043eb022f917417e7ff3e491f882d2b55b0706ceed12348ff",
+    "konso/KonsoScreen.tsx": "7dc48d8f6ebec5730592d373c046352fcb7ed036288c804df4a3ce9526522379",
+    "konso/KonsoLoadItemsFixture.tsx": "857a0936e9194565470a46554933592718aa7dae31ddcc4cbd2c0f7a6081300f"
   }
 }

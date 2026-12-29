@@ -8,8 +8,16 @@ export type KonsoPackage={id:string;reference:string;description:string|null;cbm
 export type KonsoSummary={purchased_cbm:number;allocated_cbm:number;loaded_cbm:number;unassigned_cbm:number};
 export type KonsoSnapshot={summary:KonsoSummary|null;containers:KonsoContainer[];unassigned:KonsoBooking[];offers:KonsoOffer[];allocation_reconciled:boolean};
 export type KonsoApi={snapshot:(owner:string)=>Promise<KonsoSnapshot>;packages:(owner:string,container:string,offset:number)=>Promise<KonsoPackage[]>};
-export type KonsoAction={kind:'book'|'load'|'warehouse'|'shipments'|'support';orderId?:string;pieceId?:string;route?:KonsoRoute;reference?:string;subject?:string};
+export type KonsoAction={kind:'book'|'load'|'warehouse'|'shipments'|'support';orderId?:string;pieceId?:string;route?:KonsoRoute;reference?:string;subject?:string;preview?:boolean;container?:KonsoContainer};
 export const PAGE_SIZE=30;
+export function summaryFromHome(progress:{reservedCbm:number;allocatedCbm:number;loadedCbm:number}|null):KonsoSummary|null {
+ if(!progress)return null;
+ const {reservedCbm:purchased_cbm,allocatedCbm:allocated_cbm,loadedCbm:loaded_cbm}=progress;
+ if(![purchased_cbm,allocated_cbm,loaded_cbm].every(n=>Number.isFinite(n)&&n>=0)||loaded_cbm>allocated_cbm||allocated_cbm>purchased_cbm+0.0005)return null;
+ return {purchased_cbm,allocated_cbm,loaded_cbm,unassigned_cbm:Math.max(0,purchased_cbm-allocated_cbm)};
+}
+export function summariesAgree(a:KonsoSummary|null,b:KonsoSummary|null){return !!a&&!!b&&(['purchased_cbm','allocated_cbm','loaded_cbm','unassigned_cbm'] as const).every(k=>Math.abs(a[k]-b[k])<=0.0005);}
+
 export const emptyKonso:KonsoSnapshot={summary:null,containers:[],unassigned:[],offers:[],allocation_reconciled:true};
 export const isUuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const vol=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
@@ -39,4 +47,12 @@ export const fixtureKonso:KonsoSnapshot={
  unassigned:[{...demoRoute,id:'sample-booking-42',purchased_cbm:.5,unassigned_cbm:.5,tracking_due_at:'2027-01-08T12:00:00Z',ready_count:0,package_count:0,payment_count:0}],
  offers:[{...demoRoute,id:'sample-offer-58',number:'KNS-40HQ-0058',cutoff_at:'2027-01-25T12:00:00Z',departure_at:'2027-01-31T12:00:00Z',allocated_percent:82}]
 };
-export const fixturePackages=(c:KonsoContainer):KonsoPackage[]=>Array.from({length:c.package_count},(_,i)=>({id:'sample-piece-'+(i+1),reference:'WTX-'+String(i+1).padStart(3,'0'),description:['Home goods','Clothing','Accessories'][i%3],cbm:Number((c.my_allocated_cbm! / c.package_count).toFixed(3)),state:c.status==='arrived'||i<Math.floor(c.package_count*c.my_loaded_cbm!/c.my_allocated_cbm!)?'loaded':'staged'}));
+export const fixtureSpaceBreakdown={sent:2.7,warehouseOrTransit:.2,notSent:.3} as const;
+export function fixturePackages(c:KonsoContainer):KonsoPackage[]{
+ const count=c.package_count,total=Math.round((c.my_allocated_cbm??0)*1000),loaded=Math.round((c.my_loaded_cbm??0)*1000);
+ if(!count)return [];
+ const loadedCount=loaded===total?count:loaded===0?0:Math.max(1,Math.min(count-1,Math.round(count*loaded/total)));
+ const stagedCount=count-loadedCount,split=(n:number,k:number,i:number)=>k?Math.floor(n/k)+(i<n%k?1:0):0;
+ const suffix=c.number.slice(-4);
+ return Array.from({length:count},(_,i)=>({id:'sample-piece-'+suffix+'-'+(i+1),reference:'WTX-'+suffix+'-'+String(i+1).padStart(3,'0'),description:['Home goods','Clothing','Accessories'][i%3],cbm:(i<loadedCount?split(loaded,loadedCount,i):split(total-loaded,stagedCount,i-loadedCount))/1000,state:i<loadedCount?'loaded':'staged'}));
+}
