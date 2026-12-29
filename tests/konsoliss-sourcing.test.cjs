@@ -33,7 +33,7 @@ test('reference geometry and colors are stable at actual phone-frame widths, not
 });
 
 test('all twelve source-backed Sourcing+ labels and both artwork slots match the deployed CMS contract',()=>{
- const sql=fs.readFileSync(path.join(repo,'supabase/migrations/20261228102402_konsoliss_combined_konso_sourcing_cms_contract.sql'),'utf8');
+ const sql=fs.readFileSync(path.join(repo,'supabase/migrations/20261229013712_konsoliss_sourcing_refined_cms_contract.sql'),'utf8');
  const server=JSON.parse(sql.match(/required_labels jsonb := '(.*?)'::jsonb/s)[1].replaceAll("''","'"));
  assert.deepEqual(defaults,server);
  assert.equal(names.length,12);
@@ -111,4 +111,23 @@ test('checkout is presentational, applies Konsoliss palette, and rejects stale o
  assert.doesNotMatch(checkout,/supabase|\.rpc\(|payWallet|settle/);assert.doesNotMatch(read('sourcing/model.ts'),/payWallet/);
  assert.match(flow,/confirmSelection/);assert.match(flow,/returnToRequest/);assert.doesNotMatch(flow,/api\.payWallet|p_action:'settle'/);
  if(!admin){const api=read('sourcing/api.ts');assert.doesNotMatch(api,/konsoliss_sourcing_pay_wallet|stripe/);assert.match(api,/konsoliss_sourcing_submit_v2/);assert.match(api,/konsoliss-sourcing-media/);}
+});
+
+test('shopping assistant uses a compact search, real references, comparisons and a private conversation',()=>{
+ const flow=read('sourcing/KonsolissSourcingFlow.tsx');
+ assert.match(flow,/sourcing-search-input/);
+ assert.match(flow,/sourcing-platform-compact/);
+ assert.match(flow,/activeComparableOffers\(availableOffers\)/);
+ assert.match(flow,/productCompare/);
+ assert.match(flow,/setSheet\('fees'\)/);
+ assert.match(flow,/guideArt/);
+ assert.match(flow,/setInterval\(/);
+ assert.match(flow,/api\.message\(/);
+ assert.match(flow,/smartKey/);
+ if(!admin){
+  const api=read('sourcing/api.ts');
+  assert.match(api,/wantiss_general_discover/);
+  assert.match(api,/getGeneralCoverBatch/);
+  assert.match(api,/s\.available&&s\.stock>0/);
+ }
 });

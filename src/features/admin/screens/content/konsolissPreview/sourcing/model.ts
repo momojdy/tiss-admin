@@ -22,7 +22,13 @@ export type RefundReview={id:string;request_id:string;reason:string;status:'pend
 export type ParcelLink={piece_id:string;request_id:string;created_at:string};
 export type LookupResult={status:'manual'|'pending'|'found';reason?:string;product?:{title:string;source_id:string;platform:string;currency?:string;price?:string}};
 export type Detail={request:Request;offers:Offer[];messages:Message[];photos:Record<string,string>;payment?:Payment|null;pricing?:Pricing|null;findings?:Finding[];changes?:SupplierChange[];refunds?:RefundReview[];parcels?:ParcelLink[]};
+// The recommendation surface is reference-only, never a supplier quote or availability promise.
+export type RecommendationMarket={id:string;name:string};
+export type Recommendation={id:string;title:string;merchant:string;currency:string;priceMinor:number;minimumOrder:number;imageUrl:string};
+export const activeComparableOffers=(offers:readonly Offer[],now=Date.now())=>offers.filter(o=>!o.withdrawn_at&&Date.parse(o.expires_at)>now);
 export type SourcingApi={
+ markets?:(account?:string|null)=>Promise<RecommendationMarket[]>;
+ recommendations?:(marketId:string,query:string,account?:string|null)=>Promise<Recommendation[]>;
  list:(account?:string|null)=>Promise<Request[]>; detail:(id:string,account?:string|null)=>Promise<Detail>;
  submit:(key:string,kind:Kind,items:Item[],destination:string,notes:string,account?:string|null,delivery?:{mode:DeliveryMode;address:ExternalDestination|null})=>Promise<Request>;
  message:(id:string,key:string,body:string,account?:string|null)=>Promise<void>;
@@ -46,3 +52,4 @@ export function checkoutQuoteValid(request?:Request,offer?:Offer,payment?:Paymen
  if(request?.status==='quote_selected'&&request.work_state==='supplier_change'&&offer&&offer.request_id===request.id&&payment?.status==='paid'&&payment.request_id===request.id&&adjustment?.status==='approved_pending_payment'&&adjustment.request_id===request.id&&adjustment.revised_offer_id===offer.id&&adjustment.new_total_cents===offer.total_usd_cents&&!offer.withdrawn_at&&Date.parse(offer.expires_at)>now)return true;
  return !!(request&&offer&&payment&&request.status==='quote_selected'&&payment.status==='awaiting_payment'&&request.selected_offer_id===offer.id&&offer.request_id===request.id&&payment.request_id===request.id&&payment.offer_id===offer.id&&payment.amount_cents===offer.total_usd_cents&&!offer.withdrawn_at&&Date.parse(offer.expires_at)>now);
 }
+
