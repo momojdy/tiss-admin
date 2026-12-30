@@ -14,6 +14,12 @@ import {displayAmount,pendingAmount,pendingLabels,pendingTime,chatReferences,sup
 type Palette={bg:string;tx:string;mu:string;ac:string;tint:string;card:string;bd:string;inp:string};
 const paths:Record<string,string>={back:'M15 6l-6 6 6 6',search:'M20 20l-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0',right:'m9 5 7 7-7 7',menu:'M4 12h.01M12 12h.01M20 12h.01',messages:'M3 4h18v13H9l-6 4zM7 9h10M7 13h7',notifications:'M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9M10 21h4',requests:'M8 4h8v3H8zM8 5H5v16h14V5h-3M8 11h8M8 15h8',payments:'M4 3h16v18l-4-2-4 2-4-2-4 2zM8 8h8M8 12h5M8 16h8',documents:'M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h8',addresses:'M12 22s7-7 7-13a7 7 0 0 0-14 0c0 6 7 13 7 13zM12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6',claims:'M12 2l8 4v7c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6',support:'M3 13V9a9 9 0 0 1 18 0v4M3 12h4v7H3zM17 12h4v7h-4zM17 19l-3 3h-4',activity:'M12 8v5l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',bookings:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 5 9-5M12 12v9',send:'M3 3l18 9-18 9 4-9zM7 12h14',share:'M12 16V3m-5 5 5-5 5 5M5 13v8h14v-8'};
 function Icon({name,color,size=23}:{name:string;color:string;size?:number}){return <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={paths[name]??paths.right} stroke={color} strokeWidth={name==='back'?2:1.5} strokeLinecap="round" strokeLinejoin="round" fill="none"/></Svg>;}
+function HubButton({t,title,run,primary=false,disabled=false}:{t:Palette;title:string;run:()=>void;primary?:boolean;disabled?:boolean}){
+ return <Pressable accessibilityRole="button" disabled={disabled} onPress={run}
+  style={{padding:11,borderRadius:8,backgroundColor:primary?t.ac:t.tint,alignItems:'center',opacity:disabled?.5:1}}>
+  <Tx style={{color:primary?'#FFFBD4':t.ac,fontSize:12,fontWeight:'500',lineHeight:17}}>{title}</Tx>
+ </Pressable>;
+}
 const primary:HubPage[]=['messages','notifications','requests','payments'];
 const secondary:HubPage[]=['documents','addresses','claims','support'];
 type Props={noticeId?:string;onNoticeHandled?:()=>void;active?:boolean;stripeOverride?:string;t:Palette;dark:boolean;copy:KonsolissCopy;locale:string;owner:string|null;api:HubApi;preview?:boolean;initialPage?:HubPage;onOpen:(target:HubTarget)=>void;onMenu:()=>void;onDockBack?:()=>void};
@@ -27,15 +33,16 @@ function Hub({noticeId,onNoticeHandled,active=true,stripeOverride,t,dark,copy,lo
  useEffect(()=>{currentPage.current=page;},[page]);
  const [paymentScope,setPaymentScope]=useState<PaymentScope>('wallet'),[paymentLoading,setPaymentLoading]=useState(false);
  const tx=(id:string)=>copy['hub.'+id]??id;
- const load=useCallback(async(quiet=false)=>{if(loadingLock.current||moreLock.current||opening.current)return;loadingLock.current=true;const n=++seq.current;if(!quiet){setLoading(true);setError(false);}try{let value=await api.load(owner,locale);if(alive.current&&n===seq.current){for(const id of confirmedReads.current)value=readNoticeInData(value,id);setData(value);setError(false);}}catch(e){if(alive.current&&n===seq.current){if(e instanceof Error&&e.message==='Account changed')setData(emptyHub());setError(true);}}finally{if(n===seq.current){loadingLock.current=false;if(alive.current)setLoading(false);}}},[api,owner,locale]);
+ const windows=useRef<Record<string,number>>({});
+ const load=useCallback(async(quiet=false)=>{if(loadingLock.current||moreLock.current||opening.current)return;loadingLock.current=true;const n=++seq.current;if(!quiet){setLoading(true);setError(false);}try{let value=await api.load(owner,locale,windows.current);if(alive.current&&n===seq.current){for(const id of confirmedReads.current)value=readNoticeInData(value,id);setData(value);setError(false);}}catch(e){if(alive.current&&n===seq.current){if(e instanceof Error&&e.message==='Account changed')setData(emptyHub());setError(true);}}finally{if(n===seq.current){loadingLock.current=false;if(alive.current)setLoading(false);}}},[api,owner,locale]);
  const historyPages=useRef(1);
  const loadThread=useCallback(async(id:string,quiet=false)=>{const n=++threadSeq.current;if(!quiet)setThreadLoading(true);try{const rows=await api.thread(owner,id,historyPages.current);if(alive.current&&n===threadSeq.current){setThread(rows);}}catch{if(alive.current&&n===threadSeq.current)setNotice(copy['hub.error']);}finally{if(alive.current&&n===threadSeq.current)setThreadLoading(false);}},[api,owner,copy]);
- useEffect(()=>{alive.current=true;if(active)void load();const refreshInBackground=()=>{if(active&&currentPage.current!=='payments'&&AppState.currentState==='active')void load(true);};const app=AppState.addEventListener('change',state=>{if(state==='active')refreshInBackground();});const timer=setInterval(refreshInBackground,30000);return()=>{alive.current=false;seq.current++;threadSeq.current++;loadingLock.current=false;clearInterval(timer);app.remove();};},[load,active]);
+ useEffect(()=>{alive.current=true;if(active)void load();const refreshInBackground=()=>{if(active&&currentPage.current!=='payments'&&AppState.currentState==='active')void load(true);};const app=AppState.addEventListener('change',state=>{if(state==='active')refreshInBackground();});const timer=setInterval(()=>{if(currentPage.current==='home'||!Object.keys(windows.current).length)refreshInBackground()},30000);return()=>{alive.current=false;seq.current++;threadSeq.current++;loadingLock.current=false;clearInterval(timer);app.remove();};},[load,active]);
  useEffect(()=>{if(!active||selected?.target.kind!=='ticket'||!selected.target.id)return;const id=selected.target.id;void loadThread(id);const refresh=()=>{if(AppState.currentState==='active')void loadThread(id,true)};
  const stop=api.watch?.(id,refresh),app=AppState.addEventListener('change',state=>{if(state==='active')refresh()});
  const timer=setInterval(refresh,60000);return()=>{stop?.();app.remove();threadSeq.current++;clearInterval(timer);};},[active,selected,loadThread,api]);
  const morePayments=async()=>{if(moreLock.current||loadingLock.current||preview)return;const scope=paymentScope,cursors=data.paymentNext[scope];if(!Object.keys(cursors).length)return;moreLock.current=true;setPaymentLoading(true);setNotice('');try{const next=await api.loadPayments(owner,scope,cursors);if(alive.current){setData(old=>({...old,...(scope==='wallet'?{payments:mergePaymentRows(old.payments,next.rows)}:{paymentRecords:mergePaymentRows(old.paymentRecords,next.rows)}),paymentNext:{...old.paymentNext,[scope]:next.next}}));if(next.partial)setNotice(tx('partial'));}}catch{if(alive.current)setNotice(tx('error'));}finally{moreLock.current=false;if(alive.current)setPaymentLoading(false);}};
- const go=useCallback((next:HubPage)=>{setPage(next);setSelected(null);setTicketForm(false);setNotice('');setQuery('');},[]);
+ const go=useCallback((next:HubPage)=>{if(next==='home')windows.current={};setPage(next);setSelected(null);setTicketForm(false);setNotice('');setQuery('');},[]);
  const [picking,setPicking]=useState(false),[attached,setAttached]=useState<HubRecord|null>(null);
  const choices=chatReferences(data);
  const prefix=attached?supportReference(attached):'';
@@ -62,7 +69,7 @@ function Hub({noticeId,onNoticeHandled,active=true,stripeOverride,t,dark,copy,lo
    handled.current=noticeId;noticeActions.current.onNoticeHandled?.();void noticeActions.current.open(row);
   }).catch(()=>{if(!cancelled){setNotice(noticeActions.current.tx('error'));noticeActions.current.onNoticeHandled?.();}});
   return ()=>{cancelled=true;};
- },[active,noticeId,owner,preview,api]);
+ },[active,noticeId,owner,preview,api,locale]);
  const ticketId=selected?.target.kind==='ticket'?selected.target.id:undefined;
  const chat=useChatTools(ticketId,thread,locale,dark,{ink:t.tx,muted:t.mu,surface:t.card,accent:t.ac},preview||busy||!active,async(action,ids)=>{
   if(!ticketId||!api.chatAction)throw Error();
@@ -73,7 +80,6 @@ function Hub({noticeId,onNoticeHandled,active=true,stripeOverride,t,dark,copy,lo
  const text=(s:React.ReactNode,size=12,color=t.tx,weight:'400'|'500'|'600'='400')=><Tx style={{color,fontSize:size,fontWeight:weight,lineHeight:size+5}}>{s}</Tx>;
  const label=(id:string,size=12,color=t.tx,weight:'400'|'500'|'600'='400')=><Tx contentKey={'hub.'+id} style={{fontSize:size,color,fontWeight:weight,lineHeight:size+5}}>{tx(id)}</Tx>;
  const date=(s?:string)=>s&&Number.isFinite(Date.parse(s))?new Date(s).toLocaleDateString(locale==='zh-Hans'?'zh-CN':locale):'';
- const btn=(title:string,run:()=>void,primary=false,disabled=false)=><Pressable accessibilityRole="button" disabled={disabled} onPress={run} style={{padding:11,borderRadius:8,backgroundColor:primary?t.ac:t.tint,alignItems:'center',opacity:disabled?.5:1}}>{text(title,12,primary?'#FFFBD4':t.ac,'500')}</Pressable>;
  const direction=(v:string)=>['debit','out','outgoing'].includes(v.toLowerCase())?tx('debit'):['credit','in','incoming'].includes(v.toLowerCase())?tx('credit'):v;
  const status=(value:string)=>bookingTerm(locale,value);
  const shortDate=(value?:string)=>value&&Number.isFinite(Date.parse(value))?konsolissShortDate(value,locale,false,new Date(value).getFullYear()!==new Date().getFullYear()):'';
@@ -112,7 +118,7 @@ function Hub({noticeId,onNoticeHandled,active=true,stripeOverride,t,dark,copy,lo
     onLayout={()=>{if(followLatest.current)chatScroll.current?.scrollToEnd({animated:false});}}
     refreshControl={preview?undefined:<RefreshControl refreshing={false} onRefresh={()=>void loadThread(selected.target.id!)}/>}>
     {threadLoading&&!thread.length?<ActivityIndicator size="small" color={t.ac}/>:null}
-    {thread[0]?.older?btn(tx('loadOlder'),()=>{followLatest.current=false;historyPages.current++;void loadThread(selected.target.id!)},false,threadLoading):null}
+    {thread[0]?.older?<HubButton t={t} title={tx('loadOlder')} run={()=>{followLatest.current=false;historyPages.current++;void loadThread(selected.target.id!)}} primary={false} disabled={threadLoading}/>:null}
     {thread.map((m,i)=>{
      const day=date(m.date),newDay=!i||day!==date(thread[i-1].date);
      const first=newDay||thread[i-1].mine!==m.mine;
@@ -164,13 +170,13 @@ function Hub({noticeId,onNoticeHandled,active=true,stripeOverride,t,dark,copy,lo
    </View>
   </>:<ScrollView keyboardShouldPersistTaps="handled"  showsVerticalScrollIndicator={false} contentContainerStyle={{paddingHorizontal:18,paddingTop:12,paddingBottom:Math.max(18,insets.bottom)+8,gap:7}} refreshControl={<RefreshControl refreshing={false} onRefresh={()=>void load()} tintColor={t.ac} colors={[t.ac]}/>}>
    {preview?label('preview',10,t.mu):null}{loading&&!preview?<ActivityIndicator size="small" color={t.ac}/>:null}
-   {error?<View style={{gap:6,paddingVertical:12}}>{label(owner?'error':'signIn',12,t.mu)}{btn(tx('retry'),()=>void load())}</View>:null}
-   {data.errors.length&&!error?<View style={{gap:5,paddingVertical:5}}>{label('partial',11,t.mu)}{btn(tx('retry'),()=>void load())}</View>:null}
+   {error?<View style={{gap:6,paddingVertical:12}}>{label(owner?'error':'signIn',12,t.mu)}{<HubButton t={t} title={tx('retry')} run={()=>void load()}/>}</View>:null}
+   {data.errors.length&&!error?<View style={{gap:5,paddingVertical:5}}>{label('partial',11,t.mu)}{<HubButton t={t} title={tx('retry')} run={()=>void load()}/>}</View>:null}
    {notice?text(notice,11,t.ac):null}
    {selected?<>
     {text(selected.titleKey?tx(selected.titleKey):selected.title,16,t.tx,'500')}{selected.detail?text(selected.detail,12,t.mu):null}<>{selected.amount?text(selected.amount,17,t.ac,'500'):null}{selected.date||selected.status||selected.direction?text([selected.direction?direction(selected.direction):'',selected.status?.replace(/_/g,' '),date(selected.date)].filter(Boolean).join(' · '),11,t.mu):null}{selected.reference?text(selected.reference,10.5,t.mu):null}</>
-    {btn(tx('share'),()=>void share([selected.titleKey?tx(selected.titleKey):selected.title,selected.detail,selected.amount,selected.direction?direction(selected.direction):'',selected.status,date(selected.date),selected.reference].filter(Boolean).join('\n')))}
-   </>:ticketForm?<><TextInput accessibilityLabel={tx('subject')} placeholder={tx('subject')} placeholderTextColor={t.mu} maxLength={160} editable={!busy&&!preview} value={subject} onChangeText={v=>{setSubject(v);key.current=hubKey();}} style={[requestFieldLayout,{backgroundColor:t.inp,color:t.tx,paddingHorizontal:12,paddingVertical:10,borderRadius:8,fontSize:13}]}/><TextInput accessibilityLabel={tx('message')} placeholder={tx('message')} placeholderTextColor={t.mu} maxLength={4000} multiline editable={!busy&&!preview} value={body} onChangeText={v=>{setBody(v);key.current=hubKey();}} style={[requestMessageLayout,{backgroundColor:t.inp,color:t.tx,padding:12,borderRadius:8,fontSize:13}]}/>{btn(tx('send'),()=>void write(),true,busy||preview||!subject.trim()||!body.trim())}</>:page==='home'?<>
+    {<HubButton t={t} title={tx('share')} run={()=>void share([selected.titleKey?tx(selected.titleKey):selected.title,selected.detail,selected.amount,selected.direction?direction(selected.direction):'',selected.status,date(selected.date),selected.reference].filter(Boolean).join('\n'))}/>}
+   </>:ticketForm?<><TextInput accessibilityLabel={tx('subject')} placeholder={tx('subject')} placeholderTextColor={t.mu} maxLength={160} editable={!busy&&!preview} value={subject} onChangeText={v=>{setSubject(v);key.current=hubKey();}} style={[requestFieldLayout,{backgroundColor:t.inp,color:t.tx,paddingHorizontal:12,paddingVertical:10,borderRadius:8,fontSize:13}]}/><TextInput accessibilityLabel={tx('message')} placeholder={tx('message')} placeholderTextColor={t.mu} maxLength={4000} multiline editable={!busy&&!preview} value={body} onChangeText={v=>{setBody(v);key.current=hubKey();}} style={[requestMessageLayout,{backgroundColor:t.inp,color:t.tx,padding:12,borderRadius:8,fontSize:13}]}/>{<HubButton t={t} title={tx('send')} run={()=>void write()} primary={true} disabled={busy||preview||!subject.trim()||!body.trim()}/>}</>:page==='home'?<>
     <Pressable testID="hub-booking-summary" accessibilityRole="button" onPress={()=>onOpen({kind:'bookings'})} style={{backgroundColor:'#A90E02',borderRadius:13,paddingHorizontal:17,paddingTop:14,paddingBottom:13,gap:11}}>
      <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>{label('bookings',16,'#FFFBD4','400')}<Icon name="bookings" color="#FFFBD4" size={23}/></View>
      <View style={{flexDirection:'row'}}>{(['active','pending','completed'] as const).map(k=><View key={k} style={{flex:1,gap:2}}>{text(data.counts?.[k]??'—',25,'#FFFBD4','400')}{label(k,11,'#FFFBD4')}</View>)}</View>
@@ -194,13 +200,13 @@ function Hub({noticeId,onNoticeHandled,active=true,stripeOverride,t,dark,copy,lo
      {label(paymentScope==='wallet'?'walletPaymentInfo':'verifiedPaymentInfo',11,t.mu)}
      {months.length?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:5,paddingVertical:5}}>{['',...months].map(m=><Pressable key={m||'all'} onPress={()=>setMonth(m)} style={{padding:8,borderRadius:8,backgroundColor:m===month?t.tint:t.inp}}>{text(m||tx('allLoadedDates'),11,t.ac)}</Pressable>)}</ScrollView>:null}
     </>:null}{page==='search'?label('recentLimit',10,t.mu):null}
-    {page==='support'||page==='messages'?btn(tx('newTicket'),()=>{setSelected(null);setBody('');setSubject('');key.current=hubKey();setTicketForm(true);},true):null}
-    {page==='payments'&&paymentScope==='wallet'&&payments.length?btn(tx('shareLoadedStatement'),()=>void share([tx('walletActivity'),month||tx('allLoadedDates'),tx('loadedRecordsOnly'),...payments.map(r=>[date(r.date),r.title,r.direction?direction(r.direction):'',r.amount,r.status,r.reference].filter(Boolean).join(' | '))].join('\n'))):null}
-    {page==='documents'?btn(tx('requestDocument'),()=>{setSubject(tx('requestDocument'));setAttached(null);setBody('');key.current=hubKey();setTicketForm(true);}):null}
-    {page==='claims'?btn(tx('bookingClaims'),()=>onOpen({kind:'bookings'})):null}
+    {page==='support'||page==='messages'?<HubButton t={t} title={tx('newTicket')} run={()=>{setSelected(null);setBody('');setSubject('');key.current=hubKey();setTicketForm(true);}} primary={true}/>:null}
+    {page==='payments'&&paymentScope==='wallet'&&payments.length?<HubButton t={t} title={tx('shareLoadedStatement')} run={()=>void share([tx('walletActivity'),month||tx('allLoadedDates'),tx('loadedRecordsOnly'),...payments.map(r=>[date(r.date),r.title,r.direction?direction(r.direction):'',r.amount,r.status,r.reference].filter(Boolean).join(' | '))].join('\n'))}/>:null}
+    {page==='documents'?<HubButton t={t} title={tx('requestDocument')} run={()=>{setSubject(tx('requestDocument'));setAttached(null);setBody('');key.current=hubKey();setTicketForm(true);}}/>:null}
+    {page==='claims'?<HubButton t={t} title={tx('bookingClaims')} run={()=>onOpen({kind:'bookings'})}/>:null}
     {page==='addresses'?label('addressInfo',11,t.mu):null}
-    {page==='search'&&!query.trim()?label('searchHint',12,t.mu):loading&&!list.length?null:list.length?list.map(r=>row(r,page,page==='activity')):label('empty',12,t.mu)}
-    {page==='payments'&&hasOlder?btn(tx('loadOlder'),()=>void morePayments(),false,loading||paymentLoading||preview):null}{page==='payments'&&paymentLoading?<ActivityIndicator size="small" color={t.ac}/>:null}{page!=='search'&&page!=='payments'&&list.length>=100?label('latest',10,t.mu):null}
+    {page==='search'&&!query.trim()?label('searchHint',12,t.mu):(loading||error||data.errors.length>0)&&!list.length?null:list.length?list.map(r=>row(r,page,page==='activity')):label('empty',12,t.mu)}
+    {page==='payments'&&hasOlder?<HubButton t={t} title={tx('loadOlder')} run={()=>void morePayments()} primary={false} disabled={loading||paymentLoading||preview}/>:null}{page==='payments'&&paymentLoading?<ActivityIndicator size="small" color={t.ac}/>:null}{data.olderSections?.includes(page)?<HubButton t={t} title={tx('loadOlder')} run={()=>{if(loadingLock.current||moreLock.current||opening.current)return;windows.current[page]=(windows.current[page]||0)+1;void load()}} primary={false} disabled={loading||preview}/>:null}
    </>}
   </ScrollView>}
  </KeyboardAvoidingView>;

@@ -1,4 +1,4 @@
-import {chatHistory,watchChat} from './chatHistory';
+import {recordWindow,chatHistory,watchChat} from './chatHistory';
 import * as Clipboard from 'expo-clipboard';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Linking,Platform,TextInput,View} from 'react-native';
@@ -20,15 +20,29 @@ export function KonsolissHubOperations({initialTab='support',onModule}:{initialT
  const [tab,setTab]=useState(initialTab),[filter,setFilter]=useState(''),[tickets,setTickets]=useState<Ticket[]>([]),[documents,setDocuments]=useState<Document[]>([]),[selected,setSelected]=useState<Ticket|null>(null),[replies,setReplies]=useState<Reply[]>([]),[body,setBody]=useState(''),[customer,setCustomer]=useState(''),[title,setTitle]=useState(''),[description,setDescription]=useState(''),[confirm,setConfirm]=useState<Document|null>(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(false);
  const [viewer,setViewer]=useState(''),[quoted,setQuoted]=useState('');
  const lock=useRef(false),sequence=useRef(0),replySeq=useRef(0),mounted=useRef(true),replyKey=useRef(fresh());
+ const pages=useRef({support:1,documents:1});
+ const [more,setMore]=useState({support:false,documents:false});
  const refresh=useCallback(async()=>{const n=++sequence.current;setLoading(true);setError('');try{
   const current=await supabase.auth.getUser();if(current.error||!current.data.user)throw Error('Sign in first.');const owner=current.data.user.id;
-  let ticketQuery=supabase.from('settings_support_requests').select('id,user_id,subject,message,status,ticket_code,created_at').like('subject','[Konsoliss] %').order('created_at',{ascending:false}).limit(100);
-  let docQuery=supabase.from('konsoliss_hub_documents').select('id,customer_id,title,description,storage_path,published,created_at').order('created_at',{ascending:false}).limit(100);
-  if(UUID.test(filter.trim())){ticketQuery=ticketQuery.eq('user_id',filter.trim());docQuery=docQuery.eq('customer_id',filter.trim());}
-  const [a,b]=await Promise.all([ticketQuery,docQuery]);const latest=await supabase.auth.getUser();
-  if(!mounted.current||n!==sequence.current||latest.data.user?.id!==owner)return;if(a.error||b.error)throw Error('Unable to load Konsoliss records. Verify Super Admin access.');
+  const uid=filter.trim();
+  if(uid&&!UUID.test(uid))throw Error('Enter a complete customer UUID.');
+  const [a,b]=await Promise.all([
+   recordWindow(()=>{
+    const q=supabase.from('settings_support_requests').select('id,user_id,subject,message,status,ticket_code,created_at').like('subject','[Konsoliss] %');
+    return uid?q.eq('user_id',uid):q;
+   },pages.current.support),
+   recordWindow(()=>{
+    const q=supabase.from('konsoliss_hub_documents').select('id,customer_id,title,description,storage_path,published,created_at');
+    return uid?q.eq('customer_id',uid):q;
+   },pages.current.documents)
+  ]);
+  const latest=await supabase.auth.getUser();
+  if(!mounted.current||n!==sequence.current)return;
+  if(latest.error||latest.data.user?.id!==owner)throw Error('Sign in again to view records.');
+  if(a.error||b.error)throw Error('Unable to load Konsoliss records. Verify Super Admin access.');
+  setMore({support:a.more,documents:b.more});
   setTickets((a.data||[]) as Ticket[]);setDocuments((b.data||[]) as Document[]);
- }catch(e){if(mounted.current&&n===sequence.current){setTickets([]);setDocuments([]);setError(e instanceof Error?e.message:'Could not load records.');}}finally{if(mounted.current&&n===sequence.current)setLoading(false);}},[filter]);
+ }catch(e){if(mounted.current&&n===sequence.current){setTickets([]);setDocuments([]);setMore({support:false,documents:false});setReplies([]);setSelected(null);setConfirm(null);setError(e instanceof Error?e.message:'Could not load records.');}}finally{if(mounted.current&&n===sequence.current)setLoading(false);}},[filter]);
  const windowRef=useRef({id:'',pages:1});
  const [older,setOlder]=useState(false);
  const windowSize=(value:string)=>windowRef.current.id===value?windowRef.current.pages:1;
@@ -59,8 +73,9 @@ export function KonsolissHubOperations({initialTab='support',onModule}:{initialT
  return <View>
   <Section title="Konsoliss Hub operations">
    <View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}><OutlineBtn primary={tab==='support'} disabled={busy} onPress={()=>{setTab('support');setConfirm(null);}}>Messages & support</OutlineBtn><OutlineBtn primary={tab==='documents'} disabled={busy} onPress={()=>{setTab('documents');setSelected(null);}}>Documents</OutlineBtn><OutlineBtn onPress={()=>onModule?.('Quotes and bookings')}>Bookings & claims</OutlineBtn><OutlineBtn onPress={()=>onModule?.('Sourcing+')}>Sourcing conversations</OutlineBtn><OutlineBtn onPress={()=>onModule?.('Warehouse')}>Warehouse requests</OutlineBtn></View>
-   <TextInput style={input} placeholder="Filter by customer UUID" value={filter} editable={!busy} onChangeText={v=>{setFilter(v);setSelected(null);setConfirm(null);}} autoCapitalize="none"/>
+   <TextInput style={input} placeholder="Filter by customer UUID" value={filter} editable={!busy} onChangeText={v=>{pages.current={support:1,documents:1};setMore({support:false,documents:false});setTickets([]);setDocuments([]);sequence.current++;replySeq.current++;setReplies([]);setBody('');setFilter(v);setSelected(null);setConfirm(null);}} autoCapitalize="none"/>
    <OutlineBtn disabled={loading||busy} onPress={()=>void refresh()}>{loading?'Loading…':'Refresh'}</OutlineBtn>
+   {more[tab]?<OutlineBtn disabled={loading||busy} onPress={()=>{pages.current[tab]++;void refresh()}}>Load older records</OutlineBtn>:null}
    {error?<Txt size={11} color="#A90E02">{error}</Txt>:null}{notice?<Txt size={11} color="#14773F">{notice}</Txt>:null}
   </Section>
   {tab==='support'?<Section title="Konsoliss conversations">

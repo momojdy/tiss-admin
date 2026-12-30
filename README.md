@@ -1329,3 +1329,9 @@ Use the staff no-match action only after checking the original agreed requiremen
 Keep the two app migrations identical through 20261230055318. Refresh both clients before testing. Check the Content Editor preview with the consumer sync script and inspect all five locales. Conversation history uses a time and ID cursor. Realtime signals invalidate the visible window without broadcasting message text. Fetch unread counts with the signed-in account. On conflict reload the record and recheck its revision before retrying.
 
 See [Konsoliss operations](docs/konsoliss/operations.md) for onboarding and schedule recovery.
+
+### Konsoliss history and SDK maintenance
+
+Hub operations now supports older support tickets and documents with a separate page depth for each tab. Use the full customer UUID when filtering. Incomplete filters no longer load the entire staff queue. Changing the filter clears the previous selection and conversation. The customer preview is synchronized from the consumer repository.
+
+Aligned Expo SDK 58, React Native, blur, file system, sharing and status bar with Expo's dependency check. Verify with npm ci, Expo install --check, TypeScript and the Konsoliss Node suites. Native validation, the wider lint backlog and signed-in production workflows remain open. No payment or service verification flag is changed by this update.
