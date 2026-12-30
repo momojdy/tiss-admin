@@ -58,7 +58,7 @@ export function useChatTools(thread:string|undefined,rows:ChatRow[],locale:strin
     onCopy={()=>void run(async()=>{if(!await Clipboard.setStringAsync(selected.body))throw Error();setHint(tr[9]);})}
     onRecall={selected.mine&&!selected.original?()=>recall(selected.id):undefined}/>:null}
    {hint?<Text accessibilityLiveRegion="polite" style={{fontSize:12,color:tone.accent,paddingHorizontal:16}}>{hint}</Text>:null}
-   {unread.length&&!disabled?<Pressable testID="konsoliss-read" accessibilityRole="button" disabled={working} onPress={()=>void run(()=>action('read',unread))} style={{alignSelf:'center',justifyContent:'center',minHeight:40,paddingHorizontal:12}}>
+   {unread.length&&!disabled?<Pressable testID="konsoliss-read" accessibilityRole="button" disabled={working} onPress={()=>void run(()=>action('read',unread.slice(0,300)))} style={{alignSelf:'center',justifyContent:'center',minHeight:40,paddingHorizontal:12}}>
     <Text style={{fontSize:12,color:tone.accent}}>{tr[0]} · {unread.length}</Text>
    </Pressable>:null}
    {reply?<View style={{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:16}}>{quote(reply)}<Pressable accessibilityRole="button" accessibilityLabel={tr[7]} hitSlop={8} style={{marginLeft:'auto',padding:8}} onPress={()=>choose('')}><Text style={{color:tone.accent,fontSize:19}}>×</Text></Pressable></View>:null}

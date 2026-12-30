@@ -1,3 +1,4 @@
+import {chatHistory,watchChat} from './chatHistory';
 import * as Clipboard from 'expo-clipboard';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Linking,Platform,TextInput,View} from 'react-native';
@@ -28,9 +29,12 @@ export function KonsolissHubOperations({initialTab='support',onModule}:{initialT
   if(!mounted.current||n!==sequence.current||latest.data.user?.id!==owner)return;if(a.error||b.error)throw Error('Unable to load Konsoliss records. Verify Super Admin access.');
   setTickets((a.data||[]) as Ticket[]);setDocuments((b.data||[]) as Document[]);
  }catch(e){if(mounted.current&&n===sequence.current){setTickets([]);setDocuments([]);setError(e instanceof Error?e.message:'Could not load records.');}}finally{if(mounted.current&&n===sequence.current)setLoading(false);}},[filter]);
- const loadReplies=useCallback(async(id:string)=>{const n=++replySeq.current;try{const current=await supabase.auth.getUser();if(current.error||!current.data.user)throw Error();const r=await supabase.from('konsoliss_hub_support_messages').select('id,sender_id,body,created_at,read_at,recalled_at,reply_to_id').eq('ticket_id',id).order('created_at',{ascending:false}).limit(300);const latest=await supabase.auth.getUser();if(!mounted.current||n!==replySeq.current||latest.data.user?.id!==current.data.user.id)return;if(r.error)throw r.error;setViewer(current.data.user.id);setReplies(((r.data||[]) as Reply[]).reverse());}catch{if(mounted.current&&n===replySeq.current)setError('Unable to load conversation.');}},[]);
+ const windowRef=useRef({id:'',pages:1});
+ const [older,setOlder]=useState(false);
+ const windowSize=(value:string)=>windowRef.current.id===value?windowRef.current.pages:1;
+ const loadReplies=useCallback(async(id:string)=>{const n=++replySeq.current;try{const current=await supabase.auth.getUser();if(current.error||!current.data.user)throw Error();const r=await chatHistory(supabase,'support',id,'id,sender_id,body,created_at,read_at,recalled_at,reply_to_id',windowSize(id));const latest=await supabase.auth.getUser();if(!mounted.current||n!==replySeq.current||latest.data.user?.id!==current.data.user.id)return;if(r.error)throw r.error;setOlder(r.more);setViewer(current.data.user.id);setReplies(((r.data||[]) as Reply[]).reverse());}catch{if(mounted.current&&n===replySeq.current)setError('Unable to load conversation.');}},[]);
  useEffect(()=>{mounted.current=true;void refresh();return()=>{mounted.current=false;sequence.current++;replySeq.current++;}},[refresh]);
- useEffect(()=>{setQuoted('');setBody('');replyKey.current=fresh();if(!selected)return;const id=selected.id;void loadReplies(id);const timer=setInterval(()=>void loadReplies(id),12000);return()=>{replySeq.current++;clearInterval(timer);};},[selected,loadReplies]);
+ useEffect(()=>{setQuoted('');setBody('');replyKey.current=fresh();if(!selected)return;const id=selected.id;void loadReplies(id);const refresh=()=>void loadReplies(id);const stop=watchChat(supabase,'support',id,refresh);const timer=setInterval(refresh,60000);return()=>{stop();replySeq.current++;clearInterval(timer);};},[selected,loadReplies]);
  const run=async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);setError('');setNotice('');try{await fn();}catch(e){if(mounted.current)setError(e instanceof Error?e.message:'Action rejected. Retry.');}finally{lock.current=false;if(mounted.current)setBusy(false);}};
  const act=(action:'read'|'recall',ids:string[])=>void run(async()=>{
   if(!selected||!ids.length)return;
@@ -61,7 +65,8 @@ export function KonsolissHubOperations({initialTab='support',onModule}:{initialT
   </Section>
   {tab==='support'?<Section title="Konsoliss conversations">
     {selected?<><OutlineBtn disabled={busy} onPress={()=>{setSelected(null);setReplies([]);setBody('');}}>All conversations</OutlineBtn><Card><Txt size={13} weight={600}>{selected.subject}</Txt><Txt size={11} mut>{selected.ticket_code} · {selected.status} · {selected.user_id}</Txt><Txt size={11}>{selected.message}</Txt></Card>
-     {unread.length?<OutlineBtn disabled={busy} onPress={()=>act('read',unread)}>Mark as read ({unread.length})</OutlineBtn>:null}
+     {unread.length?<OutlineBtn disabled={busy} onPress={()=>act('read',unread.slice(0,300))}>Mark as read ({unread.length})</OutlineBtn>:null}
+     {older?<OutlineBtn disabled={busy} onPress={()=>{windowRef.current.pages++;void loadReplies(selected.id)}}>Earlier messages</OutlineBtn>:null}
      {replies.map(m=>{
       const [line]=m.body.split('\n');
       const [kind,id]=line.split(' · ');
@@ -78,7 +83,7 @@ export function KonsolissHubOperations({initialTab='support',onModule}:{initialT
      </Card>})}
      {quoted?<View><Txt size={11} mut>{replies.find(m=>m.id===quoted)?.body??'Original message unavailable'}</Txt><OutlineBtn disabled={busy} onPress={()=>{setQuoted('');replyKey.current=fresh();}}>Cancel reply</OutlineBtn></View>:null}
      <TextInput value={body} onChangeText={v=>{setBody(v);replyKey.current=fresh();}} editable={!busy} maxLength={4000} multiline placeholder="Reply to this customer" style={[input,{minHeight:90}]}/><OutlineBtn primary disabled={busy||!body.trim()} onPress={send}>Send reply</OutlineBtn>
-    </>:<>{tickets.filter(t=>!filter.trim()||UUID.test(filter.trim())||t.ticket_code?.toLowerCase().includes(filter.toLowerCase())||t.subject.toLowerCase().includes(filter.toLowerCase())).map(t=><Card key={t.id}><Txt size={12} weight={600}>{t.subject}</Txt><Txt size={10} mut>{t.ticket_code} · {t.status} · {t.user_id}</Txt><OutlineBtn disabled={busy} onPress={()=>{setSelected(t);setReplies([]);setBody('');replyKey.current=fresh();}}>Open conversation</OutlineBtn></Card>)}{!loading&&!tickets.length?<Txt size={11} mut>No Konsoliss support tickets yet.</Txt>:null}</>}
+    </>:<>{tickets.filter(t=>!filter.trim()||UUID.test(filter.trim())||t.ticket_code?.toLowerCase().includes(filter.toLowerCase())||t.subject.toLowerCase().includes(filter.toLowerCase())).map(t=><Card key={t.id}><Txt size={12} weight={600}>{t.subject}</Txt><Txt size={10} mut>{t.ticket_code} · {t.status} · {t.user_id}</Txt><OutlineBtn disabled={busy} onPress={()=>{windowRef.current={id:t.id,pages:1};setOlder(false);setSelected(t);setReplies([]);setBody('');replyKey.current=fresh();}}>Open conversation</OutlineBtn></Card>)}{!loading&&!tickets.length?<Txt size={11} mut>No Konsoliss support tickets yet.</Txt>:null}</>}
    </Section>:<Section title="Private customer documents">
     <Txt size={11} mut>Upload a PDF as a private draft first. Verify the recipient and file before publication.</Txt>
     <TextInput style={input} value={customer} onChangeText={setCustomer} placeholder="Recipient customer UUID" autoCapitalize="none" editable={!busy}/>

@@ -27,10 +27,10 @@ export function sourcingCents(raw:string){
 }
 export type Finding={id:string;request_id:string;kind:'report'|'video';remarks:string;object_path:string|null;status:'draft'|'published'|'withdrawn';created_at:string;published_at:string|null};
 export type SupplierChange={id:string;request_id:string;prior_offer_id:string;revised_offer_id:string|null;reason:string;status:'awaiting_quote'|'awaiting_approval'|'approved_pending_payment'|'approved'|'rejected'|'superseded';old_total_cents:number;new_total_cents:number|null;delta_cents:number|null;created_at:string};
-export type RefundReview={id:string;request_id:string;reason:string;status:'pending'|'approved'|'declined';decision_reason:string|null;refund_cents:number|null;created_at:string};
+export type RefundReview={no_match_fee_cents?:number|null;id:string;request_id:string;reason:string;status:'pending'|'approved'|'declined';decision_reason:string|null;refund_cents:number|null;created_at:string};
 export type ParcelLink={piece_id:string;request_id:string;created_at:string};
 export type LookupResult={status:'manual'|'pending'|'found';reason?:string;product?:{title:string;source_id:string;platform:string;currency?:string;price?:string}};
-export type Detail={request:Request;offers:Offer[];messages:Message[];photos:Record<string,string>;payment?:Payment|null;pricing?:Pricing|null;findings?:Finding[];changes?:SupplierChange[];refunds?:RefundReview[];parcels?:ParcelLink[]};
+export type Detail={older?:boolean;request:Request;offers:Offer[];messages:Message[];photos:Record<string,string>;payment?:Payment|null;pricing?:Pricing|null;findings?:Finding[];changes?:SupplierChange[];refunds?:RefundReview[];parcels?:ParcelLink[]};
 // The recommendation surface is reference-only, never a supplier quote or availability promise.
 export type RecommendationMarket={id:string;name:string};
 export type ReferenceTier={minimum_quantity:number;unit_price_minor:number};
@@ -84,10 +84,10 @@ export function requestPage(rows:Request[],offset:number,prev:Request[]=[]){
  for(const row of page)merged.set(row.id,row);
  return {rows:[...merged.values()],next:rows.length>REQUEST_PAGE_SIZE?offset+page.length:null};
 }
-export type SourcingApi={
+export type SourcingApi={watch?:(id:string,refresh:()=>void)=>()=>void;
  markets?:(account?:string|null)=>Promise<RecommendationMarket[]>;
  recommendations?:(marketId:string,query:string,account?:string|null)=>Promise<Recommendation[]>;
- list:(account?:string|null,offset?:number,kind?:Kind|'all')=>Promise<Request[]>; detail:(id:string,account?:string|null)=>Promise<Detail>;
+ list:(account?:string|null,offset?:number,kind?:Kind|'all')=>Promise<Request[]>; detail:(id:string,account?:string|null,pages?:number)=>Promise<Detail>;
  submit:(key:string,kind:Kind,items:Item[],destination:string,notes:string,account?:string|null,delivery?:{mode:DeliveryMode;address:ExternalDestination|null})=>Promise<Request>;
  chatAction?:(id:string,action:'read'|'recall',ids:string[],account?:string|null)=>Promise<void>;
  message:(id:string,key:string,body:string,account?:string|null,replyTo?:string)=>Promise<void>;

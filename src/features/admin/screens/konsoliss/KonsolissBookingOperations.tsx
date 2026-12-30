@@ -12,7 +12,7 @@ type CargoPiece={id:string;order_id:string;customer_id:string;piece_reference:st
 type PieceCarrier={piece_id:string;order_id:string;tracking_number:string;status:string;first_carrier_scan_at:string|null;carrier_evidence:string|null};
 type DeliveryCommitment={piece_id:string;basis:string;original_due_at:string|null};
 type ServiceRequest={id:string;order_id:string;customer_id:string;request_kind:string;description:string;status:string;decision_note:string|null;created_at:string};
-type Route={code:string;country:string;region:string;shipping_mode:string;delivery:string;requests_enabled:boolean;service_verified:boolean;checkout_enabled:boolean;price_published:boolean;rate_version:number;rate_points:{cbm:number;usd:number}[]|null;density_kg_per_cbm:number;max_purchase_cbm:number};
+type Route={updated_at:string;code:string;country:string;region:string;shipping_mode:string;delivery:string;requests_enabled:boolean;service_verified:boolean;checkout_enabled:boolean;price_published:boolean;rate_version:number;rate_points:{cbm:number;usd:number}[]|null;density_kg_per_cbm:number;max_purchase_cbm:number};
 const field={borderWidth:1,borderColor:'#D5C8A5',backgroundColor:'#FFF9DF',borderRadius:6,padding:9,fontSize:12,color:'#2B1210',marginVertical:5} as const;
 const fmt=(n:number|null)=>(n==null?'Pending':('$'+(n/100).toFixed(2)));
 type QuoteAction='review'|'info'|'reject'|'approve'|'expire';
@@ -158,6 +158,18 @@ function ScopedBookingOperations({staff,onWarehouse}:{staff:string;onWarehouse?:
   }catch(e){if(current())setError(e instanceof Error?e.message:'Could not publish tariff');}
   finally{tariffWrite.current=false;if(current())setBusy(false);}
  };
+ const reviewRoute=async(r:Route)=>{
+  if(!current()||busy||quoteWrite.current||loadState!=='ready'||r.code!==routeCode)return;
+  if(reason.trim().length<5||reason.trim().length>500){setError('Enter 5–500 characters of route evidence.');return}
+  quoteWrite.current=true;setBusy(true);
+  try{
+   const {error:failure}=await supabase.rpc('konsoliss_review_route',{p_code:r.code,p_verified:!r.service_verified,p_expected:r.updated_at,p_evidence:reason.trim()});
+   if(!current())return;
+   if(failure){setError('Could not update verification. Reload and check your permissions and route status.');return}
+   setNotice('Route verification updated. Intake and checkout remain unchanged.');setReason('');await refresh();
+  }catch{if(current())setError('Reload the route to check whether verification was saved.')}
+  finally{quoteWrite.current=false;if(current())setBusy(false)}
+ };
  const toggleRoute=async()=>{
   if(!current()||loadState!=='ready'||quoteWrite.current)return;
   const r=routes.find(r=>r.code===routeCode);
@@ -271,12 +283,13 @@ function ScopedBookingOperations({staff,onWarehouse}:{staff:string;onWarehouse?:
   <Section title="Destination service intake">
    <Txt size={11} mut>Disable quotation intake for an unsupported route. This is NOT an activation switch for paid bookings. Routes require independent carrier, customs and margin approval.</Txt>
    {routes.map(r=><View key={r.code} style={{paddingVertical:5,borderBottomWidth:.5,borderColor:'#E4DDCD'}}>
-     <Txt size={11}>{r.code} · {r.requests_enabled?'Requests open':'Requests paused'} · {r.price_published?'Tariff available':'Manual quote'} · {r.checkout_enabled?'Checkout enabled':'Checkout disabled'}</Txt>
+     <Txt size={11}>{r.code} · {r.service_verified?'Verified':'Unverified'} · {r.requests_enabled?'Requests open':'Requests paused'} · {r.price_published?'Tariff available':'Manual quote'} · {r.checkout_enabled?'Checkout enabled':'Checkout disabled'}</Txt>
      <OutlineBtn disabled={busy} onPress={()=>setRouteCode(r.code)}>{routeCode===r.code?'Selected':'Select route'}</OutlineBtn>
    </View>)}
    <Txt size={10} weight={600}>Audit reason</Txt>
    <TextInput style={field} value={reason} onChangeText={setReason} placeholder="Route intake decision and evidence"/>
    <OutlineBtn disabled={!routeCode||busy} onPress={()=>{void toggleRoute()}}>Update selected route intake</OutlineBtn>
+   {routes.filter(r=>r.code===routeCode).map(r=><OutlineBtn key={r.code} disabled={busy||r.checkout_enabled||reason.trim().length<5} onPress={()=>void reviewRoute(r)}>{r.service_verified?'Withdraw service verification':'Confirm carrier, customs and margin approval'}</OutlineBtn>)}
    <View style={{marginTop:15,borderTopWidth:.5,borderColor:'#D5C8A5',paddingTop:11}}>
     <Txt size={12} weight={600}>Add future destination / region</Txt>
     <Txt size={10} mut>New routes begin paused, unpriced, unverified and without checkout. Additional countries appear in the customer dropdown once authorized quotation intake is opened.</Txt>

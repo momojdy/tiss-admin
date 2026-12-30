@@ -1319,3 +1319,13 @@ Resynced the Content Editor Hub model to show the estimate review wording and ca
 The Content Editor now uses 136 generated Book Space, checkout and embedded account labels with English, French, Haitian Creole, Spanish and Simplified Chinese defaults. Rebuild the preview from consumer main with scripts/sync-konsoliss-preview.cjs and KONSOLISS_ADMIN_ROOT pointed at this checkout. Avoid hand edits to the generated files. The editor saves through konsoliss_save_booking_wording, checks the revision, reads the draft back and verifies published text through the customer RPC. Copy unsaved edits before reloading a conflict. Draft and publish permissions are separate. Commercial terms require owner review.
 
 Migration 20261229110402 is the same shared deployment in both repositories. Apply once. The scoped rollback tests for wording, notification language, quotation pricing and warehouse access live in the consumer repository. No checkout route was enabled. No active warehouse address was present at verification. Do not enable intake without an approved address and paid space. Authenticated device and staff journey testing remains open.
+
+## Konsoliss release review · 30 December 2026
+
+Final confirmation, collections and credits remain disabled. The refund review is an eligibility assessment only. Ordinary cancellation qualifies through 288 hours from verified payment while customers have paid for at most 57% of operational capacity. For a 68 CBM container this includes 38.76 CBM. Compare exact volumes before rounding. A container below capacity at its published fill deadline qualifies separately, even after either limit. Missing links require review. Day 25 tracking, the optional Day 32 extension and Day 80 delivery have separate clocks.
+
+Use the staff no-match action only after checking the original agreed requirements against the research findings. Record why no supplier qualifies. The full research fee becomes eligible for review. This grants no authority to issue funds. General requires purchased space and permits warehouse measurement when dimensions are unknown. Freight liability remains unassigned.
+
+Keep the two app migrations identical through 20261230055318. Refresh both clients before testing. Check the Content Editor preview with the consumer sync script and inspect all five locales. Conversation history uses a time and ID cursor. Realtime signals invalidate the visible window without broadcasting message text. Fetch unread counts with the signed-in account. On conflict reload the record and recheck its revision before retrying.
+
+See [Konsoliss operations](docs/konsoliss/operations.md) for onboarding and schedule recovery.

@@ -35,7 +35,7 @@ test('live model accepts verified empty state and rejects contradictory or inval
  assert.throws(()=>parseSnapshot({...empty,containers:[{...c,my_loaded_cbm:3,my_allocated_cbm:2}]}));
 });
 test('all Konso CMS keys match the deployed SQL validator, including placeholders in every locale',()=>{
- const latest=fs.readFileSync(path.join(root,'supabase/migrations/20261229045944_konsoliss_availability_copy.sql'),'utf8');
+ const latest=fs.readFileSync(path.join(root,'supabase/migrations/20261230054935_konsoliss_refund_policy_copy.sql'),'utf8');
  const labels=JSON.parse(latest.match(/declare required_labels jsonb := '(.*?)'::jsonb/s)[1].replaceAll("''","'"));
  const server=Object.fromEntries(Object.entries(labels).filter(([key])=>key.startsWith('konso.')));
  assert.deepEqual(konsoCopy('en'),server);

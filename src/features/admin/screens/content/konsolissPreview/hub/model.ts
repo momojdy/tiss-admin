@@ -1,7 +1,7 @@
 export type HubPage='home'|'messages'|'notifications'|'requests'|'payments'|'documents'|'addresses'|'claims'|'support'|'activity'|'search';
 export type HubTarget={kind:'bookings'|'sourcing'|'sourcingMessage'|'shipment'|'warehouse'|'support'|'ticket'|'notice'|'document'|'none';id?:string;offerId?:string;bookingKind?:'order'|'quote'|'draft';subject?:string};
 export type HubRecord={physicalCbm?:number;deadline?:number;id:string;title:string;detail?:string;status?:string;date?:string;amount?:string;target:HubTarget;unread?:boolean;reference?:string;titleKey?:string;noticeId?:string;due?:string;direction?:string;originalAmount?:string;refundedAmount?:string};
-export type HubMessage={read_at?:string|null;recalled_at?:string|null;reply_to_id?:string|null;original?:boolean;id:string;body:string;mine:boolean;date:string};
+export type HubMessage={older?:boolean;read_at?:string|null;recalled_at?:string|null;reply_to_id?:string|null;original?:boolean;id:string;body:string;mine:boolean;date:string};
 export type PaymentScope='wallet'|'records';
 export type PaymentSource='wallet'|'bookings'|'sourcing';
 export type PaymentCursor={date:string;id:string};
@@ -9,8 +9,8 @@ export type PaymentCursors=Partial<Record<PaymentSource,PaymentCursor|null>>;
 export type HubPaymentPage={rows:HubRecord[];next:PaymentCursors;partial:boolean};
 export const firstPaymentPage=(scope:PaymentScope):PaymentCursors=>scope==='wallet'?{wallet:null}:{bookings:null,sourcing:null};
 export const paymentPageSize=100;
-export type HubData={counts:{active:number;pending:number;completed:number}|null;unread:number|null;actions:HubRecord[];messages:HubRecord[];notifications:HubRecord[];requests:HubRecord[];payments:HubRecord[];paymentRecords:HubRecord[];paymentNext:{wallet:PaymentCursors;records:PaymentCursors};documents:HubRecord[];addresses:HubRecord[];claims:HubRecord[];support:HubRecord[];activity:HubRecord[];bookings:HubRecord[];errors:string[]};
-export type HubApi={notice?:(owner:string|null,id:string,locale?:string)=>Promise<HubRecord>;load:(owner:string|null,locale?:string)=>Promise<HubData>;loadPayments:(owner:string|null,scope:PaymentScope,cursors:PaymentCursors)=>Promise<HubPaymentPage>;readNotice:(owner:string|null,id:string)=>Promise<void>;thread:(owner:string|null,id:string)=>Promise<HubMessage[]>;chatAction?:(owner:string|null,id:string,action:'read'|'recall',ids:string[])=>Promise<void>;reply:(owner:string|null,id:string,body:string,key:string,replyTo?:string)=>Promise<void>;createTicket:(owner:string|null,subject:string,body:string,key:string)=>Promise<void>;documentUrl?:(owner:string|null,id:string)=>Promise<string>};
+export type HubData={unreadMessages?:number;counts:{active:number;pending:number;completed:number}|null;unread:number|null;actions:HubRecord[];messages:HubRecord[];notifications:HubRecord[];requests:HubRecord[];payments:HubRecord[];paymentRecords:HubRecord[];paymentNext:{wallet:PaymentCursors;records:PaymentCursors};documents:HubRecord[];addresses:HubRecord[];claims:HubRecord[];support:HubRecord[];activity:HubRecord[];bookings:HubRecord[];errors:string[]};
+export type HubApi={watch?:(id:string,refresh:()=>void)=>()=>void;notice?:(owner:string|null,id:string,locale?:string)=>Promise<HubRecord>;load:(owner:string|null,locale?:string)=>Promise<HubData>;loadPayments:(owner:string|null,scope:PaymentScope,cursors:PaymentCursors)=>Promise<HubPaymentPage>;readNotice:(owner:string|null,id:string)=>Promise<void>;thread:(owner:string|null,id:string,pages?:number)=>Promise<HubMessage[]>;chatAction?:(owner:string|null,id:string,action:'read'|'recall',ids:string[])=>Promise<void>;reply:(owner:string|null,id:string,body:string,key:string,replyTo?:string)=>Promise<void>;createTicket:(owner:string|null,subject:string,body:string,key:string)=>Promise<void>;documentUrl?:(owner:string|null,id:string)=>Promise<string>};
 export const emptyHub=():HubData=>({counts:null,unread:null,actions:[],messages:[],notifications:[],requests:[],payments:[],paymentRecords:[],paymentNext:{wallet:{},records:{}},documents:[],addresses:[],claims:[],support:[],activity:[],bookings:[],errors:[]});
 export const hubKey=()=> 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.floor(Math.random()*16);return(c==='x'?n:(n&3)|8).toString(16)});
 export const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
@@ -106,4 +106,14 @@ export function pendingRows(data:any):HubRecord[]{
   const physicalCbm=typeof r.physical_cbm==='number'&&r.physical_cbm>=.02&&r.physical_cbm<=68?r.physical_cbm:undefined;
   return [{physicalCbm,id:r.id,title:'Review estimate',date:r.created,detail:r.route==='HT-PAP-LCL-PICKUP'?'Port-au-Prince':undefined,amount:amount(r.cents),deadline,target:{kind:'bookings',bookingKind:'draft',id:r.id}}];
  });
+}
+
+export function applyChatCounts(data:HubData,counts:Record<string,unknown>){
+ const total=Object.values(counts).reduce<number>((sum,n)=>sum+(typeof n==='number'&&Number.isSafeInteger(n)&&n>0?n:0),0);
+ data.unreadMessages=total;
+ for(const row of data.messages){
+  const key=(row.target.kind==='ticket'?'support:':'sourcing:')+row.id;
+  const n=counts[key];
+  row.unread=typeof n==='number'&&Number.isSafeInteger(n)&&n>0;
+ }
 }

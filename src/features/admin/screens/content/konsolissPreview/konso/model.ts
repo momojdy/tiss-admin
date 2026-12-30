@@ -1,9 +1,9 @@
 // Pure shared contract. Sample records never carry real UUIDs or leave the visual preview.
 export type KonsoStatus='filling'|'filled'|'departed'|'arrived';
 export type KonsoRoute={country:string|null;region:string|null;shipping_mode:string|null;delivery:string|null};
-export type KonsoContainer=KonsoRoute&{id:string;number:string;status:KonsoStatus;capacity_cbm:number|null;loaded_cbm:number|null;allocated_cbm:number|null;my_loaded_cbm:number|null;my_allocated_cbm:number|null;package_count:number;order_ids:string[];cutoff_at:string|null;departure_at:string|null};
+export type KonsoContainer=KonsoRoute&{id:string;number:string;status:KonsoStatus;capacity_cbm:number|null;loaded_cbm:number|null;allocated_cbm:number|null;my_loaded_cbm:number|null;my_allocated_cbm:number|null;package_count:number;order_ids:string[];fill_deadline_at?:string|null;cutoff_at:string|null;departure_at:string|null};
 export type KonsoBooking=KonsoRoute&{id:string;purchased_cbm:number;unassigned_cbm:number;tracking_due_at:string|null;ready_count:number;package_count:number;payment_count:number};
-export type KonsoOffer=KonsoRoute&{id:string;number:string;cutoff_at:string;departure_at:string;allocated_percent:number|null;capacity_cbm:number;allocated_cbm:number;loaded_cbm:number;my_allocated_cbm:number;my_loaded_cbm:number;bookable_cbm:0;booking_status:'closed'};
+export type KonsoOffer=KonsoRoute&{id:string;number:string;fill_deadline_at?:string|null;cutoff_at:string;departure_at:string;allocated_percent:number|null;capacity_cbm:number;allocated_cbm:number;loaded_cbm:number;my_allocated_cbm:number;my_loaded_cbm:number;bookable_cbm:0;booking_status:'closed'};
 export type KonsoPackage={id:string;reference:string;description:string|null;cbm:number;state:'staged'|'loaded'};
 export type KonsoSummary={purchased_cbm:number;allocated_cbm:number;loaded_cbm:number;unassigned_cbm:number};
 export type KonsoSnapshot={summary:KonsoSummary|null;containers:KonsoContainer[];unassigned:KonsoBooking[];offers:KonsoOffer[];allocation_reconciled:boolean};

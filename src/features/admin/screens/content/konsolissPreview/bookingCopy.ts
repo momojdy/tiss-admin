@@ -1,6 +1,13 @@
 // Defaults for the booking RPC when a translation has no published value.
 const languages=['fr','ht','es','zh'];
 const labels:Record<string,readonly [string,string,string,string]>={
+ "Ordinary refunds are available for 12 days after payment while paid space is at or below 57%. If the container is not full by its published fill deadline, you qualify for a wallet refund even after these limits.":["Vous pouvez demander un remboursement dans les 12 jours suivant le paiement tant que la part payée ne dépasse pas 57 % du conteneur. Si le conteneur n’est pas rempli à la date limite publiée, vous avez droit à un remboursement sur votre portefeuille même après ces limites.", "Ou ka mande ranbousman nan 12 jou apre peman an depi espas yo peye pou li a pa depase 57% kontenè a. Si kontenè a pa plen nan dat limit yo pibliye a, ou gen dwa jwenn ranbousman nan bous ou menm si limit sa yo depase.", "Puedes solicitar el reembolso durante los 12 días posteriores al pago mientras el espacio pagado no supere el 57 % del contenedor. Si no se llena en el plazo publicado, tienes derecho al reembolso en tu billetera incluso después de esos límites.", "付款后12天内，若已付款舱位不超过整柜容量的57%，可申请常规退款。若到公布的满柜截止时间仍未满柜，即使超过上述限制，也可退款至钱包。"],
+ "Within the cancellation window":["Dans le délai d’annulation", "Ou nan delè pou anile a", "Dentro del plazo de cancelación", "仍在取消期限内"],
+ "The 12-day window has ended":["Le délai de 12 jours est écoulé", "Delè 12 jou a fini", "El plazo de 12 días terminó", "12天期限已过"],
+ "Paid space exceeds 57%":["La part payée dépasse 57 %", "Espas yo peye a depase 57%", "El espacio pagado supera el 57 %", "已付款舱位超过57%"],
+ "Fill deadline missed · Eligible for wallet refund":["Date limite dépassée · Remboursement sur le portefeuille possible", "Dat limit la pase · Ou gen dwa jwenn ranbousman nan bous ou", "Plazo de llenado vencido · Reembolso en la billetera disponible", "未按期满柜 · 可退款至钱包"],
+ "Eligibility needs review":["Admissibilité à vérifier", "Nou dwe verifye si ou kalifye", "Se debe revisar la solicitud", "资格待审核"],
+
  "Includes up to {kg} kg":["Jusqu’à {kg} kg inclus", "Jiska {kg} kg ladan l", "Incluye hasta {kg} kg", "包含最多 {kg} 千克"],
  "Additional weight · {kg} kg":["Poids supplémentaire · {kg} kg", "Pwa anplis · {kg} kg", "Peso adicional · {kg} kg", "超重 · {kg} 千克"],
  "Weight in {unit}":["Poids en {unit}", "Pwa an {unit}", "Peso en {unit}", "重量（{unit}）"],
