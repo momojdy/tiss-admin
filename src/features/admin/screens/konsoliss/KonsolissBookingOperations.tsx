@@ -1,3 +1,4 @@
+import {recordWindow} from './chatHistory';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ScrollView,TextInput,View} from 'react-native';
 import {supabase} from '../../lib/supabase';
@@ -8,7 +9,7 @@ import {OutlineBtn,Pill} from '../../ui/Controls';
 import {Txt} from '../../ui/Txt';
 
 type Quote={id:string;status:string;created_at:string;route_code:string;country:string;region:string;shipping_mode:string;delivery:string;physical_cbm:number|null;container_count:number|null;goods_category:string;goods_description:string|null;battery_subtype:string|null;packages:unknown;declared_value_usd:number|null;estimated_weight_kg:number|null;base_freight_cents:number|null;weight_surcharge_cents:number|null;requested_total_cents:number|null;approved_total_cents:number|null;approved_scope:any;quote_version:number;address:string|null;review_note:string|null;customer_id:string};
-type CargoPiece={id:string;order_id:string;customer_id:string;piece_reference:string;description:string|null;declared_category:string|null;declared_value_usd:number|null;declared_cbm:number;measured_cbm:number|null;measured_kg:number|null;received_at:string|null;receipt_identity:string|null};
+type CargoPiece={carrier:PieceCarrier|null;commitment:DeliveryCommitment|null;id:string;order_id:string;customer_id:string;piece_reference:string;description:string|null;declared_category:string|null;declared_value_usd:number|null;declared_cbm:number;measured_cbm:number|null;measured_kg:number|null;received_at:string|null;receipt_identity:string|null};
 type PieceCarrier={piece_id:string;order_id:string;tracking_number:string;status:string;first_carrier_scan_at:string|null;carrier_evidence:string|null};
 type DeliveryCommitment={piece_id:string;basis:string;original_due_at:string|null};
 type ServiceRequest={id:string;order_id:string;customer_id:string;request_kind:string;description:string;status:string;decision_note:string|null;created_at:string};
@@ -39,13 +40,15 @@ function ScopedBookingOperations({staff,onWarehouse}:{staff:string;onWarehouse?:
  const [scopeConfirmed,setScopeConfirmed]=useState(false);
  const [tariffDraft,setTariffDraft]=useState<{code:string;version:number;points:string;slope:string;density:string;max:string;reason:string;confirmed:boolean}|null>(null);
  const tariffWrite=useRef(false);
- const [cargoPieces,setCargoPieces]=useState<CargoPiece[]>([]),[carriers,setCarriers]=useState<PieceCarrier[]>([]),[commitments,setCommitments]=useState<DeliveryCommitment[]>([]);
+ const [cargoPieces,setCargoPieces]=useState<CargoPiece[]>([]);
  const [requests,setRequests]=useState<ServiceRequest[]>([]),[chosenRequest,setChosenRequest]=useState<string|null>(null),[requestNote,setRequestNote]=useState('');
  const [showPrevious,setShowPrevious]=useState(false);
  const isException=(q:Quote)=>q.shipping_mode==='FCL'||['battery','special'].includes(q.goods_category);
  const exceptions=quotes.filter(isException),previous=quotes.filter(q=>!isException(q));
  const visibleQuotes=showPrevious?previous:exceptions;
  const chosen=visibleQuotes.find(q=>q.id===selected);
+ const depth=useRef({quotes:1,requests:1,pieces:1});
+ const [more,setMore]=useState({quotes:false,requests:false,pieces:false});
  const refresh=useCallback(async()=>{
   if(!active.current||!canOperate(staff))return;
   reader.current?.abort();
@@ -55,23 +58,23 @@ function ScopedBookingOperations({staff,onWarehouse}:{staff:string;onWarehouse?:
   setLoadState('loading');
   const clearSelections=()=>{setTariffDraft(null);setSelected(null);setChosenRequest(null);setRouteCode('');};
   try{
-   const [q,r,s,p,t,d]=await Promise.all([
-    supabase.from('konsoliss_booking_quotes').select('id,status,created_at,route_code,country,region,shipping_mode,delivery,physical_cbm,container_count,goods_category,goods_description,battery_subtype,packages,declared_value_usd,estimated_weight_kg,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,address,review_note,customer_id').order('created_at',{ascending:false}).limit(100).abortSignal(controller.signal),
+   const [q,r,s,p]=await Promise.all([
+    recordWindow(()=>supabase.from('konsoliss_booking_quotes').select('id,status,created_at,route_code,country,region,shipping_mode,delivery,physical_cbm,container_count,goods_category,goods_description,battery_subtype,packages,declared_value_usd,estimated_weight_kg,base_freight_cents,weight_surcharge_cents,requested_total_cents,approved_total_cents,approved_scope,quote_version,address,review_note,customer_id').abortSignal(controller.signal),depth.current.quotes),
     supabase.from('konsoliss_booking_routes').select('*').order('code').abortSignal(controller.signal),
-    supabase.from('konsoliss_customer_service_requests').select('id,order_id,customer_id,request_kind,description,status,decision_note,created_at').order('created_at',{ascending:false}).limit(100).abortSignal(controller.signal),
-    supabase.from('konsoliss_consignment_pieces').select('id,order_id,customer_id,piece_reference,description,declared_category,declared_value_usd,declared_cbm,measured_cbm,measured_kg,received_at,receipt_identity').order('created_at',{ascending:false}).limit(100).abortSignal(controller.signal),
-    supabase.from('konsoliss_piece_carrier_records').select('piece_id,order_id,tracking_number,status,first_carrier_scan_at,carrier_evidence').limit(100).abortSignal(controller.signal),
-    supabase.from('konsoliss_lot_delivery_commitments').select('piece_id,basis,original_due_at').limit(100).abortSignal(controller.signal)
+    recordWindow(()=>supabase.from('konsoliss_customer_service_requests').select('id,order_id,customer_id,request_kind,description,status,decision_note,created_at').abortSignal(controller.signal),depth.current.requests),
+    recordWindow(()=>supabase.from('konsoliss_consignment_pieces').select('id,order_id,customer_id,piece_reference,description,declared_category,declared_value_usd,declared_cbm,measured_cbm,measured_kg,received_at,receipt_identity,created_at,carrier:konsoliss_piece_carrier_records(piece_id,order_id,tracking_number,status,first_carrier_scan_at,carrier_evidence),commitment:konsoliss_lot_delivery_commitments(piece_id,basis,original_due_at)').abortSignal(controller.signal),depth.current.pieces),
    ]);
    if(!isCurrent())return;
-   if([q,r,s,p,t,d].some(result=>result.error||!Array.isArray(result.data)))throw new Error('Konsoliss booking read unavailable');
+   if([q,r,s,p].some(result=>result.error||!Array.isArray(result.data)))throw new Error('Konsoliss booking read unavailable');
+   const pieces=p.data as CargoPiece[];
+   setMore({quotes:q.more,requests:s.more,pieces:p.more});
    setQuotes(q.data as Quote[]);setRoutes(r.data as Route[]);setRequests(s.data as ServiceRequest[]);
-   setCargoPieces(p.data as CargoPiece[]);setCarriers(t.data as PieceCarrier[]);setCommitments(d.data as DeliveryCommitment[]);
+   setCargoPieces(pieces);
    setLoadState('ready');
   }catch{
    if(!isCurrent())return;
    clearSelections();
-   setQuotes([]);setRoutes([]);setRequests([]);setCargoPieces([]);setCarriers([]);setCommitments([]);
+   setQuotes([]);setRoutes([]);setRequests([]);setCargoPieces([]);
    setLoadState('unavailable');
   }
  },[staff]);
@@ -179,6 +182,9 @@ function ScopedBookingOperations({staff,onWarehouse}:{staff:string;onWarehouse?:
   if(e)setError(e.message);else{setNotice('Route quotation intake updated. This does not enable checkout or verify a carrier.');setReason('');await refresh()}
   setBusy(false);
  };
+ const older=(section:keyof typeof more)=>more[section]?<OutlineBtn disabled={busy||loadState!=='ready'} onPress={()=>{
+  depth.current[section]++;void refresh();
+ }}>Load older records</OutlineBtn>:null;
  if(loadState!=='ready')return <Section title="Booking exceptions">
   {loadState==='loading'?<Txt mut>Loading booking operations…</Txt>:<View accessibilityRole="alert">
    <Txt>Could not load booking operations. Check your Super Admin access and connection.</Txt>
@@ -192,13 +198,14 @@ function ScopedBookingOperations({staff,onWarehouse}:{staff:string;onWarehouse?:
    {error?<Txt size={11} color="#A90E02">{error}</Txt>:null}
    {notice?<Txt size={11} color="#14773F">{notice}</Txt>:null}
    {previous.length>0?<OutlineBtn disabled={busy} onPress={()=>{setShowPrevious(x=>!x);setSelected(null);setScopeConfirmed(false)}}>{showPrevious?'Back to exceptions':'Previous requests ('+previous.length+')'}</OutlineBtn>:null}
-   {visibleQuotes.length===0?<Txt size={11} mut>{showPrevious?'No previous requests.':'No booking exceptions.'}</Txt>:null}
+   {visibleQuotes.length===0&&!more.quotes?<Txt size={11} mut>{showPrevious?'No previous requests.':'No booking exceptions.'}</Txt>:null}
    {visibleQuotes.map(q=><View key={q.id} style={{borderBottomWidth:.5,borderColor:'#D5C8A5',paddingVertical:8}}>
      <Txt size={12} weight={600}>{q.shipping_mode} · {q.country} · {q.region} · {q.delivery}</Txt>
      <Txt size={10} mut>{q.status} · {q.goods_category} · {q.physical_cbm??q.container_count+' containers'} · {q.id.slice(0,8)}</Txt>
      <Txt size={10} mut>Customer {q.customer_id} · Estimate {fmt(q.requested_total_cents)} · Approved {fmt(q.approved_total_cents)}</Txt>
      <OutlineBtn disabled={busy} onPress={()=>{setSelected(q.id);setAmount(q.approved_total_cents!=null?String(q.approved_total_cents/100):'');setNote('');setIncluded('');setExcluded('');setCustoms('');setCargo('');setDelivery('');setProfit('');setError('');setScopeConfirmed(false)}}>{selected===q.id?'Selected':'Open review'}</OutlineBtn>
    </View>)}
+   {older('quotes')}
   </Section>
   {chosen?<Section title={'Quotation review · '+chosen.id.slice(0,8)}>
    <Card>
@@ -242,10 +249,11 @@ function ScopedBookingOperations({staff,onWarehouse}:{staff:string;onWarehouse?:
      <Txt size={12} weight={600}>{p.piece_reference} · {p.declared_category||'unknown'} · {p.declared_cbm} CBM</Txt>
      <Txt size={10} mut>Booking {p.order_id.slice(0,8)} · Customer {p.customer_id.slice(0,8)} · {p.description||'No description'}</Txt>
      <Txt size={11}>{p.received_at?'Received '+p.received_at:'Not physically received'} · {p.received_at?(p.measured_cbm+' CBM / '+p.measured_kg+' kg'):'Awaiting measured receipt'}</Txt>
-     {carriers.find(c=>c.piece_id===p.id)?<Txt size={11} mut>Carrier: {carriers.find(c=>c.piece_id===p.id)?.tracking_number} · {carriers.find(c=>c.piece_id===p.id)?.status}</Txt>:null}
-     {commitments.find(c=>c.piece_id===p.id)?<Txt size={11} mut>Delivery: {commitments.find(c=>c.piece_id===p.id)?.basis} · {commitments.find(c=>c.piece_id===p.id)?.original_due_at||'Service-specific terms only'}</Txt>:null}
+     {p.carrier?<Txt size={11} mut>Carrier: {p.carrier?.tracking_number} · {p.carrier?.status}</Txt>:null}
+     {p.commitment?<Txt size={11} mut>Delivery: {p.commitment?.basis} · {p.commitment?.original_due_at||'Service-specific terms only'}</Txt>:null}
    </View>)}
    {onWarehouse?<OutlineBtn onPress={onWarehouse}>Open dedicated Warehouse operations</OutlineBtn>:null}
+   {older('pieces')}
   </Section>
   <Section title="Customer refund, return and alternative-service requests">
    <Txt size={11} mut>Requests are submitted from authenticated customer bookings. Approval authorizes manual operational review only; it does not move money, return cargo or override safety and customs checks.</Txt>
@@ -268,6 +276,7 @@ function ScopedBookingOperations({staff,onWarehouse}:{staff:string;onWarehouse?:
       <OutlineBtn onPress={()=>setChosenRequest(null)}>Close</OutlineBtn>
      </View>
    </Card>:null}
+   {older('requests')}
   </Section>
   <Section title="LCL pricing and tariffs">
    <Txt size={11} mut>Publish a new immutable indicative tariff revision. Confirm the approved business prices before publishing; this does not enable checkout. The above-one rate is a marginal USD per additional CBM.</Txt>

@@ -117,3 +117,49 @@ export function applyChatCounts(data:HubData,counts:Record<string,unknown>){
   row.unread=typeof n==='number'&&Number.isSafeInteger(n)&&n>0;
  }
 }
+
+// The existing warehouse RPC accepts at most 100 packages. Request a single
+// lookahead only when the visible page is full. Never infer missing tracking
+// from a failed or incomplete response.
+type WarehouseRow=Record<string,any>;
+type WarehouseSlice={packages:WarehouseRow[];warehouses:WarehouseRow[]};
+export async function warehouseWindow(read:(offset:number,limit:number)=>PromiseLike<{data:any;error:unknown}>,pages:number){
+ const packages=new Map<string,WarehouseRow>();
+ const failed={data:null,error:Error('Warehouse history unavailable'),more:false};
+ let warehouses:WarehouseRow[]=[];
+ for(let page=0;page<=pages;page++){
+  const probe=page===pages;
+  const {data,error}=await read(page*100,probe?1:100);
+  if(error||!Array.isArray(data?.packages)||!Array.isArray(data?.warehouses))return failed;
+  const slice=data as WarehouseSlice;
+  if(probe)return {data:{warehouses,packages:[...packages.values()]},error:null,more:slice.packages.length>0};
+  warehouses=slice.warehouses;
+  for(const item of slice.packages){
+   if(!item?.id||packages.has(item.id))return failed;
+   packages.set(item.id,item);
+  }
+  if(slice.packages.length<100)return {data:{warehouses,packages:[...packages.values()]},error:null,more:false};
+ }
+ return failed;
+}
+
+// Default addresses and rights have nullable business sort keys. Read bounded
+// ranges with an ID tiebreaker and verify the overlap before joining pages.
+export async function rangeWindow(read:(from:number,to:number)=>PromiseLike<{data:any;error:unknown}>,pages:number,key:'id'|'right_id'){
+ const rows:WarehouseRow[]=[];
+ const seen=new Set<string>();
+ const failed={data:null,error:Error('History unavailable'),more:false};
+ let expected:string|undefined;
+ for(let page=0;page<pages;page++){
+  const {data,error}=await read(page*100,page*100+100);
+  if(error||!Array.isArray(data)||(expected&&expected!==data[0]?.[key]))return failed;
+  for(const row of data.slice(0,100)){
+   if(!row?.[key]||seen.has(row[key]))return failed;
+   seen.add(row[key]);rows.push(row);
+  }
+  if(data.length<=100)return {data:rows,error:null,more:false};
+  expected=data[100]?.[key];
+  if(!expected)return failed;
+ }
+ return {data:rows,error:null,more:true};
+}

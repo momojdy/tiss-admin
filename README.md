@@ -1335,3 +1335,9 @@ See [Konsoliss operations](docs/konsoliss/operations.md) for onboarding and sche
 Hub operations now supports older support tickets and documents with a separate page depth for each tab. Use the full customer UUID when filtering. Incomplete filters no longer load the entire staff queue. Changing the filter clears the previous selection and conversation. The customer preview is synchronized from the consumer repository.
 
 Aligned Expo SDK 58, React Native, blur, file system, sharing and status bar with Expo's dependency check. Verify with npm ci, Expo install --check, TypeScript and the Konsoliss Node suites. Native validation, the wider lint backlog and signed-in production workflows remain open. No payment or service verification flag is changed by this update.
+
+### Booking operations history
+
+In Booking exceptions, China warehouse and Customer refund, return and alternative-service requests, use Load older records to expand each queue separately. Each declared piece now fetches its own optional carrier record and delivery commitment through the existing foreign keys. Missing evidence stays missing. Changing a record still requires existing staff authorization. The customer Hub preview includes the corresponding history controls.
+
+Verification covers TypeScript, the Konsoliss test suite and a React Native Web run with 102 isolated pieces. The production rollback check used temporary identities and no genuine shipment or financial records. Live operations with populated inventory and native device certification remain open.
