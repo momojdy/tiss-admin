@@ -91,3 +91,15 @@ test('only live staff screens issue receipt and recall operations',()=>{
  const editor=fs.readFileSync(path.join(root,'ChatTools.tsx'),'utf8');
  assert.doesNotMatch(editor,/supabase|shared\/messaging/);
 });
+
+test('localized editor examples retain references and use the same action keys as customers',async()=>{
+ for(const locale of ['fr','ht','es','zh-Hans']){
+  const page=await previewHubApi.load('preview',locale);
+  assert.deepEqual(page.actions.map(r=>r.titleKey),['actionTracking','actionSourcing','actionFee']);
+  assert.match(page.actions[0].detail,/KS-1024/);
+  assert.match(page.actions[1].detail,/SS-1028/);
+  assert.notEqual(page.activity[0].title,fixtureHub.activity[0].title);
+  assert.notEqual((await previewHubApi.thread('preview','ticket-example',1,locale))[0].body,'We have received your request.');
+ }
+ assert.equal(fixtureHub.activity[0].title,'Package received at warehouse');
+});

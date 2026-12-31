@@ -95,3 +95,15 @@ test('customer partitions preserve every allocation combination for purchases up
  for(const bad of [null,{reservedCbm:0,loadedCbm:0,inboundCbm:0},{reservedCbm:1,loadedCbm:.8,inboundCbm:.201},{reservedCbm:1,loadedCbm:-.001,inboundCbm:0},{reservedCbm:1,loadedCbm:NaN,inboundCbm:0}])assert.equal(bar(bad),null);
  console.log('Customer allocation combinations checked: '+count);
 });
+
+test('publication rejects stale saves, mismatched readbacks and draft-only public responses',async()=>{
+ const draft={id:'draft',version:2,locale:'ht',status:'draft',payload};
+ const published={...draft,status:'published'};
+ await assert.rejects(api.saveHomepage(client(draft),'ht',payload,0),/verified/);
+ await assert.rejects(api.publishHomepage(client(published,{code:'40001'}),draft,async()=>({content:[]})),/Reload/);
+ for(const change of [{id:'other'},{version:3},{locale:'fr'},{payload:{...payload,reviewed:[]}}]){
+  await assert.rejects(api.publishHomepage(client({...published,...change}),draft,async()=>({content:[]})),/read back/);
+ }
+ const result=await api.publishHomepage(client(published),draft,async()=>({content:[{...draft,content_key:'konsoliss.content'}]}));
+ assert.equal(result.publicConfirmed,false);
+});

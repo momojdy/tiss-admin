@@ -10,3 +10,7 @@
 8. Use Content Editor drafts to review all five languages and artwork. Compare the preview and the customer page after authorized publication. Reload on version conflict and reapply only intended edits. Never change pricing or eligibility through editorial text.
 
 This runbook describes source controls. Live onboarding and publication require separate verification with genuine data.
+
+### Recover a conflicting translation edit
+
+In Content Editor, open Konsoliss and select the intended language. Save a draft, review the preview and publish with an authorized account. If the version changed, preserve your edits separately, reload the latest record, reconcile the changes and preview again before publishing. After an interrupted publication check the published version before retrying. Check the customer view in that language after returning to the foreground. A draft alone should never change it.

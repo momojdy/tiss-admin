@@ -1341,3 +1341,7 @@ Aligned Expo SDK 58, React Native, blur, file system, sharing and status bar wit
 In Booking exceptions, China warehouse and Customer refund, return and alternative-service requests, use Load older records to expand each queue separately. Each declared piece now fetches its own optional carrier record and delivery commitment through the existing foreign keys. Missing evidence stays missing. Changing a record still requires existing staff authorization. The customer Hub preview includes the corresponding history controls.
 
 Verification covers TypeScript, the Konsoliss test suite and a React Native Web run with 102 isolated pieces. The production rollback check used temporary identities and no genuine shipment or financial records. Live operations with populated inventory and native device certification remain open.
+
+### Konsoliss publication verification
+
+Migrations 20261231035732 and 20261231060145 support Simplified Chinese for Konsoliss and publish locale revision signals without exposing draft content. Both repositories track the same migrations. Apply each once on the shared project. Database rollback checks covered all five locales. Live device synchronization still needs confirmation. Payment collection stays disabled.
